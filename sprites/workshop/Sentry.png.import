@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b33fhxco5jhxx"
+path="res://.godot/imported/Sentry.png-b58f3fd7e80db7d7beb768eef1b6728f.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Sentry.png"
+dest_files=["res://.godot/imported/Sentry.png-b58f3fd7e80db7d7beb768eef1b6728f.image"]
+
+[params]
+

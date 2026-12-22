@@ -1,0 +1,234 @@
+using System;
+using System.Linq;
+using Godot;
+
+// Everything that a player has: what is on the ship, the storage and a picture of the
+// ship. The same in markets and on the reward screen, but only markets let you do
+// something with it.
+public partial class GearPanel : Control
+{
+	public static readonly Vector2 PanelSize = new(440f, 570f);
+
+	private const float SlotSize = 60f;
+
+	// Smaller when there are more than nine of them in the row
+	private const float GunSlotSize = 44f;
+	private const float GunRowGap = 5f;
+	private const float OtherRowGap = 8f;
+	private const float StorageSlotSize = 56f;
+
+	// Two rows. More than that is on the next page.
+	private const int StoragePage = 14;
+
+	// Where something is: the mount ID of something on the ship, or the place of
+	// something in the storage
+	public readonly record struct Selection(bool IsStored, int Index);
+
+	private readonly Action<Selection> _open;
+	private readonly bool _showsComingUp;
+
+	private Label _title;
+	private HBoxContainer _shipRow;
+	private HBoxContainer _otherRow;
+	private Label _storageTitle;
+	private Button _pageButton;
+	private GridContainer _storageGrid;
+	private ComingUp _comingUp;
+	private ShipLayout _layout;
+
+	private RunState.PlayerState _player;
+	private Color _color;
+	private int _depth;
+	private FactionLevels _unlocks;
+	private int _page;
+
+	// Open is what a click on something does, null to only show what it is
+	public GearPanel(Action<Selection> open, bool showsComingUp)
+	{
+		_open = open;
+		_showsComingUp = showsComingUp;
+		Size = PanelSize;
+		MouseFilter = MouseFilterEnum.Ignore;
+		Build();
+	}
+
+	// Godot creates one of these without arguments when it loads the script
+	public GearPanel()
+	{
+	}
+
+	private void Build()
+	{
+		_title = AddLabel(new Vector2(0f, 4f), PanelSize.X);
+		_shipRow = AddRow(new Vector2(0f, 40f), 44f, GunRowGap);
+		_otherRow = AddRow(new Vector2(0f, 100f), 60f, OtherRowGap);
+		_storageTitle = AddLabel(new Vector2(0f, 174f), 352f);
+
+		_pageButton = new Button
+		{
+			Position = new Vector2(352f, 172f),
+			Size = new Vector2(88f, 28f),
+			FocusMode = FocusModeEnum.None
+		};
+		_pageButton.AddThemeFontSizeOverride("font_size", 13);
+		_pageButton.Pressed += NextPage;
+		AddChild(_pageButton);
+
+		_storageGrid = new GridContainer
+		{
+			Position = new Vector2(0f, 204f),
+			Size = new Vector2(PanelSize.X, 120f),
+			Columns = 7
+		};
+		_storageGrid.AddThemeConstantOverride("h_separation", 8);
+		_storageGrid.AddThemeConstantOverride("v_separation", 8);
+		AddChild(_storageGrid);
+
+		float layoutTop = 340f;
+
+		if (_showsComingUp)
+		{
+			_comingUp = new ComingUp
+			{
+				Position = new Vector2(0f, 334f),
+				Size = new Vector2(PanelSize.X, 66f),
+				MouseFilter = MouseFilterEnum.Ignore
+			};
+			AddChild(_comingUp);
+			layoutTop = 408f;
+		}
+
+		_layout = new ShipLayout
+		{
+			Position = new Vector2(0f, layoutTop),
+			Size = new Vector2(PanelSize.X, PanelSize.Y - layoutTop),
+			MouseFilter = MouseFilterEnum.Ignore
+		};
+		AddChild(_layout);
+	}
+
+	private Label AddLabel(Vector2 place, float width)
+	{
+		var label = new Label { Position = place, Size = new Vector2(width, 24f) };
+
+		label.AddThemeColorOverride("font_color", UiStyle.Quiet);
+		AddChild(label);
+		return label;
+	}
+
+	private HBoxContainer AddRow(Vector2 place, float height, float gap)
+	{
+		var row = new HBoxContainer
+		{
+			Position = place,
+			Size = new Vector2(PanelSize.X, height),
+			MouseFilter = MouseFilterEnum.Ignore
+		};
+
+		row.AddThemeConstantOverride("separation", (int)gap);
+		AddChild(row);
+		return row;
+	}
+
+	public void ShowPlayer(
+		RunState.PlayerState player,
+		Color playerColor,
+		int depth,
+		FactionLevels unlocks)
+	{
+		_player = player;
+		_color = playerColor;
+		_depth = depth;
+		_unlocks = unlocks;
+		ShipData ship = GameData.GetShip(player.ShipId);
+
+		// Without a ship all of this waits for the next one
+		_title.Text = player.HasShip ? $"On your {ship.ShipName}" : "Your ship was destroyed";
+		_layout.ShowShip(player, playerColor);
+		_comingUp?.ShowAfter(depth, RunState.GetMounts(player).Values, ship, unlocks);
+
+		foreach (Container list in new Container[] { _shipRow, _otherRow, _storageGrid })
+			Clear(list);
+
+		var mounts = RunState.GetMounts(player);
+		int guns = mounts.Keys.Count(mountId => mountId < GameData.EngineMount);
+		int others = mounts.Count - guns;
+		float gunSize = Mathf.Min(GunSlotSize, Mathf.Floor((PanelSize.X + GunRowGap) / guns - GunRowGap));
+		float otherSize = Mathf.Min(SlotSize, Mathf.Floor((PanelSize.X + OtherRowGap) / others - OtherRowGap));
+
+		foreach (var mount in mounts)
+		{
+			bool isGun = mount.Key < GameData.EngineMount;
+
+			AddSlot(
+				isGun ? _shipRow : _otherRow,
+				isGun ? gunSize : otherSize,
+				new Selection(false, mount.Key),
+				mount.Value == SlotType.Utility
+					? (mount.Key - GameData.UtilityMount + 1).ToString()
+					: UiStyle.GetShortName(mount.Value)
+			);
+		}
+
+		int pages = Mathf.Max(Mathf.CeilToInt(player.Storage.Count / (float)StoragePage), 1);
+		_page = Mathf.Min(_page, pages - 1);
+
+		_pageButton.Visible = pages > 1;
+		_pageButton.Text = $"Page {_page + 1}/{pages}";
+		_storageTitle.Text = player.Storage.Count == 0
+			? "Your storage is empty"
+			: $"In your storage: {player.Storage.Count}";
+
+		int first = _page * StoragePage;
+
+		for (int i = first; i < Mathf.Min(first + StoragePage, player.Storage.Count); i++)
+			AddSlot(_storageGrid, StorageSlotSize, new Selection(true, i), "");
+	}
+
+	private static void Clear(Container list)
+	{
+		// Removed right away, so that there is never room for both
+		foreach (Node child in list.GetChildren())
+		{
+			list.RemoveChild(child);
+			child.QueueFree();
+		}
+	}
+
+	private void AddSlot(Container list, float size, Selection place, string emptyText)
+	{
+		int? itemId = GetItem(_player, place);
+		var slot = new ItemSlot(size) { Disabled = itemId == null };
+
+		slot.ShowItem(itemId, emptyText);
+		slot.ShowAmmo(itemId);
+		slot.Pressed += () => Open(place, itemId);
+		list.AddChild(slot);
+	}
+
+	private void Open(Selection place, int? itemId)
+	{
+		if (_open != null)
+			_open(place);
+		else if (itemId is int id)
+			ItemPopup.Open(this, id, GameData.GetShip(_player.ShipId));
+	}
+
+	// Null when there is nothing in that place
+	public static int? GetItem(RunState.PlayerState player, Selection place)
+	{
+		if (place.IsStored)
+			return place.Index < player.Storage.Count ? player.Storage[place.Index] : null;
+
+		return player.Equipped.TryGetValue(place.Index, out int itemId) ? itemId : null;
+	}
+
+	private void NextPage()
+	{
+		int pages = Mathf.CeilToInt(_player.Storage.Count / (float)StoragePage);
+
+		_page = (_page + 1) % Mathf.Max(pages, 1);
+		ShowPlayer(_player, _color, _depth, _unlocks);
+	}
+
+}

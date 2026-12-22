@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b0yl6ubio6p8c"
+path="res://.godot/imported/Old_turret.png-073bd77170d6d1e81c1945056f754ce1.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Old_turret.png"
+dest_files=["res://.godot/imported/Old_turret.png-073bd77170d6d1e81c1945056f754ce1.image"]
+
+[params]
+

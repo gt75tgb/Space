@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dmlg0kntl1wy5"
+path="res://.godot/imported/Swarm_frigate.png-f6c8c4f40a7e83d97f40e6447c75ef19.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Swarm_frigate.png"
+dest_files=["res://.godot/imported/Swarm_frigate.png-f6c8c4f40a7e83d97f40e6447c75ef19.image"]
+
+[params]
+

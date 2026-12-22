@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Mirror.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Mirror.png" id="2_picture"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_cannon.tscn" id="gun"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 84.0
+
+[node name="Mirror" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.85
+CraftPerSecond = 1.0
+Tip = "Shoot through the gap in its plates"
+MaxHull = 430.0
+MaxArmor = 120.0
+Speed = 50.4
+Acceleration = 112.0
+TurnSpeed = 0.7
+FireRange = 900.0
+FireRateFactor = 1.2
+ShotSpeed = 260.0
+WreckRadius = 280.0
+IsLeader = true
+Cost = 8
+Role = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(-40, -30)
+script = ExtResource("mount")
+RotationSpeed = 1.0
+
+[node name="Gun" parent="Mount1" instance=ExtResource("gun")]
+
+[node name="Mount2" type="Node2D" parent="."]
+position = Vector2(40, -30)
+script = ExtResource("mount")
+RotationSpeed = 1.0
+
+[node name="Gun" parent="Mount2" instance=ExtResource("gun")]
+
+[node name="Mount3" type="Node2D" parent="."]
+position = Vector2(0, 44)
+script = ExtResource("mount")
+RotationSpeed = 1.0
+
+[node name="Gun" parent="Mount3" instance=ExtResource("gun")]

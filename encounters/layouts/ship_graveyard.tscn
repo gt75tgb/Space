@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ArenaLayout.cs" id="1_arenalayout"]
+[ext_resource type="Script" path="res://scripts/ObstacleGroup.cs" id="2_obstaclegroup"]
+[ext_resource type="PackedScene" path="res://encounters/obstacles/wreck_large.tscn" id="3_wrecklarge"]
+[ext_resource type="PackedScene" path="res://encounters/obstacles/wreck_small.tscn" id="4_wrecksmall"]
+[ext_resource type="PackedScene" path="res://encounters/obstacles/cracked_rock.tscn" id="5_crackedrock"]
+
+[sub_resource type="Resource" id="Group_0"]
+script = ExtResource("2_obstaclegroup")
+Scene = ExtResource("3_wrecklarge")
+Count = 9
+Size = 235.0
+
+[sub_resource type="Resource" id="Group_1"]
+script = ExtResource("2_obstaclegroup")
+Scene = ExtResource("4_wrecksmall")
+Count = 9
+Size = 125.0
+
+[sub_resource type="Resource" id="Group_2"]
+script = ExtResource("2_obstaclegroup")
+Scene = ExtResource("5_crackedrock")
+Count = 4
+Size = 85.0
+
+[node name="ShipGraveyard" type="Node2D"]
+script = ExtResource("1_arenalayout")
+Groups = Array[ExtResource("2_obstaclegroup")]([SubResource("Group_0"), SubResource("Group_1"), SubResource("Group_2")])

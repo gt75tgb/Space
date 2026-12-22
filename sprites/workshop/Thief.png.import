@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cfp5mw2xprf0t"
+path="res://.godot/imported/Thief.png-b055847d7dda3b01c6b10d57eec33d8b.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Thief.png"
+dest_files=["res://.godot/imported/Thief.png-b055847d7dda3b01c6b10d57eec33d8b.image"]
+
+[params]
+

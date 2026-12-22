@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/JumpGate.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Jump_gate.png" id="2_picture"]
+[ext_resource type="PackedScene" path="res://enemies/drone.tscn" id="launch"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 80.0
+
+[node name="JumpGate" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 2.0
+Tip = "Enemies come out of it until it is gone"
+MaxHull = 150.0
+MaxArmor = 60.0
+Speed = 0.0
+FireRange = 0.0
+WreckRadius = 260.0
+GrowsWithParty = true
+LaunchInterval = 8.0
+MaxLaunched = 5
+Launches = ExtResource("launch")
+Cost = 0
+Role = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")

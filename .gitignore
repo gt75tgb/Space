@@ -1,0 +1,14 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Exported builds and packages (too big for GitHub)
+/builds/
+/data_Space_windows_x86_64/
+/Space.exe
+/Space.console.exe
+/Space.pck
+/Space.tmp
+*.TMP
+*.zip
+*.7z

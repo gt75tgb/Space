@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cb1fs36tb5vq3"
+path="res://.godot/imported/Plasma_spitter.png-2700a38d8c1c167ca8aeb1f830ef32a7.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Plasma_spitter.png"
+dest_files=["res://.godot/imported/Plasma_spitter.png-2700a38d8c1c167ca8aeb1f830ef32a7.image"]
+
+[params]
+

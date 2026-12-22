@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/BrokenSatellite.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Broken_satellite.png" id="2_picture"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(120, 56)
+
+[node name="BrokenSatellite" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.35
+Tip = "Destroy it, and small guns miss for a while"
+MaxHull = 24.0
+WreckRadius = 90.0
+Speed = 0.0
+Counts = false
+FireRange = 0.0
+Cost = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")

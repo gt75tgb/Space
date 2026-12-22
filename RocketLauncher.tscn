@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://bi0c0nxbn86e4"]
+
+[ext_resource type="Texture2D" uid="uid://ddqyyd7d20eqt" path="res://sprites/Rocket_launcher.png.png" id="1_l725x"]
+[ext_resource type="Script" uid="uid://dsv20s0k0dbjk" path="res://scripts/Gun.cs" id="2_lc1md"]
+[ext_resource type="PackedScene" uid="uid://7ilnaplvbe12" path="res://small_rocket.tscn" id="3_rocket"]
+[ext_resource type="AudioStream" path="res://audio/fight/gun_rocket.wav" id="fire_sound"]
+
+[node name="RocketLauncher" type="Sprite2D" unique_id=1203968262]
+texture = ExtResource("1_l725x")
+offset = Vector2(-0.5, -1.5)
+script = ExtResource("2_lc1md")
+BulletScene = ExtResource("3_rocket")
+FireRate = 0.25
+FireSound = ExtResource("fire_sound")
+
+[node name="Muzzle" type="Node2D" parent="." unique_id=140819824]
+position = Vector2(-5, -15)

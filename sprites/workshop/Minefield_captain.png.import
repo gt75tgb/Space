@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dqodx3n63k1eu"
+path="res://.godot/imported/Minefield_captain.png-a77a2f25d8caafa58dba1cd032637bf2.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Minefield_captain.png"
+dest_files=["res://.godot/imported/Minefield_captain.png-a77a2f25d8caafa58dba1cd032637bf2.image"]
+
+[params]
+

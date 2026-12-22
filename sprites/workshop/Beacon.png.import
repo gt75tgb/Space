@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dtct7hbj8nr4n"
+path="res://.godot/imported/Beacon.png-f1c341ccef1b57d0b27f3b94c28464f4.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Beacon.png"
+dest_files=["res://.godot/imported/Beacon.png-f1c341ccef1b57d0b27f3b94c28464f4.image"]
+
+[params]
+

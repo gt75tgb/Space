@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bonk20mw30x8g"
+path="res://.godot/imported/Flare_missile.png-8759e9f364c9eb0ad14f63821df22a52.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Flare_missile.png"
+dest_files=["res://.godot/imported/Flare_missile.png-8759e9f364c9eb0ad14f63821df22a52.image"]
+
+[params]
+

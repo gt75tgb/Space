@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/WingCraft.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Own_bomber.png" id="2_picture"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 9.0
+
+[node name="OwnBomber" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.06
+IsOwn = true
+IsBomber = true
+PassDamage = 40.0
+CraftDamage = 1.5
+MaxHull = 5.0
+Speed = 190.0
+TurnSpeed = 2.8
+WreckRadius = 26.0
+Counts = false
+Cost = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")

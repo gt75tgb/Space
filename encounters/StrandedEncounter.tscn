@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://encounters/CombatEncounter.tscn" id="1_combatencounter"]
+[ext_resource type="Script" path="res://scripts/StrandedEncounter.cs" id="2_encounter"]
+
+[node name="StrandedEncounter" instance=ExtResource("1_combatencounter")]
+script = ExtResource("2_encounter")
+StartPlace = Vector2(0, 420)
+StartSpread = Vector2(700, 300)

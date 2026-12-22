@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Welder.cs" id="1_welder"]
+[ext_resource type="Texture2D" path="res://sprites/Welder.png" id="2_welder"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 23.4
+
+[node name="Welder" type="CharacterBody2D"]
+script = ExtResource("1_welder")
+Mass = 0.22
+CraftPerSecond = 0.0
+Tip = "Repairs others, destroy it first"
+MaxHull = 24.0
+Speed = 107.8
+Acceleration = 112.0
+TurnSpeed = 2.0
+WreckRadius = 52.0
+Cost = 2
+Role = 4
+FirstRow = 5
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.65, 0.65)
+texture = ExtResource("2_welder")

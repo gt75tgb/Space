@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Cutter.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Cutter.png" id="2_picture"]
+[ext_resource type="Texture2D" path="res://sprites/Cutter_blade.png" id="3_blade"]
+[ext_resource type="Texture2D" path="res://weapons/effects/soft_dot.tres" id="dot"]
+[ext_resource type="Material" path="res://weapons/effects/additive.tres" id="add"]
+[ext_resource type="Gradient" path="res://weapons/effects/fire.tres" id="fire"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 17.0
+
+[node name="Cutter" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.17
+CraftPerSecond = 0.0
+Tip = "Holds on and saws. Shields don't help"
+MaxHull = 16.0
+Speed = 126.0
+Acceleration = 224.0
+TurnSpeed = 3.0
+PersonalSpace = 20.0
+WreckRadius = 45.0
+Cost = 2
+Role = 4
+FirstRow = 6
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Blade" type="Sprite2D" parent="."]
+scale = Vector2(0.8, 0.8)
+position = Vector2(0, -11.2)
+texture = ExtResource("3_blade")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("2_picture")
+
+[node name="Sparks" type="CPUParticles2D" parent="."]
+material = ExtResource("add")
+position = Vector2(0, -25)
+emitting = false
+amount = 24
+texture = ExtResource("dot")
+lifetime = 0.35
+local_coords = false
+direction = Vector2(1, 0.5)
+spread = 35.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 90.0
+initial_velocity_max = 240.0
+scale_amount_min = 0.08
+scale_amount_max = 0.2
+color_ramp = ExtResource("fire")

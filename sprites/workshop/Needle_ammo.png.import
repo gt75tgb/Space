@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://5v64hxyidwno"
+path="res://.godot/imported/Needle_ammo.png-0952f612b1e80543c0ae3e3a53ca3bbb.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Needle_ammo.png"
+dest_files=["res://.godot/imported/Needle_ammo.png-0952f612b1e80543c0ae3e3a53ca3bbb.image"]
+
+[params]
+

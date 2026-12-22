@@ -1,0 +1,48 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ArcBolt.cs" id="script"]
+[ext_resource type="PackedScene" path="res://weapons/effects/shocked.tscn" id="effect"]
+[ext_resource type="Texture2D" path="res://weapons/effects/soft_dot.tres" id="dot"]
+[ext_resource type="Texture2D" path="res://weapons/effects/beam_profile.tres" id="profile"]
+[ext_resource type="Material" path="res://weapons/effects/additive.tres" id="add"]
+[ext_resource type="Gradient" path="res://weapons/effects/fade_out.tres" id="fade"]
+
+[node name="ArcBolt" type="Node2D"]
+z_index = 1
+script = ExtResource("script")
+Damage = 56.0
+TargetEffect = ExtResource("effect")
+
+[node name="Halo" type="Line2D" parent="."]
+material = ExtResource("add")
+width = 34.0
+default_color = Color(0.35, 0.8, 2.2, 0.5)
+texture = ExtResource("profile")
+texture_mode = 2
+joint_mode = 2
+
+[node name="Core" type="Line2D" parent="."]
+material = ExtResource("add")
+width = 7.0
+default_color = Color(1.6, 2.2, 3, 1)
+texture = ExtResource("profile")
+texture_mode = 2
+joint_mode = 2
+
+[node name="Sparks" type="CPUParticles2D" parent="."]
+material = ExtResource("add")
+amount = 60
+texture = ExtResource("dot")
+lifetime = 0.4
+emitting = false
+one_shot = true
+explosiveness = 0.9
+emission_shape = 4
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 20.0
+initial_velocity_max = 130.0
+scale_amount_min = 0.08
+scale_amount_max = 0.3
+color = Color(0.8, 1.4, 2.8, 1)
+color_ramp = ExtResource("fade")

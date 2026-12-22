@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dc6gsi5vvavm1"
+path="res://.godot/imported/Debris_tile.png-ad811e09c8cb1142e49d3da87308e1ba.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Debris_tile.png"
+dest_files=["res://.godot/imported/Debris_tile.png-ad811e09c8cb1142e49d3da87308e1ba.image"]
+
+[params]
+

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/WreckFieldLayout.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Debris_tile.png" id="2_wall"]
+[ext_resource type="PackedScene" path="res://enemies/debris_block.tscn" id="3_block"]
+[ext_resource type="PackedScene" path="res://enemies/lifepod.tscn" id="4_pod"]
+[ext_resource type="Texture2D" path="res://sprites/Debris_chunk1.png" id="5_chunk"]
+[ext_resource type="Texture2D" path="res://sprites/Debris_chunk2.png" id="6_chunk"]
+[ext_resource type="Texture2D" path="res://sprites/Debris_chunk3.png" id="7_chunk"]
+
+[node name="WreckField" type="Node2D"]
+script = ExtResource("1_script")
+WallTexture = ExtResource("2_wall")
+RimColor = Color(0, 0, 0, 0)
+BlockScene = ExtResource("3_block")
+PodScene = ExtResource("4_pod")
+Chunks = Array[Texture2D]([ExtResource("5_chunk"), ExtResource("6_chunk"), ExtResource("7_chunk")])
+Hint = "Survivors only show up when you are close. Look for their calls"

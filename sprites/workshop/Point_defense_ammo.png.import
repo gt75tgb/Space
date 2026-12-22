@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c7t3wo0ouq0h7"
+path="res://.godot/imported/Point_defense_ammo.png-b12eef3ac8bd37d0c1659dd38c40d20c.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Point_defense_ammo.png"
+dest_files=["res://.godot/imported/Point_defense_ammo.png-b12eef3ac8bd37d0c1659dd38c40d20c.image"]
+
+[params]
+

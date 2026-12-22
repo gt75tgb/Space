@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://encounters/CombatEncounter.tscn" id="1_combatencounter"]
+[ext_resource type="Script" path="res://scripts/SalvageEncounter.cs" id="2_salvageencounter"]
+
+[node name="SalvageEncounter" instance=ExtResource("1_combatencounter")]
+script = ExtResource("2_salvageencounter")

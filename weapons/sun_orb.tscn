@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/SunOrb.cs" id="1_shot"]
+[ext_resource type="Texture2D" path="res://sprites/Sun_ammo.png" id="2_sprite"]
+[ext_resource type="Texture2D" path="res://weapons/effects/soft_dot.tres" id="dot"]
+[ext_resource type="Material" path="res://weapons/effects/additive.tres" id="add"]
+[ext_resource type="Gradient" path="res://weapons/effects/fire.tres" id="fire"]
+[ext_resource type="PackedScene" path="res://weapons/effects/shot_light.tscn" id="light"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_shot"]
+radius = 16.0
+
+[node name="SunOrb" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_shot")
+Speed = 170.0
+Damage = 30.0
+Lifetime = 4.5
+Pierces = true
+ExplosionRadius = 200.0
+ExplosionColor = Color(2.4, 1.1, 0.5, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_shot")
+
+[node name="Corona" type="CPUParticles2D" parent="."]
+material = ExtResource("add")
+amount = 46
+texture = ExtResource("dot")
+lifetime = 0.7
+emission_shape = 1
+emission_sphere_radius = 14.0
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 20.0
+initial_velocity_max = 110.0
+scale_amount_min = 0.3
+scale_amount_max = 1.1
+color_ramp = ExtResource("fire")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+rotation = 1.5707964
+texture = ExtResource("2_sprite")
+
+[node name="Light" parent="." instance=ExtResource("light")]
+color = Color(1, 0.5, 0.22, 1)
+Radius = 380.0
+Brightness = 22.5

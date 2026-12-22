@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://uss7ulytqig0"
+path="res://.godot/imported/Capital_turret.png-4b762ae3ff1f5b01bd910604700ccb98.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Capital_turret.png"
+dest_files=["res://.godot/imported/Capital_turret.png-4b762ae3ff1f5b01bd910604700ccb98.image"]
+
+[params]
+

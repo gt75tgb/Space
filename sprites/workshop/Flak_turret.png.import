@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://ca84k7ocdr10m"
+path="res://.godot/imported/Flak_turret.png-3e90e909ea78a9d9e1b2f2d3a230cd1a.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Flak_turret.png"
+dest_files=["res://.godot/imported/Flak_turret.png-3e90e909ea78a9d9e1b2f2d3a230cd1a.image"]
+
+[params]
+

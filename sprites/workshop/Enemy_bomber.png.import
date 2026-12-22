@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bf4t6kjjtqnwm"
+path="res://.godot/imported/Enemy_bomber.png-aaa7be0b5b778646b7a082e34da6e415.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Enemy_bomber.png"
+dest_files=["res://.godot/imported/Enemy_bomber.png-aaa7be0b5b778646b7a082e34da6e415.image"]
+
+[params]
+

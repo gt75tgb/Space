@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://d3k0ogyka7h3h"]
+
+[ext_resource type="Script" uid="uid://tgd0njfo0l01" path="res://scripts/PlayerEntry.cs" id="1_0bqog"]
+
+[node name="PlayerEntry" type="Button" unique_id=2067129589]
+offset_right = 43.0
+offset_bottom = 8.0
+text = "TEXT"
+script = ExtResource("1_0bqog")

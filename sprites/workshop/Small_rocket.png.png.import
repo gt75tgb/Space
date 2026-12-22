@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dtadi1t5c0xx0"
+path="res://.godot/imported/Small_rocket.png.png-6132233d2c0bf326cfb72fbff7fac71b.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Small_rocket.png.png"
+dest_files=["res://.godot/imported/Small_rocket.png.png-6132233d2c0bf326cfb72fbff7fac71b.image"]
+
+[params]
+

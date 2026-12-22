@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/HiveSegment.cs" id="1_hivesegment"]
+[ext_resource type="Texture2D" path="res://sprites/Hive_brood.png" id="2_hivebrood"]
+[ext_resource type="PackedScene" path="res://enemies/drone.tscn" id="3_drone"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 50.0
+
+[node name="HiveBrood" type="CharacterBody2D"]
+script = ExtResource("1_hivesegment")
+Mass = 0.5
+CraftPerSecond = 1.0
+Tip = "Sends out drones"
+LaunchInterval = 12.0
+MaxLaunched = 3
+MaxHull = 260.0
+MaxArmor = 50.0
+Speed = 79.8
+Acceleration = 112.0
+TurnSpeed = 3.0
+Stage = 1
+WreckRadius = 130.0
+Cost = 3
+Launches = ExtResource("3_drone")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_hivebrood")

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cp0x044262j2u"
+path="res://.godot/imported/Target_painter.png-c6aa36765dda5cccc4547dfbb434b533.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Target_painter.png"
+dest_files=["res://.godot/imported/Target_painter.png-c6aa36765dda5cccc4547dfbb434b533.image"]
+
+[params]
+

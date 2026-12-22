@@ -1,0 +1,280 @@
+[gd_scene format=3 uid="uid://dn2w4gb0j05qg"]
+
+[ext_resource type="Script" uid="uid://c3bh216fdouoa" path="res://scripts/GameMenu.cs" id="1_c8hti"]
+[ext_resource type="Script" path="res://scripts/Backdrop.cs" id="backdrop"]
+[ext_resource type="Script" path="res://scripts/FactionPanel.cs" id="factions"]
+
+[node name="Lobby" type="Control" unique_id=2100917672]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Backdrop" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("backdrop")
+
+[node name="UI" type="Control" parent="." unique_id=113902089]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -576.0
+offset_top = -324.0
+offset_right = 576.0
+offset_bottom = 324.0
+script = ExtResource("1_c8hti")
+
+[node name="TitleLabel" type="Label" parent="UI"]
+layout_mode = 0
+offset_left = 326.0
+offset_top = 24.0
+offset_right = 826.0
+offset_bottom = 66.0
+theme_override_font_sizes/font_size = 32
+text = "Your party"
+horizontal_alignment = 1
+
+[node name="PartyList" type="VBoxContainer" parent="UI"]
+layout_mode = 0
+offset_left = 376.0
+offset_top = 84.0
+offset_right = 776.0
+offset_bottom = 364.0
+theme_override_constants/separation = 8
+
+[node name="NameInput" type="LineEdit" parent="UI"]
+layout_mode = 0
+offset_left = 376.0
+offset_top = 374.0
+offset_right = 776.0
+offset_bottom = 408.0
+placeholder_text = "Change name (Enter)"
+alignment = 1
+max_length = 20
+
+[node name="ReadyToggle" type="CheckButton" parent="UI"]
+layout_mode = 0
+offset_left = 516.0
+offset_top = 424.0
+offset_right = 636.0
+offset_bottom = 458.0
+text = "Ready"
+
+[node name="StartButton" type="Button" parent="UI"]
+layout_mode = 0
+offset_left = 476.0
+offset_top = 470.0
+offset_right = 676.0
+offset_bottom = 512.0
+text = "Start game"
+
+[node name="HintLabel" type="Label" parent="UI"]
+layout_mode = 0
+offset_left = 326.0
+offset_top = 520.0
+offset_right = 826.0
+offset_bottom = 546.0
+theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="UI"]
+layout_mode = 0
+offset_left = 356.0
+offset_top = 556.0
+offset_right = 796.0
+offset_bottom = 592.0
+theme_override_font_sizes/font_size = 13
+clip_text = true
+
+[node name="AddressPanel" type="Panel" parent="UI"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 84.0
+offset_right = 344.0
+offset_bottom = 296.0
+
+[node name="AddressTitle" type="Label" parent="UI/AddressPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 10.0
+offset_right = 304.0
+offset_bottom = 34.0
+theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+text = "Friends can join here"
+
+[node name="AddressLabel" type="Label" parent="UI/AddressPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 38.0
+offset_right = 304.0
+offset_bottom = 112.0
+theme_override_font_sizes/font_size = 15
+autowrap_mode = 2
+
+[node name="CopyButton" type="Button" parent="UI/AddressPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 118.0
+offset_right = 304.0
+offset_bottom = 154.0
+text = "Copy address"
+
+[node name="OpenPortButton" type="Button" parent="UI/AddressPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 162.0
+offset_right = 304.0
+offset_bottom = 198.0
+text = "Open router port (UPnP)"
+
+[node name="FactionPanel" type="Panel" parent="UI"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 308.0
+offset_right = 344.0
+offset_bottom = 622.0
+script = ExtResource("factions")
+
+[node name="ShipPanel" type="Panel" parent="UI"]
+layout_mode = 0
+offset_left = 808.0
+offset_top = 84.0
+offset_right = 1128.0
+offset_bottom = 296.0
+
+[node name="ShipTitle" type="Label" parent="UI/ShipPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 10.0
+offset_right = 304.0
+offset_bottom = 34.0
+theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+text = "Your ship"
+
+[node name="ShipPicture" type="Control" parent="UI/ShipPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 42.0
+offset_right = 124.0
+offset_bottom = 150.0
+
+[node name="ShipLabel" type="Label" parent="UI/ShipPanel"]
+layout_mode = 0
+offset_left = 138.0
+offset_top = 42.0
+offset_right = 306.0
+offset_bottom = 150.0
+theme_override_font_sizes/font_size = 15
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="ShipButton" type="Button" parent="UI/ShipPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 162.0
+offset_right = 304.0
+offset_bottom = 198.0
+text = "Change ship"
+
+[node name="OtherShipsLabel" type="Label" parent="UI/ShipPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 162.0
+offset_right = 304.0
+offset_bottom = 198.0
+theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_override_font_sizes/font_size = 14
+text = "Markets sometimes sell other ships"
+vertical_alignment = 1
+
+[node name="DifficultyPanel" type="Panel" parent="UI"]
+layout_mode = 0
+offset_left = 808.0
+offset_top = 308.0
+offset_right = 1128.0
+offset_bottom = 408.0
+
+[node name="DifficultyLabel" type="Label" parent="UI/DifficultyPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 10.0
+offset_right = 304.0
+offset_bottom = 34.0
+theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+text = "Difficulty (the host decides)"
+
+[node name="DifficultyButton" type="OptionButton" parent="UI/DifficultyPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 46.0
+offset_right = 304.0
+offset_bottom = 82.0
+tooltip_text = "How many and which enemies come"
+
+[node name="NgPanel" type="Panel" parent="UI"]
+layout_mode = 0
+offset_left = 808.0
+offset_top = 420.0
+offset_right = 1128.0
+offset_bottom = 560.0
+
+[node name="NgLabel" type="Label" parent="UI/NgPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 10.0
+offset_right = 304.0
+offset_bottom = 34.0
+theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+text = "NG+ (comes on top of that)"
+
+[node name="NgButton" type="OptionButton" parent="UI/NgPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 42.0
+offset_right = 190.0
+offset_bottom = 78.0
+
+[node name="NgListButton" type="Button" parent="UI/NgPanel"]
+layout_mode = 0
+offset_left = 200.0
+offset_top = 42.0
+offset_right = 304.0
+offset_bottom = 78.0
+text = "All levels"
+
+[node name="NgRuleLabel" type="Label" parent="UI/NgPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 86.0
+offset_right = 304.0
+offset_bottom = 132.0
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 2
+
+[node name="Button" type="Button" parent="UI"]
+layout_mode = 0
+offset_left = 1028.0
+offset_top = 586.0
+offset_right = 1128.0
+offset_bottom = 622.0
+text = "Leave"
+
+[connection signal="item_selected" from="UI/NgPanel/NgButton" to="UI" method="OnLevelSelected"]
+[connection signal="pressed" from="UI/NgPanel/NgListButton" to="UI" method="OnLevelListPressed"]
+[connection signal="button_down" from="UI/Button" to="UI" method="OnDisconnectButtonPressed"]
+[connection signal="pressed" from="UI/StartButton" to="UI" method="OnStartButtonPressed"]
+[connection signal="pressed" from="UI/ResumeButton" to="UI" method="OnResumeButtonPressed"]
+[connection signal="item_selected" from="UI/DifficultyPanel/DifficultyButton" to="UI" method="OnDifficultySelected"]
+[connection signal="toggled" from="UI/ReadyToggle" to="UI" method="OnReadyToggled"]
+[connection signal="text_submitted" from="UI/NameInput" to="UI" method="OnNameSubmitted"]
+[connection signal="pressed" from="UI/AddressPanel/OpenPortButton" to="UI" method="OnOpenPortButtonPressed"]
+[connection signal="pressed" from="UI/AddressPanel/CopyButton" to="UI" method="OnCopyButtonPressed"]
+[connection signal="pressed" from="UI/ShipPanel/ShipButton" to="UI" method="OnShipButtonPressed"]

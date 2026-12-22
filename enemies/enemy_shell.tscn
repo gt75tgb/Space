@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Bullet.cs" id="1_bullet"]
+[ext_resource type="Texture2D" path="res://weapons/effects/soft_dot.tres" id="2_softdot"]
+[ext_resource type="Material" path="res://weapons/effects/additive.tres" id="3_additive"]
+[ext_resource type="PackedScene" path="res://weapons/effects/shot_light.tscn" id="light"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_shot"]
+radius = 8.0
+height = 24.0
+
+[node name="EnemyShell" type="Area2D"]
+collision_layer = 0
+script = ExtResource("1_bullet")
+Speed = 260.0
+Damage = 3.6
+Lifetime = 6.0
+ExplosionRadius = 50.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_shot")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(2.8, 1.4, 0.4, 1)
+material = ExtResource("3_additive")
+scale = Vector2(1.5, 1.1)
+texture = ExtResource("2_softdot")
+
+[node name="Light" parent="." instance=ExtResource("light")]
+color = Color(1, 0.5, 0.16, 1)
+Radius = 170.0
+Brightness = 16.0

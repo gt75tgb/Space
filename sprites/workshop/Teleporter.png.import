@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://plmdp6g8abr3"
+path="res://.godot/imported/Teleporter.png-df1d470771d8102712e9ae0d753b620c.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Teleporter.png"
+dest_files=["res://.godot/imported/Teleporter.png-df1d470771d8102712e9ae0d753b620c.image"]
+
+[params]
+

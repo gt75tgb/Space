@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://sprites/Pulse_blaster.png" id="1_sprite"]
+[ext_resource type="Script" uid="uid://dsv20s0k0dbjk" path="res://scripts/Gun.cs" id="2_gun"]
+[ext_resource type="PackedScene" path="res://weapons/pulse_bolt.tscn" id="3_shot"]
+[ext_resource type="AudioStream" path="res://audio/fight/gun_pulse.wav" id="fire_sound"]
+
+[node name="PulseBlaster" type="Sprite2D"]
+texture = ExtResource("1_sprite")
+offset = Vector2(0, -11.5)
+script = ExtResource("2_gun")
+BulletScene = ExtResource("3_shot")
+FireRate = 4.0
+FireSound = ExtResource("fire_sound")
+
+[node name="Muzzle" type="Node2D" parent="."]
+position = Vector2(0, -25)

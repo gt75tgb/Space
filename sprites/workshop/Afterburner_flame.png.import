@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bw41ecn853wxo"
+path="res://.godot/imported/Afterburner_flame.png-16f41f76406417479b7ac0c5f9665f59.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Afterburner_flame.png"
+dest_files=["res://.godot/imported/Afterburner_flame.png-16f41f76406417479b7ac0c5f9665f59.image"]
+
+[params]
+

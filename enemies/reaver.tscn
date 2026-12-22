@@ -1,0 +1,80 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Reaver.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Reaver.png" id="2_picture"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/dart.tscn" id="dart"]
+[ext_resource type="PackedScene" path="res://enemies/cutter.tscn" id="cutter"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(232, 350)
+
+[node name="Reaver" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 1.4
+CraftPerSecond = 1.0
+Tip = "Has seven of your weapons. Stay out of its red line"
+MaxHull = 680.0
+MaxArmor = 280.0
+Speed = 53.2
+Acceleration = 56.0
+TurnSpeed = 0.45
+FireRange = 1100.0
+WreckRadius = 320.0
+OrbitDistance = 540.0
+IsLeader = true
+Cost = 8
+Role = 4
+Launches = ExtResource("dart")
+LaunchInterval = 15.0
+LaunchCount = 3
+MaxLaunched = 6
+Cutters = ExtResource("cutter")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(-2, 40)
+script = ExtResource("mount")
+RotationSpeed = 0.4
+SlotType = 2
+
+[node name="Mount2" type="Node2D" parent="."]
+position = Vector2(-78, -14)
+script = ExtResource("mount")
+RotationSpeed = 0.9
+SlotType = 1
+
+[node name="Mount3" type="Node2D" parent="."]
+position = Vector2(82, -18)
+script = ExtResource("mount")
+RotationSpeed = 0.9
+SlotType = 1
+
+[node name="Mount4" type="Node2D" parent="."]
+position = Vector2(-78, -62)
+script = ExtResource("mount")
+RotationSpeed = 1.6
+SlotType = 0
+
+[node name="Mount5" type="Node2D" parent="."]
+position = Vector2(80, -72)
+script = ExtResource("mount")
+RotationSpeed = 1.6
+SlotType = 0
+
+[node name="Mount6" type="Node2D" parent="."]
+position = Vector2(-80, 76)
+script = ExtResource("mount")
+RotationSpeed = 1.6
+SlotType = 0
+
+[node name="Mount7" type="Node2D" parent="."]
+position = Vector2(82, 98)
+script = ExtResource("mount")
+RotationSpeed = 1.6
+SlotType = 0

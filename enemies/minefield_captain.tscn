@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/MinefieldCaptain.cs" id="1_minefieldcaptain"]
+[ext_resource type="Texture2D" path="res://sprites/Minefield_captain.png" id="2_minefieldcaptain"]
+[ext_resource type="PackedScene" path="res://enemies/mine.tscn" id="3_mine"]
+[ext_resource type="PackedScene" path="res://enemies/captain_deputy.tscn" id="4_captaindeputy"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_cannon.tscn" id="5_enemycannon"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="6_gunmountscript"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(180, 250)
+
+[node name="MinefieldCaptain" type="CharacterBody2D"]
+script = ExtResource("1_minefieldcaptain")
+Mass = 1.1
+CraftPerSecond = 1.0
+Tip = "Stay near the middle"
+MaxHull = 700.0
+MaxArmor = 250.0
+Speed = 65.8
+Acceleration = 112.0
+TurnSpeed = 0.8
+FireRange = 900.0
+IsLeader = true
+LaunchInterval = 3.0
+MaxLaunched = 14
+ShotSpeed = 260.0
+WreckRadius = 220.0
+Deputy = ExtResource("4_captaindeputy")
+Launches = ExtResource("3_mine")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_minefieldcaptain")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(-60, 20)
+script = ExtResource("6_gunmountscript")
+RotationSpeed = 0.9
+
+[node name="Gun" parent="Mount1" instance=ExtResource("5_enemycannon")]
+
+[node name="Mount2" type="Node2D" parent="."]
+position = Vector2(60, 20)
+script = ExtResource("6_gunmountscript")
+RotationSpeed = 0.9
+
+[node name="Gun" parent="Mount2" instance=ExtResource("5_enemycannon")]

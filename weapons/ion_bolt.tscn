@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dknt7srg12uof" path="res://scripts/Bullet.cs" id="1_shot"]
+[ext_resource type="Texture2D" path="res://sprites/Ion_ammo.png" id="2_sprite"]
+[ext_resource type="Texture2D" path="res://weapons/effects/soft_dot.tres" id="dot"]
+[ext_resource type="Material" path="res://weapons/effects/additive.tres" id="add"]
+[ext_resource type="PackedScene" path="res://weapons/effects/shot_light.tscn" id="light"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_shot"]
+radius = 5.0
+
+[node name="IonBolt" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_shot")
+Speed = 640.0
+Damage = 3.2
+Lifetime = 1.4
+ShockSeconds = 5.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_shot")
+
+[node name="Sparks" type="CPUParticles2D" parent="."]
+material = ExtResource("add")
+amount = 14
+texture = ExtResource("dot")
+lifetime = 0.3
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 10.0
+initial_velocity_max = 60.0
+scale_amount_min = 0.08
+scale_amount_max = 0.22
+color = Color(2.2, 1.9, 0.7, 1)
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(2.6, 2.1, 1.1, 1)
+rotation = 1.5707964
+texture = ExtResource("2_sprite")
+
+[node name="Light" parent="." instance=ExtResource("light")]
+color = Color(1, 0.82, 0.3, 1)
+Radius = 130.0
+Brightness = 14.0

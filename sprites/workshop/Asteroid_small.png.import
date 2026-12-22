@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cciswsu1ehxkk"
+path="res://.godot/imported/Asteroid_small.png-4fea17d11f32c6e6de65cff2c45e3aae.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Asteroid_small.png"
+dest_files=["res://.godot/imported/Asteroid_small.png-4fea17d11f32c6e6de65cff2c45e3aae.image"]
+
+[params]
+

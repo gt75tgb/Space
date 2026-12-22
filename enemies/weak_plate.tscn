@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://sprites/Weak_plate.png" id="1_picture"]
+[ext_resource type="Script" path="res://scripts/BreakableRock.cs" id="2_script"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(316, 316)
+
+[node name="WeakPlate" type="CharacterBody2D"]
+script = ExtResource("2_script")
+Mass = 5.0
+Tip = "A cracked part of the hull. It takes a lot to break"
+MaxHull = 600.0
+MaxArmor = 200.0
+Speed = 0.0
+Counts = false
+WreckRadius = 220.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_picture")

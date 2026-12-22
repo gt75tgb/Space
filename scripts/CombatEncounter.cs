@@ -1,0 +1,798 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+// A fight: the arena, and on the host also the waves and who has won. The
+// scenes of all fights inherit CombatEncounter.tscn.
+public partial class CombatEncounter : Node2D
+{
+	// Hitting the edge of the arena does no damage
+	public const string EdgeGroup = "arena_edge";
+
+	private static readonly Color EdgeColor = new(1f, 0.4f, 0.3f, 0.6f);
+
+	[Export]
+	public Vector2 ArenaSize = new(4300f, 3100f);
+
+	// Around where the party starts, and how far it can be from there
+	[Export]
+	public Vector2 StartPlace = Vector2.Zero;
+
+	[Export]
+	public Vector2 StartSpread = new(850f, 500f);
+
+	// How far zoomed out the fight starts, and how far the camera looks away
+	// from the own ship. For something big that has to be seen.
+	[Export]
+	public float StartZoomOut = 1f;
+
+	[Export]
+	public Vector2 ViewShift = Vector2.Zero;
+
+	// For a fight that always has the same kind of obstacles
+	[Export]
+	public PackedScene OwnLayout;
+
+	// How far ships start from what is already there, and from rocks besides
+	// the size of the rock
+	private const float StartRoom = 600f;
+	private const float RockRoom = 230f;
+
+	// Both sides see into a cloud from this close. Enemies also see a ship in one
+	// shortly after it has fired.
+	public const float CloudSight = 350f;
+	private const double ShotReveals = 2.0;
+
+	public EncounterData Data { get; private set; }
+
+	// A number that the host sends to everyone all the time. What it means
+	// depends on the fight.
+	public float Progress { get; set; }
+
+	// For fights that count something: how many there are
+	public float ProgressMax { get; set; }
+
+	// Seconds until the fight is over, for fights that have such a limit. The
+	// others have less than 0. The host sends this too.
+	public float TimeLeft { get; set; } = -1f;
+
+	// How much of the reward the party has earned, from 0 to 1
+	public virtual float RewardShare => 1f;
+
+	// Only a few credits, and nothing to pick from
+	public virtual bool IsSmallReward => false;
+
+	// Shown when the fight is over and somebody is left
+	public virtual string ResultText => "Encounter complete!";
+
+	// When the fight is won the enemies that are left jump away. Otherwise they
+	// go down with their leader.
+	public virtual bool LeftoversEscape => false;
+
+	// Host only
+	public EncounterDirector Director { get; private set; }
+
+	// The last part of a boss, for the music
+	public virtual bool IsNearlyOver =>
+		Data.Type == NodeType.Boss &&
+		Run.Enemies.Any(enemy => enemy.Stage > 0) &&
+		!Run.Enemies.Any(enemy => enemy.IsAlive && enemy.Stage > 0 && !enemy.IsLeader);
+
+	private int _lastStage;
+
+	// Everybody hears when the next part of a boss begins
+	public override void _Process(double delta)
+	{
+		if (Data?.Type != NodeType.Boss || Run.IsPaused)
+			return;
+
+		int stage = Run.Enemies
+			.Where(enemy => enemy.IsAlive && enemy.Stage > 0)
+			.Select(enemy => enemy.Stage)
+			.DefaultIfEmpty(0)
+			.Min();
+
+		if (_lastStage > 0 && stage > _lastStage)
+		{
+			FightSounds.PlayWarning(FightSound.BossPhase);
+			MusicPlayer.MakeTense();
+		}
+
+		_lastStage = stage;
+	}
+
+	// Null without one. The surprise is only known on the host.
+	public FightCondition Condition { get; private set; }
+	public FightGoal Goal { get; private set; }
+	private Surprise _surprise;
+
+	// Where the party has to go, for a yellow arrow. Null when there is nothing
+	// like that.
+	public virtual Vector2? GoalPlace => null;
+	public PathFinder Paths { get; private set; }
+
+	protected Run Run { get; private set; }
+
+	// Null in empty space
+	private ArenaLayout _layout;
+
+	// One for every ship, the same on every machine
+	private Vector2[] _startPoints;
+
+	// How many enemies there can be at once, and how many more for every player
+	// after the first. The others wait for their turn.
+	private const int MaxAtOnce = 24;
+	private const int MorePerPlayer = 5;
+
+	// Seconds of peace before a wave that comes when everything is clear
+	private const double Breather = 5.0;
+
+	// Everything that comes this many seconds after the first enemies is part
+	// of the first group. When that takes too long nobody needs to know yet
+	// where it comes from.
+	private const float FirstGroupTime = 2.5f;
+	private const float LatestFirstGroup = 8f;
+
+	// Arrows to places that are closer together than this would overlap
+	private const float PlaceDistance = 450f;
+
+	// Seconds that flashes warn of somebody who jumps in, and between them
+	private const double JumpTime = 1.3;
+	private const double JumpFlashInterval = 0.4;
+
+	// This many small enemies flee when they are the last ones
+	private const int MaxStragglers = 3;
+
+	private class Jump
+	{
+		public Arrival Arrival;
+		public double TimeLeft;
+		public double FlashIn;
+	}
+
+	private List<PlannedWave> _waves;
+	private ArrivalPlanner _arrivals;
+	private readonly Queue<Arrival> _waiting = new();
+	private readonly List<Jump> _jumping = new();
+	private double _clearTime;
+
+	private int _nextWave;
+	private double _waveTime;
+	private bool _leaderArrived;
+
+	// Called before the encounter enters the tree
+	public void Setup(Run run, EncounterData data, LayoutData layout, int layoutSeed)
+	{
+		Run = run;
+		Data = data;
+		Director = new EncounterDirector(run);
+		Paths = new PathFinder(run, this);
+		Goal = new FightGoal(run, this, run.Goal);
+		Condition = FightCondition.Create(run.Condition);
+
+		if (Condition != null)
+		{
+			Condition.Setup(run, this);
+			AddChild(Condition);
+		}
+
+		PackedScene obstacles = OwnLayout ?? layout?.LayoutScene;
+		_layout = obstacles?.Instantiate<ArenaLayout>();
+
+		// Walls and rooms decide the size of the arena and where the party starts
+		if (_layout is BuiltLayout built)
+		{
+			built.Build(run, layoutSeed, run.PlayerCount);
+			ArenaSize = built.Size;
+			_startPoints = built.GetStartPoints(run.PlayerCount);
+			AddChild(built);
+			return;
+		}
+
+		_startPoints = StartFormation.Create(
+			layoutSeed,
+			run.PlayerCount,
+			StartPlace,
+			StartSpread,
+			ArenaSize,
+			GetTakenPlaces()
+		);
+
+		if (_layout == null)
+			return;
+
+		_layout.Setup(run, layoutSeed, data, ArenaSize, _startPoints);
+		AddChild(_layout);
+	}
+
+	// Null in open space
+	public BuiltLayout Built => _layout as BuiltLayout;
+
+	// What is already in the arena when the party arrives, and how much room it
+	// needs
+	private List<(Vector2 Position, float Room)> GetTakenPlaces()
+	{
+		var taken = new List<(Vector2 Position, float Room)>();
+
+		// Not in the tree yet, so this is their place in the arena only because
+		// nothing above them is moved
+		foreach (Node node in FindChildren("*", "StaticBody2D", true, false))
+		{
+			if (node is Node2D rock)
+				taken.Add((rock.Position, GameData.GetBodySize(rock) + RockRoom));
+		}
+
+		foreach (WaveData wave in Data.Waves.Where(wave => wave.IsFixed && wave.IsFor(Run.PlayerCount)))
+		{
+			Vector2 side =
+				Vector2.Right.Rotated(Mathf.DegToRad(wave.FacingDegrees)) * wave.Spacing;
+
+			for (int i = 0; i < wave.Count; i++)
+				taken.Add((wave.Position + side * (i - (wave.Count - 1) / 2f), StartRoom));
+		}
+
+		return taken;
+	}
+
+	public override void _Ready()
+	{
+		AddWall(Vector2.Down, ArenaSize.Y / 2f);
+		AddWall(Vector2.Up, ArenaSize.Y / 2f);
+		AddWall(Vector2.Right, ArenaSize.X / 2f);
+		AddWall(Vector2.Left, ArenaSize.X / 2f);
+	}
+
+	// Normal points toward the inside
+	private void AddWall(Vector2 normal, float distance)
+	{
+		var wall = new StaticBody2D { CollisionLayer = Layers.Walls, CollisionMask = 0 };
+
+		wall.AddChild(new CollisionShape2D
+		{
+			Shape = new WorldBoundaryShape2D { Normal = normal, Distance = -distance }
+		});
+
+		wall.AddToGroup(EdgeGroup);
+		AddChild(wall);
+	}
+
+	public override void _Draw()
+	{
+		DrawRect(new Rect2(-ArenaSize / 2f, ArenaSize), EdgeColor, false, 6f);
+	}
+
+	public Vector2 GetStartPoint(int index) => _startPoints[index];
+
+	public virtual bool IsInside(Vector2 point)
+	{
+		return new Rect2(-ArenaSize / 2f, ArenaSize).HasPoint(point);
+	}
+
+	public virtual Vector2 KeepInside(Vector2 point)
+	{
+		return point.Clamp(-ArenaSize / 2f, ArenaSize / 2f);
+	}
+
+	// Where the next ship comes out, for fights with FromHangar
+	public virtual Vector2 PickHangarPlace() => Vector2.Zero;
+
+	// Ships leave a hangar one after the other
+	protected virtual bool IsExitFree => true;
+
+	public bool IsInCloud(Vector2 point)
+	{
+		return (_layout != null && _layout.IsInCloud(point)) || Run.IsInSmoke(point);
+	}
+
+	// Whether the party loses sight of an enemy there. The smoke of a Veil only
+	// works this way round.
+	public bool HidesEnemies(Vector2 point) => IsInCloud(point) || Run.IsVeiled(point);
+
+	// Host only. Whether it may fire at that: nothing solid in between, and no
+	// cloud or cloak that hides it.
+	public bool CanSee(Enemy enemy, Node2D target)
+	{
+		if (!LooksPast(enemy, target))
+			return false;
+
+		if (target is not Ship ship ||
+			enemy.GlobalPosition.DistanceTo(ship.GlobalPosition) < CloudSight)
+		{
+			return true;
+		}
+
+		return !ship.IsHidden &&
+			(!IsInCloud(ship.GlobalPosition) || ship.SinceShot < ShotReveals);
+	}
+
+	// Seconds that the answer to a line of sight is kept, because enemies ask
+	// every tick
+	private const double SightTime = 0.25;
+
+	private readonly record struct Sight(ulong Target, double Until, bool IsClear);
+
+	private readonly Dictionary<ulong, Sight> _sights = new();
+
+	private bool LooksPast(Enemy enemy, Node2D target)
+	{
+		ulong id = enemy.GetInstanceId();
+		ulong targetId = target.GetInstanceId();
+
+		if (_sights.TryGetValue(id, out Sight sight) && sight.Target == targetId && sight.Until > Run.Time)
+			return sight.IsClear;
+
+		// Old ones of enemies that are gone
+		if (_sights.Count > 400)
+			_sights.Clear();
+
+		bool isClear = HasClearView(enemy, target.GlobalPosition);
+
+		_sights[id] = new Sight(targetId, Run.Time + SightTime, isClear);
+		return isClear;
+	}
+
+	// Nothing solid between them. Rocks that break and doors count, gas doesn't.
+	public bool HasClearView(Node2D from, Vector2 to)
+	{
+		var ray = PhysicsRayQueryParameters2D.Create(from.GlobalPosition, to, Layers.Obstacles);
+
+		if (from is CollisionObject2D body)
+			ray.Exclude = new Godot.Collections.Array<Rid> { body.GetRid() };
+
+		return from.GetWorld2D().DirectSpaceState.IntersectRay(ray).Count == 0;
+	}
+
+	// Whether this fight is about that kind of enemy
+	public bool IsTargetKind(string scenePath)
+	{
+		return scenePath == JumpGateCondition.GateScene || Data.Targets.Any(target => target.ResourcePath == scenePath);
+	}
+
+	// Whether the party should go for it now. Not while another target protects
+	// it, because that one has to go first.
+	public bool IsTarget(Enemy enemy)
+	{
+		return IsTargetKind(enemy.SceneFilePath) &&
+			!Run.Enemies.Any(other =>
+				other != enemy &&
+				other.IsAlive &&
+				IsTargetKind(other.SceneFilePath) &&
+				other.Protects(enemy));
+	}
+
+	// What is special about this arena, empty when there is nothing
+	public string Hint => _layout?.Hint ?? "";
+
+	// Everything solid that doesn't move or only drifts, with its size
+	public IEnumerable<(Vector2 Position, float Size)> SolidObstacles =>
+		FindChildren("*", "CollisionObject2D", true, false)
+			.OfType<CollisionObject2D>()
+			.Where(body => (body.CollisionLayer & Layers.Obstacles) != 0)
+			.Select(body => (body.GlobalPosition, GameData.GetBodySize(body)));
+
+	// Shown at the top of the screen
+	public virtual string GetStatus()
+	{
+		return $"{Data.EncounterName}: {Data.Objective}";
+	}
+
+	// =========================
+	// HOST: BEFORE THE FIGHT
+	// =========================
+
+	// Breakable rocks and gas
+	public void SpawnObstacles()
+	{
+		_layout?.SpawnObstacles(Run);
+	}
+
+	// Those that are there from the start wait in a built arena until they see a ship
+	private bool _isPlacingFirst;
+
+	// Decides who comes, while the game is still paused. A few ticks after the
+	// obstacles are there, because it looks for free places.
+	public FightPreview Prepare()
+	{
+		_arrivals = new ArrivalPlanner(Run, this);
+		_waves = FightPlanner.Plan(
+			Data,
+			Run.PlayerCount,
+			Run.Depth,
+			Run.Rules,
+			1f - GetThreatShare(Run.Surprise) - GetThreatShare(Run.Condition),
+			ArenaSize,
+			_arrivals.HasRocks,
+			!BringsEnemies(Run.Surprise) && !BringsEnemies(Run.Condition),
+			MostAtOnce
+		);
+		_plannedCost = _waves
+			.Where(wave => !wave.IsFixed)
+			.SelectMany(wave => wave.Members)
+			.Sum(member => member.Cost);
+
+		_surprise = Surprise.Create(Run.Surprise);
+		_surprise?.Setup(Run, this, _arrivals);
+
+		// Nearly all of them are there from the start. What belongs to the arena comes
+		// first, so that the others leave room for it.
+		_isPlacingFirst = true;
+
+		foreach (PlannedWave wave in _waves.TakeWhile(wave => wave.IsThere))
+		{
+			wave.Arrivals = _arrivals.Place(wave, true);
+			Send(wave);
+			_nextWave++;
+		}
+
+		_isPlacingFirst = false;
+
+		Condition?.Prepare(_arrivals);
+		PlaceThings();
+
+		PlannedMember[] enemies = _waves
+			.SelectMany(wave => wave.Members)
+			.Where(member => !GameData.GetEnemy(member.Enemy).IsFriendly)
+			.ToArray();
+		// Prime ones have a line of their own
+		var kinds = enemies
+			.GroupBy(member => (member.Enemy.ResourcePath, IsPrime: member.Variant == EnemyVariant.Prime))
+			.ToArray();
+
+		return new FightPreview(
+			kinds.Select(kind => kind.Key.ResourcePath).ToArray(),
+			kinds.Select(kind => kind.Sum(member => member.Count)).ToArray(),
+			kinds.Select(kind => kind.Key.IsPrime ? 1 : 0).ToArray(),
+			FindFirstPlaces()
+		);
+	}
+
+	private static bool BringsEnemies(TwistKind kind)
+	{
+		return kind != TwistKind.None && Twists.Get(kind).BringsEnemies;
+	}
+
+	private static float GetThreatShare(TwistKind kind)
+	{
+		return kind == TwistKind.None ? 0f : Twists.Get(kind).ThreatShare;
+	}
+
+	// Things that can be used, and only the host decides which
+	private static readonly string[] Things =
+	{
+		"fuel_tank", "fuel_tank", "old_turret", "repair_buoy", "broken_satellite"
+	};
+
+	private const int MostThings = 2;
+	private const float ThingSize = 60f;
+	private const float ClosestThing = 450f;
+	private const float FurthestThing = 1300f;
+
+	private void PlaceThings()
+	{
+		if (Data.Type == NodeType.Boss)
+			return;
+
+		int count = Data.Type == NodeType.Elite ? 1 : (int)(GD.Randi() % MostThings) + 1;
+		string last = "";
+
+		for (int i = 0; i < count; i++)
+		{
+			string thing = Things[GD.Randi() % (uint)Things.Length];
+
+			if (thing == last || _arrivals.FindSpot(ThingSize, ClosestThing, FurthestThing) is not Vector2 place)
+				continue;
+
+			last = thing;
+			Run.SpawnEnemy(Effects.Load($"res://enemies/{thing}.tscn"), place, GD.Randf() * Mathf.Tau);
+		}
+	}
+
+	// Host only. One more of those, for somebody who needs it.
+	public void PlaceThing(string thing)
+	{
+		if (_arrivals.FindSpot(ThingSize, ClosestThing, FurthestThing) is not Vector2 place)
+			return;
+
+		Run.Flash(place, 90f, Run.JumpColor, BlastKind.Jump);
+		Run.SpawnEnemy(Effects.Load($"res://enemies/{thing}.tscn"), place, GD.Randf() * Mathf.Tau);
+	}
+
+	// Where the first ones are, or where they are going to appear
+	private Vector2[] FindFirstPlaces()
+	{
+		var places = new List<Vector2>();
+
+		void Add(PlannedWave wave)
+		{
+			foreach (Arrival arrival in wave.Arrivals)
+			{
+				if (places.All(place => place.DistanceTo(arrival.Position) > PlaceDistance))
+					places.Add(arrival.Position);
+			}
+		}
+
+		foreach (PlannedWave wave in _waves.Take(_nextWave).Where(wave => !wave.IsFixed))
+			Add(wave);
+
+		if (places.Count > 0)
+			return places.ToArray();
+
+		List<PlannedWave> waves = _waves.Skip(_nextWave).ToList();
+
+		if (waves.Count == 0 || waves[0].Time > LatestFirstGroup)
+			return places.ToArray();
+
+		foreach (PlannedWave wave in waves)
+		{
+			if (wave.Time > waves[0].Time + FirstGroupTime)
+				break;
+
+			wave.Arrivals = _arrivals.Place(wave, false);
+			Add(wave);
+		}
+
+		return places.ToArray();
+	}
+
+	// =========================
+	// HOST: DURING THE FIGHT
+	// =========================
+
+	// Called every tick
+	public virtual void Tick(double delta)
+	{
+		Director.Tick(delta);
+		Goal.Tick(delta);
+		Condition?.Tick(delta);
+		_surprise?.Tick(delta);
+		_waveTime += delta;
+		_clearTime = IsClear ? _clearTime + delta : 0.0;
+
+		TickJumps(delta);
+
+		while (_waiting.Count > 0 && HasRoom && IsExitFree)
+			Bring(_arrivals.SendLater(_waiting.Dequeue()));
+
+		while (_nextWave < _waves.Count && IsTimeFor(_waves[_nextWave]))
+		{
+			PlannedWave wave = _waves[_nextWave];
+			_nextWave++;
+
+			// Somebody has left since this was planned
+			if (wave.MinPlayers > Run.PlayerCount)
+				continue;
+
+			Send(wave);
+			_waveTime = 0.0;
+			_clearTime = 0.0;
+		}
+
+		LetStragglersFlee();
+	}
+
+	private bool IsTimeFor(PlannedWave wave)
+	{
+		return _waveTime >= wave.Delay ||
+			(wave.ComesWhenClear && _clearTime >= Breather) ||
+			(wave.IsReinforcement && _waveTime >= EarliestReinforcement && ShareThere <= ReinforceBelow);
+	}
+
+	// Reinforcements come when only this much of what was there is left, but never in
+	// the first seconds
+	private const float ReinforceBelow = 0.4f;
+	private const double EarliestReinforcement = 15.0;
+
+	// How much is left of those who have already come
+	private float ShareThere
+	{
+		get
+		{
+			int came = _waves
+				.Take(_nextWave)
+				.Where(wave => !wave.IsFixed)
+				.SelectMany(wave => wave.Members)
+				.Sum(member => member.Cost);
+
+			return came > 0 ? (float)(CountCost() + CountWaitingCost()) / came : 1f;
+		}
+	}
+
+	protected bool IsClear =>
+		_waiting.Count == 0 &&
+		_jumping.Count == 0 &&
+		!Run.Enemies.Any(enemy => enemy.Counts && enemy.IsAlive);
+
+	private int MostAtOnce => MaxAtOnce + MorePerPlayer * (Run.PlayerCount - 1);
+
+	public virtual bool HasRoom =>
+		Run.Enemies.Count(enemy => enemy.Counts) + _jumping.Count < MostAtOnce;
+
+	protected bool AllWavesCame =>
+		_waves != null &&
+		_nextWave >= _waves.Count &&
+		_waiting.Count == 0 &&
+		_jumping.Count == 0;
+
+	// Host only: the targets that are there, and those that still come
+	protected int CountTargets()
+	{
+		int there = Run.Enemies.Count(enemy =>
+			enemy.IsAlive && IsTargetKind(enemy.SceneFilePath));
+		int arriving = _waiting
+			.Concat(_jumping.Select(jump => jump.Arrival))
+			.Count(arrival => IsTargetKind(arrival.Enemy.ResourcePath));
+		int planned = _waves
+			.Skip(_nextWave)
+			.Where(wave => wave.MinPlayers <= Run.PlayerCount)
+			.SelectMany(wave => wave.Members)
+			.Where(member =>
+				member.MinPlayers <= Run.PlayerCount &&
+				IsTargetKind(member.Enemy.ResourcePath))
+			.Sum(member => member.Count);
+
+		return there + arriving + planned;
+	}
+
+	// What the enemies cost that the budget has paid for
+	private int _plannedCost;
+
+	// How much of that is still there or on its way, from 0 to 1
+	public float ShareLeft
+	{
+		get
+		{
+			if (_plannedCost <= 0)
+				return 1f;
+
+			int coming = _waves
+				.Skip(_nextWave)
+				.Where(wave => !wave.IsFixed)
+				.SelectMany(wave => wave.Members)
+				.Sum(member => member.Cost);
+
+			return (float)(CountCost() + CountWaitingCost() + coming) / _plannedCost;
+		}
+	}
+
+	// Of those in the arena, without leaders and parts of a boss
+	private int CountCost()
+	{
+		return Run.Enemies
+			.Where(enemy => enemy.Counts && enemy.IsAlive && enemy.Stage == 0 && !enemy.IsLeader)
+			.Sum(enemy => enemy.Cost);
+	}
+
+	private int CountWaitingCost()
+	{
+		return _waiting
+			.Concat(_jumping.Select(jump => jump.Arrival))
+			.Sum(arrival => GameData.GetEnemy(arrival.Enemy).Cost);
+	}
+
+	// Host only. Won, and nothing is left that somebody still has to see. Fights
+	// with another goal than destroying everything don't wait for that.
+	public bool IsFinished => IsWon && !(WaitsForSurprise && _surprise?.KeepsFightOpen == true);
+
+	private bool WaitsForSurprise => GetType() == typeof(CombatEncounter) || this is HuntEncounter;
+
+	// Host only, right before the result is shown
+	public void Finish()
+	{
+		Goal.Finish();
+		_surprise?.Finish();
+	}
+
+	private void Send(PlannedWave wave)
+	{
+		IReadOnlyCollection<Arrival> arrivals = wave.Arrivals ?? _arrivals.Place(wave, false);
+
+		// The list before the fight already shows who is there from the start
+		if (wave.Squad != null && !wave.IsThere)
+			Run.Say(Radio.Describe(wave, arrivals, _arrivals.PartyCenter), false);
+
+		foreach (Arrival arrival in arrivals)
+		{
+			if (arrival.IsFixed || (HasRoom && !Data.FromHangar))
+				Bring(arrival);
+			else
+				_waiting.Enqueue(arrival);
+		}
+	}
+
+	private void Bring(Arrival arrival)
+	{
+		if (arrival.Jumps)
+			_jumping.Add(new Jump { Arrival = _arrivals.Update(arrival), TimeLeft = JumpTime });
+		else
+			SpawnOne(arrival);
+	}
+
+	private void TickJumps(double delta)
+	{
+		// A copy, because the ones that are done are taken out
+		foreach (Jump jump in _jumping.ToArray())
+		{
+			Vector2 place = jump.Arrival.Position;
+
+			jump.TimeLeft -= delta;
+			jump.FlashIn -= delta;
+
+			if (jump.TimeLeft <= 0.0)
+			{
+				_jumping.Remove(jump);
+				Run.Flash(place, 130f, Run.JumpColor, BlastKind.Jump);
+				SpawnOne(jump.Arrival);
+			}
+			else if (jump.FlashIn <= 0.0)
+			{
+				jump.FlashIn = JumpFlashInterval;
+				Run.Flash(place, 60f, Run.JumpColor, BlastKind.JumpWarning);
+			}
+		}
+	}
+
+	private void SpawnOne(Arrival arrival)
+	{
+		Enemy enemy = Run.SpawnEnemy(
+			arrival.Enemy,
+			arrival.Position,
+			arrival.Rotation,
+			arrival.Variant,
+			arrival.IsLeader,
+			arrival.Toughness,
+			chain: arrival.Chain
+		);
+
+		_leaderArrived |= enemy.IsLeader;
+
+		if (_isPlacingFirst && Built != null && !enemy.IsFriendly && !enemy.IsObstacle)
+			enemy.FallAsleep();
+
+		if (Run.KnowsBoss && !_hasBrokenPart && Data.Type == NodeType.Boss && enemy.Stage == 1)
+		{
+			_hasBrokenPart = true;
+			enemy.ComeDamaged(BrokenPart);
+		}
+
+		OnEnemyArrived(enemy);
+	}
+
+	// Nobody has to chase the last drones
+	private void LetStragglersFlee()
+	{
+		if (!AllWavesCame)
+			return;
+
+		Enemy[] left = Run.Enemies
+			.Where(enemy =>
+				enemy.Counts &&
+				enemy.IsAlive &&
+				!enemy.IsFriendly &&
+				!enemy.IsObstacle)
+			.ToArray();
+
+		if (left.Length > MaxStragglers || !left.All(enemy => enemy.IsSmall))
+			return;
+
+		foreach (Enemy enemy in left.Where(enemy => !enemy.IsFleeing))
+			enemy.Flee();
+	}
+
+	// What is left of the part of a boss that the party has read about
+	private const float BrokenPart = 0.15f;
+	private bool _hasBrokenPart;
+
+	// Only for enemies that come with a wave
+	protected virtual void OnEnemyArrived(Enemy enemy)
+	{
+	}
+
+	public virtual bool IsWon => _leaderArrived
+		? !Run.Enemies.Any(enemy => enemy.IsLeader && enemy.IsAlive)
+		: AllWavesCame && IsClear;
+
+	// Not called for enemies that escape
+	public virtual void OnEnemyDestroyed(Enemy enemy)
+	{
+	}
+}

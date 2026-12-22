@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://h0jdlkoqjeoj"
+path="res://.godot/imported/Enemy_gun.png-ea1c05b1648e1fe1553cea7d726fee37.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Enemy_gun.png"
+dest_files=["res://.godot/imported/Enemy_gun.png-ea1c05b1648e1fe1553cea7d726fee37.image"]
+
+[params]
+

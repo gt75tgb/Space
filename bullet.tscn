@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://bir0kqecxh3dn"]
+
+[ext_resource type="Script" uid="uid://dknt7srg12uof" path="res://scripts/Bullet.cs" id="1_v8qja"]
+[ext_resource type="Texture2D" uid="uid://deoq71nh1kxw4" path="res://sprites/Kinetic_ammo.png.png" id="2_t4vbm"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_4x0jh"]
+radius = 3.0
+height = 10.0
+
+[node name="Area2D" type="Area2D" unique_id=883558954]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_v8qja")
+Damage = 34.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=212906475]
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_4x0jh")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1670411125]
+rotation = 1.5707964
+texture = ExtResource("2_t4vbm")

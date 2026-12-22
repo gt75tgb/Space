@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/SilentOne.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Silent_one.png" id="2_picture"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_torpedo.tscn" id="launch"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(84, 236)
+
+[node name="SilentOne" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.7
+CraftPerSecond = 1.0
+Tip = "Watch the wake, your aim line finds it"
+MaxHull = 700.0
+MaxArmor = 140.0
+Speed = 86.8
+Acceleration = 112.0
+TurnSpeed = 1.1
+FireRange = 0.0
+WreckRadius = 260.0
+Launches = ExtResource("launch")
+LaunchInterval = 100000.0
+IsLeader = true
+Cost = 8
+Role = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")

@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Torpedo.cs" id="1_torpedo"]
+[ext_resource type="Texture2D" path="res://sprites/Enemy_torpedo.png" id="2_enemytorpedo"]
+[ext_resource type="PackedScene" path="res://weapons/effects/missile_glow.tscn" id="glow"]
+[ext_resource type="Texture2D" path="res://weapons/effects/soft_dot.tres" id="dot"]
+[ext_resource type="Material" path="res://weapons/effects/additive.tres" id="add"]
+[ext_resource type="Gradient" path="res://weapons/effects/fire.tres" id="fire"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(16, 38)
+
+[node name="EnemyTorpedo" type="CharacterBody2D"]
+script = ExtResource("1_torpedo")
+Mass = 0.08
+Damage = 24.0
+ExplosionRadius = 110.0
+Lifetime = 20.0
+Weave = 0.0
+StartPart = 0.4
+SpeedUpTime = 7.0
+IgnoresShields = true
+MaxHull = 28.0
+Speed = 72.8
+Acceleration = 336.0
+TurnSpeed = 0.2
+Counts = false
+WreckRadius = 70.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Exhaust" type="CPUParticles2D" parent="."]
+material = ExtResource("add")
+amount = 22
+texture = ExtResource("dot")
+lifetime = 0.45
+position = Vector2(0, 20)
+direction = Vector2(0, 1)
+spread = 10.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 30.0
+initial_velocity_max = 90.0
+scale_amount_min = 0.2
+scale_amount_max = 0.55
+color_ramp = ExtResource("fire")
+
+[node name="Glow" parent="." instance=ExtResource("glow")]
+position = Vector2(0, 20)
+Color = Color(1.0, 0.35, 0.75, 1)
+Radius = 260.0
+Energy = 4.5
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(1.6, 1.4, 1.6, 1)
+texture = ExtResource("2_enemytorpedo")

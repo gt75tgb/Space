@@ -1,0 +1,90 @@
+using Godot;
+
+// A panel over everything else that closes with Esc, a click next to it or its
+// button. For lists that only explain something. One with buttons of its own
+// doesn't close with a click next to it, so that nothing is missed by accident.
+public partial class Popup : CanvasLayer
+{
+	private const int PopupLayer = 10;
+
+	private static readonly Color DimColor = new(0f, 0f, 0.02f, 0.7f);
+
+	// Puts the content into a new one and opens that
+	public static Popup Open(Node parent, string title, Control content, Control buttons = null)
+	{
+		var popup = new Popup { Layer = PopupLayer };
+
+		popup.Build(title, content, buttons);
+		parent.AddChild(popup);
+		Sounds.Play(Sound.PopupOpen);
+		return popup;
+	}
+
+	private void Build(string title, Control content, Control buttons)
+	{
+		var dim = new ColorRect { Color = DimColor };
+		dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+		dim.GuiInput += @event =>
+		{
+			if (@event is InputEventMouseButton { Pressed: true } && buttons == null)
+				Close();
+		};
+		AddChild(dim);
+
+		var center = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+		center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+		AddChild(center);
+
+		var panel = new PanelContainer();
+		var rows = new VBoxContainer();
+
+		panel.AddThemeStyleboxOverride("panel", UiStyle.CreatePopupStyle());
+		rows.AddThemeConstantOverride("separation", 12);
+		center.AddChild(panel);
+		panel.AddChild(rows);
+
+		Label head = CreateLabel(title, 24, Colors.White);
+		head.HorizontalAlignment = HorizontalAlignment.Center;
+		rows.AddChild(head);
+		rows.AddChild(content);
+
+		if (buttons != null)
+		{
+			rows.AddChild(buttons);
+			return;
+		}
+
+		var close = new Button
+		{
+			Text = "Close",
+			CustomMinimumSize = new Vector2(140f, 36f),
+			SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd
+		};
+		close.Pressed += Close;
+		rows.AddChild(close);
+	}
+
+	public static Label CreateLabel(string text, int size, Color color)
+	{
+		var label = new Label { Text = text };
+
+		label.AddThemeFontSizeOverride("font_size", size);
+		label.AddThemeColorOverride("font_color", color);
+		return label;
+	}
+
+	public override void _Input(InputEvent @event)
+	{
+		if (!@event.IsActionPressed("ui_cancel"))
+			return;
+
+		GetViewport().SetInputAsHandled();
+		Close();
+	}
+
+	public void Close()
+	{
+		Sounds.Play(Sound.PopupClose);
+		QueueFree();
+	}
+}

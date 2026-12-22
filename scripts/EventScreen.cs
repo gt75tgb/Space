@@ -1,0 +1,237 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+// Something happens, and the leader decides what to do about it. The others
+// click to suggest. Then everyone reads what came out of it, or the next page.
+public partial class EventScreen : Control
+{
+	private const float ChoiceWidth = 560f;
+	private const float ChoiceHeight = 58f;
+
+	// With more than this many they are smaller, so that all of them fit
+	private const int NormalChoices = 4;
+	private const float SmallChoiceHeight = 40f;
+
+	private const float PictureSize = 120f;
+	private static readonly Vector2 PicturePlace = new(92f, 168f);
+
+	private LobbyManager _lobby;
+	private RunManager _run;
+	private Label _text;
+	private VBoxContainer _choiceList;
+	private Button _continueButton;
+	private Label _waitingLabel;
+
+	private bool _hasHeardResult;
+
+	public override void _Ready()
+	{
+		_lobby = GetNode<LobbyManager>("/root/LobbyManager");
+		_run = GetNode<RunManager>("/root/RunManager");
+		_text = GetNode<Label>("TextLabel");
+		_choiceList = GetNode<VBoxContainer>("ChoiceList");
+		_continueButton = GetNode<Button>("ContinueButton");
+		_waitingLabel = GetNode<Label>("WaitingLabel");
+
+		if (GameData.GetEvent(_run.State.EventId).Picture is { } picture)
+		{
+			PanelContainer panel = UiStyle.CreatePicture(picture, PictureSize);
+
+			panel.Position = PicturePlace;
+			AddChild(panel);
+		}
+
+		// Was done here before the connection was lost
+		_continueButton.Disabled = _lobby.IsLocalReady;
+
+		Sounds.Play(Sound.EventOpens);
+		_run.RunChanged += Refresh;
+		_lobby.LobbyUpdated += Refresh;
+		Refresh();
+	}
+
+	public override void _ExitTree()
+	{
+		_run.RunChanged -= Refresh;
+		_lobby.LobbyUpdated -= Refresh;
+	}
+
+	private void Refresh()
+	{
+		// The last one who is ready closes this screen, and then this still
+		// gets called once
+		if (!IsInsideTree())
+			return;
+
+		EventData data = GameData.GetEvent(_run.State.EventId);
+		bool isDecided = _run.State.IsEventDecided;
+
+		GetNode<Label>("TitleLabel").Text = data.EventName;
+		_choiceList.Visible = !isDecided;
+		_continueButton.Visible = isDecided;
+
+		if (isDecided)
+			ShowResult();
+		else
+			ShowChoices(data);
+	}
+
+	private void ShowChoices(EventData data)
+	{
+		RunState state = _run.State;
+
+		// What the last choice did comes before the next page
+		_text.Text = state.EventNote == ""
+			? data.GetDescription(state.EventPage)
+			: $"{state.EventNote}\n\n{data.GetDescription(state.EventPage)}";
+		_waitingLabel.Text = _lobby.IsLeader
+			? "You decide for the party"
+			: "Click to suggest, the leader decides";
+
+		foreach (Node child in _choiceList.GetChildren())
+			child.QueueFree();
+
+		var buttons = new List<(EventChoiceData Choice, int Index, long PlayerId)>();
+		var choices = data.GetChoices(state.EventPage);
+
+		for (int i = 0; i < choices.Count; i++)
+		{
+			long[] players = { 0 };
+
+			// One button for everyone who could go
+			if (choices[i].ForOnePlayer)
+				players = state.Players.Where(pair => pair.Value.HasShip).Select(pair => pair.Key).ToArray();
+
+			foreach (long id in players)
+				buttons.Add((choices[i], i, id));
+		}
+
+		foreach (var (choice, index, playerId) in buttons)
+			AddChoice(choice, index, playerId, buttons.Count > NormalChoices);
+	}
+
+	private void AddChoice(EventChoiceData choice, int index, long playerId, bool isSmall)
+	{
+		RunState state = _run.State;
+
+		// Say why something can't be chosen instead of only graying it out
+		string problem = state.FindProblem(choice, playerId);
+
+		string suggestedBy = string.Join(
+			", ",
+			_run.Suggestions
+				.Where(pair =>
+					pair.Value == _run.GetSuggestion(index, playerId) &&
+					_lobby.Players.ContainsKey(pair.Key))
+				.Select(pair => _lobby.Players[pair.Key].Name)
+		);
+
+		string text = choice.Text;
+
+		if (choice.ForOnePlayer && state.Players.Count > 1)
+			text = $"{state.Players[playerId].Name}: {text}";
+
+		if (choice.FightChance is > 0f and < 1f)
+			text += $"  ({choice.FightChance * 100f:0}%: a fight)";
+
+		if (choice.FailChance > 0f)
+			text += $"  ({choice.FailChance * 100f:0}%: it goes wrong)";
+
+		if (problem != null)
+			text += $"\n{problem}";
+		else if (suggestedBy != "")
+			text += $"\n▲ {suggestedBy}";
+
+		var button = new Button
+		{
+			CustomMinimumSize = new Vector2(ChoiceWidth, isSmall ? SmallChoiceHeight : ChoiceHeight),
+			Text = text,
+			Disabled = problem != null
+		};
+
+		button.AddThemeFontSizeOverride("font_size", isSmall ? 13 : 15);
+		button.Pressed += () => _run.ChooseInEvent(index, playerId);
+		_choiceList.AddChild(button);
+	}
+
+	private void ShowResult()
+	{
+		RunState state = _run.State;
+
+		_text.Text = state.EventNote;
+
+		int itemId = state.Players[Multiplayer.GetUniqueId()].EventItem;
+
+		if (itemId >= 0)
+			_text.Text += $"\n\nYou got: {GameData.GetItemName(itemId)}";
+
+		ShowUpgrades(state.Players[Multiplayer.GetUniqueId()]);
+
+		int ready = _lobby.Players.Values.Count(player => player.Ready);
+		_waitingLabel.Text = $"{ready} of {_lobby.Players.Count} players ready";
+
+		if (_hasHeardResult)
+			return;
+
+		_hasHeardResult = true;
+		Sounds.Play(state.EventStartsFight || state.EventFailed ? Sound.EventBad : Sound.EventGood);
+	}
+
+	// Parts for one of two weapons, on top of everything else
+	private static readonly Vector2 UpgradePlace = new(176f, 436f);
+	private const float UpgradeWidth = 800f;
+
+	private VBoxContainer _upgrades;
+
+	private void ShowUpgrades(RunState.PlayerState player)
+	{
+		_upgrades?.QueueFree();
+		_upgrades = null;
+
+		if (player.EventUpgrades.Count == 0)
+			return;
+
+		var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+		Label title = Popup.CreateLabel("You also found parts for an upgrade. Pick one:", 16, UiStyle.Good);
+
+		_upgrades = new VBoxContainer
+		{
+			Position = UpgradePlace,
+			CustomMinimumSize = new Vector2(UpgradeWidth, 0f)
+		};
+		title.HorizontalAlignment = HorizontalAlignment.Center;
+		row.AddThemeConstantOverride("separation", 12);
+		_upgrades.AddThemeConstantOverride("separation", 8);
+		_upgrades.AddChild(title);
+		_upgrades.AddChild(row);
+		AddChild(_upgrades);
+
+		foreach (int weaponId in player.EventUpgrades)
+		{
+			ItemData item = GameData.GetItem(weaponId);
+			int level = WeaponUpgrades.CountLevels(player.Upgrades.GetValueOrDefault(weaponId));
+			var button = new Button
+			{
+				Text = $"{item.ItemName} +{level + 1}",
+				Icon = UiStyle.GetIcon(item.Icon),
+				ExpandIcon = true,
+				CustomMinimumSize = new Vector2(260f, 60f)
+			};
+
+			button.Pressed += () => UpgradePicker.Open(
+				this,
+				_run.State.Players[Multiplayer.GetUniqueId()],
+				weaponId,
+				choice => _run.TakeEventUpgrade(weaponId, choice)
+			);
+			row.AddChild(button);
+		}
+	}
+
+	private void OnContinueButtonPressed()
+	{
+		_continueButton.Disabled = true;
+		_lobby.SetLocalReady(true);
+	}
+}

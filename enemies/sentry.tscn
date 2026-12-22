@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/FriendlyCraft.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Sentry.png" id="2_picture"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/own_drone_gun.tscn" id="gun"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 24.0
+
+[node name="Sentry" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.2
+Tip = "Fights for you for a while"
+MaxHull = 70.0
+Speed = 0.0
+FireRange = 600.0
+ShotSpeed = 620.0
+WreckRadius = 60.0
+Lifetime = 20.0
+Counts = false
+Cost = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(0, 0)
+script = ExtResource("mount")
+RotationSpeed = 6.0
+
+[node name="Gun" parent="Mount1" instance=ExtResource("gun")]
+
+[node name="Mount2" type="Node2D" parent="."]
+position = Vector2(0, 0)
+script = ExtResource("mount")
+RotationSpeed = 5.0
+
+[node name="Gun" parent="Mount2" instance=ExtResource("gun")]

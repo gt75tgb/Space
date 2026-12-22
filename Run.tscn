@@ -1,0 +1,216 @@
+[gd_scene format=3 uid="uid://2eyvo0jw5q37"]
+
+[ext_resource type="Script" path="res://scripts/Run.cs" id="1_run"]
+[ext_resource type="Script" path="res://scripts/EnemyArrows.cs" id="2_arrows"]
+[ext_resource type="Script" path="res://scripts/PartyHulls.cs" id="3_hulls"]
+[ext_resource type="Script" path="res://scripts/ItemBar.cs" id="4_bar"]
+[ext_resource type="Script" path="res://scripts/Backdrop.cs" id="5_backdrop"]
+[ext_resource type="Script" path="res://scripts/HurtOverlay.cs" id="6_hurt"]
+[ext_resource type="Script" path="res://scripts/BossBars.cs" id="7_boss"]
+[ext_resource type="Script" path="res://scripts/OwnStatus.cs" id="8_own"]
+[ext_resource type="Script" path="res://scripts/StatBar.cs" id="stat_bar"]
+[ext_resource type="Script" path="res://scripts/FightIntro.cs" id="9_intro"]
+[ext_resource type="Script" path="res://scripts/FightSounds.cs" id="10_sounds"]
+
+[sub_resource type="Environment" id="Environment_glow"]
+background_mode = 3
+glow_enabled = true
+glow_blend_mode = 0
+
+[node name="Run" type="Node2D"]
+script = ExtResource("1_run")
+
+[node name="Glow" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_glow")
+
+[node name="Content" type="Node2D" parent="."]
+
+[node name="Ships" type="Node2D" parent="."]
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Projectiles" type="Node2D" parent="."]
+
+[node name="ShipSpawner" type="MultiplayerSpawner" parent="."]
+spawn_path = NodePath("../Ships")
+
+[node name="EnemySpawner" type="MultiplayerSpawner" parent="."]
+spawn_path = NodePath("../Enemies")
+
+[node name="FightSounds" type="Node" parent="."]
+script = ExtResource("10_sounds")
+
+[node name="Camera" type="Camera2D" parent="."]
+zoom = Vector2(0.6, 0.6)
+
+[node name="Backdrop" type="CanvasLayer" parent="."]
+layer = -1
+
+[node name="Stars" type="Control" parent="Backdrop"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("5_backdrop")
+
+[node name="Screens" type="CanvasLayer" parent="."]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="HurtOverlay" type="TextureRect" parent="HUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("6_hurt")
+
+[node name="FightIntro" type="PanelContainer" parent="HUD"]
+visible = false
+mouse_filter = 2
+script = ExtResource("9_intro")
+
+[node name="PartyHulls" type="VBoxContainer" parent="HUD"]
+offset_left = 20.0
+offset_top = 14.0
+offset_right = 230.0
+offset_bottom = 200.0
+mouse_filter = 2
+theme_override_constants/separation = 3
+script = ExtResource("3_hulls")
+
+[node name="Top" type="VBoxContainer" parent="HUD"]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -320.0
+offset_top = 12.0
+offset_right = 320.0
+offset_bottom = 120.0
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="StatusLabel" type="Label" parent="HUD/Top"]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 5
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="CountdownLabel" type="Label" parent="HUD/Top"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
+theme_override_constants/outline_size = 8
+theme_override_font_sizes/font_size = 44
+horizontal_alignment = 1
+
+[node name="BossBars" type="VBoxContainer" parent="HUD/Top"]
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("7_boss")
+
+[node name="HelpPanel" type="PanelContainer" parent="HUD"]
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_top = -307.0
+offset_right = 240.0
+offset_bottom = -175.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="HelpLabel" type="Label" parent="HUD/HelpPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 14
+text = "W/S  thrust
+A/D  turn
+Mouse  aim and fire
+Q/E  change weapon
+Small weapons fire alone
+1-4  utility items
+C  shield charging on/off
+Wheel  zoom
+Esc  menu
+F1  hide this"
+
+[node name="EnemyArrows" type="Control" parent="HUD"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("2_arrows")
+
+[node name="Bottom" type="VBoxContainer" parent="HUD"]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -430.0
+offset_top = -132.0
+offset_right = 430.0
+offset_bottom = -12.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 2
+alignment = 2
+
+[node name="ItemBar" type="HBoxContainer" parent="HUD/Bottom"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+script = ExtResource("4_bar")
+
+[node name="Guns" type="HBoxContainer" parent="HUD/Bottom/ItemBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+alignment = 2
+
+[node name="OwnStatus" type="Control" parent="HUD/Bottom/ItemBar" node_paths=PackedStringArray("PowerBar")]
+custom_minimum_size = Vector2(230, 100)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("8_own")
+PowerBar = NodePath("../../PowerBar")
+
+[node name="Utilities" type="HBoxContainer" parent="HUD/Bottom/ItemBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="PowerBar" type="Control" parent="HUD/Bottom"]
+custom_minimum_size = Vector2(230, 18)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+script = ExtResource("stat_bar")
+
+[node name="CreditsLabel" type="Label" parent="HUD"]
+modulate = Color(1, 0.82, 0.35, 1)
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -290.0
+offset_top = 14.0
+offset_right = -125.0
+offset_bottom = 48.0
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="MenuButton" type="Button" parent="HUD"]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -110.0
+offset_top = 14.0
+offset_right = -20.0
+offset_bottom = 48.0
+focus_mode = 0
+text = "Menu"
+
+[connection signal="pressed" from="HUD/MenuButton" to="." method="OnMenuButtonPressed"]

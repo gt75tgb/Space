@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Enemy.cs" id="1_enemy"]
+[ext_resource type="Texture2D" path="res://sprites/Shield_generator.png" id="2_shieldgenerator"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 54.0
+
+[node name="ShieldGenerator" type="CharacterBody2D"]
+script = ExtResource("1_enemy")
+Mass = 1.0
+Tip = "Comes after the turrets"
+MaxHull = 70.0
+MaxArmor = 30.0
+Speed = 0.0
+Stage = 2
+WreckRadius = 140.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_shieldgenerator")

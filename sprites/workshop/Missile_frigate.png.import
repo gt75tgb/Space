@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dl1cir242rg36"
+path="res://.godot/imported/Missile_frigate.png-ed3154209222746bf0e768147c4e3887.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Missile_frigate.png"
+dest_files=["res://.godot/imported/Missile_frigate.png-ed3154209222746bf0e768147c4e3887.image"]
+
+[params]
+

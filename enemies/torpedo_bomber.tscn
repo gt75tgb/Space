@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/TorpedoBomber.cs" id="1_torpedobomber"]
+[ext_resource type="Texture2D" path="res://sprites/Torpedo_bomber.png" id="2_torpedobomber"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_torpedo.tscn" id="3_enemytorpedo"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(55.2, 66)
+
+[node name="TorpedoBomber" type="CharacterBody2D"]
+script = ExtResource("1_torpedobomber")
+Mass = 0.3
+Tip = "Torpedoes ignore shields, dodge them"
+MaxHull = 45.0
+MaxArmor = 16.0
+Speed = 85.4
+Acceleration = 112.0
+TurnSpeed = 1.1
+LaunchInterval = 9.0
+PersonalSpace = 90.0
+WreckRadius = 72.0
+Cost = 4
+Role = 2
+FirstRow = 4
+Launches = ExtResource("3_enemytorpedo")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("2_torpedobomber")

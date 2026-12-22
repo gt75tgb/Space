@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cnmoschfb4lsn"
+path="res://.godot/imported/Sentry_turret.png-6f61a975d4d9dadf4be3ad43fb6c8b47.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Sentry_turret.png"
+dest_files=["res://.godot/imported/Sentry_turret.png-6f61a975d4d9dadf4be3ad43fb6c8b47.image"]
+
+[params]
+

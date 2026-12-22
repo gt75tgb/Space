@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bfmihlf14ukbb"
+path="res://.godot/imported/Enemy_fighter.png-cd9eb578c2a4247b6f15827c4e6de587.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Enemy_fighter.png"
+dest_files=["res://.godot/imported/Enemy_fighter.png-cd9eb578c2a4247b6f15827c4e6de587.image"]
+
+[params]
+

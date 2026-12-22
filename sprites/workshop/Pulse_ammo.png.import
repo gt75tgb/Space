@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bsa562yudofmr"
+path="res://.godot/imported/Pulse_ammo.png-3ec318c6ae82c61eec1d2e8ab7c02ab0.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Pulse_ammo.png"
+dest_files=["res://.godot/imported/Pulse_ammo.png-3ec318c6ae82c61eec1d2e8ab7c02ab0.image"]
+
+[params]
+

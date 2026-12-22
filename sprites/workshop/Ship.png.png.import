@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dq1ath0vcv5o2"
+path="res://.godot/imported/Ship.png.png-87f69060c2d9f785c464615da933c784.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Ship.png.png"
+dest_files=["res://.godot/imported/Ship.png.png-87f69060c2d9f785c464615da933c784.image"]
+
+[params]
+

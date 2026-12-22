@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dldbg2qnn1mw5"
+path="res://.godot/imported/Blast_door.png-2ce72a4199ef42c53b8b2a6f0b952531.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Blast_door.png"
+dest_files=["res://.godot/imported/Blast_door.png-2ce72a4199ef42c53b8b2a6f0b952531.image"]
+
+[params]
+

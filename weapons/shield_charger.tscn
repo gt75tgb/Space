@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://sprites/Shield_charger.png" id="1_sprite"]
+[ext_resource type="Script" path="res://scripts/ShieldCharger.cs" id="2_gun"]
+
+[node name="ShieldCharger" type="Sprite2D"]
+texture = ExtResource("1_sprite")
+offset = Vector2(0, -11.5)
+script = ExtResource("2_gun")
+Boost = 0.2
+
+[node name="Muzzle" type="Node2D" parent="."]
+position = Vector2(0, -22)

@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://0g4yjjqpa58n"]
+
+[ext_resource type="Texture2D" uid="uid://ddqyyd7d20eqt" path="res://sprites/Rocket_launcher.png.png" id="1_opy7s"]
+
+[node name="RocketLauncher" type="Sprite2D" unique_id=1203968262]
+texture = ExtResource("1_opy7s")
+offset = Vector2(-0.5, -1.5)
+
+[node name="Muzzle" type="Node2D" parent="." unique_id=140819824]
+position = Vector2(-5, -15)

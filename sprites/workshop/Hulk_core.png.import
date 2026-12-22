@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cs61lweiqrsgc"
+path="res://.godot/imported/Hulk_core.png-fb74185dc6d7f2660af1a0273bf28194.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Hulk_core.png"
+dest_files=["res://.godot/imported/Hulk_core.png-fb74185dc6d7f2660af1a0273bf28194.image"]
+
+[params]
+

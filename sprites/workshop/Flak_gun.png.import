@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://d016lalsbyjjh"
+path="res://.godot/imported/Flak_gun.png-d192842c81b19ec0b8c7662f9a3bfafb.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Flak_gun.png"
+dest_files=["res://.godot/imported/Flak_gun.png-d192842c81b19ec0b8c7662f9a3bfafb.image"]
+
+[params]
+

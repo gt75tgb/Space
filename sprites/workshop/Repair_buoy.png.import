@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cw81wta76qp58"
+path="res://.godot/imported/Repair_buoy.png-329c57f24b04880bd0a9b3102c2791e1.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Repair_buoy.png"
+dest_files=["res://.godot/imported/Repair_buoy.png-329c57f24b04880bd0a9b3102c2791e1.image"]
+
+[params]
+

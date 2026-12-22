@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dkpy82dibp852"
+path="res://.godot/imported/Capital_ship.png-ef38f54f695a0ca04960a869a7744485.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Capital_ship.png"
+dest_files=["res://.godot/imported/Capital_ship.png-ef38f54f695a0ca04960a869a7744485.image"]
+
+[params]
+

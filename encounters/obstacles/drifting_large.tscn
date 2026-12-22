@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://sprites/Asteroid_large.png" id="1_asteroidlarge"]
+[ext_resource type="Script" path="res://scripts/DriftingRock.cs" id="2_driftingrock"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 140.0
+
+[node name="DriftingRock" type="AnimatableBody2D"]
+collision_layer = 4
+collision_mask = 0
+script = ExtResource("2_driftingrock")
+Distance = 35.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_asteroidlarge")

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://sprites/Storm_array.png" id="1_sprite"]
+[ext_resource type="Script" path="res://scripts/Gun.cs" id="2_gun"]
+[ext_resource type="PackedScene" path="res://weapons/storm_burst.tscn" id="3_shot"]
+[ext_resource type="AudioStream" path="res://audio/fight/gun_storm.wav" id="fire_sound"]
+
+[node name="StormArray" type="Sprite2D"]
+texture = ExtResource("1_sprite")
+offset = Vector2(0, -20)
+script = ExtResource("2_gun")
+BulletScene = ExtResource("3_shot")
+FireRate = 0.25
+SlotType = 2
+FireSound = ExtResource("fire_sound")
+
+[node name="Muzzle" type="Node2D" parent="."]
+position = Vector2(0, -50)

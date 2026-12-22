@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cxceqpnojnsw5"
+path="res://.godot/imported/Carrier.png-63ba26bc39b2ed4aeae3c175f4866557.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Carrier.png"
+dest_files=["res://.godot/imported/Carrier.png-63ba26bc39b2ed4aeae3c175f4866557.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bkd3qcv67mfp0"
+path="res://.godot/imported/Engineer.png-88525858fce58e47f07864dc1e5f5e5e.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Engineer.png"
+dest_files=["res://.godot/imported/Engineer.png-88525858fce58e47f07864dc1e5f5e5e.image"]
+
+[params]
+

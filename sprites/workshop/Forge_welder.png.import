@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://brlogbuaemgah"
+path="res://.godot/imported/Forge_welder.png-2f78cd38e07864fe8ada335286780759.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Forge_welder.png"
+dest_files=["res://.godot/imported/Forge_welder.png-2f78cd38e07864fe8ada335286780759.image"]
+
+[params]
+

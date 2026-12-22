@@ -1,0 +1,268 @@
+# Space: project notes for AI assistants
+
+Co-op space roguelike for 1–4 players over IP. Godot 4.7.1 (.NET), C#, net8.0. What to build next is in [PLAN.md](PLAN.md). How each enemy behaves is in [ENEMIES.md](ENEMIES.md). Read this first, then only the files the task needs.
+
+## Rules from the user
+
+- Never commit to git.
+- Never raise `config/version` in `project.godot` without asking. The join check compares it, so if a change breaks play between old and new builds, say so and ask.
+- Weapon sprites: pivot in the middle of the round base, and each size 30% larger than the one before. The singularity launcher was removed on purpose.
+
+## How a run goes
+
+Lobby → Loadout (`ShipSetup.tscn`, `Shop.cs`) → Map → a stop (Encounter, Market, Event or Reward) → Map → ... → Boss → the next sector, three times → Complete. `RunManager.Phase` says where the party is. Repair stations, salvage and the reward of a boss use the Reward phase and screen. The host can continue a saved run from the lobby, which skips the loadout.
+
+## Structure
+
+| File | What it does |
+|---|---|
+| `NetworkManager` (autoload) | Connection, join checks (version, full, started), UDP 9999 |
+| `LobbyManager` (autoload) | Players, leader, ready marks, loadouts |
+| `RunManager` (autoload) | Phases, and all RPCs sent during a run |
+| `RunState` | Map position, hull, credits, equipment, storage, market, rewards, events. Plain class, no nodes |
+| `SavedRun` | Saves `RunState` on the host every time the party is back on the map |
+| `RunLog`, `Attacker` | Host: writes one file for every run into `user://runs` (length of fights, damage of every weapon, lost hull, picked upgrades), and who did some damage with which item. `python tools/read_runs.py` adds them all up |
+| `Run` + `Run.tscn` | Stays open the whole run. Swaps screens, spawns ships and enemies, sends and shows snapshots |
+| `RunMap` | Generates the route map |
+| `GameData` | Looks up ships, items, encounters, layouts and events by ID |
+| `ItemData` | Base of `WeaponData`, `ShieldData`, `EngineData` and `UtilityData` |
+| `RunRules` | Everything that the difficulty and the NG+ level change. All others only ask it |
+| `Twists`, `Surprise` + subclasses, `FightCondition` + subclasses | What happens in the middle of a fight, and rules for a whole fight. `Wormhole` draws the hole |
+| `FightGoal`, `Radio`, `RadioLine` | The bonus goal of a fight, and the short lines at the top |
+| `HoverInfo` | The name and the `Tip` of what is below the mouse in a fight. Only things that lie around or stand still. A new one needs a `Tip` in its scene |
+| `Cruise` | Pressing forward or backward twice keeps the own ship going. Only local, the host just gets thrust |
+| `HullLeaks`, `AimLines` | Pixels that leak from damaged ships, and the line that shows where a big weapon points, with a circle for how far lightning goes |
+| `FirstFightGuide` | Lines for somebody new |
+| `Progress`, `Logbook`, `NgList`, `Popup` | What this player has reached (`user://progress.cfg`), and the pages that show it |
+| `Faction`, `Factions`, `FactionLevels` | The Meridian Accord and The Skarn: names, XP and levels, and what the levels change in a run. `FactionLevels` is only asked, like `RunRules` |
+| `FactionPanel`, `FactionList`, `FactionResult`, `FactionBar`, `FactionEmblem` | The pick in the lobby, the page with all levels, the XP after a run, and their parts |
+| `News`, `NewsPages`, `NewsPicture` + subclasses | Pages that explain something new when the game starts, each only once |
+| `MusicPlayer` (autoload) | Which music plays, see Sounds |
+| `Rarity`, `Rarities` | How often an item comes up, and its color |
+| `DamageRules` | What each kind of damage is good against |
+| `Ship`, `ShieldCharge` | Flying, equipment, shield, utility item |
+| `CombatEncounter` + subclasses | Arena, waves, win rule. Scenes in `encounters/` |
+| `FightPlanner` | Host: builds a fight from its own waves and from squads (`SquadData`), with the threat budget |
+| `ArrivalPlanner` | Host: where the enemies of a wave appear (`ArrivalKind`) |
+| `StartFormation` | Where the ships start, the same on every machine |
+| `FightIntro` | The list of enemies during the pause before a fight |
+| `PathFinder` | Host: ways around obstacles, on a grid that is made again every 1.5 seconds |
+| `EncounterDirector` | Host: who attacks whom, and how many at once |
+| `ArenaLayout` | Scatters obstacles with a seed, so every machine gets the same ones |
+| `BuiltLayout`, `HulkLayout`, `WreckFieldLayout` | Arenas of walls and corridors on a grid of 160 px squares, built from the seed and as big as the party needs. They decide the size of the arena, where the party starts and the rooms where enemies wait. The Wreck field only uses the grid for the start: its paths are lines at any angle with a width, and its walls are cut out of a noisy field on a 40 px grid (marching squares), so no path is ever narrower than its `MinWidth` |
+| `BlastDoor`, `LiveCable`, `CoolantVent`, `CableCurtain` | What is inside The Hulk. Only the door is an enemy and moved by the host, the others go by `Run.Time` on every machine |
+| `Lifepod`, `RescueEncounter` | The Wreck field: pods that only show up close by, and the fight that counts the ones that were saved |
+| `Enemy` + subclasses | Enemies, and also missiles, mines, breakable rocks and gas. Scenes in `enemies/` |
+| `Gun`, `BurstGun`, `BeamGun`, `Bullet` + subclasses, `MortarShell`, `Beam`, `ArcBolt`, `Explosion` | Weapons. Scenes in `weapons/`, effects in `weapons/effects/` |
+| `GrowingBeamGun`, `GrowingBeam`, `Fireflies` | Laser, Cryo projector and Beam lance. On for as long as the button is held and there is power. Damage, width and power grow, and the weapon turns slower and slower. The host sends a pulse 10 times a second. Numbers are in `weapons/laser_beam.tscn`, `cryo_beam.tscn` and `lance_beam.tscn`, and `PowerCost` is the power per second at the end. With `PowerGrowth` (all three have 0.35) it keeps growing at full strength, so that a big reactor doesn't keep it on forever. `BeamGun` and `Beam` are only for the Target painter |
+| `AutoGunner` | Host: what a small weapon aims at, because those fire by themselves |
+| `Layers` | Collision layers as constants |
+| `Effects` | Loads the scenes that fights need all the time, and keeps them in memory. Use it instead of `GD.Load` for those |
+| `Sounds` (autoload), `Sound` | Sounds of menus and screens. Finds every button by itself |
+| `FightSounds`, `FightSound` | Sounds of fights, warnings about the own ship and the engine |
+| `VisualStyle` | Other looks for all pictures, chosen in the options. `sprites/workshop` is pencil on paper, and the default (`Settings.Style`) |
+| `OptionsMenu`, `KeyBindings` | The options page, and the keys that this player has chosen |
+| `PauseMenu` (autoload), `Settings` | Esc menu, and what this player has chosen (`user://settings.cfg`) |
+| `UiStyle`, `ui/theme.tres` | Colors with a fixed meaning, player colors, pictures. The theme is the look of all buttons and panels |
+| `ItemCard`, `ItemSlot`, `StatBar` | The shared parts of all screens: an item with its numbers, a square with a picture, a bar |
+| `GearPanel` | What a player has: ship, storage and a picture. In markets, where it can be changed, and on the reward screen, only to look at |
+| `TeammateRow` | The other players, and a button to give them credits. In markets and on the reward screen |
+| `ShipLayout` | The own ship with its weapons on it, shown in a market |
+| `ComingUp` | Gray squares of the weapons that shops only sell later |
+| `Wing`, `WingSet`, `WingCraft`, `WingMarks`, `CraftShot` | Formations of fighters and bombers for both sides: who thinks, all of them, a single craft, the dots above them, and what they fire |
+| `ShieldCharger`, `ChargeLine` | The small weapon that never fires: shields of its ship and the closest teammate charge faster. Every machine finds the teammate by itself, and the host adds them up in `Ship.ChargeShield`. The line is the hair between them |
+| `SmallGuns` | Tiny guns of enemy ships, only against craft of the players. `Enemy.CraftPerSecond` in the scene says how many, 0 for none. Those without any can use their main weapon (`HuntsCraft`, `GunsFightCraft`) |
+| `EnemyBeam` | The beam between two enemies: The Binary (`BinaryShip`) and the Tether pair (`TetherShip`) |
+| `ShipParts` | Turrets and engines with a hull of their own, for the `Cruiser` and the `BattleCarrier` (its `GuardTurret`s only fire at missiles and craft) |
+| `RiftMissile`, `RiftHole` | The Rift weapons: the missile disappears, and the hole grows for a second, pulls a little and explodes |
+| `Hangar`, `HangarBay`, `HangarShip` | The weapon with a wing, what keeps a wing complete, and enemies with hangars (`Vanguard` is one) |
+| `FriendlyCraft`, `OwnMine`, `CraftLauncher` | Sentry turrets and mines of the players, and the weapon that drops mines |
+| `ShotDebris` | The pieces of a shot that has hit something, cut out of its own picture (`Sprite2D`). Bolts that are only a glow burst into smaller ones. Also for enemy missiles |
+| `ShotLight` | The light of energy and plasma bolts, of both sides, on ships, rocks and walls. Stays for a moment where the shot hits. Off with fewer effects |
+| `ShieldWaves` | The waves that run over a `ShieldBubble` from where it was hit. The `ShieldProjector` draws its own along its arc |
+| `Upgrade`, `WeaponUpgrades`, `FiringType`, `Volley`, `BlastCloud` | The four upgrades of every firing type and what they change |
+| `UtilityUpgrades`, `ItemUpgrades` | The two options of every utility item and the numbers they change, and the same questions for weapons and utility items (how many levels, names, texts) |
+| `UpgradePicker`, `UpgradePicture` | The choice between two upgrades, with moving pictures, and what on the ship and in the storage gets better |
+| `Sectors` | The three parts of a run: names, colors, and how much harder and more expensive they are |
+| `MapLayout` | Where the stops are drawn, with the noise from the seed of the map |
+| `StartingOffers` | What an empty ship can buy: in the loadout and after losing the last one |
+| `ShipOffer` | A starting ship for somebody who has lost theirs, on the reward screen and in markets |
+| `ItemPopup` | Explains an item when it is clicked in the loadout or a market, with the buttons to buy, sell or move it. The lines come from `ItemData.GetDetails` |
+| `OwnStatus`, `PartyHulls`, `BossBars`, `EnemyArrows`, `HurtOverlay`, `ItemBar` | The fight screen. `OwnStatus` is the red ball for the hull in the middle of the `ItemBar`, with half moons for the shield (left) and the armor (right). All other screens show them as bars or text. `LifeBars` draws the small bars above enemies (`EnemyStatus`) and teammates (`TeammateStatus`) |
+
+Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. Older scenes are in the project root.
+
+## Networking
+
+- The host decides everything. Clients send a request with `RpcId(1, ...)`; the host checks it using `GetRemoteSenderId()`.
+- After changing `RunState`, the host calls `BroadcastState()` (sends all of it), and only then `ChangePhase()`, because the next screen reads the state.
+- A new field in `RunState` must be added to both `ToDictionary` and `FromDictionary` (or `ReadPlayer`). Old saves can't have it, so raise `SavedRun.Format` too.
+- In fights the host sends snapshots 20 times a second, and clients show them 0.1 s late. Clients send input 30 times a second.
+- Each shot is one message and every machine draws its own bullet. Only shots with `DealsDamage` (host) do damage.
+- Players have positive IDs, enemies negative ones.
+- Ready marks also mean "done here" at every stop.
+- Whoever leaves a run can come back under the same name. `RunState.SetAway` keeps their `PlayerState` untouched (also in the save), and `Return` puts it back under the new ID. At the stop where they left, everything they did still counts (`_room`). At another one they get what everybody gets there, so what a stop gives to each player has to go through `RunState.OfferToAll`.
+- Nobody can join in the middle of a fight, because Godot sends the ships and enemies before the run scene is open. The host answers with `NetworkManager.NotYet`, and the start page tries again by itself. While somebody is loading (`RunManager._arriving`), the party can't leave the stop.
+- In a fight the host gives up on a silent connection after about 4 seconds (`NetworkManager.SetPatience`), everywhere else after up to 30.
+- On the map everyone votes (`RunManager.Suggestions`), and the party travels when all have. The host's vote breaks a tie, not the leader's. In events the leader still decides. What the others suggest there is the choice and the player it is about in one number (`RunManager.GetSuggestion`), and it is forgotten on the next page.
+- The opening page (`LanderPage.tscn`, `UI.cs`) explains hosting and shows the addresses. The one from the internet comes from api.ipify.org (`NetworkManager.FindPublicAddress`), once per start of the game.
+
+## How to add things
+
+- **Weapon:** gun, preview and projectile scene in `weapons/`, plus an entry in `data/WeaponDatabase.tres`. The market and rewards pick it up from `FirstRow` on if it fits the ship. Small ones need an `AutoRange` and a `TurnSpeed`, and no ammo. Every item has a `Rarity`. IDs are unique across all items and below 1000. Scene offset: small (0, -11.5), medium (0, -15.5), large (0, -20).
+- **Shield or utility item:** entry in `data/ItemDatabase.tres`. A new kind of utility also needs a case in `Run.UseUtility` and its two options in `UtilityUpgrades`.
+- **Engine:** entry in `data/ItemDatabase.tres`. All of its numbers multiply those of the ship, and 1 changes nothing.
+- **Reactor:** entry in `data/ItemDatabase.tres`. `Capacity` and `Recharge` multiply the power of the ship (`ReactorData`).
+- **Ship:** entry in `data/ShipDatabase.tres`, which also says how it flies, which engine it comes with (`EngineId`), its `Mass` and what is special about it (the last values of `ShipData`). Nine guns at most, and a hangar. Most ships have a `HangarMount` (`MountId` 20) as the first of their mounts, so that guns turn above it. The Interceptor and the Wraith have none.
+- **Enemy:** set its `Cost`, `Role`, `FirstRow`, `Mass`, `Tip` (for the list before a fight) and `CraftPerSecond` (0, 0.5 or 1), and put it in a squad. Scene in `enemies/` with `Enemy` or a subclass as root, and a `CollisionShape2D`. Draw it pointing up. One with hangars is a `HangarShip` with `Fighters` and `Bombers`.
+- **Fight:** entry in `data/EncounterDatabase.tres` with a `Threat` and the `Squads` it can be built from, using `CombatEncounter.tscn` or a scene that inherits it. The first squad in the list always comes. `Waves` are only for what belongs to the fight itself. `UsesLayouts` lets it happen among obstacles, and `OwnLayout` in its scene always uses the same kind. `Targets` are the enemies that it is about. `HuntEncounter.tscn` is won when those are destroyed.
+- **Wave:** `WaveData` in the same file. `MinPlayers` and `MaxPlayers` say for how many it is, `Toughness` multiplies its hull, and `Chain` is the worm it belongs to (only the Hive).
+- **Squad:** `SquadData` in the same file. An enemy that brings a partner along (`TetherShip.Other`) is one enemy there, and the `Cost` of the partner is 0. `Count` is what it always has, `Max` what left over threat can buy.
+- **Layout:** scene in `encounters/layouts/` with `ArenaLayout` as root, plus an entry under `Layouts` in the same database.
+- **Built arena:** a subclass of `BuiltLayout` that picks its size in squares for the number of players, digs the floor (`Carve`) and then places what is in it (`Furnish`, with `AddSpawned` for enemies and `AddBlocks` for blocks that break). It has to set `StartArea` and fill `Rooms`. Use it as `OwnLayout` of a fight scene, and set `IsBuilt` in the data.
+- **Event:** entry in `data/EventDatabase.tres`. Choices are only data. `Pages` are further pages, counted from 1 (`NextPage`). What `Fails` says comes instead of the choice. With `FightChance` a fight comes instead of everything else, but when it is 1 the credits are paid before it. `Remembers` is for what comes back later (`EventMemory`). Every page needs one choice that everybody can take.
+- **Surprise or condition:** a value in `TwistKind`, a line in `Twists` and a class. Both only run on the host. What everybody has to see goes through `Run.ShowTwist` or `Run.Say`.
+- **Thing in the arena:** an enemy scene that is placed with `CombatEncounter.PlaceThing`.
+- **NG+ rule:** only in `RunRules`.
+- **Faction level:** a weapon only needs `UnlockedBy` and `UnlockLevel` in its data. Anything else is a property in `FactionLevels` and a line in `Factions.Describe`.
+- **Weapon upgrade:** a value in `Upgrade`, its line in `WeaponUpgrades.All`, and a picture in `UpgradePicture`. What it changes is in `WeaponUpgrades.Apply` and `ApplyToShot`, or where the shot hits. Every type needs exactly four. A new weapon only needs its `FiringType`.
+- **Hangar:** like a weapon, with `Hangar` as script, `IsHangar` in its data, a `WingCraft` scene as `BulletScene` and `SlotType` 6 (Hangar). Its picture is a hatch of 34 × 46 without the round base, and has no offset, because it never turns (`hangar` in `tools/make_pictures.py`, also for the Workshop style).
+- **Boss:** like a fight with type Boss. The sector that its `FirstRow` is in decides where it comes (`RunState.GetBoss`), and there is one for each.
+- **Page about something new:** a line in `News.Pages` with an ID that was never used, and a `NewsPicture` that draws with the code of the game itself instead of a screenshot. Only add one when the user asks for it.
+
+## Good to know
+
+- Equipment is mount ID → item ID. Gun mounts come from the ship scene; 99 is the engine, 100 the shield, 106 the reactor and 101–105 the utility slots (`GameData.UtilitySlots` is the most there can be, `ShipData.UtilitySlots` what a ship has). The level of shields and engines is in their ID: 1101 is item 101 at level 1 (`GameData.GetLevel`, `AtLevel`). For utility items that place says which option they have: 1 is the first one, 2 the second (`GameData.GetUtilityOption`). Always use `GameData` to read IDs.
+- Small weapons (`WeaponData.IsAutomatic`) always aim and fire by themselves: missiles first, then the smallest enemy. The player fires one of the others, and the focus key tells the small ones where to go. The host adds their `Inaccuracy` to the direction that is sent with the shot. `ShipInput.Weapon` is the mount index of the active one and `Utilities` has one bit per slot. `ItemBar` shows both.
+- The ships of the players are meant to feel like capital ships: they have many small mounts (Hauler 6, the others 4 to 7), and normal enemies are small and come in numbers (`FightPlanner.MoreShips`). Only rare, expensive enemies and elites come close to their size. Enemies were made smaller in their scenes: the collision shape, and the `scale` of `Sprite2D` and the mounts, never of the root.
+- A new mount has to be in both scenes of a ship, the real one and the preview, with the same `MountId`. Small squares in the loadout are 40 px, so keep them that far apart.
+- Enemies only fire at what they can see: `CombatEncounter.CanSee` also casts a ray against `Layers.Obstacles`, and keeps the answer for 0.25 seconds. Use `HasClearView` for the same question without the cache.
+- In a built arena those that are there from the start wait (`Enemy.IsAwake`, `FallAsleep`) until they see or hear a ship or are hit, and wake up the others close by. Only the host knows it, so nothing about it may change what clients show.
+- Floor that can't be reached from the start of a built arena is filled again. Blocks that break only go where the wall behind and beside them is thick, so they never open a way out of a corridor.
+- Enemies fly with `Enemy.FlyToward`, which finds the way around obstacles (`PathFinder`) and past ships. `Fly` only avoids what is right in front, and `Dash` nothing. Obstacles have to be on `Layers.Obstacles` with a shape called `CollisionShape2D`, or the grid doesn't know them.
+- The small weapons of a ship share their targets (`AutoGunner.IsTakenCareOf`). The loadout starts with two of them (`RunState.StartingWeapons`), and small ones can be bought more than once.
+- What only some ships can do is data in `ShipData`: `FiresTogether` (Broadside, with the `ArcMiddle` and `ArcHalf` of its mounts), `Fighters` (Nest), `ProjectorCharge` (Guardian), `CanHide` (Wraith, with the action `ship_special`), `AmmoUse`, `CooldownFactor`, `StartingArmor`.
+- `FirstRow` of everything (weapons, engines, enemies, fights, twists) counts stops over the whole run, from 0 to 29. Compare it with `RunState.Depth` or `Run.Depth`. `MapNode.Row` is only for the map of one sector, 0 to 9.
+- Right after a boss `RunState.CurrentNode` is null, until the party has picked the first stop of the next sector.
+- Wings: only the host thinks, in `Wing.Think` and `Steer`. Orders are sent (`Run.SendWingOrder`), and craft have a snapshot of their own with 9 bytes each (`Run.SendCraft`), which also says which wing they are in. Their shots are never sent: the host decides what they hit, and every machine draws a `CraftShot` when a craft fires.
+- `WingCraft` don't count (`Enemy.Counts`), except for those of the Strike wing, which come without a carrier. They fly over everything. The enemies have at most 12 at once, and 6 more for every further player. A ship has room for one hangar, and only the Nest has a second wing. The ammo of a hangar is its spare craft.
+- `Ship.Mounts` has the hangar at the end, so that no fight starts with it as the active weapon. In old saves hangars sit on gun mounts, and `RunState.MoveWhatDoesNotFit` moves them.
+- The right mouse button is `wing_order`. With a hangar as the active weapon, the fire button gives the order only to that one.
+- Own mines and sentries are enemies with `IsFriendly`, spawned by the host and synced like all others. Their scenes are in `enemies/` too.
+- Prime enemies are `EnemyVariant.Prime`: the planner makes one out of a squad member (`FightPlanner.AddPrime`), it costs `Enemy.PrimeCostFactor` times as much, and every machine boosts and paints it from the variant (`ui/prime.gdshader`). Damage that isn't from its guns or launched things isn't raised.
+- A weapon has no level number. In the place of the level its item ID has one bit for each of its four upgrades (`GameData.GetUpgrades`), so every machine knows them from the ID. What a player has learned is in `PlayerState.Upgrades` by weapon, and `RunState.WithUpgrades` puts it into every ID. All weapons with the same ID share it. `GameData.GetPower` is always 1 for weapons and utility items.
+- Utility items are upgraded once, with one of two options. What an option does is asked with `UtilitySlot.Has` or `Option`, and its numbers are `UtilitySlot.Numbers`, never those of `UtilityData`. Both kinds of upgrades come from the same offers (`RunState.FindUpgradable`).
+- Emergency bulkheads are gone once they have saved a ship (`RunState.TakeRescue`, `Run.SaveShip`).
+- `Gun.SpawnBullet` runs on every machine for the same shots, so counting shots is the same everywhere (`WeaponUpgrades.CountShells`).
+- Weapons with `PrefersBig` aim at the biggest enemy instead of the smallest. `SalvoGun` fires when the button is let go.
+- Squads with `IsRare` come once in a fight, twice from three players on. Rare enemies have a `Cost` of 7 or more.
+- Enemies that hold on to a ship (`ClingingEnemy`) sit on `Layers.EnemyShields`, so that shots hit them and ships don't. The Cruiser and its `CruiserPart`s are enemies of their own. The bubble of the Aegis (`Enemy.HasDome`) only stops what is fired from outside of it.
+- Pictures of ships, enemies, weapons and items made since then come from `tools/make_pictures.py`. With a folder as argument it only draws one sheet of all of them there. Change them in that file.
+- Every picture in `sprites/` has a second version in `sprites/workshop`, with the same file name, box and outline. After adding or changing one, run `python tools/make_workshop.py` (with names it only draws those). Without a second version the normal one is shown. Items are drawn from the commands in `tools/workshop_items.py`, and the rest from its normal picture.
+- `VisualStyle` only exchanges what is on the graphics card, so scenes, sizes and hitboxes never know about a style, and it is never sent to others. Code that looks at pixels for something that matters in a fight has to use `VisualStyle.GetImage`, which is always the normal picture (see `Cutter`). Real lights are multiplied with `VisualStyle.LightFactor`, because white paper shines too much.
+- Another style needs a folder with those file names, a name in `VisualStyle` and a line in `OptionsMenu.Styles`.
+- `ReaverShip` (Corsair, Reaver) has empty mounts in its scene. Every machine puts weapons of players in there by itself, picked with `Run.FightSeed` and the enemy ID. The list in it only has what works without a player, and `GetPower` turns the damage down. `Enemy.MayFire` decides for each gun when it fires.
+- A disabled large mount in a ship scene can be won in elite fights, or opened in a market for 400 (`RunState.TryOpenLargeMount`). The Hauler, the Arsenal and the Reactor have one, with `MountId` 0.
+- Damage goes through shield, armor and hull in that order. `DamageRules` has the factors of each `DamageKind`, and a weapon's kind is set in its `WeaponData`.
+- Armor starts at 0. The most is half of the ship's starting hull, or a bit more than all of it with armor plating (`RunState.GetMaxArmor`). Every market sells armor and repairs. New plating comes with its armor, equipping it again doesn't.
+- Targets of a fight (`CombatEncounter.IsTarget`) have yellow arrows with the distance. One that another target protects has none until that one is gone. Nothing else on the fight screen may be yellow, and no player has that color.
+- The counts in an `ArenaLayout` are what is really there in an arena of normal size.
+- The Capital ship: parts have a `Stage` for each phase, and `CapitalShipEncounter` has the phases, the hangar and the Warden. `CapitalHull` draws cables and fires on every machine from the enemies that are left. With `EncounterData.FromHangar` squads come out of the boss. Its pictures come from `tools/make_boss.py`, so change them there. `StartZoomOut` and `ViewShift` make sure that it can be seen. The shape of the hull is also in its scene, and the places of the parts in the database.
+- Gas only explodes from `DamageKind.Energy`. `Gun.ShotMask` lets all other shots fly through it.
+- `Enemy.IsShut` is for enemies that can't be hurt for a while without anybody protecting them.
+- Blue bubbles are shields, gold rings mean an enemy can't be hurt right now.
+- `ShieldBubble` is solid on its own layer while the shield is up, so shots stop at its edge. Whatever finds bodies by their layer has to use `ShieldBubble.GetBody` (`Nearby` already does), or one hit counts twice. Shots with `Pierces` fly on.
+- Whatever hits shields in a new way has to call `ShieldBubble.ShowHit` on every machine, before the damage, or there is only a flash and no wave. When only the host knows who was hit, `ExpectHit` makes the wave come as soon as the shield gets weaker.
+- `IgnoresShields` (torpedoes of both sides) takes the shield layers out of the mask and skips the shield in `TakeDamage`.
+- The shield of a ship charges all the time from its power. C turns that off, which is sent as `ShipInput.ChargesShield`. At 0 it breaks and stops nothing until it is 25% full (`ShieldCharge.IsBroken`). Use `IsUp`, not `Current > 0`. Enemy shields still wait 6 seconds.
+- A gun needs either ammo or power (`WeaponData.MaxAmmo`, `PowerCost`), small ones need neither, except for the Target painter, which takes power. The shots that are missing are part of the item ID, 100,000 for each one, so ammo stays with the weapon. Use `GameData.GetAmmo` and `WithAmmo`. During a fight it is in `Gun.Ammo`, and `Run.SaveAmmo` writes it back.
+- How a ship flies is in `ShipData`, and its engine (`EngineData`) multiplies that. Forward and backward are the same, only an engine can make a difference (`EngineData.Reverse`). Every engine fits every ship. Every ship always has one: the built-in one (`ShipData.EngineId`) can't be sold or stored, and comes back when another one is taken off (`RunState.AddBuiltIns`). The same goes for the Basic reactor.
+- A ship brakes faster than it speeds up (`ShipData.Braking`), and braking also helps when it thrusts against the way it flies.
+- Weapons that the player aims turn at `GunMountScript.MediumTurnSpeed` or `LargeTurnSpeed`, small ones at their own `TurnSpeed`, and those of enemies at what their scene says.
+- `Gun.State` is the ammo and goes into the snapshots. Nothing overheats any more.
+- `Ship.Power` is shared by energy weapons, shield recharging and utility items (`UtilityData.PowerCost`).
+- An empty gun gets 10% of its ammo back after 12 seconds, so that no fight is impossible to win.
+- A fight starts paused (`Run.IsPaused`). The host plans it, sends a `FightPreview`, waits until everyone has answered, and then 3 seconds more. Waves that are fixed and have no delay are already there.
+- In most fights all enemies are there from the start (`PlannedWave.IsThere`), and more come once at the most (`IsReinforcement`): when 40% of the first ones are left, mostly from an edge, rarely as an ambush (`FightPlanner.AmbushChance`). None come when the twist already has `BringsEnemies`. The delays of waves and squads only count with `EncounterData.KeepsComing`, which is for fights where the party holds out or protects something, and for bosses.
+- Enemies that appear inside of the arena during a fight come with a warning flash (`Arrival.Jumps`).
+- Drones are at most a third of the threat (`EncounterData.DroneShare`). The last three small enemies flee (`Enemy.IsSmall`).
+- `CombatEncounter.TimeLeft` is a countdown for the whole fight, below 0 without one. Only the Convoy raid has it.
+- The threat budget grows with every stop, and every sector starts a bit easier than the last one ended (`FightPlanner`). Enemies also get tougher and more dangerous by sector (`Sectors`). From `FightPlanner.HardRow` on, fights with that `FirstRow` or a later one are picked more often.
+- The wheel zooms, Q and E change the weapon. The zoom in `Run.tscn` is the closest one.
+- Shots that don't fly straight override `Bullet.Steer`. Every machine flies its own, so anything random needs the same seed everywhere, see `SwarmMissile`. Those circle around a point that only exists as numbers, and they don't look for targets. `MortarShell` lands at the distance that is sent with the shot, and bullets with `BurstsAtTarget` explode there.
+- Glow needs colors above 1. It comes from `hdr_2d` and the environment in `Run.tscn`.
+- Missiles (`weapons/effects/missile_glow.tscn`) and explosions have a real light that shines on ships and rocks. A new missile needs one called `Glow`. Explosions smaller than `Explosion.SmallestLight` have none, because small weapons make too many.
+- A new bolt of energy needs a `weapons/effects/shot_light.tscn` called `Light`, with its color, `Radius` and `Brightness`. It never shines on what has a `ZIndex` below -4, so backgrounds and floors belong there (stars -10, floor of a built arena -5). On white paper it colors instead of adding light (`VisualStyle.IsPaper`).
+- More players get more and other enemies, and every enemy that counts gets 25% more hull, armor and shield per further player (`Enemy.Setup`). Leaders, boss parts and `GrowsWithParty` get 60% instead. Rocks, missiles, craft and the party's things don't change. Waves with `IsFixed` don't use the budget.
+- Small weapons of players do less damage to medium and large enemies (`DamageRules.VersusSize`). Every shot carries `IShot.IsSmall`, and blasts get it from their shot.
+- The host sets `Difficulty` in the lobby. It is saved in `RunState` and only changes the threat budget.
+- `Enemy.IsFriendly` is for things on the party's side, such as the transport and crates. They are still enemies in the code, so they are synced the same way.
+- A new ship after losing one is always a starter and empty, with 1,000 credits and a shop (`RunState.TryReplaceShip`, `PlayerState.IsFittingOut`). That works on the reward screen too, so trading asks `RunManager.CanTrade` and not for the phase. Upgrades stay.
+- A destroyed ship stays destroyed (`PlayerState.HasShip`). Its owner watches until the fight is over, and can buy a starting ship on the reward screen or in a market (`TryBuyShip`). That screen also opens after a fight without a reward when somebody needs a ship. Nothing else may raise the hull of somebody without a ship. `RunMap` makes sure that every route has a market by the sixth stop.
+- Runs start with a ship that has `ShipData.IsStarter`, which is only the Interceptor for now. With more than one of those, the buttons to change the ship come back by themselves. All others are sold in markets. Buying one replaces the own ship and moves everything over. They are meant to be a bit better than the Interceptor, each in its own way. A ship costs its `Price` minus that of the own ship, never below 0, and without the factors of the market (`RunState.GetShipPrice`).
+- `Run.PlayerCount` is who started the fight, not who is in the party.
+- When only players without a ship are left, the run stops (`StopRun`), but the save stays for when the others come back.
+- The shield of a ship stops only a part of every hit (`ShieldData.FlatBlock`, `BlockShare`), those of enemies stop everything. The rest is fractions of points, see `HullWear`.
+- Every enemy type has its own class and behaviour; `OrbitingEnemy` is the shared base of `Gunship` and `Warden`. A new one overrides `Move`, and if needed `WantsToFire`, `WantsToLaunch` and `OnHit`. `Warn` shows an attack lane on every machine. Numbers are in the scenes in `enemies/`.
+- Collisions (`Run.OnBumped`): nothing below a speed of 25, above it 0.5 × the speed × the mass behind it. Both sides get the same, right to the hull (`TakeImpact`). The Hauler has a mass of 1. What can't move counts as a wall. The arena edge is harmless, and so are ships of players to each other.
+- Mass: always ask `GameData.GetMass`. It is `Mass` in the scene of an enemy and in `ShipData`, and without one (0) a guess from the size of the body. The `Mass` of Godot stays at 1 for ships, because their thrust relies on it. What pushes or pulls an enemy uses `Enemy.Shove` or `Enemy.Drag`, which leave alone what can't be moved (`CanBeMoved`).
+- Grip: `ShipData.Grip` takes away the sideways speed of a ship and turns part of it into forward speed (`Ship.HandleGrip`). Whatever pushes or pulls a ship has to call `Ship.LoseGrip(seconds)`, or the grip fights against it.
+- The Hive: every head and segment has a `Chain`, and a segment only protects the head of its own (`HiveSegment.Protects`). When a segment changes to the second head, the host sends it (`Run.SendChain`), because every machine works out by itself who is protected.
+- `ReaverShip.PutWeapon` puts a weapon of the players on an enemy and turns it down to a damage per second. The Battle carrier uses it too.
+- The hole of the Rift weapons is only 11 px, has no light and hardly moves anything, because the user wants it to be only for the feeling. It never pulls ships, craft and shots of the players. The host moves enemies, and every machine the enemy shots it draws.
+- Fast loading makes half of the shots free for weapons that take power for every shot (`Gun.IsLuckyShot`).
+- Snapshots of big fights are already bigger than one packet, so keep what each enemy sends small (`Run.AddSnapshot`).
+- The directed shield is a `ShieldProjector`, a mount without a gun, so its direction is sent like a turret's.
+- Don't add or free physics bodies inside a collision callback; use `Run.SpawnNextTick` and `QueueFree`.
+- A screen can still get one lobby or run update after it is closed; check `IsInsideTree()` before using `Multiplayer`.
+- Normal fights are picked when the map is made (`RunMap.PickFights`), because the map shows their names. Danger stops have a `Condition` and pay double. `EncounterData.HasSurprises` is off for races.
+- The first fight of somebody new is always Patrol without anything special (`RunState.SimpleFight`, `Settings.KnowsControls`). Test profiles have to set that, or no surprise ever comes in the first fight.
+- Every sector has its own boss (`RunState.BossId`): The Vanguard, the Hive and the Capital ship. With NG+10 the Hive comes once more after the last one.
+- A market always has two ships (`PlayerState.ShipsForSale`), a small and a bigger weapon, two utility items, and four random slots, one of which can be an upgrade (`RunState.OpenMarket`). Ten cards of 316 × 80 are all that fits (`ItemCard` with `isCompact`).
+- No market offers anything for less than selling it gives (`RunState.PickPrice`), also not the event with half prices.
+- The levels of the **host** in both factions count for the whole party. In a run they are in `RunState.Unlocks`, fixed at the start, and before it in `LobbyManager.Unlocks`. Whatever offers items has to ask `FactionLevels.Has`. Which faction a player has picked only decides who gets the XP.
+- XP is 10 for every finished stop and written down by every machine for itself, each time the party is back on the map (`RunManager.EnterPhase`, `Progress.AddStops`). `Progress` remembers how many stops of which `RunState.RunId` were paid, so that a continued run never pays twice.
+- `PlayerState.ExtraArmor` is the armor from the Skarn. It is part of `GetMaxArmor`, and every new ship starts with it.
+- The colors of the factions are only for menus, because orange, blue and red mean other things in a fight.
+- Offers are always drawn with `Rarities.Shuffle`, never `random.Shuffle`: common 4, uncommon 2, rare 1. Good items are meant to be better and rarer, so don't balance them back to the middle.
+- The Target painter and the Mine launcher are switched off for now with `CanBeFound = false`. Nothing offers them, but whoever has one in an old save keeps it. Delete that line to bring one back.
+- Items that were removed from the game are dropped when an old save is read (`RunState.IsKnown`).
+- `ShipInput.Focuses` is the focus key, `Ship.FocusTarget` what it means.
+- `Enemy.IsUnseen` hides an enemy from the whole party, small weapons too: cloaked (`IsCloaked`) or lost in a cloud (`IsLostInCloud`, worked out by every machine). Anything new that an enemy fires has to call `Enemy.RevealByShot` on every machine. `Enemy.SendsBack` makes them wait, see `Mirror`.
+- Only wormholes are violet, and the Rift weapons.
+- In a duel (`RunState.DuelistId`) only that player has a ship in the fight, and losing it doesn't end the run for the others.
+- Which pages of `News` were shown is in the `[news]` part of `Progress`. That file is in `%APPDATA%\Godot\app_userdata\Space`, so it stays when the game is deleted. Renaming the project (`config/name`) would lose it. To see the pages again, delete that part.
+- `Progress` is written by every machine for itself. The host only offers levels that are open on its own PC.
+- Not tested yet: how effects look in real fights, two real PCs, the "Open router port" button, an exported build.
+
+## Screens
+
+- Made for 1152 × 648 and centered in bigger windows. Nothing scrolls, so something new has to fit.
+- Always show pictures with `UiStyle.GetIcon` or in an `ItemSlot`, `ItemCard` or `UiStyle.CreatePicture`. They cut off empty edges, so that the picture is in the middle.
+- Small cards are narrow: keep descriptions under about 36 characters.
+- The numbers on cards come from the weapon scenes (`GameData.GetWeaponStats`).
+- Shots carry `OwnerId`, so that damage and kills are counted for the end of the run, and `ItemId` for the `RunLog`. Whatever hurts enemies in a new way has to pass an `Attacker` with both. Item 0 is the Laser, so what doesn't come from an item uses `Attacker.Other` and never 0.
+- `RunLog` only watches and nothing of it is sent. When what it writes changes so that old files can't be read, raise its `Format` and the one in `tools/read_runs.py`.
+- Pictures of the game taken with `GetImage` are too dark, because `hdr_2d` is linear. Convert them to sRGB first.
+
+## Sounds
+
+- `Sounds.Play(Sound.Buy)` works from anywhere. A new one needs an entry in `Sound` and a file with the same name in `audio/ui`.
+- `FightSounds.Play(FightSound.Jump, position)` does the same for fights, with files in `audio/fight`. It does nothing outside of a run. The sound of a gun is `Gun.FireSound` in its scene, and for beams that file loops.
+- Every machine plays what it shows, so nothing is sent. Only explosions say what they are (`BlastKind`).
+- `Warn...` sounds have their own bus and make the Effects bus quieter for a moment.
+- Music is in `audio/music`, and who made it in `CREDITS.md` there. `MusicPlayer.Pieces` says which piece belongs where and how much louder it has to be. In fights a filter makes it dull until `Run.IsTense`. Only use pieces that are CC0 or clearly free, and write down where they are from.
+- The files are made by `tools/make_sounds.py`. Change the numbers there and run it again instead of editing a file.
+- Every player has a bus: UI, Music, or Effects and Warnings, which are parts of Combat. All go through Master, which has a limiter (`default_bus_layout.tres`).
+- An assistant can't hear them. Check when they play and how loud they are, and ask the user how they sound.
+
+## Keys
+
+- Never write the name of a key into a text. Use `KeyBindings.GetName(action)`, because players can change them.
+- A new action needs an entry in `project.godot` and in `KeyBindings.Actions`. Those that are held down can't be on the wheel.
+
+## Code style
+
+Tabs, LF, short comments in plain language that explain why. Subscribe to autoload events with named handlers and remove them in `_ExitTree`.
+
+Check that it compiles: `dotnet build Space.csproj`

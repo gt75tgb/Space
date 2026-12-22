@@ -1,0 +1,174 @@
+[gd_scene format=3 uid="uid://bj5f3xb6513p2"]
+
+[ext_resource type="Script" uid="uid://8qsqgo4u3gre" path="res://scripts/Shop.cs" id="1_ya7f2"]
+[ext_resource type="Script" path="res://scripts/UtilitySquares.cs" id="2_squares"]
+[ext_resource type="Script" path="res://scripts/Backdrop.cs" id="backdrop"]
+[ext_resource type="Script" path="res://scripts/ComingUp.cs" id="99_coming"]
+
+[node name="ShipSetup" type="Node" unique_id=1632781566]
+
+[node name="Backdrop" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("backdrop")
+
+[node name="Shop" type="Control" parent="." unique_id=495137324]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -576.0
+offset_top = -324.0
+offset_right = 576.0
+offset_bottom = 324.0
+script = ExtResource("1_ya7f2")
+
+[node name="TitleLabel" type="Label" parent="Shop"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 16.0
+offset_right = 344.0
+offset_bottom = 54.0
+theme_override_font_sizes/font_size = 26
+text = "Get your ship ready"
+
+[node name="MoneyLabel" type="Label" parent="Shop"]
+layout_mode = 0
+offset_left = 464.0
+offset_top = 20.0
+offset_right = 664.0
+offset_bottom = 50.0
+theme_override_colors/font_color = Color(1, 0.82, 0.35, 1)
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 2
+
+[node name="ItemList" type="GridContainer" parent="Shop"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 66.0
+offset_right = 664.0
+offset_bottom = 430.0
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="HelpLabel" type="Label" parent="Shop"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 442.0
+offset_right = 664.0
+offset_bottom = 492.0
+theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_override_font_sizes/font_size = 14
+text = "Click anything to see what it does, and to buy it or give it back.
+Click a mount on the ship first to choose where a weapon goes."
+
+[node name="ShipButton" type="Button" parent="Shop"]
+layout_mode = 0
+offset_left = 778.0
+offset_top = 20.0
+offset_right = 1038.0
+offset_bottom = 56.0
+focus_mode = 0
+
+[node name="ShipLabel" type="Label" parent="Shop"]
+layout_mode = 0
+offset_left = 688.0
+offset_top = 60.0
+offset_right = 1128.0
+offset_bottom = 84.0
+theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+horizontal_alignment = 1
+
+[node name="ShipSprite" type="Sprite2D" parent="Shop"]
+position = Vector2(908, 246)
+
+[node name="ShieldLabel" type="Label" parent="Shop"]
+layout_mode = 0
+offset_left = 718.0
+offset_top = 402.0
+offset_right = 808.0
+offset_bottom = 426.0
+theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+text = "Shield"
+
+[node name="ShieldButton" type="Control" parent="Shop"]
+layout_mode = 0
+offset_left = 733.0
+offset_top = 430.0
+offset_right = 793.0
+offset_bottom = 490.0
+
+[node name="UtilityLabel" type="Label" parent="Shop"]
+layout_mode = 0
+offset_left = 828.0
+offset_top = 402.0
+offset_right = 1098.0
+offset_bottom = 426.0
+theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+text = "Utility items"
+
+[node name="UtilitySquares" type="HBoxContainer" parent="Shop"]
+layout_mode = 0
+offset_left = 828.0
+offset_top = 430.0
+offset_right = 1098.0
+offset_bottom = 490.0
+theme_override_constants/separation = 8
+alignment = 1
+script = ExtResource("2_squares")
+
+[node name="EngineButton" type="Control" parent="Shop"]
+layout_mode = 0
+offset_left = 733.0
+offset_top = 512.0
+offset_right = 793.0
+offset_bottom = 572.0
+
+[node name="EngineLabel" type="Label" parent="Shop"]
+layout_mode = 0
+offset_left = 808.0
+offset_top = 508.0
+offset_right = 1128.0
+offset_bottom = 576.0
+theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_override_font_sizes/font_size = 14
+vertical_alignment = 1
+
+[node name="ComingUp" type="HBoxContainer" parent="Shop"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 508.0
+offset_right = 504.0
+offset_bottom = 574.0
+mouse_filter = 2
+script = ExtResource("99_coming")
+
+[node name="ReadyToggle" type="CheckButton" parent="Shop"]
+layout_mode = 0
+offset_left = 516.0
+offset_top = 540.0
+offset_right = 636.0
+offset_bottom = 580.0
+text = "Ready"
+
+[node name="PartyLabel" type="Label" parent="Shop"]
+layout_mode = 0
+offset_left = 326.0
+offset_top = 590.0
+offset_right = 826.0
+offset_bottom = 616.0
+theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+horizontal_alignment = 1
+
+[connection signal="pressed" from="Shop/ShipButton" to="Shop" method="OnShipButtonPressed"]
+[connection signal="toggled" from="Shop/ReadyToggle" to="Shop" method="OnReadyButtonPressed"]

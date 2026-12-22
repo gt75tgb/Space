@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Meteor.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Asteroid_small.png" id="2_picture"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 38.0
+
+[node name="Meteor" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.5
+MaxHull = 500.0
+Speed = 0.0
+Counts = false
+FireRange = 0.0
+Cost = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.45, 0.45)
+texture = ExtResource("2_picture")

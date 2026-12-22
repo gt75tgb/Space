@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Aegis.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Aegis.png" id="2_picture"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 80.0
+
+[node name="Aegis" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.8
+Tip = "Fly into its bubble, or break it"
+MaxHull = 90.0
+MaxArmor = 30.0
+MaxShield = 240.0
+Speed = 50.4
+Acceleration = 112.0
+FireRange = 0.0
+PersonalSpace = 0.0
+WreckRadius = 200.0
+GrowsWithParty = true
+Cost = 8
+Role = 4
+FirstRow = 14
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")

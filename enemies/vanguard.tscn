@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Vanguard.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Vanguard.png" id="2_picture"]
+[ext_resource type="PackedScene" path="res://enemies/vanguard_missile.tscn" id="missile"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_gun.tscn" id="gun"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(230, 400)
+
+[node name="Vanguard" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 1.5
+CraftPerSecond = 1.0
+Tip = "Keep a wing at home, and shoot its missiles down"
+MaxHull = 1400.0
+MaxArmor = 360.0
+MaxShield = 260.0
+Speed = 42.0
+Acceleration = 112.0
+TurnSpeed = 0.3
+FireRange = 850.0
+IsLeader = true
+WreckRadius = 420.0
+OrbitDistance = 720.0
+Fighters = 4
+Bombers = 3
+BuildTime = 9.0
+HangarSide = 90.0
+HeavyMissile = ExtResource("missile")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(-84, 98)
+script = ExtResource("mount")
+RotationSpeed = 1.1
+
+[node name="Gun" parent="Mount1" instance=ExtResource("gun")]
+
+[node name="Mount2" type="Node2D" parent="."]
+position = Vector2(84, 98)
+script = ExtResource("mount")
+RotationSpeed = 1.1
+
+[node name="Gun" parent="Mount2" instance=ExtResource("gun")]

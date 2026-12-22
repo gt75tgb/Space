@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://enemies/flak_turret.tscn" id="1_flak"]
+
+[node name="WallGun" instance=ExtResource("1_flak")]
+Tip = "Guards the bridge"
+GrowsWithParty = false

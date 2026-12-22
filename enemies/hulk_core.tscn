@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Enemy.cs" id="1_enemy"]
+[ext_resource type="Texture2D" path="res://sprites/Hulk_core.png" id="2_picture"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_cannon.tscn" id="3_cannon"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="4_mount"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 112.0
+
+[node name="HulkCore" type="CharacterBody2D"]
+script = ExtResource("1_enemy")
+Mass = 3.0
+CraftPerSecond = 1.0
+Tip = "Still runs the wreck. Destroy it"
+MaxHull = 380.0
+MaxArmor = 120.0
+Speed = 0.0
+FireRange = 1100.0
+ShotSpeed = 260.0
+GrowsWithParty = true
+WreckRadius = 320.0
+Cost = 0
+Role = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(-74, 40)
+script = ExtResource("4_mount")
+RotationSpeed = 0.8
+
+[node name="Gun" parent="Mount1" instance=ExtResource("3_cannon")]
+
+[node name="Mount2" type="Node2D" parent="."]
+position = Vector2(74, 40)
+script = ExtResource("4_mount")
+RotationSpeed = 0.8
+
+[node name="Gun" parent="Mount2" instance=ExtResource("3_cannon")]

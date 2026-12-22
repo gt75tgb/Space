@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://nak2i4rvbx4p"
+path="res://.godot/imported/Plasma_mortar.png-d0902a88d8a27b6415c1f0e3f2a37b7f.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Plasma_mortar.png"
+dest_files=["res://.godot/imported/Plasma_mortar.png-d0902a88d8a27b6415c1f0e3f2a37b7f.image"]
+
+[params]
+

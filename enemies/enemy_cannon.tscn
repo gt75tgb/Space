@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://sprites/Enemy_cannon.png" id="1_enemycannon"]
+[ext_resource type="Script" path="res://scripts/Gun.cs" id="2_gun"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_shell.tscn" id="3_enemyshell"]
+[ext_resource type="AudioStream" path="res://audio/fight/enemy_cannon.wav" id="fire_sound"]
+
+[node name="EnemyCannon" type="Sprite2D"]
+texture = ExtResource("1_enemycannon")
+offset = Vector2(0, -15.5)
+script = ExtResource("2_gun")
+BulletScene = ExtResource("3_enemyshell")
+FireRate = 0.38
+FireSound = ExtResource("fire_sound")
+
+[node name="Muzzle" type="Node2D" parent="."]
+position = Vector2(0, -38)

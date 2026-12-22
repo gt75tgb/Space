@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/BinaryShip.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Binary.png" id="2_picture"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_gun.tscn" id="gun"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(96, 166)
+
+[node name="Binary" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.65
+CraftPerSecond = 1.0
+Tip = "Destroy both within 10 seconds"
+MaxHull = 410.0
+MaxArmor = 120.0
+Speed = 92.4
+Acceleration = 98.0
+TurnSpeed = 1.2
+FireRange = 800.0
+FireRateFactor = 0.8
+ShotSpeed = 320.0
+WreckRadius = 220.0
+IsLeader = true
+Cost = 8
+Role = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+scale = Vector2(1.1, 1.1)
+position = Vector2(-30, 10)
+script = ExtResource("mount")
+RotationSpeed = 1.4
+
+[node name="Gun" parent="Mount1" instance=ExtResource("gun")]
+
+[node name="Mount2" type="Node2D" parent="."]
+scale = Vector2(1.1, 1.1)
+position = Vector2(30, 10)
+script = ExtResource("mount")
+RotationSpeed = 1.4
+
+[node name="Gun" parent="Mount2" instance=ExtResource("gun")]

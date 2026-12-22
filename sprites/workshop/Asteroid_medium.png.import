@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bkblyx2bnqmbn"
+path="res://.godot/imported/Asteroid_medium.png-b8b008fd9a2fdbd4bb1951478b0d890b.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Asteroid_medium.png"
+dest_files=["res://.godot/imported/Asteroid_medium.png-b8b008fd9a2fdbd4bb1951478b0d890b.image"]
+
+[params]
+

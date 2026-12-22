@@ -1,0 +1,84 @@
+[gd_scene format=3 uid="uid://dswuhxy72dvnu"]
+
+[ext_resource type="Texture2D" uid="uid://cam3xdvba3mmh" path="res://sprites/Ship.png.png" id="2_et7kv"]
+[ext_resource type="Script" uid="uid://c2xqb81rl3bfn" path="res://scripts/GunMountScript.cs" id="3_qgk5x"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uvsdf"]
+size = Vector2(148, 285)
+
+[node name="Ship_Preview" type="RigidBody2D" unique_id=857175999]
+gravity_scale = 0.0
+can_sleep = false
+linear_damp_mode = 1
+angular_damp_mode = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=601003306]
+position = Vector2(0, -0.5)
+shape = SubResource("RectangleShape2D_uvsdf")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1381915473]
+texture = ExtResource("2_et7kv")
+
+[node name="WeaponMounts" type="Node2D" parent="Sprite2D" unique_id=36734640]
+
+[node name="HangarMount" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(0, -35)
+script = ExtResource("3_qgk5x")
+MountId = 20
+SlotType = 6
+Enabled = true
+
+[node name="MainMount" type="Node2D" parent="Sprite2D/WeaponMounts" unique_id=975368375]
+position = Vector2(0, 87)
+script = ExtResource("3_qgk5x")
+SlotType = 2
+
+[node name="MediumMount" type="Node2D" parent="Sprite2D/WeaponMounts" unique_id=1351516909]
+position = Vector2(-47, -8)
+script = ExtResource("3_qgk5x")
+MountId = 1
+SlotType = 1
+Enabled = true
+
+[node name="MediumMount2" type="Node2D" parent="Sprite2D/WeaponMounts" unique_id=1891566719]
+position = Vector2(47, -8)
+script = ExtResource("3_qgk5x")
+MountId = 2
+SlotType = 1
+Enabled = true
+
+[node name="SmallMount" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(-52, -112)
+script = ExtResource("3_qgk5x")
+MountId = 3
+Enabled = true
+
+[node name="SmallMount2" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(52, -112)
+script = ExtResource("3_qgk5x")
+MountId = 4
+Enabled = true
+
+[node name="SmallMount3" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(-27, -62)
+script = ExtResource("3_qgk5x")
+MountId = 5
+Enabled = true
+
+[node name="SmallMount4" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(27, -62)
+script = ExtResource("3_qgk5x")
+MountId = 6
+Enabled = true
+
+[node name="SmallMount5" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(-58, 100)
+script = ExtResource("3_qgk5x")
+MountId = 7
+Enabled = true
+
+[node name="SmallMount6" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(58, 100)
+script = ExtResource("3_qgk5x")
+MountId = 8
+Enabled = true

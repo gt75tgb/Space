@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Enemy.cs" id="1_enemy"]
+[ext_resource type="Texture2D" path="res://sprites/Foundry_core.png" id="2_foundrycore"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_cannon.tscn" id="3_enemycannon"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="4_gunmountscript"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 105.0
+
+[node name="FoundryCore" type="CharacterBody2D"]
+script = ExtResource("1_enemy")
+Mass = 3.0
+CraftPerSecond = 1.0
+Tip = "Protected by its forges"
+MaxHull = 300.0
+MaxArmor = 110.0
+Speed = 0.0
+FireRange = 1200.0
+ShotSpeed = 260.0
+IsLeader = true
+Stage = 2
+WreckRadius = 340.0
+Cost = 8
+Role = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_foundrycore")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(-74, 40)
+script = ExtResource("4_gunmountscript")
+RotationSpeed = 0.8
+
+[node name="Gun" parent="Mount1" instance=ExtResource("3_enemycannon")]
+
+[node name="Mount2" type="Node2D" parent="."]
+position = Vector2(74, 40)
+script = ExtResource("4_gunmountscript")
+RotationSpeed = 0.8
+
+[node name="Gun" parent="Mount2" instance=ExtResource("3_enemycannon")]

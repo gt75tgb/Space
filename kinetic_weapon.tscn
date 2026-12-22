@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://bd6foyt36pkc"]
+
+[ext_resource type="Texture2D" uid="uid://bgflvlilxm1ot" path="res://sprites/Kinetic_weapon.png.png" id="1_s6jds"]
+[ext_resource type="Script" uid="uid://dsv20s0k0dbjk" path="res://scripts/Gun.cs" id="2_f8uuu"]
+[ext_resource type="PackedScene" uid="uid://bir0kqecxh3dn" path="res://bullet.tscn" id="3_65voj"]
+[ext_resource type="AudioStream" path="res://audio/fight/gun_kinetic.wav" id="fire_sound"]
+
+[node name="KineticWeapon" type="Sprite2D" unique_id=188562300]
+texture = ExtResource("1_s6jds")
+offset = Vector2(-0.5, -15)
+script = ExtResource("2_f8uuu")
+BulletScene = ExtResource("3_65voj")
+SlotType = 1
+FireRate = 2.0
+FireSound = ExtResource("fire_sound")
+
+[node name="Muzzle" type="Node2D" parent="." unique_id=906462933]
+position = Vector2(0, -36)

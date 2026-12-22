@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://653chtbrp1ff"
+path="res://.godot/imported/Arc_ammo.png-bac7578b8f8ffc496d4f6f9489f737c4.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Arc_ammo.png"
+dest_files=["res://.godot/imported/Arc_ammo.png-bac7578b8f8ffc496d4f6f9489f737c4.image"]
+
+[params]
+

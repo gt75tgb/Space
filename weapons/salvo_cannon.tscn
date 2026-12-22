@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://sprites/Salvo_cannon.png" id="1_sprite"]
+[ext_resource type="Script" path="res://scripts/SalvoGun.cs" id="2_gun"]
+[ext_resource type="PackedScene" path="res://weapons/salvo_shell.tscn" id="3_shot"]
+[ext_resource type="AudioStream" path="res://audio/fight/gun_salvo.wav" id="fire_sound"]
+
+[node name="SalvoCannon" type="Sprite2D"]
+texture = ExtResource("1_sprite")
+offset = Vector2(0, -15.5)
+script = ExtResource("2_gun")
+BulletScene = ExtResource("3_shot")
+FireRate = 0.143
+BulletsPerShot = 5
+SpreadDegrees = 6.4
+SlotType = 1
+FireSound = ExtResource("fire_sound")
+
+[node name="Muzzle" type="Node2D" parent="."]
+position = Vector2(0, -36)

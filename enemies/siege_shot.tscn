@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Bullet.cs" id="1_bullet"]
+[ext_resource type="Texture2D" path="res://weapons/effects/soft_dot.tres" id="2_softdot"]
+[ext_resource type="Material" path="res://weapons/effects/additive.tres" id="3_additive"]
+[ext_resource type="PackedScene" path="res://weapons/effects/shot_light.tscn" id="light"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_shot"]
+radius = 40.0
+height = 260.0
+
+[node name="SiegeShot" type="Area2D"]
+collision_layer = 0
+script = ExtResource("1_bullet")
+Speed = 1400.0
+Damage = 30.0
+Lifetime = 2.6
+Pierces = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_shot")
+
+[node name="Glow" type="Sprite2D" parent="."]
+modulate = Color(2.4, 0.5, 1.7, 0.8)
+material = ExtResource("3_additive")
+scale = Vector2(16, 5)
+texture = ExtResource("2_softdot")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(3.2, 2, 3, 1)
+material = ExtResource("3_additive")
+scale = Vector2(12, 2)
+texture = ExtResource("2_softdot")
+
+[node name="Light" parent="." instance=ExtResource("light")]
+color = Color(1, 0.3, 0.75, 1)
+Radius = 480.0
+Brightness = 25.0

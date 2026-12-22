@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/MonitorShip.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Monitor.png" id="2_picture"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/monitor_gun.tscn" id="gun"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(84, 150)
+
+[node name="Monitor" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.6
+Tip = "Leave the red circles"
+MaxHull = 75.0
+MaxArmor = 45.0
+Speed = 53.2
+Acceleration = 112.0
+TurnSpeed = 0.5
+PersonalSpace = 120.0
+WreckRadius = 150.0
+Cost = 7
+Role = 2
+FirstRow = 18
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(0, 34)
+script = ExtResource("mount")
+RotationSpeed = 0.0
+
+[node name="Gun" parent="Mount1" instance=ExtResource("gun")]

@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/HiveSegment.cs" id="1_hivesegment"]
+[ext_resource type="Texture2D" path="res://sprites/Hive_gun.png" id="2_hivegun"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_gun.tscn" id="3_enemygun"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="4_gunmountscript"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 50.0
+
+[node name="HiveGun" type="CharacterBody2D"]
+script = ExtResource("1_hivesegment")
+Mass = 0.5
+CraftPerSecond = 1.0
+Tip = "Fires until you destroy it"
+FireRange = 750.0
+FireRateFactor = 0.7
+MaxHull = 260.0
+MaxArmor = 50.0
+Speed = 79.8
+Acceleration = 112.0
+TurnSpeed = 3.0
+Stage = 1
+WreckRadius = 130.0
+Cost = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_hivegun")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(-18, 0)
+script = ExtResource("4_gunmountscript")
+RotationSpeed = 1.2
+
+[node name="Gun" parent="Mount1" instance=ExtResource("3_enemygun")]
+
+[node name="Mount2" type="Node2D" parent="."]
+position = Vector2(18, 0)
+script = ExtResource("4_gunmountscript")
+RotationSpeed = 1.2
+
+[node name="Gun" parent="Mount2" instance=ExtResource("3_enemygun")]

@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Bullet.cs" id="1_bullet"]
+[ext_resource type="Texture2D" path="res://sprites/Salvo_ammo.png" id="2_sprite"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_shot"]
+radius = 3.0
+height = 18.0
+
+[node name="SalvoShell" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_bullet")
+Speed = 760.0
+Damage = 40.0
+Lifetime = 1.6
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_shot")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+rotation = 1.5707964
+texture = ExtResource("2_sprite")

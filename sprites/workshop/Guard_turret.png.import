@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b4j6hj2nigqhl"
+path="res://.godot/imported/Guard_turret.png-8177141cb3e9fbc5976319b17753e1fb.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Guard_turret.png"
+dest_files=["res://.godot/imported/Guard_turret.png-8177141cb3e9fbc5976319b17753e1fb.image"]
+
+[params]
+

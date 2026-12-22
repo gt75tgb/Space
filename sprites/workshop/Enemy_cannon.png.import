@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cr6ibf02jq7iy"
+path="res://.godot/imported/Enemy_cannon.png-f36cecb81275ed046d95105e4804aa35.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Enemy_cannon.png"
+dest_files=["res://.godot/imported/Enemy_cannon.png-f36cecb81275ed046d95105e4804aa35.image"]
+
+[params]
+

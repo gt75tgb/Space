@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://ckvsrsorep8s4"
+path="res://.godot/imported/Emergency_bulkheads.png-683ab2aa8e0c028157ad7b0366b68343.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Emergency_bulkheads.png"
+dest_files=["res://.godot/imported/Emergency_bulkheads.png-683ab2aa8e0c028157ad7b0366b68343.image"]
+
+[params]
+

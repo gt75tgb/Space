@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dknt7srg12uof" path="res://scripts/Bullet.cs" id="1_bullet"]
+[ext_resource type="Texture2D" path="res://sprites/Torpedo_ammo.png" id="2_sprite"]
+[ext_resource type="Texture2D" path="res://weapons/effects/soft_dot.tres" id="dot"]
+[ext_resource type="Material" path="res://weapons/effects/additive.tres" id="add"]
+[ext_resource type="Gradient" path="res://weapons/effects/fire.tres" id="fire"]
+[ext_resource type="Gradient" path="res://weapons/effects/smoke.tres" id="smoke"]
+[ext_resource type="PackedScene" path="res://weapons/effects/missile_glow.tscn" id="glow"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_shot"]
+radius = 4.0
+height = 30.0
+
+[node name="Torpedo" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_bullet")
+Speed = 120.0
+IsRocket = true
+MaxSpeed = 500.0
+Damage = 620.0
+Lifetime = 6.0
+ExplosionRadius = 240.0
+IgnoresShields = true
+ExplosionColor = Color(2.4, 0.85, 0.25, 1)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_shot")
+
+[node name="Smoke" type="CPUParticles2D" parent="."]
+amount = 40
+texture = ExtResource("dot")
+lifetime = 1.0
+position = Vector2(-17, 0)
+direction = Vector2(-1, 0)
+spread = 25.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 10.0
+initial_velocity_max = 45.0
+scale_amount_min = 0.4
+scale_amount_max = 1.1
+color_ramp = ExtResource("smoke")
+
+[node name="Exhaust" type="CPUParticles2D" parent="."]
+material = ExtResource("add")
+amount = 60
+texture = ExtResource("dot")
+lifetime = 0.35
+position = Vector2(-17, 0)
+direction = Vector2(-1, 0)
+spread = 9.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 60.0
+initial_velocity_max = 170.0
+scale_amount_min = 0.2
+scale_amount_max = 0.6
+color_ramp = ExtResource("fire")
+
+[node name="Glow" parent="." instance=ExtResource("glow")]
+position = Vector2(-20, 0)
+Radius = 320.0
+Energy = 5.5
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+rotation = 1.5707964
+texture = ExtResource("2_sprite")

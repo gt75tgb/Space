@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/OrbitingEnemy.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Veil.png" id="2_picture"]
+[ext_resource type="PackedScene" path="res://enemies/veil_cloud.tscn" id="cloud"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(64, 74)
+
+[node name="Veil" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.32
+Tip = "Its smoke hides ships from far away"
+MaxHull = 46.0
+Speed = 81.2
+Acceleration = 112.0
+TurnSpeed = 1.0
+FireRange = 0.0
+PersonalSpace = 40.0
+WreckRadius = 60.0
+OrbitDistance = 590.0
+Launches = ExtResource("cloud")
+LaunchInterval = 8.0
+MaxLaunched = 2
+Cost = 3
+Role = 4
+FirstRow = 8
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")

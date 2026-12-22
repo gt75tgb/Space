@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Transport.cs" id="1_transport"]
+[ext_resource type="Texture2D" path="res://sprites/Transport.png" id="2_transport"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(104, 250)
+
+[node name="Transport" type="CharacterBody2D"]
+script = ExtResource("1_transport")
+Mass = 0.8
+Tip = "Protect it until it is on the other side"
+MaxHull = 230.0
+MaxArmor = 70.0
+Speed = 42.0
+Counts = false
+WreckRadius = 200.0
+Cost = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_transport")

@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/MapScreen.cs" id="1_script"]
+
+[node name="MapScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -576.0
+offset_top = -324.0
+offset_right = 576.0
+offset_bottom = 324.0
+script = ExtResource("1_script")
+
+[node name="TitleLabel" type="Label" parent="."]
+layout_mode = 0
+offset_left = 26.0
+offset_top = 20.0
+offset_right = 1126.0
+offset_bottom = 56.0
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+
+[node name="Nodes" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="PartyList" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 526.0
+offset_right = 1102.0
+offset_bottom = 632.0
+theme_override_constants/separation = 12
+alignment = 1

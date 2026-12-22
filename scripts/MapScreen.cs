@@ -1,0 +1,424 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+// The map between encounters. Everyone votes for the next stop by clicking it, and the
+// host's vote breaks a tie. The run goes from left to right.
+public partial class MapScreen : Control
+{
+	// Every stop is a round sign with its name below
+	private const float NodeSize = 44f;
+	private const float BossSize = 58f;
+	private const float NameWidth = 100f;
+	private const float NameHeight = 16f;
+
+	// The names of those who vote for a stop, one below the other
+	private const float VoteWidth = 130f;
+	private const float VoteHeight = 13f;
+
+	private static readonly Vector2 WherePlace = new(0f, 49f);
+
+	private static readonly Color RockColor = new(0.5f, 0.52f, 0.58f, 0.13f);
+
+	private static readonly Vector2 PanelSize = new(254f, 104f);
+	private const float ItemSize = 20f;
+
+	// How fast the stops that are open light up and fade
+	private const float PulseSpeed = 4f;
+
+	private static readonly Color PathColor = new(0.5f, 0.65f, 0.85f, 0.3f);
+	private static readonly Color OpenPathColor = new(1f, 1f, 1f, 0.9f);
+	private static readonly Color VisitedPathColor = new(0.4f, 0.8f, 1f);
+
+	private static readonly Dictionary<NodeType, Color> TypeColors = new()
+	{
+		[NodeType.Combat] = new Color(1f, 0.6f, 0.5f),
+		[NodeType.Event] = new Color(0.8f, 0.7f, 1f),
+		[NodeType.Elite] = new Color(1f, 0.35f, 0.35f),
+		[NodeType.Repair] = new Color(0.5f, 1f, 0.6f),
+		[NodeType.Shop] = new Color(1f, 0.9f, 0.4f),
+		[NodeType.Salvage] = new Color(0.5f, 0.85f, 1f),
+		[NodeType.Boss] = new Color(1f, 0.2f, 0.5f)
+	};
+
+	// What happens there, shown when somebody points at it
+	private static readonly Dictionary<NodeType, string> Explanations = new()
+	{
+		[NodeType.Combat] = "A fight. Everyone gets credits and picks a reward.",
+		[NodeType.Event] = "Something happens, and the leader decides what to do.",
+		[NodeType.Elite] = "A strong enemy. More credits and better rewards.",
+		[NodeType.Repair] = "Everyone repairs and refills ammo, or upgrades any weapon.",
+		[NodeType.Shop] = "Buy and sell weapons, upgrades and ships.",
+		[NodeType.Salvage] = "No fight. Everyone picks a free item.",
+		[NodeType.Boss] = "The last fight of this sector."
+	};
+
+	private LobbyManager _lobby;
+	private RunManager _run;
+	private Label _titleLabel;
+	private Label _whereLabel;
+	private Control _nodes;
+	private HBoxContainer _partyList;
+	private float _time;
+
+	// Made again for every new map
+	private MapLayout _layout;
+	private int _seed;
+
+	public override void _Ready()
+	{
+		_lobby = GetNode<LobbyManager>("/root/LobbyManager");
+		_run = GetNode<RunManager>("/root/RunManager");
+		_titleLabel = GetNode<Label>("TitleLabel");
+		_whereLabel = Popup.CreateLabel("", 14, Sectors.GetColor(_run.State.Sector));
+		_whereLabel.HorizontalAlignment = HorizontalAlignment.Center;
+		_whereLabel.Position = WherePlace;
+		_whereLabel.Size = new Vector2(1152f, 20f);
+		AddChild(_whereLabel);
+		_nodes = GetNode<Control>("Nodes");
+		_partyList = GetNode<HBoxContainer>("PartyList");
+
+		_run.RunChanged += Refresh;
+		_lobby.LobbyUpdated += Refresh;
+		Refresh();
+	}
+
+	public override void _ExitTree()
+	{
+		_run.RunChanged -= Refresh;
+		_lobby.LobbyUpdated -= Refresh;
+	}
+
+	public override void _Process(double delta)
+	{
+		_time += (float)delta;
+		QueueRedraw();
+	}
+
+	private MapLayout Layout
+	{
+		get
+		{
+			if (_layout == null || _seed != _run.State.Map.Seed)
+			{
+				_seed = _run.State.Map.Seed;
+				_layout = new MapLayout(_run.State.Map);
+			}
+
+			return _layout;
+		}
+	}
+
+	private static float GetSize(MapNode node) => node.Type == NodeType.Boss ? BossSize : NodeSize;
+
+	private void Refresh()
+	{
+		var players = _run.State.Players;
+		int votes = players.Keys.Count(_run.Suggestions.ContainsKey);
+
+		_titleLabel.Text = players.Count > 1
+			? $"Vote for the next stop: {votes} of {players.Count} voted, the host breaks ties"
+			: "Choose where to go next";
+
+		string where = $"Sector {_run.State.Sector + 1} of {Sectors.Count}: {Sectors.GetName(_run.State.Sector)}";
+
+		if (_run.State.Level > 0)
+			where += $"  ·  {_run.State.Rules.Name}";
+
+		if (_run.State.CanSkipRow)
+			where += "  ·  You can skip a row";
+
+		if (_run.State.HasMechanic)
+			where += "  ·  Your mechanic repairs 5% at every stop";
+
+		_whereLabel.Text = where;
+
+		foreach (Node child in _nodes.GetChildren())
+			child.QueueFree();
+
+		foreach (var pair in _run.State.Map.Nodes)
+			AddNode(pair.Key, pair.Value);
+
+		RefreshParty();
+	}
+
+	private void AddNode(int index, MapNode node)
+	{
+		bool isOpen = _run.State.CanTravelTo(index);
+		bool isVisited = _run.State.Visited.Contains(index);
+		Vector2 center = Layout.GetPlace(index);
+		float size = GetSize(node);
+
+		bool isCurrent = index == _run.State.Position;
+
+		Color color = isVisited ? VisitedPathColor : node.IsDanger ? DangerColor : TypeColors[node.Type];
+
+		var button = new Button
+		{
+			Icon = GD.Load<Texture2D>($"res://sprites/Map_{node.Type.ToString().ToLower()}.png"),
+			IconAlignment = HorizontalAlignment.Center,
+			Size = Vector2.One * size,
+			Position = center - Vector2.One * size / 2f,
+			TooltipText = Explain(node),
+			Disabled = !isOpen
+		};
+
+		// Open stops are bright, and the rest steps back
+		float strength = isOpen || isCurrent ? 1f : isVisited ? 0.75f : 0.5f;
+		Color front = isOpen ? Colors.White : new Color(color, strength);
+		StyleBoxFlat style = CreateStyle(color, strength, isOpen || isCurrent ? 2 : 1, size);
+
+		foreach (string state in new[] { "normal", "disabled" })
+			button.AddThemeStyleboxOverride(state, style);
+
+		foreach (string state in new[] { "hover", "pressed" })
+			button.AddThemeStyleboxOverride(state, CreateStyle(Colors.White, 1f, 3, size));
+
+		foreach (string state in new[] { "icon_normal_color", "icon_hover_color", "icon_disabled_color" })
+			button.AddThemeColorOverride(state, front);
+
+		button.AddThemeConstantOverride("icon_max_width", (int)(size * 0.55f));
+		button.Pressed += () => _run.SelectNode(index);
+		_nodes.AddChild(button);
+
+		Label name = Popup.CreateLabel(GetName(node), 11, front);
+
+		name.HorizontalAlignment = HorizontalAlignment.Center;
+		name.ClipText = true;
+		name.Size = new Vector2(NameWidth, NameHeight);
+		name.Position = center + new Vector2(-NameWidth / 2f, size / 2f);
+		name.AddThemeConstantOverride("outline_size", 5);
+		name.AddThemeColorOverride("font_outline_color", new Color(0.02f, 0.03f, 0.055f));
+		_nodes.AddChild(name);
+
+		AddVotes(index, center + new Vector2(0f, size / 2f + NameHeight - 2f));
+	}
+
+	// Who votes for this stop, in their own colors
+	private void AddVotes(int index, Vector2 top)
+	{
+		var players = _run.State.Players;
+
+		foreach (long id in players.Keys.Order())
+		{
+			if (!_run.Suggestions.TryGetValue(id, out int vote) || vote != index)
+				continue;
+
+			Label label = Popup.CreateLabel(
+				$"▲ {players[id].Name}",
+				11,
+				UiStyle.GetPlayerColor(players.Keys, id)
+			);
+
+			label.HorizontalAlignment = HorizontalAlignment.Center;
+			label.ClipText = true;
+			label.Size = new Vector2(VoteWidth, NameHeight);
+			label.Position = top - new Vector2(VoteWidth / 2f, 0f);
+			label.AddThemeConstantOverride("outline_size", 5);
+			label.AddThemeColorOverride("font_outline_color", new Color(0.02f, 0.03f, 0.055f));
+
+			// Above the stops that are added later
+			label.ZIndex = 1;
+			_nodes.AddChild(label);
+			top.Y += VoteHeight;
+		}
+	}
+
+	private static readonly Color DangerColor = new(1f, 0.25f, 0.75f);
+
+	// Normal fights say which one it is
+	private string GetName(MapNode node)
+	{
+		if (node.Type == NodeType.Boss && _run.State.KnowsBoss)
+			return GameData.GetEncounter(_run.State.BossId).EncounterName;
+
+		if (node.EncounterId < 0)
+			return node.Type.ToString();
+
+		string name = GameData.GetEncounter(node.EncounterId).EncounterName;
+		return node.IsDanger ? $"! {name}" : name;
+	}
+
+	private static string Explain(MapNode node)
+	{
+		if (node.EncounterId < 0)
+			return Explanations[node.Type];
+
+		EncounterData fight = GameData.GetEncounter(node.EncounterId);
+		string text = $"{fight.EncounterName}: {fight.Objective}\n{Explanations[node.Type]}";
+
+		if (!node.IsDanger)
+			return text;
+
+		Twists.Twist twist = Twists.Get(node.Condition);
+		return $"{text}\nDANGER, pays double. {twist.Name}: {twist.Text}";
+	}
+
+	// Solid, so the paths don't run through the text
+	private static StyleBoxFlat CreateStyle(Color color, float strength, int border, float size)
+	{
+		var style = new StyleBoxFlat
+		{
+			BgColor = new Color(0.03f, 0.045f, 0.08f).Lerp(color, 0.2f * strength),
+			BorderColor = new Color(color, strength),
+			AntiAliasing = true
+		};
+
+		style.SetBorderWidthAll(border);
+		style.SetCornerRadiusAll((int)(size / 2f));
+		return style;
+	}
+
+	private void RefreshParty()
+	{
+		foreach (Node child in _partyList.GetChildren())
+			child.QueueFree();
+
+		foreach (var pair in _run.State.Players)
+			_partyList.AddChild(CreatePanel(pair.Key, pair.Value));
+	}
+
+	private PanelContainer CreatePanel(long id, RunState.PlayerState player)
+	{
+		var panel = new PanelContainer { CustomMinimumSize = PanelSize };
+		var list = new VBoxContainer();
+		var top = new HBoxContainer();
+
+		list.AddThemeConstantOverride("separation", 5);
+		panel.AddChild(list);
+		list.AddChild(top);
+
+		top.AddChild(new Label
+		{
+			Text = (id == _lobby.LeaderId ? "♛ " : "") + player.Name,
+			Modulate = UiStyle.GetPlayerColor(_run.State.Players.Keys, id),
+			SizeFlagsHorizontal = SizeFlags.ExpandFill,
+			ClipText = true
+		});
+		top.AddChild(new Label
+		{
+			Text = player.Credits.ToString(),
+			Modulate = UiStyle.Credits,
+			TooltipText = "Credits"
+		});
+
+		var bar = new StatBar { CustomMinimumSize = new Vector2(0f, 18f) };
+		list.AddChild(bar);
+
+		if (player.HasShip)
+		{
+			bar.Show(
+				$"Hull {player.Hull}/{player.MaxHull}" +
+					(player.Armor > 0 ? $", armor {player.Armor}" : ""),
+				player.MaxHull + RunState.GetMaxArmor(player),
+				(player.Hull, UiStyle.Hull),
+				(player.Armor, UiStyle.Armor)
+			);
+		}
+		else
+		{
+			bar.Show("No ship, buy one at a market", 1f);
+		}
+
+		list.AddChild(CreateItems(player));
+		return panel;
+	}
+
+	// A second row when there are many, because a wider panel would push the last
+	// player out of the screen
+	private static HFlowContainer CreateItems(RunState.PlayerState player)
+	{
+		var row = new HFlowContainer();
+		row.AddThemeConstantOverride("h_separation", 3);
+		row.AddThemeConstantOverride("v_separation", 2);
+
+		foreach (var mount in player.Equipped.OrderBy(pair => pair.Key))
+		{
+			row.AddChild(new TextureRect
+			{
+				Texture = UiStyle.GetIcon(GameData.GetItem(mount.Value).Icon),
+				CustomMinimumSize = Vector2.One * ItemSize,
+				ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+				StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+				TooltipText = GameData.GetItemLabel(mount.Value)
+			});
+		}
+
+		return row;
+	}
+
+	public override void _Draw()
+	{
+		RunState state = _run.State;
+		MapLayout layout = Layout;
+
+		DrawBackground(layout);
+
+		foreach (var pair in state.Map.Nodes)
+		{
+			foreach (int next in pair.Value.Next)
+			{
+				int step = state.Visited.IndexOf(pair.Key);
+				bool wasTaken =
+					step >= 0 &&
+					step + 1 < state.Visited.Count &&
+					state.Visited[step + 1] == next;
+
+				Color color = PathColor;
+
+				if (wasTaken)
+					color = VisitedPathColor;
+				else if (pair.Key == state.Position)
+					color = OpenPathColor;
+
+				DrawPolyline(layout.GetWay(pair.Key, next), color, wasTaken ? 4f : 2f, true);
+			}
+		}
+
+		// A glow that comes and goes behind the stops the party can go to
+		float pulse = 0.5f + 0.5f * Mathf.Sin(_time * PulseSpeed);
+
+		foreach (var pair in state.Map.Nodes)
+		{
+			if (!state.CanTravelTo(pair.Key))
+				continue;
+
+			DrawCircle(
+				layout.GetPlace(pair.Key),
+				GetSize(pair.Value) / 2f + 5f + 4f * pulse,
+				new Color(TypeColors[pair.Value.Type], 0.16f + 0.2f * pulse)
+			);
+		}
+	}
+
+	private static Texture2D SoftDot => GD.Load<Texture2D>("res://weapons/effects/soft_dot.tres");
+
+	// Dim clouds and rocks, in the color of the sector
+	private void DrawBackground(MapLayout layout)
+	{
+		Color color = Sectors.GetColor(_run.State.Sector);
+
+		foreach (var (place, size) in layout.Clouds)
+		{
+			DrawTextureRect(
+				SoftDot,
+				new Rect2(place - Vector2.One * size, Vector2.One * size * 2f),
+				false,
+				new Color(color, 0.05f)
+			);
+		}
+
+		foreach (MapLayout.Rock rock in layout.Rocks)
+		{
+			var points = new Vector2[rock.Corners];
+
+			for (int i = 0; i < points.Length; i++)
+			{
+				points[i] = rock.Place + Vector2.FromAngle(rock.Turn + i * Mathf.Tau / points.Length) *
+					rock.Size * (0.75f + 0.25f * Mathf.Sin(i * 2.3f + rock.Turn));
+			}
+
+			DrawColoredPolygon(points, RockColor);
+		}
+	}
+}

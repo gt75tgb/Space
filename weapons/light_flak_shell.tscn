@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dknt7srg12uof" path="res://scripts/Bullet.cs" id="1_bullet"]
+[ext_resource type="Texture2D" path="res://sprites/Flak_ammo.png" id="2_sprite"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_shot"]
+radius = 2.5
+height = 8.0
+
+[node name="LightFlakShell" type="Area2D"]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_bullet")
+Speed = 560.0
+Damage = 5.5
+Lifetime = 1.0
+ExplosionRadius = 70.0
+BurstsAtTarget = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_shot")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+rotation = 1.5707964
+scale = Vector2(0.77, 0.77)
+texture = ExtResource("2_sprite")

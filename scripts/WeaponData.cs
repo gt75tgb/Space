@@ -1,0 +1,215 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+[GlobalClass]
+public partial class WeaponData : ItemData
+{
+	// Decides which upgrades it can get
+	[Export]
+	public FiringType FiringType { get; set; }
+
+	// What its shots are good against, see DamageRules
+	[Export]
+	public DamageKind Kind { get; set; }
+
+	// Shots it can hold, 0 when it doesn't need any ammo
+	[Export]
+	public int MaxAmmo { get; set; }
+
+	// What every shot takes from the power of the ship
+	[Export]
+	public float PowerCost { get; set; }
+
+	// Fires by itself at everything that is this close, 0 when the player has
+	// to aim and fire it
+	[Export]
+	public float AutoRange { get; set; }
+
+	// How fast it turns while it does that, in radians per second
+	[Export]
+	public float TurnSpeed { get; set; } = 6f;
+
+	// How far a shot can go to either side of where the gun points
+	[Export(PropertyHint.None, "suffix:°")]
+	public float Inaccuracy { get; set; }
+
+	// Goes for the biggest enemy instead of missiles and small ones
+	[Export]
+	public bool PrefersBig { get; set; }
+
+	// How many of its mines can be there at once, 0 for shots
+	[Export]
+	public int MaxCraft { get; set; }
+
+	// Has a wing instead of shots, see Hangar
+	[Export]
+	public bool IsHangar { get; set; }
+
+	// What its craft are called
+	[Export]
+	public bool HasBombers { get; set; }
+
+	private string CraftName => HasBombers ? "bombers" : "fighters";
+
+	public bool IsAutomatic => AutoRange > 0f;
+
+	[Export]
+	public PackedScene WeaponScene { get; set; }
+
+	[Export]
+	public PackedScene PreviewScene { get; set; }
+
+	public override string GetStats(int itemId)
+	{
+		GameData.WeaponStats stats = GameData.GetWeaponStats(itemId);
+
+		if (IsHangar)
+			return $"{stats.Bullets} {CraftName}, {stats.Damage:0} damage/s  ·  {MaxAmmo} spare";
+
+		string effect = stats.Marks
+			? $"+{stats.MarkPart * 100f:0}% damage from everybody"
+			: stats.ShieldBoost > 0f
+			? $"Shields charge ×{1f + stats.ShieldBoost:0.##}"
+			: stats.GrowTime > 0f
+			? $"{stats.StartDamage:0} to {stats.Damage:0} damage/s"
+			: stats.PerShot > 0f && !IsAutomatic
+				? $"{stats.PerShot:0} damage / {stats.Interval:0.#} s"
+				: $"{stats.Damage:0} damage/s";
+		string supply = MaxAmmo > 0
+			? $"{MaxAmmo} shots"
+			: stats.PowerGrowth > 0f ? $"{stats.PowerCost:0}+ power/s"
+			: stats.GrowTime > 0f ? $"up to {stats.PowerCost:0} power/s"
+			: stats.PowerCost > 0f ? $"{stats.PowerCost:0.#} power" : "no ammo needed";
+
+		return $"{effect}  ·  {supply}";
+	}
+
+	public override string Category
+	{
+		get
+		{
+			if (IsHangar)
+				return $"Hangar, {CraftName}";
+
+			if (GameData.GetWeaponStats(this).ShieldBoost > 0f)
+				return $"{SlotType} tool, range {AutoRange:0}";
+
+			string kind = Kind == DamageKind.Normal ? "tool" : Kind.ToString().ToLower();
+			return IsAutomatic
+				? $"{SlotType} {kind}, auto {AutoRange:0}"
+				: $"{SlotType} {kind}, range {GameData.GetWeaponStats(this).Range:0}";
+		}
+	}
+
+	public override Color CategoryColor => UiStyle.GetColor(Kind);
+
+	public override string FullDescription =>
+		string.Join("\n", new[]
+			{
+				base.FullDescription,
+				IsAutomatic && GameData.GetWeaponStats(this).ShieldBoost <= 0f ? "Aims and fires by itself" : "",
+				DamageRules.Describe(Kind)
+			}
+			.Where(line => !string.IsNullOrEmpty(line)));
+
+	// Its numbers, and then what it can learn
+	public override IEnumerable<ItemStat> GetDetails(int itemId, ShipData ship)
+	{
+		Upgrade has = GameData.GetUpgrades(itemId);
+
+		foreach (ItemStat stat in GetNumbers(itemId, ship))
+			yield return stat;
+
+		foreach (WeaponUpgrades.Info info in WeaponUpgrades.GetAll(FiringType))
+		{
+			bool isOwned = has.HasFlag(info.Upgrade);
+			yield return new ItemStat(isOwned ? "Upgrade" : "Can get", info.Name, info.Text, !isOwned, isOwned);
+		}
+	}
+
+	private IEnumerable<ItemStat> GetNumbers(int itemId, ShipData ship)
+	{
+		GameData.WeaponStats stats = GameData.GetWeaponStats(itemId);
+
+		if (IsHangar)
+		{
+			yield return new ItemStat("Wing", $"{stats.Bullets} {CraftName}", "fly by themselves, you tell them where");
+			yield return new ItemStat("Damage", $"{stats.Damage:0} per second", "to a ship, if nobody stops them");
+			yield return new ItemStat("Spare", $"{GameData.GetAmmo(itemId)} of {MaxAmmo}", "replace lost ones. A part comes back after a fight");
+			yield return new ItemStat("Good against", HasBombers ? "ships" : "craft and missiles", HasBombers ? "half damage to craft and missiles" : "weak against ships");
+			yield return new ItemStat("Orders", KeyBindings.GetName("wing_order", true), "on an enemy: attack it. On a friend: defend");
+			yield break;
+		}
+
+		if (stats.ShieldBoost > 0f)
+		{
+			string factor = $"×{1f + stats.ShieldBoost:0.##}";
+			int allies = GameData.GetUpgrades(itemId).HasFlag(Upgrade.TwoAtOnce) ? 2 : 1;
+
+			yield return new ItemStat("Your shield", factor, "charges that much faster");
+			yield return new ItemStat(allies > 1 ? "Two allies" : "An ally", factor, allies > 1 ? "the two closest ones in range" : "the closest one in range");
+			yield return new ItemStat("Range", $"{stats.AutoRange:0} px", "to the ally");
+			yield return new ItemStat("Power", "none", "the extra charge is free");
+			yield break;
+		}
+
+		if (stats.Marks)
+			yield return new ItemStat("Marks", $"+{stats.MarkPart * 100f:0}% damage", "from everybody, on one enemy");
+
+		if (MaxCraft > 0)
+			yield return new ItemStat("At once", $"up to {MaxCraft}", "the oldest one makes room for a new one");
+
+		if (IsAutomatic)
+		{
+			if (stats.Damage > 0f)
+				yield return new ItemStat("Damage", $"{stats.Damage:0.#} per second", "if every shot hits");
+
+			yield return new ItemStat("Fires by itself", $"within {stats.AutoRange:0} px", PrefersBig ? "at the biggest enemy" : "at missiles first, then the smallest enemy");
+		}
+		else if (stats.GrowTime > 0f)
+		{
+			yield return new ItemStat("Damage", $"{stats.StartDamage:0} to {stats.Damage:0} per second", $"grows for {stats.GrowTime:0.#} s while you fire");
+			yield return new ItemStat("Turning", "slows down to 10%", "the longer the beam is on");
+		}
+		else if (stats.PerShot > 0f)
+		{
+			string shot = stats.Bullets > 1
+				? $"{stats.Bullets} × {stats.PerShot / stats.Bullets:0.#}"
+				: $"{stats.PerShot:0.#}";
+
+			yield return new ItemStat("Damage", shot, "per shot");
+			yield return new ItemStat("Reload", $"{stats.Interval:0.##} s", "between two shots");
+			yield return new ItemStat("Average", $"{stats.Damage:0} per second", "if every shot hits");
+		}
+		else if (stats.Damage > 0f)
+		{
+			yield return new ItemStat("Damage", $"{stats.Damage:0} per second", "to everything near the shot");
+		}
+
+		if (stats.Blast > 0f)
+			yield return new ItemStat("Blast", $"{stats.Blast:0} px", "hits everything this close");
+
+		yield return new ItemStat("Range", $"{stats.Range:0} px", "how far it reaches");
+
+		if (Kind != DamageKind.Normal)
+		{
+			yield return new ItemStat(
+				$"{Kind} damage",
+				$"×{DamageRules.VersusShield(Kind)}  ×{DamageRules.VersusArmor(Kind)}  ×{DamageRules.VersusHull(Kind)}",
+				"against shields, armor and hull"
+			);
+		}
+
+		if (MaxAmmo > 0)
+			yield return new ItemStat("Ammo", $"{GameData.GetAmmo(itemId)} of {MaxAmmo}", "a quarter comes back after every fight");
+		else if (stats.PowerGrowth > 0f)
+			yield return new ItemStat("Power", $"{stats.PowerCost:0} per second at full strength", $"and {stats.PowerGrowth:0%} more for every second after that. Your ship holds {ship.MaxPower:0} without a better reactor");
+		else if (stats.GrowTime > 0f)
+			yield return new ItemStat("Power", $"up to {stats.PowerCost:0} per second", $"little at first. Your ship holds {ship.MaxPower:0} without a better reactor");
+		else if (PowerCost > 0f)
+			yield return new ItemStat("Power", $"{stats.PowerCost:0.#}", stats.PerShot > 0f ? $"per shot. Your ship holds {ship.MaxPower:0} without a better reactor" : $"per pulse, {stats.PowerCost * stats.ShotsPerSecond:0.#} per second");
+		else
+			yield return new ItemStat("Ammo", "none", "it never runs out");
+	}
+}

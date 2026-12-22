@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bseh350tlisil"
+path="res://.godot/imported/Enemy_torpedo.png-f1e0614adbfdc59e297eb2afbe1633f2.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Enemy_torpedo.png"
+dest_files=["res://.godot/imported/Enemy_torpedo.png-f1e0614adbfdc59e297eb2afbe1633f2.image"]
+
+[params]
+

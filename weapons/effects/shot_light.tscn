@@ -1,0 +1,8 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ShotLight.cs" id="1_light"]
+[ext_resource type="Texture2D" path="res://weapons/effects/shot_light.tres" id="2_light"]
+
+[node name="Light" type="PointLight2D"]
+texture = ExtResource("2_light")
+script = ExtResource("1_light")

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dn2s3rbj1fno3"
+path="res://.godot/imported/Red_laser.png.png-f3b731000e8c8a00c32fcd9bfbca0479.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Red_laser.png.png"
+dest_files=["res://.godot/imported/Red_laser.png.png-f3b731000e8c8a00c32fcd9bfbca0479.image"]
+
+[params]
+

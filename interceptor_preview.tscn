@@ -1,0 +1,71 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://sprites/Interceptor.png" id="2_et7kv"]
+[ext_resource type="Script" uid="uid://c2xqb81rl3bfn" path="res://scripts/GunMountScript.cs" id="3_qgk5x"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uvsdf"]
+size = Vector2(104, 172)
+
+[node name="Ship_Preview" type="RigidBody2D"]
+gravity_scale = 0.0
+can_sleep = false
+linear_damp_mode = 1
+angular_damp_mode = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -0.5)
+shape = SubResource("RectangleShape2D_uvsdf")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_et7kv")
+
+[node name="WeaponMounts" type="Node2D" parent="Sprite2D"]
+
+[node name="MediumMount" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(0, 22)
+script = ExtResource("3_qgk5x")
+MountId = 1
+SlotType = 1
+Enabled = true
+
+[node name="SmallMount" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(-52, 32)
+script = ExtResource("3_qgk5x")
+MountId = 3
+Enabled = true
+
+[node name="SmallMount2" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(52, 32)
+script = ExtResource("3_qgk5x")
+MountId = 4
+Enabled = true
+
+[node name="SmallMount3" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(0, -71)
+script = ExtResource("3_qgk5x")
+MountId = 5
+Enabled = true
+
+[node name="SmallMount4" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(-21, -30)
+script = ExtResource("3_qgk5x")
+MountId = 6
+Enabled = true
+
+[node name="SmallMount5" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(21, -30)
+script = ExtResource("3_qgk5x")
+MountId = 7
+Enabled = true
+
+[node name="Mount8" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(-21, 73)
+script = ExtResource("3_qgk5x")
+MountId = 8
+Enabled = true
+
+[node name="Mount9" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(21, 73)
+script = ExtResource("3_qgk5x")
+MountId = 9
+Enabled = true

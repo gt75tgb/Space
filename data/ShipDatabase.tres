@@ -1,0 +1,240 @@
+[gd_resource type="Resource" script_class="ShipDatabase" format=3 uid="uid://cy8t5bw2c6x2m"]
+
+[ext_resource type="Script" uid="uid://6nma0wvi4msa" path="res://scripts/ShipData.cs" id="1_86l1h"]
+[ext_resource type="Texture2D" uid="uid://cam3xdvba3mmh" path="res://sprites/Ship.png.png" id="2_bnk4i"]
+[ext_resource type="PackedScene" uid="uid://bejj002w4ewbq" path="res://spaceship.tscn" id="3_lpxwk"]
+[ext_resource type="PackedScene" uid="uid://dswuhxy72dvnu" path="res://spaceship_preview.tscn" id="4_mirro"]
+[ext_resource type="Script" uid="uid://drh5lj0v3idax" path="res://ShipDatabase.cs" id="5_3unmt"]
+[ext_resource type="Texture2D" path="res://sprites/Interceptor.png" id="6_icon"]
+[ext_resource type="PackedScene" path="res://interceptor.tscn" id="7_ship"]
+[ext_resource type="PackedScene" path="res://interceptor_preview.tscn" id="8_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Broadside.png" id="broadside_icon"]
+[ext_resource type="PackedScene" path="res://broadside.tscn" id="broadside_ship"]
+[ext_resource type="PackedScene" path="res://broadside_preview.tscn" id="broadside_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Nest.png" id="nest_icon"]
+[ext_resource type="PackedScene" path="res://nest.tscn" id="nest_ship"]
+[ext_resource type="PackedScene" path="res://nest_preview.tscn" id="nest_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Juggernaut.png" id="juggernaut_icon"]
+[ext_resource type="PackedScene" path="res://juggernaut.tscn" id="juggernaut_ship"]
+[ext_resource type="PackedScene" path="res://juggernaut_preview.tscn" id="juggernaut_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Engineer.png" id="engineer_icon"]
+[ext_resource type="PackedScene" path="res://engineer.tscn" id="engineer_ship"]
+[ext_resource type="PackedScene" path="res://engineer_preview.tscn" id="engineer_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Guardian.png" id="guardian_icon"]
+[ext_resource type="PackedScene" path="res://guardian.tscn" id="guardian_ship"]
+[ext_resource type="PackedScene" path="res://guardian_preview.tscn" id="guardian_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Wraith.png" id="wraith_icon"]
+[ext_resource type="PackedScene" path="res://wraith.tscn" id="wraith_ship"]
+[ext_resource type="PackedScene" path="res://wraith_preview.tscn" id="wraith_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Arsenal.png" id="arsenal_icon"]
+[ext_resource type="PackedScene" path="res://arsenal.tscn" id="arsenal_ship"]
+[ext_resource type="PackedScene" path="res://arsenal_preview.tscn" id="arsenal_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Reactor.png" id="reactor_icon"]
+[ext_resource type="PackedScene" path="res://reactor.tscn" id="reactor_ship"]
+[ext_resource type="PackedScene" path="res://reactor_preview.tscn" id="reactor_preview"]
+[ext_resource type="PackedScene" path="res://enemies/own_fighter.tscn" id="fighter"]
+
+[sub_resource type="Resource" id="Resource_xxk4a"]
+script = ExtResource("1_86l1h")
+ShipName = "Hauler"
+Mass = 1.0
+Description = "Slow and tough"
+MaxSpeed = 66.0
+Acceleration = 13.65
+Braking = 15.0
+TurnForce = 0.365
+EngineId = 300
+Icon = ExtResource("2_bnk4i")
+ShipScene = ExtResource("3_lpxwk")
+ShipScenePreview = ExtResource("4_mirro")
+Price = 500
+metadata/_custom_type_script = "uid://6nma0wvi4msa"
+
+[sub_resource type="Resource" id="Resource_interceptor"]
+script = ExtResource("1_86l1h")
+ShipId = 1
+ShipName = "Interceptor"
+Mass = 0.65
+IsStarter = true
+Description = "Fast and fragile"
+MaxSpeed = 99.0
+Acceleration = 29.25
+Braking = 31.5
+TurnForce = 0.9734
+EngineId = 310
+PowerPerSecond = 7.0
+MaxPower = 120.0
+Icon = ExtResource("6_icon")
+ShipScene = ExtResource("7_ship")
+ShipScenePreview = ExtResource("8_preview")
+MaxHull = 85
+Price = 400
+metadata/_custom_type_script = "uid://6nma0wvi4msa"
+
+[sub_resource type="Resource" id="Resource_broadside"]
+script = ExtResource("1_86l1h")
+ShipId = 2
+ShipName = "Broadside"
+Mass = 1.05
+Description = "Turn its side to the enemy"
+MaxHull = 120
+MaxSpeed = 57.6
+Acceleration = 11.7
+Braking = 13.5
+TurnForce = 0.5273
+EngineId = 300
+MaxPower = 120.0
+PowerPerSecond = 7.0
+FiresTogether = true
+Icon = ExtResource("broadside_icon")
+ShipScene = ExtResource("broadside_ship")
+ShipScenePreview = ExtResource("broadside_preview")
+Price = 900
+
+[sub_resource type="Resource" id="Resource_nest"]
+script = ExtResource("1_86l1h")
+ShipId = 3
+ShipName = "Nest"
+Mass = 1.05
+Description = "A wing of five fighters of its own"
+MaxHull = 105
+MaxSpeed = 60.0
+Acceleration = 12.68
+Braking = 14.25
+TurnForce = 0.3448
+EngineId = 300
+MaxPower = 110.0
+PowerPerSecond = 7.0
+Fighters = 5
+FighterScene = ExtResource("fighter")
+Icon = ExtResource("nest_icon")
+ShipScene = ExtResource("nest_ship")
+ShipScenePreview = ExtResource("nest_preview")
+Price = 700
+
+[sub_resource type="Resource" id="Resource_juggernaut"]
+script = ExtResource("1_86l1h")
+ShipId = 4
+ShipName = "Juggernaut"
+Mass = 1.3
+Description = "A large mount, and armor"
+MaxHull = 145
+MaxSpeed = 52.8
+Acceleration = 9.75
+Braking = 12.0
+TurnForce = 0.2839
+EngineId = 300
+MaxPower = 110.0
+PowerPerSecond = 7.0
+UtilitySlots = 3
+StartingArmor = 30
+Icon = ExtResource("juggernaut_icon")
+ShipScene = ExtResource("juggernaut_ship")
+ShipScenePreview = ExtResource("juggernaut_preview")
+Price = 900
+
+[sub_resource type="Resource" id="Resource_engineer"]
+script = ExtResource("1_86l1h")
+ShipId = 5
+ShipName = "Engineer"
+Mass = 0.9
+Description = "Fifth utility slot, faster items"
+MaxHull = 100
+MaxSpeed = 72.0
+Acceleration = 17.55
+Braking = 19.5
+TurnForce = 0.507
+EngineId = 300
+MaxPower = 120.0
+PowerPerSecond = 7.5
+UtilitySlots = 5
+CooldownFactor = 0.75
+Icon = ExtResource("engineer_icon")
+ShipScene = ExtResource("engineer_ship")
+ShipScenePreview = ExtResource("engineer_preview")
+Price = 700
+
+[sub_resource type="Resource" id="Resource_guardian"]
+script = ExtResource("1_86l1h")
+ShipId = 6
+ShipName = "Guardian"
+Mass = 1.0
+Description = "Its shield arc covers the others"
+MaxHull = 120
+MaxSpeed = 60.0
+Acceleration = 12.68
+Braking = 14.25
+TurnForce = 0.365
+EngineId = 300
+MaxPower = 120.0
+PowerPerSecond = 7.0
+ProjectorCharge = 70.0
+ProjectorRecharge = 5.0
+Icon = ExtResource("guardian_icon")
+ShipScene = ExtResource("guardian_ship")
+ShipScenePreview = ExtResource("guardian_preview")
+Price = 800
+
+[sub_resource type="Resource" id="Resource_wraith"]
+script = ExtResource("1_86l1h")
+ShipId = 7
+ShipName = "Wraith"
+Mass = 0.75
+Description = "Can hide, then hits hard"
+MaxHull = 80
+MaxSpeed = 90.0
+Acceleration = 25.35
+Braking = 27.0
+TurnForce = 0.8112
+EngineId = 300
+MaxPower = 110.0
+PowerPerSecond = 7.0
+CanHide = true
+Icon = ExtResource("wraith_icon")
+ShipScene = ExtResource("wraith_ship")
+ShipScenePreview = ExtResource("wraith_preview")
+Price = 500
+
+[sub_resource type="Resource" id="Resource_arsenal"]
+script = ExtResource("1_86l1h")
+ShipId = 8
+ShipName = "Arsenal"
+Mass = 1.05
+Description = "Ammo lasts longer, less power"
+MaxHull = 105
+MaxSpeed = 64.8
+Acceleration = 13.65
+Braking = 15.0
+TurnForce = 0.4056
+EngineId = 300
+MaxPower = 80.0
+PowerPerSecond = 6.0
+AmmoUse = 0.667
+Icon = ExtResource("arsenal_icon")
+ShipScene = ExtResource("arsenal_ship")
+ShipScenePreview = ExtResource("arsenal_preview")
+Price = 700
+
+[sub_resource type="Resource" id="Resource_reactor"]
+script = ExtResource("1_86l1h")
+ShipId = 9
+ShipName = "Reactor"
+Mass = 0.95
+Description = "Lots of power, but little ammo"
+MaxHull = 90
+MaxSpeed = 74.4
+Acceleration = 16.57
+Braking = 18.0
+TurnForce = 0.4867
+EngineId = 300
+MaxPower = 180.0
+PowerPerSecond = 11.0
+AmmoUse = 2.0
+Icon = ExtResource("reactor_icon")
+ShipScene = ExtResource("reactor_ship")
+ShipScenePreview = ExtResource("reactor_preview")
+Price = 800
+
+[resource]
+script = ExtResource("5_3unmt")
+Ships = Array[ExtResource("1_86l1h")]([SubResource("Resource_xxk4a"), SubResource("Resource_interceptor"), SubResource("Resource_broadside"), SubResource("Resource_nest"), SubResource("Resource_juggernaut"), SubResource("Resource_engineer"), SubResource("Resource_guardian"), SubResource("Resource_wraith"), SubResource("Resource_arsenal"), SubResource("Resource_reactor")])

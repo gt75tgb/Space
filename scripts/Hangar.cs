@@ -1,0 +1,45 @@
+using Godot;
+
+// A weapon that has a wing instead of shots. The button gives orders to it, see
+// Run.GiveOrder. Its ammo is the craft that can still replace lost ones, and the fire
+// rate is how often it builds one.
+public partial class Hangar : Gun
+{
+	[Export]
+	public int WingSize = 5;
+
+	private HangarBay _bay;
+
+	// Nothing to fire
+	public override bool TryFire(bool triggerHeld, double delta) => false;
+
+	// Host only, called every tick
+	public void TickWing(Ship ship, int mountIndex, double delta)
+	{
+		_bay ??= new HangarBay(
+			ship.Run,
+			ship,
+			OwnerId,
+			mountIndex,
+			BulletScene,
+			WingSize,
+			1.0 / FireRate,
+			DamageFactor,
+			Upgrades,
+			ItemId)
+		{
+			Exit = ship.ToLocal(GlobalPosition),
+			TakeSpare = TakeSpare
+		};
+		_bay.Tick(delta);
+	}
+
+	private bool TakeSpare()
+	{
+		if (!HasAmmo)
+			return false;
+
+		SpendAmmo();
+		return true;
+	}
+}

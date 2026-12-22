@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Lancer.cs" id="1_lancer"]
+[ext_resource type="Texture2D" path="res://sprites/Lancer.png" id="2_lancer"]
+[ext_resource type="PackedScene" path="res://enemies/lance_gun.tscn" id="3_lancegun"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="4_gunmountscript"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(37.2, 78)
+
+[node name="Lancer" type="CharacterBody2D"]
+script = ExtResource("1_lancer")
+Mass = 0.26
+CraftPerSecond = 0.0
+Tip = "Move away before the line fires"
+MaxHull = 29.0
+Speed = 75.6
+Acceleration = 112.0
+TurnSpeed = 1.4
+FireRange = 1300.0
+PersonalSpace = 72.0
+WreckRadius = 54.0
+Cost = 3
+Role = 2
+FirstRow = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("2_lancer")
+
+[node name="Mount1" type="Node2D" parent="."]
+scale = Vector2(0.6, 0.6)
+position = Vector2(0, -8.4)
+script = ExtResource("4_gunmountscript")
+RotationSpeed = 0.0
+
+[node name="Gun" parent="Mount1" instance=ExtResource("3_lancegun")]

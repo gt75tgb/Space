@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c3nejfodbc28c"
+path="res://.godot/imported/Light_shield.png-faf51c0588c18202c04e5d0c208864fe.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Light_shield.png"
+dest_files=["res://.godot/imported/Light_shield.png-faf51c0588c18202c04e5d0c208864fe.image"]
+
+[params]
+

@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Phantom.cs" id="1_phantom"]
+[ext_resource type="Texture2D" path="res://sprites/Ace.png" id="2_ace"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_gun.tscn" id="3_enemygun"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="4_gunmountscript"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(98, 145.6)
+
+[node name="Ace" type="CharacterBody2D"]
+script = ExtResource("1_phantom")
+Mass = 0.55
+Tip = "Jumps like a phantom, but tougher"
+MaxHull = 150.0
+MaxArmor = 30.0
+MaxShield = 60.0
+Speed = 135.8
+Acceleration = 205.8
+TurnSpeed = 2.6
+FireRange = 750.0
+FireRateFactor = 2.6
+PersonalSpace = 280.0
+WreckRadius = 182.0
+OrbitDistance = 700.0
+Cost = 8
+Role = 1
+FirstRow = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(1.4, 1.4)
+texture = ExtResource("2_ace")
+
+[node name="Mount1" type="Node2D" parent="."]
+scale = Vector2(1.4, 1.4)
+position = Vector2(-30.8, -8.4)
+script = ExtResource("4_gunmountscript")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount1" instance=ExtResource("3_enemygun")]
+
+[node name="Mount2" type="Node2D" parent="."]
+scale = Vector2(1.4, 1.4)
+position = Vector2(30.8, -8.4)
+script = ExtResource("4_gunmountscript")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount2" instance=ExtResource("3_enemygun")]

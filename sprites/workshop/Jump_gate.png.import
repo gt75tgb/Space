@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://rxva3cutn2ay"
+path="res://.godot/imported/Jump_gate.png-20be419a23978dc90fc80c25920efb2e.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Jump_gate.png"
+dest_files=["res://.godot/imported/Jump_gate.png-20be419a23978dc90fc80c25920efb2e.image"]
+
+[params]
+

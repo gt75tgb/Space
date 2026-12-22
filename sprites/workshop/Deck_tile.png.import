@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dlb2tyqjcne65"
+path="res://.godot/imported/Deck_tile.png-7e62f7f05cef3faeb4c1ef9598ba5687.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Deck_tile.png"
+dest_files=["res://.godot/imported/Deck_tile.png-7e62f7f05cef3faeb4c1ef9598ba5687.image"]
+
+[params]
+

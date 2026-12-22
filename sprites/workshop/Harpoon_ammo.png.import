@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://4sxiq50thdfd"
+path="res://.godot/imported/Harpoon_ammo.png-2cba35e71fd41b03c0046d4952eeea50.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Harpoon_ammo.png"
+dest_files=["res://.godot/imported/Harpoon_ammo.png-2cba35e71fd41b03c0046d4952eeea50.image"]
+
+[params]
+

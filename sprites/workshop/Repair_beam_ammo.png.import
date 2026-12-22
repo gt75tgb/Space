@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bi5c4s23fxxwg"
+path="res://.godot/imported/Repair_beam_ammo.png-3d0da2b2668eea01028904d75c4b30b5.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Repair_beam_ammo.png"
+dest_files=["res://.godot/imported/Repair_beam_ammo.png-3d0da2b2668eea01028904d75c4b30b5.image"]
+
+[params]
+

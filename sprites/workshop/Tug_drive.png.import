@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://de8g522sm04a8"
+path="res://.godot/imported/Tug_drive.png-287d49f9fae3fd4f426bbf2497db901f.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Tug_drive.png"
+dest_files=["res://.godot/imported/Tug_drive.png-287d49f9fae3fd4f426bbf2497db901f.image"]
+
+[params]
+

@@ -1,0 +1,660 @@
+[gd_resource type="Resource" script_class="EventDatabase" format=3]
+
+[ext_resource type="Script" path="res://scripts/EventDatabase.cs" id="db"]
+[ext_resource type="Script" path="res://scripts/EventData.cs" id="event"]
+[ext_resource type="Script" path="res://scripts/EventChoiceData.cs" id="choice"]
+[ext_resource type="Script" path="res://scripts/EventPageData.cs" id="page"]
+[ext_resource type="Texture2D" path="res://sprites/Transport.png" id="Transport"]
+[ext_resource type="Texture2D" path="res://sprites/Wreck_large.png" id="Wreck_large"]
+[ext_resource type="Texture2D" path="res://sprites/Gunship.png" id="Gunship"]
+[ext_resource type="Texture2D" path="res://sprites/Phantom.png" id="Phantom"]
+[ext_resource type="Texture2D" path="res://sprites/Foundry_core.png" id="Foundry_core"]
+[ext_resource type="Texture2D" path="res://sprites/Thief.png" id="Thief"]
+[ext_resource type="Texture2D" path="res://sprites/Wreck_small.png" id="Wreck_small"]
+[ext_resource type="Texture2D" path="res://sprites/Station_hub.png" id="Station_hub"]
+[ext_resource type="Texture2D" path="res://sprites/Welder.png" id="Welder"]
+[ext_resource type="Texture2D" path="res://sprites/Ace.png" id="Ace"]
+[ext_resource type="Texture2D" path="res://sprites/Beacon.png" id="Beacon"]
+[ext_resource type="Texture2D" path="res://sprites/Mine.png" id="Mine"]
+[ext_resource type="Texture2D" path="res://sprites/Black_box.png" id="Black_box"]
+[ext_resource type="Texture2D" path="res://sprites/Crate.png" id="Crate"]
+[ext_resource type="Texture2D" path="res://sprites/Freighter.png" id="Freighter"]
+[ext_resource type="Texture2D" path="res://sprites/Jammer.png" id="Jammer"]
+
+[sub_resource type="Resource" id="Choice_0_0"]
+script = ExtResource("choice")
+Text = "Help them (200 credits each)"
+Result = "It was a real emergency. The crew thanks you with 200 credits each, and they will not forget it."
+Credits = 200
+FightChance = 0.5
+FightId = 24
+FightResult = "Enemy ships come out of hiding! The freighter needs time until it can jump."
+Remembers = 1
+
+[sub_resource type="Resource" id="Choice_0_1"]
+script = ExtResource("choice")
+Text = "Repair their engines from here (250 credits each)"
+Result = "Ten minutes later they are gone, and so is whatever was hiding there. 250 credits for each of you."
+Credits = 250
+NeedsItems = PackedInt32Array(203)
+NeedName = "a repair kit"
+Remembers = 1
+
+[sub_resource type="Resource" id="Choice_0_2"]
+script = ExtResource("choice")
+Text = "Loot the cargo pods (100 credits each)"
+Result = "You take 100 credits each and leave. The radio goes quiet. Somebody will remember that."
+Credits = 100
+Remembers = 2
+
+[sub_resource type="Resource" id="Choice_0_3"]
+script = ExtResource("choice")
+Text = "Leave"
+Result = "You fly on."
+
+[sub_resource type="Resource" id="Event_0"]
+script = ExtResource("event")
+EventId = 0
+EventName = "Distress call"
+Description = "A freighter is calling for help. Its engines are dead, and something is moving around it."
+Picture = ExtResource("Transport")
+Choices = Array[ExtResource("choice")]([SubResource("Choice_0_0"), SubResource("Choice_0_1"), SubResource("Choice_0_2"), SubResource("Choice_0_3")])
+
+[sub_resource type="Resource" id="Choice_1_0"]
+script = ExtResource("choice")
+Text = "Board it (lose 15% hull, get an item)"
+Result = "Sharp metal scrapes along your hulls, but you find something useful."
+HullPercent = -15
+GivesItem = true
+
+[sub_resource type="Resource" id="Choice_1_1"]
+script = ExtResource("choice")
+Text = "Cut it open from a distance (get an item)"
+Result = "Clean cuts, no scratches, and something useful inside."
+GivesItem = true
+NeedsItems = PackedInt32Array(0, 12, 22)
+NeedName = "a laser or a beam lance"
+
+[sub_resource type="Resource" id="Choice_1_2"]
+script = ExtResource("choice")
+Text = "Scan it for scrap (75 credits each)"
+Result = "The scan finds 75 credits worth of scrap for each of you."
+Credits = 75
+
+[sub_resource type="Resource" id="Choice_1_3"]
+script = ExtResource("choice")
+Text = "Leave"
+Result = "You fly on."
+
+[sub_resource type="Resource" id="Event_1"]
+script = ExtResource("event")
+EventId = 1
+EventName = "Derelict freighter"
+Description = "An old freighter drifts in the dark. Its hull is torn open, but there may be something left inside."
+Picture = ExtResource("Wreck_large")
+Choices = Array[ExtResource("choice")]([SubResource("Choice_1_0"), SubResource("Choice_1_1"), SubResource("Choice_1_2"), SubResource("Choice_1_3")])
+
+[sub_resource type="Resource" id="Choice_2_0"]
+script = ExtResource("choice")
+Text = "Pay 150 credits each"
+Result = "They count the money and wave you through."
+Credits = -150
+
+[sub_resource type="Resource" id="Choice_2_1_fail"]
+script = ExtResource("choice")
+Text = ""
+Result = ""
+FightChance = 1.0
+FightId = 1
+FightResult = "They laugh. Then they power up their weapons."
+Remembers = 2
+
+[sub_resource type="Resource" id="Choice_2_1"]
+script = ExtResource("choice")
+Text = "Tell them who you are"
+Result = "They look at your guns for a while. Then they leave without a word."
+FailChance = 0.5
+Fails = SubResource("Choice_2_1_fail")
+
+[sub_resource type="Resource" id="Choice_2_2"]
+script = ExtResource("choice")
+Text = "Fight"
+Result = ""
+FightChance = 1.0
+FightId = 1
+FightResult = "The pirates power up their weapons."
+
+[sub_resource type="Resource" id="Event_2"]
+script = ExtResource("event")
+EventId = 2
+EventName = "Pirate toll"
+Description = "Pirates block the way. They want 150 credits from each ship."
+Picture = ExtResource("Gunship")
+Choices = Array[ExtResource("choice")]([SubResource("Choice_2_0"), SubResource("Choice_2_1"), SubResource("Choice_2_2")])
+
+[sub_resource type="Resource" id="Choice_3_0"]
+script = ExtResource("choice")
+Text = "Fly through (lose 10% hull, skip a row)"
+Result = "The storm burns your hulls, but you come out far ahead."
+HullPercent = -10
+SkipsRow = true
+
+[sub_resource type="Resource" id="Choice_3_1"]
+script = ExtResource("choice")
+Text = "Jump through it with a teleporter (skip a row)"
+Result = "You jump past the worst of it, and the others follow your route."
+SkipsRow = true
+NeedsItems = PackedInt32Array(204)
+NeedName = "a teleporter"
+
+[sub_resource type="Resource" id="Choice_3_2"]
+script = ExtResource("choice")
+Text = "Go around"
+Result = "It takes longer, but everyone stays in one piece."
+
+[sub_resource type="Resource" id="Event_3"]
+script = ExtResource("event")
+EventId = 3
+EventName = "Ion storm"
+Description = "A storm covers the route ahead. Flying through it would save a lot of time."
+Picture = ExtResource("Phantom")
+Choices = Array[ExtResource("choice")]([SubResource("Choice_3_0"), SubResource("Choice_3_1"), SubResource("Choice_3_2")])
+
+[sub_resource type="Resource" id="Choice_4_0"]
+script = ExtResource("choice")
+Text = "Install it (15% faster fire, 15 less maximum hull)"
+Result = "Your guns react before you do. The core needed some space, though."
+FireRatePercent = 15
+MaxHull = -15
+
+[sub_resource type="Resource" id="Choice_4_1"]
+script = ExtResource("choice")
+Text = "Sell it (200 credits each)"
+Result = "A collector pays 200 credits to each of you."
+Credits = 200
+
+[sub_resource type="Resource" id="Choice_4_2"]
+script = ExtResource("choice")
+Text = "Leave"
+Result = "You fly on."
+
+[sub_resource type="Resource" id="Event_4"]
+script = ExtResource("event")
+EventId = 4
+EventName = "Rogue AI core"
+Description = "You find the core of a warship, still running. It offers to improve your weapons."
+Picture = ExtResource("Foundry_core")
+Choices = Array[ExtResource("choice")]([SubResource("Choice_4_0"), SubResource("Choice_4_1"), SubResource("Choice_4_2")])
+
+[sub_resource type="Resource" id="Choice_5_0"]
+script = ExtResource("choice")
+Text = "Buy (300 credits each, 10 less maximum hull, item +2)"
+Result = "It hums in a way that equipment shouldn't."
+Credits = -300
+MaxHull = -10
+GivesItem = true
+ItemLevel = 2
+
+[sub_resource type="Resource" id="Choice_5_1"]
+script = ExtResource("choice")
+Text = "Report them (100 credits each)"
+Result = "The patrol pays 100 credits to each of you. The smuggler looks at you for a long time."
+Credits = 100
+Remembers = 2
+
+[sub_resource type="Resource" id="Choice_5_2"]
+script = ExtResource("choice")
+Text = "Leave"
+Result = "You were never here."
+
+[sub_resource type="Resource" id="Event_5"]
+script = ExtResource("event")
+EventId = 5
+EventName = "Smuggler"
+Description = "A smuggler offers heavily modified equipment. It only fits if parts of your armor go."
+Picture = ExtResource("Thief")
+Choices = Array[ExtResource("choice")]([SubResource("Choice_5_0"), SubResource("Choice_5_1"), SubResource("Choice_5_2")])
+
+[sub_resource type="Resource" id="Choice_6_0"]
+script = ExtResource("choice")
+Text = "The calm one and the silent one"
+Result = "A mechanic, who wants to stay for a while, and an old trader who pays 100 credits to each of you."
+Credits = 100
+Remembers = 3
+
+[sub_resource type="Resource" id="Choice_6_1_fail"]
+script = ExtResource("choice")
+Text = ""
+Result = ""
+FightChance = 1.0
+FightId = 1
+FightResult = "The hatch opens, and a pirate grins at you. His friends are not far away."
+
+[sub_resource type="Resource" id="Choice_6_1"]
+script = ExtResource("choice")
+Text = "The calm one and the loud one (200 credits each)"
+Result = "A mechanic who will stay with you, and a very drunk heir. His family pays 200 credits to each of you."
+Credits = 200
+Remembers = 3
+FailChance = 0.5
+Fails = SubResource("Choice_6_1_fail")
+
+[sub_resource type="Resource" id="Choice_6_2_fail"]
+script = ExtResource("choice")
+Text = ""
+Result = ""
+FightChance = 1.0
+FightId = 1
+FightResult = "The hatch opens, and a pirate grins at you. His friends are not far away."
+
+[sub_resource type="Resource" id="Choice_6_2"]
+script = ExtResource("choice")
+Text = "The loud one and the silent one (300 credits each)"
+Result = "Both of them are rich, and both of them are grateful: 300 credits for each of you."
+Credits = 300
+FailChance = 0.5
+Fails = SubResource("Choice_6_2_fail")
+
+[sub_resource type="Resource" id="Event_6"]
+script = ExtResource("event")
+EventId = 6
+EventName = "Three lifeboats"
+Description = "Three lifeboats, and time for two of them. The first one sends a clear, calm code. Loud music comes from the second one. The third one is silent, but its heating is on."
+Picture = ExtResource("Wreck_small")
+Choices = Array[ExtResource("choice")]([SubResource("Choice_6_0"), SubResource("Choice_6_1"), SubResource("Choice_6_2")])
+
+[sub_resource type="Resource" id="Choice_7_0"]
+script = ExtResource("choice")
+Text = "Feed it with your ammo (30% of all ammo, skip a row)"
+Result = "It eats everything you give it, and spits you out far ahead."
+AmmoPercent = -30
+SkipsRow = true
+
+[sub_resource type="Resource" id="Choice_7_1"]
+script = ExtResource("choice")
+Text = "Repair it (skip a row)"
+Result = "It hums, it shines, and it holds just long enough."
+SkipsRow = true
+NeedsItems = PackedInt32Array(203)
+NeedName = "a repair kit"
+
+[sub_resource type="Resource" id="Choice_7_2"]
+script = ExtResource("choice")
+Text = "Take it apart (150 credits each)"
+Result = "Good metal. 150 credits for each of you."
+Credits = 150
+
+[sub_resource type="Resource" id="Choice_7_3"]
+script = ExtResource("choice")
+Text = "Leave"
+Result = "You fly on."
+
+[sub_resource type="Resource" id="Event_7"]
+script = ExtResource("event")
+EventId = 7
+EventName = "Broken jump gate"
+Description = "An old gate hangs here in pieces. It could work one more time, if somebody feeds it."
+Picture = ExtResource("Station_hub")
+Choices = Array[ExtResource("choice")]([SubResource("Choice_7_0"), SubResource("Choice_7_1"), SubResource("Choice_7_2"), SubResource("Choice_7_3")])
+
+[sub_resource type="Resource" id="Choice_8_0"]
+script = ExtResource("choice")
+Text = "Take her along (repairs 5% hull at 3 stops)"
+Result = "She has already found something to fix. The three ships never find out."
+Remembers = 3
+
+[sub_resource type="Resource" id="Choice_8_1"]
+script = ExtResource("choice")
+Text = "Tell them where she is (200 credits each)"
+Result = "They pay 200 credits to each of you. Nobody says much on the way out."
+Credits = 200
+
+[sub_resource type="Resource" id="Choice_8_2"]
+script = ExtResource("choice")
+Text = "Leave"
+Result = "You fly on."
+
+[sub_resource type="Resource" id="Event_8"]
+script = ExtResource("event")
+EventId = 8
+EventName = "The mechanic"
+Description = "A mechanic waves you down. She would repair your ships on the way, if you take her along. Three ships are looking for her."
+Picture = ExtResource("Welder")
+Choices = Array[ExtResource("choice")]([SubResource("Choice_8_0"), SubResource("Choice_8_1"), SubResource("Choice_8_2")])
+
+[sub_resource type="Resource" id="Choice_9_0"]
+script = ExtResource("choice")
+Text = "Fight the ace alone"
+Result = ""
+FightChance = 1.0
+FightId = 27
+FightResult = "The others back off. It is very quiet now."
+ForOnePlayer = true
+IsDuel = true
+
+[sub_resource type="Resource" id="Choice_9_1"]
+script = ExtResource("choice")
+Text = "Not today"
+Result = "The ace laughs and is gone in a flash."
+
+[sub_resource type="Resource" id="Event_9"]
+script = ExtResource("event")
+EventId = 9
+EventName = "A challenge"
+Description = "An ace wants to know how good you are. One against one, and nobody else touches a trigger. The winner gets something special."
+Picture = ExtResource("Ace")
+Choices = Array[ExtResource("choice")]([SubResource("Choice_9_0"), SubResource("Choice_9_1")])
+
+[sub_resource type="Resource" id="Choice_10_0"]
+script = ExtResource("choice")
+Text = "Dock (everything at half price, 5 less maximum hull)"
+Result = "You hear it scratching while you shop."
+MaxHull = -5
+MarketPrices = 0.5
+
+[sub_resource type="Resource" id="Choice_10_1"]
+script = ExtResource("choice")
+Text = "Stay away"
+Result = "Some offers are too good."
+
+[sub_resource type="Resource" id="Event_10"]
+script = ExtResource("event")
+EventId = 10
+EventName = "Quarantined station"
+Description = "A station full of goods and full of something that eats metal. They would sell everything at half price."
+Picture = ExtResource("Station_hub")
+Choices = Array[ExtResource("choice")]([SubResource("Choice_10_0"), SubResource("Choice_10_1")])
+
+[sub_resource type="Resource" id="Choice_11_0"]
+script = ExtResource("choice")
+Text = "Fly ahead (lose 20% hull, get an item)"
+Result = "It takes an hour and some paint, but there is a way. And something was drifting between the mines."
+HullPercent = -20
+GivesItem = true
+ForOnePlayer = true
+
+[sub_resource type="Resource" id="Choice_11_1"]
+script = ExtResource("choice")
+Text = "Pay a pilot (100 credits each)"
+Result = "He does this every day. It is almost boring."
+Credits = -100
+
+[sub_resource type="Resource" id="Choice_11_2_fail"]
+script = ExtResource("choice")
+Text = ""
+Result = "One of them was awake. Everyone loses 12% hull."
+HullPercent = -12
+
+[sub_resource type="Resource" id="Choice_11_2"]
+script = ExtResource("choice")
+Text = "Everyone flies slowly"
+Result = "One mine after the other goes by. Nothing happens."
+FailChance = 0.5
+Fails = SubResource("Choice_11_2_fail")
+
+[sub_resource type="Resource" id="Event_11"]
+script = ExtResource("event")
+EventId = 11
+EventName = "Through the minefield"
+Description = "An old minefield lies between you and the next stop. Somebody has to find the way."
+Picture = ExtResource("Mine")
+Choices = Array[ExtResource("choice")]([SubResource("Choice_11_0"), SubResource("Choice_11_1"), SubResource("Choice_11_2")])
+
+[sub_resource type="Resource" id="Choice_12_0"]
+script = ExtResource("choice")
+Text = "Study them (you know the boss, and it starts damaged)"
+Result = "Now you know what is waiting for you, and where to hit it."
+Remembers = 4
+
+[sub_resource type="Resource" id="Choice_12_1"]
+script = ExtResource("choice")
+Text = "Sell them (200 credits each)"
+Result = "A quiet buyer pays 200 credits to each of you."
+Credits = 200
+
+[sub_resource type="Resource" id="Event_12"]
+script = ExtResource("event")
+EventId = 12
+EventName = "Plans"
+Description = "In a wreck you find a box with plans of the biggest warship around here. Somebody has marked a weak spot."
+Picture = ExtResource("Black_box")
+Choices = Array[ExtResource("choice")]([SubResource("Choice_12_0"), SubResource("Choice_12_1")])
+
+[sub_resource type="Resource" id="Choice_13_0_fail"]
+script = ExtResource("choice")
+Text = ""
+Result = "You lose 100 credits each. The gambler pours you a drink."
+Credits = -100
+
+[sub_resource type="Resource" id="Choice_13_0"]
+script = ExtResource("choice")
+Text = "Bet 100 (win 200)"
+Result = "You win! The gambler stops smiling."
+Credits = 100
+NextPage = 1
+FailChance = 0.5
+Fails = SubResource("Choice_13_0_fail")
+
+[sub_resource type="Resource" id="Choice_13_1_fail"]
+script = ExtResource("choice")
+Text = ""
+Result = "You lose 200 credits each. The gambler pours you a drink."
+Credits = -200
+
+[sub_resource type="Resource" id="Choice_13_1"]
+script = ExtResource("choice")
+Text = "Bet 200 (win 400)"
+Result = "You win! The gambler stops smiling."
+Credits = 200
+NextPage = 1
+FailChance = 0.5
+Fails = SubResource("Choice_13_1_fail")
+
+[sub_resource type="Resource" id="Choice_13_2_fail"]
+script = ExtResource("choice")
+Text = ""
+Result = "You lose 300 credits each. The gambler pours you a drink."
+Credits = -300
+
+[sub_resource type="Resource" id="Choice_13_2"]
+script = ExtResource("choice")
+Text = "Bet 300 (win 600)"
+Result = "You win! The gambler stops smiling."
+Credits = 300
+NextPage = 1
+FailChance = 0.5
+Fails = SubResource("Choice_13_2_fail")
+
+[sub_resource type="Resource" id="Choice_13_3"]
+script = ExtResource("choice")
+Text = "Leave"
+Result = "You fly on."
+
+[sub_resource type="Resource" id="Choice_13_p1_0_fail"]
+script = ExtResource("choice")
+Text = ""
+Result = "You lose 100 credits each. The gambler pours you a drink."
+Credits = -100
+
+[sub_resource type="Resource" id="Choice_13_p1_0"]
+script = ExtResource("choice")
+Text = "Bet 100 more (win 200)"
+Result = "You win! The gambler stops smiling."
+Credits = 100
+NextPage = 1
+FailChance = 0.5
+Fails = SubResource("Choice_13_p1_0_fail")
+
+[sub_resource type="Resource" id="Choice_13_p1_1_fail"]
+script = ExtResource("choice")
+Text = ""
+Result = "You lose 200 credits each. The gambler pours you a drink."
+Credits = -200
+
+[sub_resource type="Resource" id="Choice_13_p1_1"]
+script = ExtResource("choice")
+Text = "Bet 200 more (win 400)"
+Result = "You win! The gambler stops smiling."
+Credits = 200
+NextPage = 1
+FailChance = 0.5
+Fails = SubResource("Choice_13_p1_1_fail")
+
+[sub_resource type="Resource" id="Choice_13_p1_2_fail"]
+script = ExtResource("choice")
+Text = ""
+Result = "You lose 300 credits each. The gambler pours you a drink."
+Credits = -300
+
+[sub_resource type="Resource" id="Choice_13_p1_2"]
+script = ExtResource("choice")
+Text = "Bet 300 more (win 600)"
+Result = "You win! The gambler stops smiling."
+Credits = 300
+NextPage = 1
+FailChance = 0.5
+Fails = SubResource("Choice_13_p1_2_fail")
+
+[sub_resource type="Resource" id="Choice_13_p1_3"]
+script = ExtResource("choice")
+Text = "Stop now"
+Result = "You leave while you can."
+
+[sub_resource type="Resource" id="Page_13_1"]
+script = ExtResource("page")
+Description = "Once more?"
+Choices = Array[ExtResource("choice")]([SubResource("Choice_13_p1_0"), SubResource("Choice_13_p1_1"), SubResource("Choice_13_p1_2"), SubResource("Choice_13_p1_3")])
+
+[sub_resource type="Resource" id="Event_13"]
+script = ExtResource("event")
+EventId = 13
+EventName = "The gambler"
+Description = "A small ship with golden windows. A voice asks if you feel lucky today. Every bet is for each of you."
+Picture = ExtResource("Crate")
+Pages = Array[ExtResource("page")]([SubResource("Page_13_1")])
+Choices = Array[ExtResource("choice")]([SubResource("Choice_13_0"), SubResource("Choice_13_1"), SubResource("Choice_13_2"), SubResource("Choice_13_3")])
+
+[sub_resource type="Resource" id="Choice_14_0"]
+script = ExtResource("choice")
+Text = "Help the red one (250 credits each, and a fight)"
+Result = ""
+Credits = 250
+FightChance = 1.0
+FightId = 1
+FightResult = "The red one pays 250 credits to each of you. Then the blue escorts turn toward you."
+Remembers = 2
+
+[sub_resource type="Resource" id="Choice_14_1"]
+script = ExtResource("choice")
+Text = "Help the blue one (a fight, and they will help you too)"
+Result = ""
+FightChance = 1.0
+FightId = 1
+FightResult = "The red escorts turn toward you. A blue ship says that it won't forget this."
+Remembers = 1
+
+[sub_resource type="Resource" id="Choice_14_2_fail"]
+script = ExtResource("choice")
+Text = ""
+Result = "Now both of them shoot at you. Everyone loses 10% hull on the way out."
+HullPercent = -10
+
+[sub_resource type="Resource" id="Choice_14_2"]
+script = ExtResource("choice")
+Text = "Talk to both of them"
+Result = "After an hour of shouting they both fly away, and both of them pay you 75 credits."
+Credits = 150
+FailChance = 0.6
+Fails = SubResource("Choice_14_2_fail")
+
+[sub_resource type="Resource" id="Choice_14_3"]
+script = ExtResource("choice")
+Text = "Leave"
+Result = "You fly around them."
+
+[sub_resource type="Resource" id="Event_14"]
+script = ExtResource("event")
+EventId = 14
+EventName = "Two sides"
+Description = "Two convoys shoot at each other, and both ask you for help. The red one has the bigger guns. The blue one was here first."
+Picture = ExtResource("Freighter")
+Choices = Array[ExtResource("choice")]([SubResource("Choice_14_0"), SubResource("Choice_14_1"), SubResource("Choice_14_2"), SubResource("Choice_14_3")])
+
+[sub_resource type="Resource" id="Choice_15_0"]
+script = ExtResource("choice")
+Text = "Go in"
+Result = "The first hall is empty, except for 75 credits each in an old safe."
+Credits = 75
+NextPage = 1
+
+[sub_resource type="Resource" id="Choice_15_1"]
+script = ExtResource("choice")
+Text = "Leave"
+Result = "You fly on."
+
+[sub_resource type="Resource" id="Choice_15_p1_0_fail"]
+script = ExtResource("choice")
+Text = ""
+Result = ""
+FightChance = 1.0
+FightId = 18
+FightResult = "Something wakes up. Lights go on all over the wreck."
+
+[sub_resource type="Resource" id="Choice_15_p1_0"]
+script = ExtResource("choice")
+Text = "Open it (150 credits each)"
+Result = "Cargo, still sealed: 150 credits for each of you."
+Credits = 150
+NextPage = 2
+FailChance = 0.25
+Fails = SubResource("Choice_15_p1_0_fail")
+
+[sub_resource type="Resource" id="Choice_15_p1_1"]
+script = ExtResource("choice")
+Text = "Turn around"
+Result = "You take what you have."
+
+[sub_resource type="Resource" id="Page_15_1"]
+script = ExtResource("page")
+Description = "The signal is stronger here. There is a door, and it is warm."
+Choices = Array[ExtResource("choice")]([SubResource("Choice_15_p1_0"), SubResource("Choice_15_p1_1")])
+
+[sub_resource type="Resource" id="Choice_15_p2_0_fail"]
+script = ExtResource("choice")
+Text = ""
+Result = ""
+FightChance = 1.0
+FightId = 18
+FightResult = "Something wakes up. Lights go on all over the wreck."
+
+[sub_resource type="Resource" id="Choice_15_p2_0"]
+script = ExtResource("choice")
+Text = "Go to it (item +2)"
+Result = "It is a machine, older than anything you know. Parts of it fit your ship."
+GivesItem = true
+ItemLevel = 2
+FailChance = 0.5
+Fails = SubResource("Choice_15_p2_0_fail")
+
+[sub_resource type="Resource" id="Choice_15_p2_1"]
+script = ExtResource("choice")
+Text = "Turn around"
+Result = "Whatever it is, it can keep breathing without you."
+
+[sub_resource type="Resource" id="Page_15_2"]
+script = ExtResource("page")
+Description = "The last room. Something in there breathes in and out, every nine seconds."
+Choices = Array[ExtResource("choice")]([SubResource("Choice_15_p2_0"), SubResource("Choice_15_p2_1")])
+
+[sub_resource type="Resource" id="Event_15"]
+script = ExtResource("event")
+EventId = 15
+EventName = "A silent signal"
+Description = "A signal without any words comes from a huge, dark wreck. It repeats every nine seconds."
+Picture = ExtResource("Jammer")
+Pages = Array[ExtResource("page")]([SubResource("Page_15_1"), SubResource("Page_15_2")])
+Choices = Array[ExtResource("choice")]([SubResource("Choice_15_0"), SubResource("Choice_15_1")])
+
+[resource]
+script = ExtResource("db")
+Events = Array[ExtResource("event")]([SubResource("Event_0"), SubResource("Event_1"), SubResource("Event_2"), SubResource("Event_3"), SubResource("Event_4"), SubResource("Event_5"), SubResource("Event_6"), SubResource("Event_7"), SubResource("Event_8"), SubResource("Event_9"), SubResource("Event_10"), SubResource("Event_11"), SubResource("Event_12"), SubResource("Event_13"), SubResource("Event_14"), SubResource("Event_15")])

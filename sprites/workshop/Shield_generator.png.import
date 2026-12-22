@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://ct6mu7xw83e1s"
+path="res://.godot/imported/Shield_generator.png-c22d15f97a9f868f47eace3ded63be24.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Shield_generator.png"
+dest_files=["res://.godot/imported/Shield_generator.png-c22d15f97a9f868f47eace3ded63be24.image"]
+
+[params]
+

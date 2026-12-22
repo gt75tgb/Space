@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://bgpduofbxe02x"]
+
+[ext_resource type="Texture2D" uid="uid://b8loh4eleaq1f" path="res://sprites/Red_laser.png.png" id="1_ijqie"]
+[ext_resource type="Script" path="res://scripts/GrowingBeamGun.cs" id="2_3eh3w"]
+[ext_resource type="PackedScene" path="res://weapons/laser_beam.tscn" id="3_bolt"]
+[ext_resource type="AudioStream" path="res://audio/fight/beam_laser.wav" id="fire_sound"]
+
+[node name="RedLaser" type="Sprite2D" unique_id=188562300]
+texture = ExtResource("1_ijqie")
+offset = Vector2(-0.5, -15)
+script = ExtResource("2_3eh3w")
+BulletScene = ExtResource("3_bolt")
+FireRate = 10.0
+SlotType = 1
+FireSound = ExtResource("fire_sound")
+
+[node name="Muzzle" type="Node2D" parent="." unique_id=906462933]
+position = Vector2(0, -31)

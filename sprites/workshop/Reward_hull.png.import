@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b2is2ooihm7r"
+path="res://.godot/imported/Reward_hull.png-b50a1ec4bdb48668c0c01e7167979316.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Reward_hull.png"
+dest_files=["res://.godot/imported/Reward_hull.png-b50a1ec4bdb48668c0c01e7167979316.image"]
+
+[params]
+

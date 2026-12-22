@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://jatschfc2sru"
+path="res://.godot/imported/Warden.png-511a3a9991cba6bffcfa04805d9cb871.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Warden.png"
+dest_files=["res://.godot/imported/Warden.png-511a3a9991cba6bffcfa04805d9cb871.image"]
+
+[params]
+

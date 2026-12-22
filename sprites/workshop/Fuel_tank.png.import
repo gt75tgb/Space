@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bnndrauhdb6uu"
+path="res://.godot/imported/Fuel_tank.png-f158dedf6c77a680ac7228dee702165d.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Fuel_tank.png"
+dest_files=["res://.godot/imported/Fuel_tank.png-f158dedf6c77a680ac7228dee702165d.image"]
+
+[params]
+

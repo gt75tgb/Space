@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dj7fj1g74gjsg"
+path="res://.godot/imported/Reserve_battery.png-f7cc707adac584c23b63de20b4b32326.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Reserve_battery.png"
+dest_files=["res://.godot/imported/Reserve_battery.png-f7cc707adac584c23b63de20b4b32326.image"]
+
+[params]
+

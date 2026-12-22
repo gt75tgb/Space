@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Gunship.cs" id="1_gunship"]
+[ext_resource type="Texture2D" path="res://sprites/Gunship.png" id="2_gunship"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_gun.tscn" id="3_enemygun"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="4_gunmountscript"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(46.2, 61.6)
+
+[node name="Gunship" type="CharacterBody2D"]
+script = ExtResource("1_gunship")
+Mass = 0.28
+Tip = "Break its shield and keep hitting"
+MaxHull = 60.0
+MaxShield = 22.0
+Speed = 92.4
+Acceleration = 112.0
+FireRange = 760.0
+FireRateFactor = 1.61
+ShotSpeed = 320.0
+PersonalSpace = 66.0
+WreckRadius = 55.0
+OrbitDistance = 520.0
+Cost = 3
+Role = 1
+FirstRow = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.55, 0.55)
+texture = ExtResource("2_gunship")
+
+[node name="Mount1" type="Node2D" parent="."]
+scale = Vector2(0.55, 0.55)
+position = Vector2(-16.5, 0)
+script = ExtResource("4_gunmountscript")
+RotationSpeed = 1.2
+
+[node name="Gun" parent="Mount1" instance=ExtResource("3_enemygun")]
+
+[node name="Mount2" type="Node2D" parent="."]
+scale = Vector2(0.55, 0.55)
+position = Vector2(16.5, 0)
+script = ExtResource("4_gunmountscript")
+RotationSpeed = 1.2
+
+[node name="Gun" parent="Mount2" instance=ExtResource("3_enemygun")]

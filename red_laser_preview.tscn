@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://bxts1onjw7rwe"]
+
+[ext_resource type="Texture2D" uid="uid://b8loh4eleaq1f" path="res://sprites/Red_laser.png.png" id="1_8esgx"]
+
+[node name="RedLaser" type="Sprite2D" unique_id=188562300]
+texture = ExtResource("1_8esgx")
+offset = Vector2(-0.5, -15)
+
+[node name="Muzzle" type="Node2D" parent="." unique_id=906462933]
+position = Vector2(0, -31)

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dt6h6y0xufyje"
+path="res://.godot/imported/Map_event.png-aa56176b4c3fcd0dc073ef3798b2cc04.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Map_event.png"
+dest_files=["res://.godot/imported/Map_event.png-aa56176b4c3fcd0dc073ef3798b2cc04.image"]
+
+[params]
+

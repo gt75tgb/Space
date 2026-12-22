@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://c862herrm6a58"]
+
+[ext_resource type="Texture2D" uid="uid://bgflvlilxm1ot" path="res://sprites/Kinetic_weapon.png.png" id="1_ltlm7"]
+
+[node name="KineticWeapon" type="Sprite2D" unique_id=188562300]
+texture = ExtResource("1_ltlm7")
+offset = Vector2(-0.5, -15)
+
+[node name="Muzzle" type="Node2D" parent="." unique_id=906462933]
+position = Vector2(0, -36)

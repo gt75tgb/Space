@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://shs287ah37d5"
+path="res://.godot/imported/Gatling_ammo.png-f92a92f74f0a2d70289a3dc74a873329.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Gatling_ammo.png"
+dest_files=["res://.godot/imported/Gatling_ammo.png-f92a92f74f0a2d70289a3dc74a873329.image"]
+
+[params]
+

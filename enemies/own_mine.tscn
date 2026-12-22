@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/OwnMine.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Own_mine.png" id="2_picture"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 15.0
+
+[node name="OwnMine" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.05
+Tip = "Explodes when an enemy comes close"
+MaxHull = 10.0
+Speed = 0.0
+Damage = 100.0
+Counts = false
+Cost = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")

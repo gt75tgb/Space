@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c5747mw3aagb3"
+path="res://.godot/imported/Rift_launcher.png-68f4570c7bcf1a3ad882ea8c5dba6823.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Rift_launcher.png"
+dest_files=["res://.godot/imported/Rift_launcher.png-68f4570c7bcf1a3ad882ea8c5dba6823.image"]
+
+[params]
+

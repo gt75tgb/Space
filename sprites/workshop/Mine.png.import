@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cn51ruf00a8nb"
+path="res://.godot/imported/Mine.png-1149415db9bcdcef07d88384f587ba9a.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Mine.png"
+dest_files=["res://.godot/imported/Mine.png-1149415db9bcdcef07d88384f587ba9a.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://ciyurevptqvu1"
+path="res://.godot/imported/Fighter_hangar.png-1d8b3f4153cc7ab0326a0e2e4e82bf8b.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Fighter_hangar.png"
+dest_files=["res://.godot/imported/Fighter_hangar.png-1d8b3f4153cc7ab0326a0e2e4e82bf8b.image"]
+
+[params]
+

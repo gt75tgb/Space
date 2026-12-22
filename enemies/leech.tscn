@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Leech.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Leech.png" id="2_picture"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 13.0
+
+[node name="Leech" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.12
+CraftPerSecond = 0.0
+Tip = "Drinks from your shield"
+MaxHull = 8.0
+Speed = 154.0
+Acceleration = 266.0
+TurnSpeed = 3.4
+PersonalSpace = 16.0
+WreckRadius = 36.0
+Cost = 1
+Role = 0
+FirstRow = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")

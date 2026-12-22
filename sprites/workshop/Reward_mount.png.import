@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cladhsaorhuom"
+path="res://.godot/imported/Reward_mount.png-ff93fe54686c5a14a48ded0e1e47689d.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Reward_mount.png"
+dest_files=["res://.godot/imported/Reward_mount.png-ff93fe54686c5a14a48ded0e1e47689d.image"]
+
+[params]
+

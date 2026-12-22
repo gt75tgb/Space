@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bblfbvjrmwolc"
+path="res://.godot/imported/Arsenal.png-09b4124ae68ca32275b8f1ffa46076d7.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Arsenal.png"
+dest_files=["res://.godot/imported/Arsenal.png-09b4124ae68ca32275b8f1ffa46076d7.image"]
+
+[params]
+

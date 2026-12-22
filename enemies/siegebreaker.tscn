@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/SiegePlatform.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Siege_platform.png" id="2_picture"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/siege_mortar.tscn" id="gun"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 120.0
+
+[node name="Siegebreaker" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 3.0
+CraftPerSecond = 1.0
+Tip = "Only weak from up close, where it can't hit"
+MaxHull = 540.0
+MaxArmor = 210.0
+Speed = 0.0
+FireRange = 0.0
+WreckRadius = 360.0
+Shells = 5
+SalvoPause = 5.0
+Scatter = 190.0
+IsGuarded = true
+IsLeader = true
+Cost = 8
+Role = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(0, 0)
+script = ExtResource("mount")
+RotationSpeed = 0.0
+
+[node name="Gun" parent="Mount1" instance=ExtResource("gun")]

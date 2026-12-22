@@ -1,0 +1,112 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Explosion.cs" id="script"]
+[ext_resource type="PackedScene" path="res://weapons/effects/burning.tscn" id="effect"]
+[ext_resource type="Texture2D" path="res://weapons/effects/soft_dot.tres" id="dot"]
+[ext_resource type="Material" path="res://weapons/effects/additive.tres" id="add"]
+[ext_resource type="Gradient" path="res://weapons/effects/fade_out.tres" id="fade"]
+[ext_resource type="Gradient" path="res://weapons/effects/smoke.tres" id="smoke"]
+[ext_resource type="Texture2D" path="res://weapons/effects/light.tres" id="light"]
+
+[node name="Explosion" type="Node2D"]
+z_index = 1
+script = ExtResource("script")
+TargetEffect = ExtResource("effect")
+
+[node name="Smoke" type="CPUParticles2D" parent="."]
+amount = 22
+texture = ExtResource("dot")
+lifetime = 1.1
+emission_shape = 1
+emission_sphere_radius = 25.0
+one_shot = true
+explosiveness = 1.0
+local_coords = true
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 20.0
+initial_velocity_max = 75.0
+scale_amount_min = 1.2
+scale_amount_max = 2.6
+color_ramp = ExtResource("smoke")
+
+[node name="Light" type="PointLight2D" parent="."]
+texture = ExtResource("light")
+
+[node name="Halo" type="Sprite2D" parent="."]
+material = ExtResource("add")
+texture = ExtResource("light")
+
+[node name="Glow" type="Node2D" parent="."]
+
+[node name="Flash" type="CPUParticles2D" parent="Glow"]
+material = ExtResource("add")
+amount = 1
+texture = ExtResource("dot")
+lifetime = 0.18
+one_shot = true
+explosiveness = 1.0
+local_coords = true
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 0.0
+initial_velocity_max = 0.0
+scale_amount_min = 6.2
+scale_amount_max = 6.2
+color = Color(1, 1, 1, 1)
+color_ramp = ExtResource("fade")
+
+[node name="Fire" type="CPUParticles2D" parent="Glow"]
+material = ExtResource("add")
+amount = 40
+texture = ExtResource("dot")
+lifetime = 0.5
+emission_shape = 1
+emission_sphere_radius = 15.0
+one_shot = true
+explosiveness = 1.0
+local_coords = true
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 40.0
+initial_velocity_max = 190.0
+scale_amount_min = 0.7
+scale_amount_max = 1.8
+color = Color(1, 1, 1, 0.7)
+color_ramp = ExtResource("fade")
+
+[node name="Shockwave" type="CPUParticles2D" parent="Glow"]
+material = ExtResource("add")
+amount = 70
+texture = ExtResource("dot")
+lifetime = 0.35
+one_shot = true
+explosiveness = 1.0
+local_coords = true
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 270.0
+initial_velocity_max = 285.0
+scale_amount_min = 0.35
+scale_amount_max = 0.5
+color = Color(0.8, 0.8, 0.8, 0.8)
+color_ramp = ExtResource("fade")
+
+[node name="Sparks" type="CPUParticles2D" parent="Glow"]
+material = ExtResource("add")
+amount = 34
+texture = ExtResource("dot")
+lifetime = 0.7
+damping_min = 150.0
+damping_max = 300.0
+one_shot = true
+explosiveness = 1.0
+local_coords = true
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 140.0
+initial_velocity_max = 340.0
+scale_amount_min = 0.08
+scale_amount_max = 0.25
+color = Color(1.5, 1.5, 1.5, 1)
+color_ramp = ExtResource("fade")

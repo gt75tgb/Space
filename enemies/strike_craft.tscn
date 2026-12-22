@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/WingCraft.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Enemy_bomber.png" id="2_picture"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 9.0
+
+[node name="StrikeCraft" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.06
+CraftPerSecond = 0.0
+IsBomber = true
+PassDamage = 6.0
+CraftDamage = 1.5
+MaxHull = 5.0
+Speed = 252.0
+Acceleration = 112.0
+TurnSpeed = 3.64
+WreckRadius = 26.0
+Tip = "Four tiny bombers that come back again and again"
+Cost = 1
+Role = 0
+FirstRow = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")

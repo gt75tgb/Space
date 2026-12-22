@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bydcc6q5ha2by"
+path="res://.godot/imported/Mortar_ammo.png-2675c32ff235009e817547c9f133146c.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Mortar_ammo.png"
+dest_files=["res://.godot/imported/Mortar_ammo.png-2675c32ff235009e817547c9f133146c.image"]
+
+[params]
+

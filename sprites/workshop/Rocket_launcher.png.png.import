@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://75hqnp75xyl7"
+path="res://.godot/imported/Rocket_launcher.png.png-9e965429ef893dc88217e368e4805cd9.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Rocket_launcher.png.png"
+dest_files=["res://.godot/imported/Rocket_launcher.png.png-9e965429ef893dc88217e368e4805cd9.image"]
+
+[params]
+

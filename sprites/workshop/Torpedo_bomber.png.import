@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bx8x5nn88dxwn"
+path="res://.godot/imported/Torpedo_bomber.png-2b2b97b17cc7d10ea5b6b134182c4923.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Torpedo_bomber.png"
+dest_files=["res://.godot/imported/Torpedo_bomber.png-2b2b97b17cc7d10ea5b6b134182c4923.image"]
+
+[params]
+

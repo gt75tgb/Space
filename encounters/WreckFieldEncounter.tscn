@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://encounters/CombatEncounter.tscn" id="1_combatencounter"]
+[ext_resource type="Script" path="res://scripts/RescueEncounter.cs" id="2_script"]
+[ext_resource type="PackedScene" path="res://encounters/layouts/wreck_field.tscn" id="3_layout"]
+
+[node name="WreckFieldEncounter" instance=ExtResource("1_combatencounter")]
+script = ExtResource("2_script")
+OwnLayout = ExtResource("3_layout")

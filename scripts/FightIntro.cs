@@ -1,0 +1,150 @@
+using System;
+using System.Linq;
+using Godot;
+
+// Shown while the game is paused before a fight: every kind of enemy with a
+// tip, and how long the pause still takes.
+public partial class FightIntro : PanelContainer
+{
+	private const float PictureSize = 48f;
+	private const float ColumnWidth = 300f;
+
+	// How far above the middle of the screen it is, because the bars of the own
+	// ship are below it
+	private const float Raised = 30f;
+
+	// More kinds than this are shown in two columns, and more than that in three
+	private const int OneColumn = 3;
+	private const int TwoColumns = 12;
+
+	private Label _time;
+	private GridContainer _list;
+	private Label _rules;
+
+	public override void _Ready()
+	{
+		MouseFilter = MouseFilterEnum.Ignore;
+
+		var margin = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
+		var rows = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+
+		foreach (string side in new[] { "left", "right", "top", "bottom" })
+			margin.AddThemeConstantOverride($"margin_{side}", 8);
+
+		rows.AddThemeConstantOverride("separation", 10);
+
+		_time = CreateLabel(22, Colors.White);
+		_time.HorizontalAlignment = HorizontalAlignment.Center;
+
+		_rules = CreateLabel(14, UiStyle.Credits);
+		_rules.HorizontalAlignment = HorizontalAlignment.Center;
+
+		_list = new GridContainer { MouseFilter = MouseFilterEnum.Ignore };
+		_list.AddThemeConstantOverride("h_separation", 18);
+		_list.AddThemeConstantOverride("v_separation", 8);
+
+		AddChild(margin);
+		margin.AddChild(rows);
+		rows.AddChild(_time);
+		rows.AddChild(_rules);
+		rows.AddChild(_list);
+	}
+
+	private static Label CreateLabel(int size, Color color)
+	{
+		var label = new Label();
+
+		label.AddThemeFontSizeOverride("font_size", size);
+		label.AddThemeColorOverride("font_color", color);
+		return label;
+	}
+
+	// What is special about this fight
+	public void ShowRules(TwistKind condition, BonusGoal goal)
+	{
+		var lines = new System.Collections.Generic.List<string>();
+
+		if (condition != TwistKind.None)
+		{
+			Twists.Twist twist = Twists.Get(condition);
+			lines.Add($"{twist.Name}: {twist.Text}");
+		}
+
+		if (goal != BonusGoal.None)
+			lines.Add($"Bonus: {FightGoal.Describe(goal)} ({FightGoal.GetCredits(goal)} credits)");
+
+		_rules.Text = string.Join("\n", lines);
+		_rules.Visible = lines.Count > 0;
+	}
+
+	// Targets come first
+	public void ShowEnemies(string[] enemies, int[] counts, int[] primes, Func<string, bool> isTarget)
+	{
+		foreach (Node child in _list.GetChildren())
+		{
+			_list.RemoveChild(child);
+			child.QueueFree();
+		}
+
+		_list.Columns = enemies.Length <= OneColumn ? 1 : enemies.Length <= TwoColumns ? 2 : 3;
+
+		foreach (int i in Enumerable.Range(0, enemies.Length).OrderBy(i => isTarget(enemies[i]) ? 0 : 1))
+			_list.AddChild(CreateRow(enemies[i], counts[i], primes[i] != 0, isTarget(enemies[i])));
+	}
+
+	// As big as it has to be, also after a fight with more kinds
+	public override void _Process(double delta)
+	{
+		if (!Visible)
+			return;
+
+		Size = GetCombinedMinimumSize();
+		Position = (GetViewportRect().Size - Size) / 2f + Vector2.Up * Raised;
+	}
+
+	private static HBoxContainer CreateRow(string enemy, int count, bool isPrime, bool isTarget)
+	{
+		GameData.EnemyInfo info = GameData.GetEnemy(GD.Load<PackedScene>(enemy));
+		var row = new HBoxContainer
+		{
+			CustomMinimumSize = new Vector2(ColumnWidth, 0f),
+			MouseFilter = MouseFilterEnum.Ignore
+		};
+		var texts = new VBoxContainer
+		{
+			SizeFlagsVertical = SizeFlags.ShrinkCenter,
+			MouseFilter = MouseFilterEnum.Ignore
+		};
+		Label name = CreateLabel(16, isTarget ? UiStyle.Target : isPrime ? UiStyle.Bad : Colors.White);
+		Label tip = CreateLabel(13, UiStyle.Quiet);
+
+		string called = isPrime ? $"Prime {info.Name}" : info.Name;
+
+		name.Text = count > 1 ? $"{called} ×{count}" : called;
+		tip.Text = info.Tip;
+
+		if (isTarget)
+			name.Text += "  -  TARGET";
+
+		row.AddThemeConstantOverride("separation", 10);
+		texts.AddThemeConstantOverride("separation", 0);
+		PanelContainer picture = UiStyle.CreatePicture(info.Picture, PictureSize);
+
+		if (isPrime)
+			picture.GetChild<TextureRect>(0).Material = Enemy.CreatePrimeMaterial();
+
+		row.AddChild(picture);
+		row.AddChild(texts);
+		texts.AddChild(name);
+		texts.AddChild(tip);
+		return row;
+	}
+
+	// Null while somebody is still loading
+	public void ShowTime(double? seconds)
+	{
+		_time.Text = seconds is { } left
+			? $"Starts in {Mathf.Max(Mathf.CeilToInt(left), 1)}"
+			: "Waiting for the other players...";
+	}
+}

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cko1uo24h71ir"
+path="res://.godot/imported/Tether_ship.png-1656e81efb5463ee2421c3811f4e4c47.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Tether_ship.png"
+dest_files=["res://.godot/imported/Tether_ship.png-1656e81efb5463ee2421c3811f4e4c47.image"]
+
+[params]
+

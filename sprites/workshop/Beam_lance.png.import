@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://blnrkncca8re2"
+path="res://.godot/imported/Beam_lance.png-d58e626ecd4d935bf086b03e6bb4acea.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Beam_lance.png"
+dest_files=["res://.godot/imported/Beam_lance.png-d58e626ecd4d935bf086b03e6bb4acea.image"]
+
+[params]
+

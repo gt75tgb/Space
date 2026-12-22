@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Splitter.cs" id="1_splitter"]
+[ext_resource type="Texture2D" path="res://sprites/Splitter.png" id="2_splitter"]
+[ext_resource type="PackedScene" path="res://enemies/drone.tscn" id="3_drone"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_cannon.tscn" id="4_enemycannon"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="5_gunmountscript"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 55.5
+
+[node name="Splitter" type="CharacterBody2D"]
+script = ExtResource("1_splitter")
+Mass = 0.55
+Tip = "Breaks into four drones"
+MaxHull = 76.0
+Speed = 54.6
+Acceleration = 112.0
+TurnSpeed = 0.5
+FireRange = 750.0
+PersonalSpace = 45.0
+WreckRadius = 105.0
+HoldDistance = 420.0
+Pieces = ExtResource("3_drone")
+Cost = 5
+Role = 0
+FirstRow = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2_splitter")
+
+[node name="Mount1" type="Node2D" parent="."]
+scale = Vector2(0.75, 0.75)
+position = Vector2(0, 0)
+script = ExtResource("5_gunmountscript")
+RotationSpeed = 0.8
+
+[node name="Gun" parent="Mount1" instance=ExtResource("4_enemycannon")]

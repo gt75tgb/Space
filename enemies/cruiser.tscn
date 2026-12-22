@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Cruiser.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Cruiser.png" id="2_picture"]
+[ext_resource type="PackedScene" path="res://enemies/cruiser_turret.tscn" id="turret"]
+[ext_resource type="PackedScene" path="res://enemies/cruiser_engine.tscn" id="engine"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(136, 320)
+
+[node name="Cruiser" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 1.1
+CraftPerSecond = 1.0
+Tip = "Shoot off its turrets or its engine"
+MaxHull = 210.0
+MaxArmor = 110.0
+Speed = 56.0
+Acceleration = 112.0
+TurnSpeed = 0.3
+FireRange = 0.0
+PersonalSpace = 60.0
+WreckRadius = 280.0
+GrowsWithParty = true
+Turret = ExtResource("turret")
+Engine = ExtResource("engine")
+Cost = 10
+Role = 1
+FirstRow = 11
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")

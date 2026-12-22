@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://encounters/HuntEncounter.tscn" id="1_hunt"]
+[ext_resource type="PackedScene" path="res://encounters/layouts/hulk.tscn" id="2_hulk"]
+
+[node name="HulkEncounter" instance=ExtResource("1_hunt")]
+OwnLayout = ExtResource("2_hulk")

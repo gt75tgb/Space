@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/StormBurst.cs" id="1_storm"]
+[ext_resource type="PackedScene" path="res://weapons/effects/shocked.tscn" id="effect"]
+
+[node name="StaticBurst" type="Node2D"]
+script = ExtResource("1_storm")
+Damage = 4.5
+Range = 250.0
+Targets = 3
+TargetEffect = ExtResource("effect")

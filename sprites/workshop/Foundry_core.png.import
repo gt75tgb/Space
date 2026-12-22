@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c88vrre8nt65k"
+path="res://.godot/imported/Foundry_core.png-4bb577a51cc8cb3b21e85eb4d38bce68.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Foundry_core.png"
+dest_files=["res://.godot/imported/Foundry_core.png-4bb577a51cc8cb3b21e85eb4d38bce68.image"]
+
+[params]
+

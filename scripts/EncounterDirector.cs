@@ -1,0 +1,135 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+// Lets the enemies of a fight work together: who attacks whom, how many attack
+// at the same time, and who hides behind whom. Only used on the host.
+public class EncounterDirector
+{
+	// How many attack at once, for one to four players
+	private static readonly int[] TurnsAtOnce = { 4, 8, 11, 14 };
+
+	// And how many more from the second sector on
+	private const int MoreTurnsLater = 1;
+
+	// Seconds that a turn takes, and until the same enemy can have another
+	private const double TurnTime = 2.6;
+	private const double TurnPause = 1.0;
+
+	// A decoy works on enemies this close
+	private const float DecoyRange = 1000f;
+
+	// A target counts as this much further away for every point of threat that
+	// already attacks it. That spreads enemies over the whole party.
+	private const float DistancePerThreat = 220f;
+
+	// Changing the target needs a good reason
+	private const float LoyaltyDistance = 400f;
+
+	// How far behind a tank others stay
+	private const float ShelterDistance = 190f;
+
+	private readonly Run _run;
+
+	// Seconds left of every turn and of every pause after one
+	private readonly Dictionary<Enemy, double> _turns = new();
+	private readonly Dictionary<Enemy, double> _pauses = new();
+
+	public EncounterDirector(Run run)
+	{
+		_run = run;
+	}
+
+	public void Tick(double delta)
+	{
+		foreach (Enemy enemy in CountDown(_turns, delta))
+			_pauses[enemy] = TurnPause;
+
+		CountDown(_pauses, delta);
+	}
+
+	// Returns the ones that are over and takes them out.
+	private static List<Enemy> CountDown(Dictionary<Enemy, double> times, double delta)
+	{
+		var over = new List<Enemy>();
+
+		foreach (Enemy enemy in times.Keys.ToArray())
+		{
+			times[enemy] -= delta;
+
+			if (GodotObject.IsInstanceValid(enemy) && enemy.IsAlive && times[enemy] > 0.0)
+				continue;
+
+			times.Remove(enemy);
+
+			if (GodotObject.IsInstanceValid(enemy))
+				over.Add(enemy);
+		}
+
+		return over;
+	}
+
+	// Asks for a turn. Enemies that are big enough for a fight of their own
+	// don't have to.
+	public bool MayAttack(Enemy enemy)
+	{
+		if (!enemy.TakesTurns || _turns.ContainsKey(enemy))
+			return true;
+
+		int limit = TurnsAtOnce[Mathf.Clamp(_run.Ships.Count, 1, TurnsAtOnce.Length) - 1];
+
+		if (Sectors.Get(_run.Depth) > 0)
+			limit += MoreTurnsLater;
+
+		if (_pauses.ContainsKey(enemy) || _turns.Count >= limit)
+			return false;
+
+		_turns[enemy] = TurnTime;
+		return true;
+	}
+
+	// Null when there is nothing to attack.
+	public Node2D PickTarget(Enemy enemy)
+	{
+		Decoy decoy = _run.Decoys
+			.Where(other =>
+				!other.IsQueuedForDeletion() &&
+				other.GlobalPosition.DistanceTo(enemy.GlobalPosition) < DecoyRange)
+			.MinBy(other => other.GlobalPosition.DistanceSquaredTo(enemy.GlobalPosition));
+
+		if (decoy != null)
+			return decoy;
+
+		return _run.Ships
+			.Concat<Node2D>(_run.Enemies.Where(other => other.IsTarget && other.IsAlive))
+			.Where(target => !target.IsQueuedForDeletion())
+			.MinBy(target => GetReluctance(enemy, target));
+	}
+
+	private float GetReluctance(Enemy enemy, Node2D target)
+	{
+		int threat = _run.Enemies
+			.Where(other => other != enemy && other.Counts && other.CurrentTarget == target)
+			.Sum(other => other.Cost);
+
+		float distance =
+			enemy.GlobalPosition.DistanceTo(target.GlobalPosition) +
+			threat * DistancePerThreat;
+
+		return enemy.CurrentTarget == target ? distance - LoyaltyDistance : distance;
+	}
+
+	// A place behind the closest tank, seen from the target. Null without one.
+	public Vector2? GetShelter(Enemy enemy, Node2D target)
+	{
+		Enemy tank = _run.Enemies
+			.Where(other => other.Role == EnemyRole.Tank && other.Counts && other.IsAlive)
+			.MinBy(other => other.GlobalPosition.DistanceSquaredTo(enemy.GlobalPosition));
+
+		if (tank == null || tank == enemy)
+			return null;
+
+		Vector2 away = (tank.GlobalPosition - target.GlobalPosition).Normalized();
+		return tank.GlobalPosition + away * (tank.Size + enemy.Size + ShelterDistance);
+	}
+}

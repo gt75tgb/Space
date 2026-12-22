@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/HangarShip.cs" id="1_orbitingenemy"]
+[ext_resource type="Texture2D" path="res://sprites/Carrier.png" id="2_carrier"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(180, 310)
+
+[node name="Carrier" type="CharacterBody2D"]
+script = ExtResource("1_orbitingenemy")
+Mass = 1.2
+CraftPerSecond = 1.0
+Tip = "Its fighters defend it, its bombers come for you"
+MaxHull = 230.0
+MaxArmor = 75.0
+Speed = 50.4
+Acceleration = 112.0
+TurnSpeed = 0.4
+FireRange = 0.0
+Fighters = 5
+Bombers = 4
+HangarSide = 55.0
+WreckRadius = 260.0
+OrbitDistance = 950.0
+Cost = 6
+Role = 4
+FirstRow = 9
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_carrier")

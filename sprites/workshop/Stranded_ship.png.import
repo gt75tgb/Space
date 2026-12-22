@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bxru2ae38cv02"
+path="res://.godot/imported/Stranded_ship.png-6c56588b1430856e0e451224c7c0148b.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Stranded_ship.png"
+dest_files=["res://.godot/imported/Stranded_ship.png-6c56588b1430856e0e451224c7c0148b.image"]
+
+[params]
+

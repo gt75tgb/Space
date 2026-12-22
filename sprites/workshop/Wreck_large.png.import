@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bcj52xjn7jd1v"
+path="res://.godot/imported/Wreck_large.png-db40a3d6d678f59b0e4ab1d68105fb67.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Wreck_large.png"
+dest_files=["res://.godot/imported/Wreck_large.png-db40a3d6d678f59b0e4ab1d68105fb67.image"]
+
+[params]
+

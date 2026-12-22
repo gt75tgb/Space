@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dtbbfm3byx71i"
+path="res://.godot/imported/Gunship.png-2de31f2e778c09b61955b34f004875c6.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Gunship.png"
+dest_files=["res://.godot/imported/Gunship.png-2de31f2e778c09b61955b34f004875c6.image"]
+
+[params]
+

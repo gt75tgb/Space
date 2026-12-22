@@ -1,0 +1,570 @@
+[
+{
+"id": 0,
+"name": "Laser",
+"group": "weapon",
+"kind": 1,
+"slot": 1,
+"text": "Strong shots that rarely miss"
+},
+{
+"id": 1,
+"name": "Kinetic",
+"group": "weapon",
+"kind": 2,
+"slot": 1,
+"text": "Simple and good against everything"
+},
+{
+"id": 2,
+"name": "Plasma caster",
+"group": "weapon",
+"kind": 3,
+"slot": 1,
+"text": "Slow shots that burst"
+},
+{
+"id": 3,
+"name": "Scatter cannon",
+"group": "weapon",
+"kind": 2,
+"slot": 1,
+"text": "Seven pellets, best up close"
+},
+{
+"id": 4,
+"name": "Gatling gun",
+"group": "weapon",
+"kind": 2,
+"slot": 1,
+"text": "The fastest, but weaker shots"
+},
+{
+"id": 5,
+"name": "Arc emitter",
+"group": "weapon",
+"kind": 1,
+"slot": 1,
+"text": "Jumps twice, stops shield recharge"
+},
+{
+"id": 6,
+"name": "Cryo projector",
+"group": "weapon",
+"kind": 1,
+"slot": 1,
+"text": "Slows enemies, but overheats"
+},
+{
+"id": 7,
+"name": "Flak gun",
+"group": "weapon",
+"kind": 2,
+"slot": 1,
+"text": "Shells with a wide blast"
+},
+{
+"id": 8,
+"name": "Pulse blaster",
+"group": "weapon",
+"kind": 1,
+"slot": 0,
+"text": "Simple and cheap"
+},
+{
+"id": 9,
+"name": "Point defense turret",
+"group": "weapon",
+"kind": 2,
+"slot": 0,
+"text": "Rapid fire at short range"
+},
+{
+"id": 10,
+"name": "Repair beam",
+"group": "weapon",
+"kind": 0,
+"slot": 0,
+"text": "Repairs a teammate's ship"
+},
+{
+"id": 11,
+"name": "Railgun",
+"group": "weapon",
+"kind": 2,
+"slot": 2,
+"text": "Pierces everything in its way"
+},
+{
+"id": 12,
+"name": "Beam lance",
+"group": "weapon",
+"kind": 1,
+"slot": 2,
+"text": "Powerful beam that overheats"
+},
+{
+"id": 13,
+"name": "Torpedo tube",
+"group": "weapon",
+"kind": 2,
+"slot": 2,
+"text": "Huge blast, ignores shields"
+},
+{
+"id": 14,
+"name": "Rocket launcher",
+"group": "weapon",
+"kind": 2,
+"slot": 1,
+"text": "Strong rockets, but few of them"
+},
+{
+"id": 15,
+"name": "Swarm launcher",
+"group": "weapon",
+"kind": 2,
+"slot": 1,
+"text": "Ten missiles swarm around one point"
+},
+{
+"id": 16,
+"name": "Light flak cannon",
+"group": "weapon",
+"kind": 2,
+"slot": 0,
+"text": "Shells that burst at the target"
+},
+{
+"id": 17,
+"name": "Needle gun",
+"group": "weapon",
+"kind": 2,
+"slot": 0,
+"text": "Precise, flies through enemies"
+},
+{
+"id": 18,
+"name": "Ion blaster",
+"group": "weapon",
+"kind": 1,
+"slot": 0,
+"text": "Stops shields from recharging"
+},
+{
+"id": 19,
+"name": "Plasma mortar",
+"group": "weapon",
+"kind": 3,
+"slot": 1,
+"text": "Flies over rocks to your mouse"
+},
+{
+"id": 20,
+"name": "Sun cannon",
+"group": "weapon",
+"kind": 3,
+"slot": 2,
+"text": "Slow ball that burns all around it"
+},
+{
+"id": 21,
+"name": "Main battery",
+"group": "weapon",
+"kind": 2,
+"slot": 2,
+"text": "Three heavy shells to your mouse"
+},
+{
+"id": 22,
+"name": "Storm array",
+"group": "weapon",
+"kind": 1,
+"slot": 2,
+"text": "Lightning into six enemies nearby"
+},
+{
+"id": 24,
+"name": "Salvo cannon",
+"group": "weapon",
+"kind": 2,
+"slot": 1,
+"text": "Hold to load five shells, let go"
+},
+{
+"id": 25,
+"name": "Mine launcher",
+"group": "weapon",
+"kind": 3,
+"slot": 1,
+"text": "Drops mines behind your ship"
+},
+{
+"id": 26,
+"name": "Harpoon",
+"group": "weapon",
+"kind": 2,
+"slot": 1,
+"text": "Pulls small enemies toward you"
+},
+{
+"id": 27,
+"name": "Plasma spitter",
+"group": "weapon",
+"kind": 3,
+"slot": 0,
+"text": "Slow drops, strong against armor"
+},
+{
+"id": 28,
+"name": "Micro missile rack",
+"group": "weapon",
+"kind": 2,
+"slot": 0,
+"text": "Small missiles at the biggest enemy"
+},
+{
+"id": 29,
+"name": "Static coil",
+"group": "weapon",
+"kind": 1,
+"slot": 0,
+"text": "Hits three enemies that are close"
+},
+{
+"id": 30,
+"name": "Target painter",
+"group": "weapon",
+"kind": 0,
+"slot": 0,
+"text": "All of you hurt its target more"
+},
+{
+"id": 31,
+"name": "Fighter hangar",
+"group": "weapon",
+"kind": 2,
+"slot": 1,
+"text": "Five fighters that follow orders"
+},
+{
+"id": 32,
+"name": "Bomber hangar",
+"group": "weapon",
+"kind": 2,
+"slot": 1,
+"text": "Four bombers, strong against ships"
+},
+{
+"id": 23,
+"name": "Fighter deck",
+"group": "weapon",
+"kind": 2,
+"slot": 2,
+"text": "Ten fighters that follow orders"
+},
+{
+"id": 33,
+"name": "Bomber deck",
+"group": "weapon",
+"kind": 2,
+"slot": 2,
+"text": "Eight bombers, strong against ships"
+},
+{
+"id": 100,
+"name": "Basic shield",
+"group": "shield",
+"kind": 0,
+"slot": 0,
+"text": ""
+},
+{
+"id": 101,
+"name": "Light shield",
+"group": "shield",
+"kind": 0,
+"slot": 0,
+"text": "Charges very quickly"
+},
+{
+"id": 102,
+"name": "Heavy shield",
+"group": "shield",
+"kind": 0,
+"slot": 0,
+"text": "Big, but charges slowly"
+},
+{
+"id": 104,
+"name": "Efficient shield",
+"group": "shield",
+"kind": 0,
+"slot": 0,
+"text": "Needs very little power"
+},
+{
+"id": 105,
+"name": "Deflector shield",
+"group": "shield",
+"kind": 0,
+"slot": 0,
+"text": "Stops small shots almost fully"
+},
+{
+"id": 106,
+"name": "Fortress shield",
+"group": "shield",
+"kind": 0,
+"slot": 0,
+"text": "The strongest one"
+},
+{
+"id": 200,
+"name": "Afterburner",
+"group": "utility",
+"kind": 0,
+"slot": 0,
+"text": "A burst of speed every 13 s"
+},
+{
+"id": 201,
+"name": "EMP pulse",
+"group": "utility",
+"kind": 0,
+"slot": 0,
+"text": "Stuns enemies, destroys missiles"
+},
+{
+"id": 202,
+"name": "Decoy",
+"group": "utility",
+"kind": 0,
+"slot": 0,
+"text": "Enemies shoot at it, not at you"
+},
+{
+"id": 203,
+"name": "Repair kit",
+"group": "utility",
+"kind": 0,
+"slot": 0,
+"text": "Repairs 22 hull every 40 s"
+},
+{
+"id": 204,
+"name": "Teleporter",
+"group": "utility",
+"kind": 0,
+"slot": 0,
+"text": "Jumps a ship length to the mouse"
+},
+{
+"id": 205,
+"name": "Directed shield",
+"group": "utility",
+"kind": 0,
+"slot": 0,
+"text": "Extra shield that follows the mouse"
+},
+{
+"id": 206,
+"name": "Shield wave",
+"group": "utility",
+"kind": 0,
+"slot": 0,
+"text": "Fires your shield at enemies"
+},
+{
+"id": 207,
+"name": "Armor plating",
+"group": "utility",
+"kind": 0,
+"slot": 0,
+"text": "More than doubles maximum armor"
+},
+{
+"id": 208,
+"name": "Shield link",
+"group": "utility",
+"kind": 0,
+"slot": 0,
+"text": "Your shield also covers a teammate"
+},
+{
+"id": 209,
+"name": "Slow field",
+"group": "utility",
+"kind": 0,
+"slot": 0,
+"text": "A bubble that slows enemy shots"
+},
+{
+"id": 210,
+"name": "Overcharge",
+"group": "utility",
+"kind": 0,
+"slot": 0,
+"text": "Twice the fire rate, then no shield"
+},
+{
+"id": 211,
+"name": "Reserve battery",
+"group": "utility",
+"kind": 0,
+"slot": 0,
+"text": "Your ship can hold more power"
+},
+{
+"id": 212,
+"name": "Power wave",
+"group": "utility",
+"kind": 0,
+"slot": 0,
+"text": "Fires all of your power at enemies"
+},
+{
+"id": 213,
+"name": "Fire at will",
+"group": "utility",
+"kind": 0,
+"slot": 0,
+"text": "Small weapons fire twice as fast"
+},
+{
+"id": 214,
+"name": "Anchor",
+"group": "utility",
+"kind": 0,
+"slot": 0,
+"text": "Stops at once, turns very fast"
+},
+{
+"id": 215,
+"name": "Smoke screen",
+"group": "utility",
+"kind": 0,
+"slot": 0,
+"text": "Enemies lose sight of you in it"
+},
+{
+"id": 216,
+"name": "Sentry turret",
+"group": "utility",
+"kind": 0,
+"slot": 0,
+"text": "A turret that stays and fights"
+},
+{
+"id": 217,
+"name": "Supply drone",
+"group": "utility",
+"kind": 0,
+"slot": 0,
+"text": "Ammo for a teammate or for you"
+},
+{
+"id": 219,
+"name": "Emergency bulkheads",
+"group": "utility",
+"kind": 0,
+"slot": 0,
+"text": "Saves you once with 50% hull"
+},
+{
+"id": 300,
+"name": "Standard drive",
+"group": "engine",
+"kind": 0,
+"slot": 0,
+"text": "What most ships come with"
+},
+{
+"id": 301,
+"name": "Cruise drive",
+"group": "engine",
+"kind": 0,
+"slot": 0,
+"text": "Fast, but slow to get going"
+},
+{
+"id": 302,
+"name": "Tug drive",
+"group": "engine",
+"kind": 0,
+"slot": 0,
+"text": "Pulls away quickly, but is slow"
+},
+{
+"id": 303,
+"name": "Gyro drive",
+"group": "engine",
+"kind": 0,
+"slot": 0,
+"text": "Turns two and a half times as fast"
+},
+{
+"id": 304,
+"name": "Dynamo drive",
+"group": "engine",
+"kind": 0,
+"slot": 0,
+"text": "Makes 80% more power"
+},
+{
+"id": 305,
+"name": "Titan drive",
+"group": "engine",
+"kind": 0,
+"slot": 0,
+"text": "Strong all round, takes 30% power"
+},
+{
+"id": 310,
+"name": "Scout drive",
+"group": "engine",
+"kind": 0,
+"slot": 0,
+"text": "What every Interceptor comes with"
+},
+{
+"id": 311,
+"name": "Sprint drive",
+"group": "engine",
+"kind": 0,
+"slot": 0,
+"text": "The fastest, hard to stop and turn"
+},
+{
+"id": 312,
+"name": "Reflex drive",
+"group": "engine",
+"kind": 0,
+"slot": 0,
+"text": "Stops right where you want"
+},
+{
+"id": 313,
+"name": "Feather drive",
+"group": "engine",
+"kind": 0,
+"slot": 0,
+"text": "Turns very fast, but is slow"
+},
+{
+"id": 314,
+"name": "Ion drive",
+"group": "engine",
+"kind": 0,
+"slot": 0,
+"text": "Faster, with 35% more power"
+},
+{
+"id": 315,
+"name": "Comet drive",
+"group": "engine",
+"kind": 0,
+"slot": 0,
+"text": "Very fast, but takes half the power"
+}
+]

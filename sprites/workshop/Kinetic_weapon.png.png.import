@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b30mu3hhwe63t"
+path="res://.godot/imported/Kinetic_weapon.png.png-f2181f0c6fb03fcf5479c479e07bed45.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Kinetic_weapon.png.png"
+dest_files=["res://.godot/imported/Kinetic_weapon.png.png-f2181f0c6fb03fcf5479c479e07bed45.image"]
+
+[params]
+

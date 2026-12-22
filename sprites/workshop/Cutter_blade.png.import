@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dq1l7msagc3bg"
+path="res://.godot/imported/Cutter_blade.png-12f4a2bddce30840bed6e1eb52ec5499.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Cutter_blade.png"
+dest_files=["res://.godot/imported/Cutter_blade.png-12f4a2bddce30840bed6e1eb52ec5499.image"]
+
+[params]
+

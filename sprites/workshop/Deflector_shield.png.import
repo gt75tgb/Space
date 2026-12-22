@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dn7o6vsrg88s7"
+path="res://.godot/imported/Deflector_shield.png-05b23f05314cdf065ccdbf164ef68c71.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Deflector_shield.png"
+dest_files=["res://.godot/imported/Deflector_shield.png-05b23f05314cdf065ccdbf164ef68c71.image"]
+
+[params]
+

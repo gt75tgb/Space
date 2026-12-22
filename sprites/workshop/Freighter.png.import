@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cabua4mr66h0i"
+path="res://.godot/imported/Freighter.png-5386a4b933d6c67df8eefd8c36b1a7a6.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Freighter.png"
+dest_files=["res://.godot/imported/Freighter.png-5386a4b933d6c67df8eefd8c36b1a7a6.image"]
+
+[params]
+

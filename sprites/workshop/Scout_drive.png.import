@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cvgtv4sroad2t"
+path="res://.godot/imported/Scout_drive.png-f1d2713570576dc6b95fc7bc13d36dd7.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Scout_drive.png"
+dest_files=["res://.godot/imported/Scout_drive.png-f1d2713570576dc6b95fc7bc13d36dd7.image"]
+
+[params]
+

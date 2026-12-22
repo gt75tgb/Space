@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://encounters/CombatEncounter.tscn" id="1_combatencounter"]
+[ext_resource type="Script" path="res://scripts/CapitalShipEncounter.cs" id="2_capitalshipencounter"]
+[ext_resource type="Texture2D" path="res://sprites/Capital_ship.png" id="3_capitalship"]
+[ext_resource type="Texture2D" path="res://sprites/Capital_lights.png" id="4_capitallights"]
+[ext_resource type="Texture2D" path="res://sprites/Capital_hangar.png" id="5_capitalhangar"]
+[ext_resource type="Script" path="res://scripts/CapitalHull.cs" id="6_capitalhull"]
+[ext_resource type="PackedScene" path="res://weapons/effects/wreck_fire.tscn" id="7_wreckfire"]
+[ext_resource type="PackedScene" path="res://enemies/warden.tscn" id="8_warden"]
+
+[node name="CapitalShipEncounter" instance=ExtResource("1_combatencounter")]
+script = ExtResource("2_capitalshipencounter")
+Warden = ExtResource("8_warden")
+ArenaSize = Vector2(4300, 3400)
+StartPlace = Vector2(0, -20)
+StartSpread = Vector2(350, 120)
+StartZoomOut = 1.6
+ViewShift = Vector2(0, -230)
+
+[node name="CapitalShip" type="StaticBody2D" parent="."]
+z_index = -1
+position = Vector2(0, -1350)
+collision_layer = 8
+collision_mask = 0
+
+[node name="Sprite2D" type="Sprite2D" parent="CapitalShip"]
+texture = ExtResource("3_capitalship")
+
+[node name="Lights" type="Sprite2D" parent="CapitalShip"]
+scale = Vector2(2, 2)
+texture = ExtResource("4_capitallights")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="CapitalShip"]
+polygon = PackedVector2Array(-2400, -600, -2400, 250, -2240, 330, -2060, 365, -1920, 450, -1700, 440, -1625, 462, -1560, 522, -1272, 500, -1220, 442, -1000, 442, -945, 462, -900, 535, -662, 535, -620, 495, -440, 495, -392, 585, -312, 585, -290, 520, 0, 520, 290, 520, 312, 585, 392, 585, 440, 495, 620, 495, 662, 535, 900, 535, 945, 462, 1000, 442, 1220, 442, 1272, 500, 1560, 522, 1625, 462, 1700, 440, 1920, 450, 2060, 365, 2240, 330, 2400, 250, 2400, -600)
+
+[node name="CapitalHull" type="Node2D" parent="."]
+z_index = -1
+script = ExtResource("6_capitalhull")
+Fire = ExtResource("7_wreckfire")
+
+[node name="HangarRoof" type="Sprite2D" parent="."]
+z_index = 3
+position = Vector2(0, -1060)
+texture = ExtResource("5_capitalhangar")

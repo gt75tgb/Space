@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/TetherShip.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Tether_ship.png" id="2_picture"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="3_mount"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_gun.tscn" id="4_gun"]
+[ext_resource type="PackedScene" path="res://enemies/tether_partner.tscn" id="5_other"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(46, 56)
+
+[node name="TetherPair" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.25
+CraftPerSecond = 0.0
+Tip = "Destroy one of them, and the beam is gone"
+MaxHull = 45.0
+Speed = 80.0
+Acceleration = 130.0
+TurnSpeed = 2.0
+FireRange = 640.0
+ShotSpeed = 320.0
+WreckRadius = 60.0
+Cost = 6
+Role = 1
+FirstRow = 21
+Other = ExtResource("5_other")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+scale = Vector2(0.5, 0.5)
+position = Vector2(0, -16)
+script = ExtResource("3_mount")
+RotationSpeed = 1.6
+
+[node name="Gun" parent="Mount1" instance=ExtResource("4_gun")]

@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Corsair.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Corsair.png" id="2_picture"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(98, 178)
+
+[node name="Corsair" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.7
+Tip = "Has your weapons, and comes close to use them"
+MaxHull = 95.0
+MaxArmor = 45.0
+Speed = 70.0
+Acceleration = 84.0
+TurnSpeed = 0.9
+FireRange = 900.0
+PersonalSpace = 60.0
+WreckRadius = 170.0
+OrbitDistance = 600.0
+Cost = 6
+Role = 1
+FirstRow = 11
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+scale = Vector2(0.8, 0.8)
+position = Vector2(-12.8, -16)
+script = ExtResource("mount")
+RotationSpeed = 0.9
+SlotType = 1
+
+[node name="Mount2" type="Node2D" parent="."]
+scale = Vector2(0.8, 0.8)
+position = Vector2(35.2, 8)
+script = ExtResource("mount")
+RotationSpeed = 0.9
+SlotType = 1
+
+[node name="Mount3" type="Node2D" parent="."]
+scale = Vector2(0.8, 0.8)
+position = Vector2(-12.8, -59.2)
+script = ExtResource("mount")
+RotationSpeed = 1.6
+SlotType = 0
+
+[node name="Mount4" type="Node2D" parent="."]
+scale = Vector2(0.8, 0.8)
+position = Vector2(-12.8, 40)
+script = ExtResource("mount")
+RotationSpeed = 1.6
+SlotType = 0

@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Antenna.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Antenna.png" id="2_picture"]
+[ext_resource type="PackedScene" path="res://enemies/strike_craft.tscn" id="launch"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 40.0
+
+[node name="AntennaBombers" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 1.0
+Tip = "Calls bombers for the Commander"
+MaxHull = 60.0
+MaxArmor = 30.0
+Speed = 0.0
+FireRange = 0.0
+WreckRadius = 130.0
+GrowsWithParty = true
+CallCount = 4
+Calls = ExtResource("launch")
+Cost = 0
+Role = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://1ud1dbs0hb18"
+path="res://.godot/imported/Scatter_cannon.png-72c9739155a43e558c47a0c07391df2e.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Scatter_cannon.png"
+dest_files=["res://.godot/imported/Scatter_cannon.png-72c9739155a43e558c47a0c07391df2e.image"]
+
+[params]
+

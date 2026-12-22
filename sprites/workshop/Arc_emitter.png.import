@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dd10jlj8simcs"
+path="res://.godot/imported/Arc_emitter.png-c39fc4ac9cef4f13c0217e1fdccb640d.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Arc_emitter.png"
+dest_files=["res://.godot/imported/Arc_emitter.png-c39fc4ac9cef4f13c0217e1fdccb640d.image"]
+
+[params]
+

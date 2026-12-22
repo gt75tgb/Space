@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/VeilCloud.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://weapons/effects/soft_dot.tres" id="dot"]
+[ext_resource type="Material" path="res://weapons/effects/additive.tres" id="add"]
+[ext_resource type="Gradient" path="res://weapons/effects/fire.tres" id="fire"]
+[ext_resource type="Gradient" path="res://weapons/effects/smoke.tres" id="smoke"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 20.0
+
+[node name="VeilCloud" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.01
+Tip = "Smoke that hides enemies"
+z_index = 2
+MaxHull = 1.0
+Speed = 0.0
+Counts = false
+Radius = 210.0
+Lifetime = 15.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Smoke" type="CPUParticles2D" parent="."]
+amount = 40
+texture = ExtResource("dot")
+lifetime = 5.0
+preprocess = 1.0
+emission_shape = 1
+emission_sphere_radius = 150.0
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 3.0
+initial_velocity_max = 14.0
+scale_amount_min = 4.0
+scale_amount_max = 8.0
+color = Color(0.2, 0.16, 0.17, 0.5)
+color_ramp = ExtResource("smoke")

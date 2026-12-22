@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/BlackBox.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Black_box.png" id="2_picture"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 18.0
+
+[node name="BlackBox" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.15
+Tip = "Fly to it and carry it to the exit"
+MaxHull = 10.0
+Speed = 0.0
+Counts = false
+FireRange = 0.0
+Cost = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")

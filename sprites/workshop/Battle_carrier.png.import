@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://d4m0s1m05pucy"
+path="res://.godot/imported/Battle_carrier.png-64ef9f179fc7596f0cf08630a236f6fe.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Battle_carrier.png"
+dest_files=["res://.godot/imported/Battle_carrier.png-64ef9f179fc7596f0cf08630a236f6fe.image"]
+
+[params]
+

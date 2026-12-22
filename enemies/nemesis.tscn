@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Nemesis.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Nemesis.png" id="2_picture"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_gun.tscn" id="gun"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(104, 170)
+
+[node name="Nemesis" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.65
+CraftPerSecond = 1.0
+Tip = "Flees when it loses, and comes back"
+MaxHull = 540.0
+MaxArmor = 110.0
+MaxShield = 150.0
+Speed = 138.6
+Acceleration = 210.0
+TurnSpeed = 2.5
+FireRange = 780.0
+FireRateFactor = 3.0
+WreckRadius = 220.0
+OrbitDistance = 700.0
+IsLeader = true
+Cost = 8
+Role = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+scale = Vector2(1.4, 1.4)
+position = Vector2(-34, -4)
+script = ExtResource("mount")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount1" instance=ExtResource("gun")]
+
+[node name="Mount2" type="Node2D" parent="."]
+scale = Vector2(1.4, 1.4)
+position = Vector2(34, -4)
+script = ExtResource("mount")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount2" instance=ExtResource("gun")]

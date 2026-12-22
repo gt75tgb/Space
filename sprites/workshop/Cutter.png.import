@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cs4scjwm2o3xn"
+path="res://.godot/imported/Cutter.png-9c86c688a387b0f2b85ee6abbbb90f14.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Cutter.png"
+dest_files=["res://.godot/imported/Cutter.png-9c86c688a387b0f2b85ee6abbbb90f14.image"]
+
+[params]
+

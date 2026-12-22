@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/MissileFrigate.cs" id="1_missilefrigate"]
+[ext_resource type="Texture2D" path="res://sprites/Missile_frigate.png" id="2_missilefrigate"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_missile.tscn" id="3_enemymissile"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(50.4, 117.6)
+
+[node name="MissileFrigate" type="CharacterBody2D"]
+script = ExtResource("1_missilefrigate")
+Mass = 0.37
+CraftPerSecond = 0.0
+Tip = "Shoot its missiles, then get close"
+MaxHull = 44.0
+MaxArmor = 22.0
+Speed = 63.0
+Acceleration = 112.0
+TurnSpeed = 0.8
+LaunchInterval = 12.0
+LaunchCount = 2
+PersonalSpace = 120.0
+WreckRadius = 78.0
+StayDistance = 800.0
+Cost = 3
+Role = 2
+FirstRow = 0
+Launches = ExtResource("3_enemymissile")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("2_missilefrigate")

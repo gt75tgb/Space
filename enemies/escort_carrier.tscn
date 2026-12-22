@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/HangarShip.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Escort_carrier.png" id="2_picture"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(70, 114)
+
+[node name="EscortCarrier" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.45
+Tip = "Its fighters protect the biggest ship, also from missiles"
+MaxHull = 72.0
+MaxArmor = 20.0
+Speed = 72.8
+Acceleration = 112.0
+TurnSpeed = 0.8
+FireRange = 0.0
+WreckRadius = 110.0
+OrbitDistance = 760.0
+Fighters = 5
+Escorts = true
+HangarSide = 22.0
+Cost = 4
+Role = 4
+FirstRow = 7
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")

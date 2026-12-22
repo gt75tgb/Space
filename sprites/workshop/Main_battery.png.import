@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://q6mr502c3r3f"
+path="res://.godot/imported/Main_battery.png-294c7d3f64d5e4ab023f6bfd7cd8e099.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Main_battery.png"
+dest_files=["res://.godot/imported/Main_battery.png-294c7d3f64d5e4ab023f6bfd7cd8e099.image"]
+
+[params]
+

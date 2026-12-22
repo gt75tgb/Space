@@ -1,0 +1,254 @@
+[gd_scene format=3 uid="uid://ckrf0ux8u6es7"]
+
+[ext_resource type="Script" uid="uid://butl6jclrdx5" path="res://scripts/UI.cs" id="2_4cq66"]
+[ext_resource type="Script" path="res://scripts/Backdrop.cs" id="backdrop"]
+
+[node name="Main" type="Control" unique_id=1118117446]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Backdrop" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("backdrop")
+
+[node name="UI" type="Control" parent="." unique_id=768479821]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -576.0
+offset_top = -324.0
+offset_right = 576.0
+offset_bottom = 324.0
+script = ExtResource("2_4cq66")
+
+[node name="TitleLabel" type="Label" parent="UI"]
+layout_mode = 0
+offset_left = 326.0
+offset_top = 90.0
+offset_right = 826.0
+offset_bottom = 180.0
+theme_override_colors/font_color = Color(0.72, 0.92, 1, 1)
+theme_override_colors/font_outline_color = Color(0.15, 0.5, 0.85, 0.55)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 64
+text = "SPACE"
+horizontal_alignment = 1
+
+[node name="HostButton" type="Button" parent="UI" unique_id=1007906486]
+layout_mode = 0
+offset_left = 426.0
+offset_top = 330.0
+offset_right = 566.0
+offset_bottom = 370.0
+text = "Host"
+
+[node name="JoinButton" type="Button" parent="UI" unique_id=1181655042]
+layout_mode = 0
+offset_left = 586.0
+offset_top = 330.0
+offset_right = 726.0
+offset_bottom = 370.0
+text = "Join"
+
+[node name="NameInput" type="LineEdit" parent="UI"]
+layout_mode = 0
+offset_left = 426.0
+offset_top = 210.0
+offset_right = 726.0
+offset_bottom = 245.0
+placeholder_text = "Your name"
+alignment = 1
+max_length = 20
+
+[node name="AddressInput" type="LineEdit" parent="UI"]
+layout_mode = 0
+offset_left = 426.0
+offset_top = 265.0
+offset_right = 726.0
+offset_bottom = 300.0
+placeholder_text = "Host's IP address (to join)"
+alignment = 1
+
+[node name="LogbookButton" type="Button" parent="UI"]
+layout_mode = 0
+offset_left = 586.0
+offset_top = 386.0
+offset_right = 726.0
+offset_bottom = 426.0
+text = "Logbook"
+
+[node name="OptionsButton" type="Button" parent="UI"]
+layout_mode = 0
+offset_left = 426.0
+offset_top = 386.0
+offset_right = 566.0
+offset_bottom = 426.0
+text = "Options"
+
+[node name="StatusLabel" type="Label" parent="UI"]
+layout_mode = 0
+offset_left = 406.0
+offset_top = 442.0
+offset_right = 746.0
+offset_bottom = 572.0
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="GuidePanel" type="Panel" parent="UI"]
+layout_mode = 0
+offset_left = 24.0
+offset_top = 200.0
+offset_right = 394.0
+offset_bottom = 492.0
+
+[node name="GuideTitle" type="Label" parent="UI/GuidePanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 10.0
+offset_right = 354.0
+offset_bottom = 34.0
+theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+text = "How to host"
+
+[node name="GuideLabel" type="Label" parent="UI/GuidePanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 40.0
+offset_right = 354.0
+offset_bottom = 282.0
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 13
+autowrap_mode = 2
+
+[node name="AddressPanel" type="Panel" parent="UI"]
+layout_mode = 0
+offset_left = 758.0
+offset_top = 200.0
+offset_right = 1128.0
+offset_bottom = 366.0
+
+[node name="AddressTitle" type="Label" parent="UI/AddressPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 10.0
+offset_right = 354.0
+offset_bottom = 34.0
+theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+text = "Your address, for friends who join you"
+
+[node name="InternetRow" type="Control" parent="UI/AddressPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 42.0
+offset_right = 354.0
+offset_bottom = 96.0
+
+[node name="Title" type="Label" parent="UI/AddressPanel/InternetRow"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 240.0
+offset_bottom = 20.0
+theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_override_font_sizes/font_size = 13
+text = "Over the internet"
+
+[node name="Address" type="Label" parent="UI/AddressPanel/InternetRow"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 20.0
+offset_right = 240.0
+offset_bottom = 50.0
+theme_override_font_sizes/font_size = 20
+
+[node name="CopyButton" type="Button" parent="UI/AddressPanel/InternetRow"]
+layout_mode = 0
+offset_left = 248.0
+offset_top = 12.0
+offset_right = 338.0
+offset_bottom = 46.0
+disabled = true
+text = "Copy"
+
+[node name="LocalRow" type="Control" parent="UI/AddressPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 102.0
+offset_right = 354.0
+offset_bottom = 156.0
+
+[node name="Title" type="Label" parent="UI/AddressPanel/LocalRow"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 240.0
+offset_bottom = 20.0
+theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_override_font_sizes/font_size = 13
+text = "In the same home or Wi-Fi"
+
+[node name="Address" type="Label" parent="UI/AddressPanel/LocalRow"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 20.0
+offset_right = 240.0
+offset_bottom = 50.0
+theme_override_font_sizes/font_size = 20
+
+[node name="CopyButton" type="Button" parent="UI/AddressPanel/LocalRow"]
+layout_mode = 0
+offset_left = 248.0
+offset_top = 12.0
+offset_right = 338.0
+offset_bottom = 46.0
+disabled = true
+text = "Copy"
+
+[node name="TailscaleRow" type="Control" parent="UI/AddressPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 162.0
+offset_right = 354.0
+offset_bottom = 216.0
+
+[node name="Title" type="Label" parent="UI/AddressPanel/TailscaleRow"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 0.0
+offset_right = 240.0
+offset_bottom = 20.0
+theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_override_font_sizes/font_size = 13
+text = "Over Tailscale"
+
+[node name="Address" type="Label" parent="UI/AddressPanel/TailscaleRow"]
+layout_mode = 0
+offset_left = 0.0
+offset_top = 20.0
+offset_right = 240.0
+offset_bottom = 50.0
+theme_override_font_sizes/font_size = 20
+
+[node name="CopyButton" type="Button" parent="UI/AddressPanel/TailscaleRow"]
+layout_mode = 0
+offset_left = 248.0
+offset_top = 12.0
+offset_right = 338.0
+offset_bottom = 46.0
+disabled = true
+text = "Copy"
+
+[connection signal="button_down" from="UI/HostButton" to="UI" method="OnHostButtonPressed"]
+[connection signal="button_down" from="UI/JoinButton" to="UI" method="OnJoinButtonPressed"]
+[connection signal="pressed" from="UI/OptionsButton" to="UI" method="OnOptionsButtonPressed"]
+[connection signal="text_submitted" from="UI/AddressInput" to="UI" method="OnAddressSubmitted"]

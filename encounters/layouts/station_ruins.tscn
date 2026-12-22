@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ArenaLayout.cs" id="1_arenalayout"]
+[ext_resource type="Script" path="res://scripts/ObstacleGroup.cs" id="2_obstaclegroup"]
+[ext_resource type="PackedScene" path="res://encounters/obstacles/station_hub.tscn" id="3_stationhub"]
+[ext_resource type="PackedScene" path="res://encounters/obstacles/station_wall.tscn" id="4_stationwall"]
+[ext_resource type="PackedScene" path="res://encounters/obstacles/gas_pocket.tscn" id="5_gaspocket"]
+
+[sub_resource type="Resource" id="Group_0"]
+script = ExtResource("2_obstaclegroup")
+Scene = ExtResource("3_stationhub")
+Count = 4
+Size = 95.0
+
+[sub_resource type="Resource" id="Group_1"]
+script = ExtResource("2_obstaclegroup")
+Scene = ExtResource("4_stationwall")
+Count = 16
+Size = 175.0
+IsStraight = true
+
+[sub_resource type="Resource" id="Group_2"]
+script = ExtResource("2_obstaclegroup")
+Scene = ExtResource("5_gaspocket")
+Count = 3
+Size = 75.0
+
+[node name="StationRuins" type="Node2D"]
+script = ExtResource("1_arenalayout")
+Groups = Array[ExtResource("2_obstaclegroup")]([SubResource("Group_0"), SubResource("Group_1"), SubResource("Group_2")])

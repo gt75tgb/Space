@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://sfb4srgbrquo"
+path="res://.godot/imported/Salvo_cannon.png-dbdb2e4f5e5f01d2ab6d01193ed513eb.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Salvo_cannon.png"
+dest_files=["res://.godot/imported/Salvo_cannon.png-dbdb2e4f5e5f01d2ab6d01193ed513eb.image"]
+
+[params]
+

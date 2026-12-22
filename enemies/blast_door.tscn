@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://sprites/Blast_door.png" id="1_picture"]
+[ext_resource type="Script" path="res://scripts/BlastDoor.cs" id="2_script"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(48, 680)
+
+[node name="BlastDoor" type="CharacterBody2D"]
+script = ExtResource("2_script")
+Mass = 5.0
+Tip = "Shuts the doorway for a while when its lights blink"
+MaxHull = 1.0
+Speed = 0.0
+Counts = false
+FireRange = 0.0
+Cost = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_picture")

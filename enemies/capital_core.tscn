@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/CapitalCore.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Capital_core.png" id="2_picture"]
+[ext_resource type="PackedScene" path="res://enemies/core_gun.tscn" id="3_gun"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="4_gunmountscript"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_missile.tscn" id="5_missile"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 92.0
+
+[node name="CapitalCore" type="CharacterBody2D"]
+CraftPerSecond = 1.0
+z_index = 4
+script = ExtResource("1_script")
+Mass = 3.0
+Tip = "Protected until the rest is gone"
+MaxHull = 450.0
+MaxArmor = 150.0
+Speed = 0.0
+IsLeader = true
+Stage = 4
+LaunchInterval = 9.0
+LaunchCount = 2
+RestsWhileProtected = true
+WreckRadius = 600.0
+Launches = ExtResource("5_missile")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+script = ExtResource("4_gunmountscript")
+RotationSpeed = 0.0
+
+[node name="Gun" parent="Mount1" instance=ExtResource("3_gun")]
+
+[node name="Mount2" type="Node2D" parent="."]
+rotation = 1.047198
+script = ExtResource("4_gunmountscript")
+RotationSpeed = 0.0
+
+[node name="Gun" parent="Mount2" instance=ExtResource("3_gun")]
+
+[node name="Mount3" type="Node2D" parent="."]
+rotation = 2.094395
+script = ExtResource("4_gunmountscript")
+RotationSpeed = 0.0
+
+[node name="Gun" parent="Mount3" instance=ExtResource("3_gun")]
+
+[node name="Mount4" type="Node2D" parent="."]
+rotation = 3.141593
+script = ExtResource("4_gunmountscript")
+RotationSpeed = 0.0
+
+[node name="Gun" parent="Mount4" instance=ExtResource("3_gun")]
+
+[node name="Mount5" type="Node2D" parent="."]
+rotation = 4.188790
+script = ExtResource("4_gunmountscript")
+RotationSpeed = 0.0
+
+[node name="Gun" parent="Mount5" instance=ExtResource("3_gun")]
+
+[node name="Mount6" type="Node2D" parent="."]
+rotation = 5.235988
+script = ExtResource("4_gunmountscript")
+RotationSpeed = 0.0
+
+[node name="Gun" parent="Mount6" instance=ExtResource("3_gun")]

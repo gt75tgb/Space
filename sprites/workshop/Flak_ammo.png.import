@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bjngu2ls4w8g1"
+path="res://.godot/imported/Flak_ammo.png-cbb6c881213b18bc8fef15942c0b032c.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Flak_ammo.png"
+dest_files=["res://.godot/imported/Flak_ammo.png-cbb6c881213b18bc8fef15942c0b032c.image"]
+
+[params]
+

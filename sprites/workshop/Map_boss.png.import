@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cj4wq25l7tc85"
+path="res://.godot/imported/Map_boss.png-c6f5b7c0bb97e8cdaf06d405d29c596a.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Map_boss.png"
+dest_files=["res://.godot/imported/Map_boss.png-c6f5b7c0bb97e8cdaf06d405d29c596a.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://comfuaqwgjtp6"
+path="res://.godot/imported/Burst_ammo.png-9ac1f81665b5bc3a5ef9b62e6969d65f.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Burst_ammo.png"
+dest_files=["res://.godot/imported/Burst_ammo.png-9ac1f81665b5bc3a5ef9b62e6969d65f.image"]
+
+[params]
+

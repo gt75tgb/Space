@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cn0o2cv4sfe80"
+path="res://.godot/imported/Hull_tile.png-9d01d336420c568bb6c7754246ecc187.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Hull_tile.png"
+dest_files=["res://.godot/imported/Hull_tile.png-9d01d336420c568bb6c7754246ecc187.image"]
+
+[params]
+

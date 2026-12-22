@@ -1,0 +1,380 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+// Everyone picks one of a few things: after a won fight, at a repair station
+// and at a salvage stop. Whoever has lost their ship can buy a new one here
+// instead. Stays open until everyone is done.
+public partial class RewardScreen : Control
+{
+	// One column of wide cards, or two of narrow ones next to what the player has
+	private static readonly Vector2 WideCard = new(520f, 112f);
+	private static readonly Vector2 NarrowCard = new(316f, 112f);
+
+	private static readonly Vector2 GearPlace = new(688f, 62f);
+
+	// With more rewards than this they are next to each other
+	private const int MaxInColumn = 3;
+
+	// More than this are on the next page
+	private const int PageSize = 6;
+
+	private LobbyManager _lobby;
+	private RunManager _run;
+	private GridContainer _rewardList;
+	private Button _pageButton;
+	private Label _waitingLabel;
+	private GearPanel _gear;
+	private Vector2 _cardSize = WideCard;
+
+	private int _page;
+
+	// The cards on this page, by the index of their reward
+	private readonly Dictionary<int, ItemCard> _cards = new();
+
+	// This player came here without a ship
+	private bool _wasDestroyed;
+
+	// Nothing left to do here
+	private bool _isDone;
+
+	// What the offers of ships were last built from
+	private string _shown;
+	private int _lastCredits;
+
+	private RunState.PlayerState Player => _run.State.Players[Multiplayer.GetUniqueId()];
+
+	public override void _Ready()
+	{
+		_lobby = GetNode<LobbyManager>("/root/LobbyManager");
+		_run = GetNode<RunManager>("/root/RunManager");
+		_rewardList = GetNode<GridContainer>("RewardCenter/RewardList");
+		_pageButton = GetNode<Button>("PageButton");
+		_waitingLabel = GetNode<Label>("WaitingLabel");
+
+		// Those two only when the connection was lost here
+		_isDone = _lobby.IsLocalReady;
+		bool isFittingOut = Player.IsFittingOut && !_isDone;
+
+		_wasDestroyed = !Player.HasShip || isFittingOut;
+
+		// Only to look at, nothing can be changed here
+		_gear = new GearPanel(null, false) { Position = GearPlace };
+		AddChild(_gear);
+		ShowGear();
+
+		ShowTitle();
+
+		if (_isDone)
+			ShowDone();
+		else if (isFittingOut)
+			Callable.From(OnRunChanged).CallDeferred();
+		else if (_wasDestroyed)
+			ShowShips();
+		else if (Player.Rewards.Count > 0)
+			ShowRewards();
+		else
+			AddContinue("Continue");
+
+		_run.RunChanged += OnRunChanged;
+		_lobby.LobbyUpdated += RefreshWaiting;
+		RefreshWaiting();
+	}
+
+	public override void _ExitTree()
+	{
+		_run.RunChanged -= OnRunChanged;
+		_lobby.LobbyUpdated -= RefreshWaiting;
+	}
+
+	private void ShowTitle()
+	{
+		int credits = _run.State.EarnedCredits;
+
+		var (title, text) = _run.State.CurrentNode?.Type switch
+		{
+			// Right after a boss the party isn't anywhere yet
+			null => (
+				$"Sector {_run.State.Sector} is done!",
+				$"Everyone gets {credits} credits, and all ships are repaired\nPick one of the best items"
+			),
+			NodeType.Repair => ("Repair station", "Pick one: repairs or an upgrade"),
+			NodeType.Salvage => ("Salvage", "Pick one thing to take with you"),
+			_ when credits > 0 => ("Victory!", $"Everyone gets {credits} credits\nPick one more reward"),
+			_ => ("The fight is over", "There is no reward this time")
+		};
+
+		if (_run.State.EarnedBonus > 0)
+			text = $"Everyone gets {credits} credits, and {_run.State.EarnedBonus} for the bonus goal\nPick one more reward";
+
+		if (_wasDestroyed)
+			text = (credits > 0 ? $"Everyone gets {credits} credits\n" : "") + "Your ship was destroyed";
+
+		GetNode<Label>("TitleLabel").Text = title;
+		GetNode<Label>("RewardLabel").Text = text;
+	}
+
+	private void ClearList()
+	{
+		_cards.Clear();
+
+		foreach (Node child in _rewardList.GetChildren())
+		{
+			_rewardList.RemoveChild(child);
+			child.QueueFree();
+		}
+	}
+
+	// =========================
+	// REWARDS
+	// =========================
+
+	private void ShowRewards()
+	{
+		RunState.PlayerState player = Player;
+		int pages = Mathf.CeilToInt(player.Rewards.Count / (float)PageSize);
+		int first = _page * PageSize;
+		int last = Mathf.Min(first + PageSize, player.Rewards.Count);
+
+		ClearList();
+		_rewardList.Columns = player.Rewards.Count > MaxInColumn ? 2 : 1;
+		_cardSize = _rewardList.Columns > 1 ? NarrowCard : WideCard;
+		_pageButton.Visible = pages > 1;
+		_pageButton.Text = $"Page {_page + 1}/{pages}";
+
+		for (int i = first; i < last; i++)
+			AddReward(player, i);
+	}
+
+	private void OnPageButtonPressed()
+	{
+		_page = (_page + 1) % Mathf.CeilToInt(Player.Rewards.Count / (float)PageSize);
+		ShowRewards();
+	}
+
+	private void AddReward(RunState.PlayerState player, int index)
+	{
+		Reward reward = player.Rewards[index];
+		ItemCard card = CreateCard(player, reward, _run.State.Rules, _cardSize);
+
+		card.Pressed += () =>
+		{
+			if (reward.Kind == RewardKind.Upgrade)
+				UpgradePicker.Open(this, Player, reward.Value, choice => Pick(index, choice));
+			else
+				Pick(index);
+		};
+		_cards[index] = card;
+		_rewardList.AddChild(card);
+	}
+
+	// =========================
+	// A NEW SHIP
+	// =========================
+
+	private void ShowGear()
+	{
+		_gear.ShowPlayer(
+			Player,
+			UiStyle.GetPlayerColor(_run.State.Players.Keys, Multiplayer.GetUniqueId()),
+			_run.State.Depth,
+			_run.State.Unlocks
+		);
+	}
+
+	// Also called when the others pick something
+	private void OnRunChanged()
+	{
+		if (!IsInsideTree())
+			return;
+
+		ShowGear();
+
+		if (!_wasDestroyed || !Visible)
+			return;
+
+		// Fits out the new one first
+		if (Player.IsFittingOut)
+		{
+			Visible = false;
+			GetParent().AddChild(GD.Load<PackedScene>("res://MarketScreen.tscn").Instantiate());
+			return;
+		}
+
+		// Somebody has sent credits after this player had given up
+		if (_isDone && !Player.HasShip && Player.Credits > _lastCredits)
+		{
+			_isDone = false;
+			_lobby.SetLocalReady(false);
+		}
+
+		if (!_isDone)
+			ShowShips();
+	}
+
+	private void ShowShips()
+	{
+		RunState.PlayerState player = Player;
+		string current = $"{player.HasShip}|{player.ShipId}|{player.Credits}";
+
+		if (current == _shown)
+			return;
+
+		_shown = current;
+		_lastCredits = player.Credits;
+		ClearList();
+		_rewardList.Columns = 1;
+
+		_cardSize = WideCard;
+		var offer = new ShipOffer(player, _cardSize);
+
+		offer.Bought += _run.BuyShip;
+		_rewardList.AddChild(offer);
+
+		AddContinue("Go on without a ship\nYou can buy one after the next fight or at a market");
+	}
+
+	// Somebody has picked something, lost the connection and come back
+	private void ShowDone()
+	{
+		_lastCredits = Player.Credits;
+		_rewardList.AddChild(new Button
+		{
+			CustomMinimumSize = _cardSize,
+			Text = "You are done here",
+			Disabled = true
+		});
+	}
+
+	// For whoever has nothing to pick, because the others still wait
+	private void AddContinue(string text)
+	{
+		var button = new Button
+		{
+			CustomMinimumSize = _cardSize,
+			Text = text
+		};
+
+		button.Pressed += () =>
+		{
+			_isDone = true;
+
+			foreach (Node other in _rewardList.FindChildren("*", "Button", true, false))
+				((Button)other).Disabled = true;
+
+			_lobby.SetLocalReady(true);
+		};
+
+		_rewardList.AddChild(button);
+	}
+
+	// =========================
+	// CARDS
+	// =========================
+
+	private static ItemCard CreateCard(RunState.PlayerState player, Reward reward, RunRules rules, Vector2 size)
+	{
+		switch (reward.Kind)
+		{
+			case RewardKind.Item:
+				ItemCard item = ItemCard.ForItem(size, reward.Value);
+
+				ItemComparison.ShowOn(item, player, reward.Value);
+				return item;
+
+			case RewardKind.Upgrade:
+				return CreateUpgrade(player, reward.Value, size);
+
+			case RewardKind.LargeMount:
+				return CreateCard(
+					size,
+					"Reward_mount",
+					"Large weapon mount",
+					"For railguns, torpedoes and other big guns",
+					""
+				);
+
+			case RewardKind.Repair:
+				return CreateCard(
+					size,
+					"Repair_kit",
+					"Resupply",
+					rules.RepairPart >= 100
+						? "Repairs all hull and refills all ammo"
+						: $"+{reward.Value} hull and {rules.RepairPart}% of all ammo",
+					$"You have {player.Hull} of {player.MaxHull} hull"
+				);
+
+			case RewardKind.Credits:
+				return CreateCard(
+					size,
+					"Reward_credits",
+					$"{reward.Value} credits",
+					"To spend at the next market",
+					$"You have {player.Credits}"
+				);
+
+			default:
+				return CreateCard(
+					size,
+					"Reward_hull",
+					$"{reward.Value} more maximum hull",
+					"Lasts for the whole run",
+					$"You have {player.MaxHull}"
+				);
+		}
+	}
+
+	private static ItemCard CreateCard(Vector2 size, string picture, string title, string text, string note)
+	{
+		var card = new ItemCard(
+			size,
+			GD.Load<Texture2D>($"res://sprites/{picture}.png"),
+			title
+		);
+
+		card.SetText(text, "");
+		card.SetNote(note, UiStyle.Quiet);
+		return card;
+	}
+
+	private static ItemCard CreateUpgrade(RunState.PlayerState player, int weaponId, Vector2 size)
+	{
+		ItemData item = GameData.GetItem(weaponId);
+		int level = WeaponUpgrades.CountLevels(player.Upgrades.GetValueOrDefault(weaponId));
+		var (first, second) = RunState.GetOffer(player, weaponId);
+		var card = new ItemCard(size, item.Icon, $"{item.ItemName} +{level + 1}", UiStyle.GetFrame(item));
+
+		card.SetCategory("Upgrade", UiStyle.Good);
+		card.SetText(
+			$"{ItemUpgrades.Get(item, first).Name} or {ItemUpgrades.Get(item, second).Name}",
+			"For all you have, also later ones"
+		);
+		card.SetNote("Click to look at both", UiStyle.Good);
+		return card;
+	}
+
+	private void Pick(int index, int choice = 0)
+	{
+		Sounds.Play(Sound.Reward);
+
+		_pageButton.Disabled = true;
+
+		// Shows which one it was
+		foreach (ItemCard card in _cards.Values)
+			card.SetAvailable(false);
+
+		// It is on another page when that has changed behind the choice of an upgrade
+		if (_cards.TryGetValue(index, out ItemCard taken))
+			taken.SetNote("✔ You take this", UiStyle.Good);
+
+		_run.PickReward(index, choice);
+		_lobby.SetLocalReady(true);
+	}
+
+	private void RefreshWaiting()
+	{
+		int ready = _lobby.Players.Values.Count(player => player.Ready);
+		_waitingLabel.Text = $"{ready} of {_lobby.Players.Count} players are done";
+	}
+}

@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Enemy.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Capital_turret.png" id="2_picture"]
+[ext_resource type="PackedScene" path="res://enemies/capital_gun.tscn" id="3_gun"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="4_gunmountscript"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 66.0
+
+[node name="CapitalTurret" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 3.0
+CraftPerSecond = 1.0
+Tip = "Destroy all of them first"
+MaxHull = 65.0
+MaxArmor = 40.0
+MaxShield = 25.0
+Speed = 0.0
+FireRange = 1500.0
+ShotSpeed = 260.0
+Stage = 1
+WreckRadius = 170.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+script = ExtResource("4_gunmountscript")
+RotationSpeed = 0.5
+
+[node name="Gun" parent="Mount1" instance=ExtResource("3_gun")]

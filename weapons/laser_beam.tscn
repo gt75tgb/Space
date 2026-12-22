@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/GrowingBeam.cs" id="1_beam"]
+
+[node name="LaserBeam" type="Node2D"]
+z_index = 1
+script = ExtResource("1_beam")
+Range = 1800.0
+GrowTime = 2.5
+StartDamage = 8.0
+Damage = 100.0
+StartWidth = 1.0
+Width = 11.0
+StartPower = 0.12
+PowerGrowth = 0.35

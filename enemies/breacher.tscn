@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Breacher.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Breacher.png" id="2_picture"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 15.0
+
+[node name="Breacher" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.15
+CraftPerSecond = 0.0
+Tip = "Holds on to a gun and blocks it"
+MaxHull = 18.0
+Speed = 133.0
+Acceleration = 238.0
+TurnSpeed = 3.0
+PersonalSpace = 20.0
+WreckRadius = 45.0
+Cost = 2
+Role = 4
+FirstRow = 5
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")

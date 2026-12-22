@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/BattleCarrier.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Battle_carrier.png" id="2_picture"]
+[ext_resource type="PackedScene" path="res://enemies/guard_turret.tscn" id="3_turret"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="4_mount"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(102, 292)
+
+[sub_resource type="RectangleShape2D" id="Shape_hangar"]
+size = Vector2(186, 62)
+
+[node name="BattleCarrier" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 1.1
+CraftPerSecond = 0.0
+Tip = "Its turrets stop missiles and craft, so destroy them first"
+MaxHull = 240.0
+MaxArmor = 110.0
+Speed = 48.0
+Acceleration = 112.0
+TurnSpeed = 0.35
+FireRange = 1200.0
+ShotSpeed = 500.0
+PersonalSpace = 60.0
+WreckRadius = 280.0
+OrbitDistance = 720.0
+GrowsWithParty = true
+Fighters = 6
+HangarSide = 70.0
+Turret = ExtResource("3_turret")
+Cost = 10
+Role = 4
+FirstRow = 15
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Hangar" type="CollisionShape2D" parent="."]
+position = Vector2(0, 11)
+shape = SubResource("Shape_hangar")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(0, -54)
+script = ExtResource("4_mount")
+RotationSpeed = 0.8
+SlotType = 1

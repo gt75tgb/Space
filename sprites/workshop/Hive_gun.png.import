@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://buorpme12ivlu"
+path="res://.godot/imported/Hive_gun.png-030819f33df35ad58e408a8934e6f4e1.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Hive_gun.png"
+dest_files=["res://.godot/imported/Hive_gun.png-030819f33df35ad58e408a8934e6f4e1.image"]
+
+[params]
+

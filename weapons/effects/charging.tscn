@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ClingingEffect.cs" id="script"]
+[ext_resource type="Texture2D" path="res://weapons/effects/soft_dot.tres" id="dot"]
+[ext_resource type="Material" path="res://weapons/effects/additive.tres" id="add"]
+
+[sub_resource type="Gradient" id="fade"]
+offsets = PackedFloat32Array(0, 0.4, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0)
+
+[node name="Charging" type="CPUParticles2D"]
+z_index = 1
+material = ExtResource("add")
+amount = 40
+texture = ExtResource("dot")
+lifetime = 0.8
+gravity = Vector2(0, 0)
+radial_accel_min = -330.0
+radial_accel_max = -200.0
+scale_amount_min = 0.15
+scale_amount_max = 0.45
+color = Color(0.5, 1.7, 2.2, 0.8)
+color_ramp = SubResource("fade")
+script = ExtResource("script")
+Duration = 5.0

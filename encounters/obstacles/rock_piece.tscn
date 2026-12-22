@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://sprites/Rock_piece.png" id="1_rockpiece"]
+[ext_resource type="Script" path="res://scripts/BreakableRock.cs" id="2_breakablerock"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 32.0
+
+[node name="RockPiece" type="CharacterBody2D"]
+script = ExtResource("2_breakablerock")
+MaxHull = 20.0
+Speed = 0.0
+Counts = false
+WreckRadius = 60.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("1_rockpiece")

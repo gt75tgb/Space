@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://w2407neybtyn"
+path="res://.godot/imported/Enemy_missile.png-79af2fe24c8d86b21117067da6985e42.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Enemy_missile.png"
+dest_files=["res://.godot/imported/Enemy_missile.png-79af2fe24c8d86b21117067da6985e42.image"]
+
+[params]
+

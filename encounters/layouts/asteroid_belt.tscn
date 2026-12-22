@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ArenaLayout.cs" id="1_arenalayout"]
+[ext_resource type="Script" path="res://scripts/ObstacleGroup.cs" id="2_obstaclegroup"]
+[ext_resource type="PackedScene" path="res://encounters/obstacles/drifting_large.tscn" id="3_driftinglarge"]
+[ext_resource type="PackedScene" path="res://encounters/obstacles/drifting_medium.tscn" id="4_driftingmedium"]
+[ext_resource type="PackedScene" path="res://encounters/obstacles/drifting_small.tscn" id="5_driftingsmall"]
+[ext_resource type="PackedScene" path="res://encounters/obstacles/cracked_rock.tscn" id="6_crackedrock"]
+
+[sub_resource type="Resource" id="Group_0"]
+script = ExtResource("2_obstaclegroup")
+Scene = ExtResource("3_driftinglarge")
+Count = 1
+Size = 185.0
+
+[sub_resource type="Resource" id="Group_1"]
+script = ExtResource("2_obstaclegroup")
+Scene = ExtResource("4_driftingmedium")
+Count = 2
+Size = 160.0
+
+[sub_resource type="Resource" id="Group_2"]
+script = ExtResource("2_obstaclegroup")
+Scene = ExtResource("5_driftingsmall")
+Count = 3
+Size = 140.0
+
+[sub_resource type="Resource" id="Group_3"]
+script = ExtResource("2_obstaclegroup")
+Scene = ExtResource("6_crackedrock")
+Count = 7
+Size = 85.0
+
+[node name="AsteroidBelt" type="Node2D"]
+script = ExtResource("1_arenalayout")
+Groups = Array[ExtResource("2_obstaclegroup")]([SubResource("Group_0"), SubResource("Group_1"), SubResource("Group_2"), SubResource("Group_3")])

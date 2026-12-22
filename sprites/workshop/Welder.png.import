@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://d7fcmx8vdkda"
+path="res://.godot/imported/Welder.png-55dffe3bed31b88e32ae5f344df10742.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Welder.png"
+dest_files=["res://.godot/imported/Welder.png-55dffe3bed31b88e32ae5f344df10742.image"]
+
+[params]
+

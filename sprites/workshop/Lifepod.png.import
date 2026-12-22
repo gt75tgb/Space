@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dvimu3fk1mlsr"
+path="res://.godot/imported/Lifepod.png-11850cb52aeb5a59ccd8bea6b4072de3.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Lifepod.png"
+dest_files=["res://.godot/imported/Lifepod.png-11850cb52aeb5a59ccd8bea6b4072de3.image"]
+
+[params]
+

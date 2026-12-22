@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dmibwypqj32g8"
+path="res://.godot/imported/Sun_cannon.png-ae7d8c2b44e4839350d9dabe4e7b4e6d.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Sun_cannon.png"
+dest_files=["res://.godot/imported/Sun_cannon.png-ae7d8c2b44e4839350d9dabe4e7b4e6d.image"]
+
+[params]
+

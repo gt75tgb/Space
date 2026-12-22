@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ShieldTender.cs" id="1_shieldtender"]
+[ext_resource type="Texture2D" path="res://sprites/Shield_tender.png" id="2_shieldtender"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 27.6
+
+[node name="ShieldTender" type="CharacterBody2D"]
+script = ExtResource("1_shieldtender")
+Mass = 0.27
+Tip = "Protects others, destroy it first"
+MaxHull = 42.0
+Speed = 70.0
+Acceleration = 112.0
+WreckRadius = 54.0
+Cost = 2
+Role = 4
+FirstRow = 6
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.6, 0.6)
+texture = ExtResource("2_shieldtender")

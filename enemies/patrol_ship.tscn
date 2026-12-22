@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/PatrolShip.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Patrol_ship.png" id="2_picture"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/own_fighter_gun.tscn" id="gun"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(84, 170)
+
+[node name="PatrolShip" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.6
+Tip = "Fights on your side"
+MaxHull = 140.0
+MaxArmor = 40.0
+MaxShield = 30.0
+Speed = 58.0
+TurnSpeed = 1.1
+FireRange = 650.0
+FireRateFactor = 1.1
+ShotSpeed = 620.0
+PersonalSpace = 40.0
+WreckRadius = 170.0
+Counts = false
+Cost = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+scale = Vector2(1.3, 1.3)
+position = Vector2(0, -46)
+script = ExtResource("mount")
+RotationSpeed = 3.0
+
+[node name="Gun" parent="Mount1" instance=ExtResource("gun")]
+
+[node name="Mount2" type="Node2D" parent="."]
+scale = Vector2(1.3, 1.3)
+position = Vector2(-30, 24)
+script = ExtResource("mount")
+RotationSpeed = 3.0
+
+[node name="Gun" parent="Mount2" instance=ExtResource("gun")]
+
+[node name="Mount3" type="Node2D" parent="."]
+scale = Vector2(1.3, 1.3)
+position = Vector2(30, 24)
+script = ExtResource("mount")
+RotationSpeed = 3.0
+
+[node name="Gun" parent="Mount3" instance=ExtResource("gun")]

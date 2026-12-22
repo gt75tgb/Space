@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ClingingEffect.cs" id="script"]
+[ext_resource type="Texture2D" path="res://weapons/effects/soft_dot.tres" id="dot"]
+[ext_resource type="Material" path="res://weapons/effects/additive.tres" id="add"]
+[ext_resource type="Gradient" path="res://weapons/effects/fire.tres" id="fire"]
+
+[node name="Burning" type="CPUParticles2D"]
+z_index = 1
+material = ExtResource("add")
+amount = 36
+texture = ExtResource("dot")
+lifetime = 0.6
+spread = 180.0
+gravity = Vector2(0, -90)
+initial_velocity_min = 5.0
+initial_velocity_max = 30.0
+scale_amount_min = 0.25
+scale_amount_max = 0.8
+color_ramp = ExtResource("fire")
+script = ExtResource("script")
+Duration = 0.8

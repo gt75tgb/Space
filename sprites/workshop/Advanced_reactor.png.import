@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://d05jhcc0x8q8n"
+path="res://.godot/imported/Advanced_reactor.png-d740fcfc6969440b205b9f776ff4e4af.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Advanced_reactor.png"
+dest_files=["res://.godot/imported/Advanced_reactor.png-d740fcfc6969440b205b9f776ff4e4af.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cud0tub5mtt03"
+path="res://.godot/imported/Cargo_stack.png-ac1202574b868dfe22c49799779d23b0.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Cargo_stack.png"
+dest_files=["res://.godot/imported/Cargo_stack.png-ac1202574b868dfe22c49799779d23b0.image"]
+
+[params]
+

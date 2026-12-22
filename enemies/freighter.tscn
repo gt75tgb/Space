@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Freighter.cs" id="1_freighter"]
+[ext_resource type="Texture2D" path="res://sprites/Freighter.png" id="2_freighter"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(102.4, 211.2)
+
+[node name="Freighter" type="CharacterBody2D"]
+script = ExtResource("1_freighter")
+Mass = 0.75
+CraftPerSecond = 0.0
+Tip = "Armored, use kinetic or plasma"
+MaxHull = 110.0
+MaxArmor = 70.0
+Speed = 42.0
+Acceleration = 112.0
+WreckRadius = 136.0
+Cost = 2
+Role = 0
+FirstRow = 0
+GrowsWithParty = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("2_freighter")

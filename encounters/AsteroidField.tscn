@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://encounters/CombatEncounter.tscn" id="1_combatencounter"]
+[ext_resource type="PackedScene" path="res://encounters/layouts/asteroid_belt.tscn" id="2_asteroidbelt"]
+
+[node name="AsteroidField" instance=ExtResource("1_combatencounter")]
+OwnLayout = ExtResource("2_asteroidbelt")

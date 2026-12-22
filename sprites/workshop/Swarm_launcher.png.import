@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bn4p8pnlpwqkr"
+path="res://.godot/imported/Swarm_launcher.png-d7b804a8ea2404caa972756f4f020207.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Swarm_launcher.png"
+dest_files=["res://.godot/imported/Swarm_launcher.png-d7b804a8ea2404caa972756f4f020207.image"]
+
+[params]
+

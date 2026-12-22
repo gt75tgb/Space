@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Jammer.cs" id="1_jammer"]
+[ext_resource type="Texture2D" path="res://sprites/Jammer.png" id="2_jammer"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_gun.tscn" id="3_enemygun"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="4_gunmountscript"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 64.0
+
+[node name="JammerStation" type="CharacterBody2D"]
+script = ExtResource("1_jammer")
+Mass = 1.0
+CraftPerSecond = 0.0
+Tip = "Stops shields and utility items"
+MaxHull = 110.0
+MaxArmor = 30.0
+MaxShield = 30.0
+Speed = 0.0
+FireRange = 650.0
+GrowsWithParty = true
+WreckRadius = 150.0
+FieldRadius = 600.0
+Cost = 4
+Role = 6
+FirstRow = 12
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CircleShape2D_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(1.3, 1.3)
+texture = ExtResource("2_jammer")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(0, 0)
+script = ExtResource("4_gunmountscript")
+RotationSpeed = 1.2
+
+[node name="Gun" parent="Mount1" instance=ExtResource("3_enemygun")]

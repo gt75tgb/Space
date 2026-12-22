@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cxc8ojlku8qll"
+path="res://.godot/imported/Commander.png-16c36b0429a01693b0ed9fa49919e0be.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Commander.png"
+dest_files=["res://.godot/imported/Commander.png-16c36b0429a01693b0ed9fa49919e0be.image"]
+
+[params]
+

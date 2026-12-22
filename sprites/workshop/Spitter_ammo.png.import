@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://d4jb1755l4tot"
+path="res://.godot/imported/Spitter_ammo.png-d2f5aba8e2e1b71b23224e2ffdb41b99.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Spitter_ammo.png"
+dest_files=["res://.godot/imported/Spitter_ammo.png-d2f5aba8e2e1b71b23224e2ffdb41b99.image"]
+
+[params]
+

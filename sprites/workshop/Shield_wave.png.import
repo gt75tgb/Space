@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dvbrdx20cdm2a"
+path="res://.godot/imported/Shield_wave.png-60cf3ed345bb3b510d690b4b9add438e.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Shield_wave.png"
+dest_files=["res://.godot/imported/Shield_wave.png-60cf3ed345bb3b510d690b4b9add438e.image"]
+
+[params]
+

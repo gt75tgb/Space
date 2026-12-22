@@ -1,0 +1,734 @@
+[gd_resource type="Resource" script_class="WeaponDatabase" format=3 uid="uid://bknp2wgidogwb"]
+
+[ext_resource type="Script" uid="uid://3f3lprtg0v2d" path="res://scripts/WeaponData.cs" id="1_eg8wa"]
+[ext_resource type="Texture2D" uid="uid://b8loh4eleaq1f" path="res://sprites/Red_laser.png.png" id="2_d3qrn"]
+[ext_resource type="PackedScene" uid="uid://bxts1onjw7rwe" path="res://red_laser_preview.tscn" id="3_ymrxd"]
+[ext_resource type="PackedScene" uid="uid://bgpduofbxe02x" path="res://red_laser.tscn" id="4_cvnly"]
+[ext_resource type="Texture2D" uid="uid://bgflvlilxm1ot" path="res://sprites/Kinetic_weapon.png.png" id="5_4l8lf"]
+[ext_resource type="PackedScene" uid="uid://c862herrm6a58" path="res://kinetic_weapon_preview.tscn" id="6_kyoq2"]
+[ext_resource type="PackedScene" uid="uid://bd6foyt36pkc" path="res://kinetic_weapon.tscn" id="7_liknc"]
+[ext_resource type="Script" uid="uid://drx6otyfibh6k" path="res://scripts/WeaponDatabase.cs" id="8_3hwb0"]
+[ext_resource type="Texture2D" uid="uid://ddqyyd7d20eqt" path="res://sprites/Rocket_launcher.png.png" id="14_icon"]
+[ext_resource type="PackedScene" uid="uid://bi0c0nxbn86e4" path="res://RocketLauncher.tscn" id="14_gun"]
+[ext_resource type="PackedScene" uid="uid://0g4yjjqpa58n" path="res://RocketLauncherPreview.tscn" id="14_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Swarm_launcher.png" id="15_icon"]
+[ext_resource type="PackedScene" path="res://weapons/swarm_launcher.tscn" id="15_gun"]
+[ext_resource type="PackedScene" path="res://weapons/swarm_launcher_preview.tscn" id="15_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Light_flak_cannon.png" id="16_icon"]
+[ext_resource type="PackedScene" path="res://weapons/light_flak_cannon.tscn" id="16_gun"]
+[ext_resource type="PackedScene" path="res://weapons/light_flak_cannon_preview.tscn" id="16_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Needle_gun.png" id="17_icon"]
+[ext_resource type="PackedScene" path="res://weapons/needle_gun.tscn" id="17_gun"]
+[ext_resource type="PackedScene" path="res://weapons/needle_gun_preview.tscn" id="17_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Ion_blaster.png" id="18_icon"]
+[ext_resource type="PackedScene" path="res://weapons/ion_blaster.tscn" id="18_gun"]
+[ext_resource type="PackedScene" path="res://weapons/ion_blaster_preview.tscn" id="18_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Plasma_mortar.png" id="19_icon"]
+[ext_resource type="PackedScene" path="res://weapons/plasma_mortar.tscn" id="19_gun"]
+[ext_resource type="PackedScene" path="res://weapons/plasma_mortar_preview.tscn" id="19_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Sun_cannon.png" id="20_icon"]
+[ext_resource type="PackedScene" path="res://weapons/sun_cannon.tscn" id="20_gun"]
+[ext_resource type="PackedScene" path="res://weapons/sun_cannon_preview.tscn" id="20_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Plasma_caster.png" id="2_icon"]
+[ext_resource type="PackedScene" path="res://weapons/plasma_caster.tscn" id="2_gun"]
+[ext_resource type="PackedScene" path="res://weapons/plasma_caster_preview.tscn" id="2_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Scatter_cannon.png" id="3_icon"]
+[ext_resource type="PackedScene" path="res://weapons/scatter_cannon.tscn" id="3_gun"]
+[ext_resource type="PackedScene" path="res://weapons/scatter_cannon_preview.tscn" id="3_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Gatling_gun.png" id="4_icon"]
+[ext_resource type="PackedScene" path="res://weapons/gatling_gun.tscn" id="4_gun"]
+[ext_resource type="PackedScene" path="res://weapons/gatling_gun_preview.tscn" id="4_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Arc_emitter.png" id="5_icon"]
+[ext_resource type="PackedScene" path="res://weapons/arc_emitter.tscn" id="5_gun"]
+[ext_resource type="PackedScene" path="res://weapons/arc_emitter_preview.tscn" id="5_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Cryo_projector.png" id="6_icon"]
+[ext_resource type="PackedScene" path="res://weapons/cryo_projector.tscn" id="6_gun"]
+[ext_resource type="PackedScene" path="res://weapons/cryo_projector_preview.tscn" id="6_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Flak_gun.png" id="7_icon"]
+[ext_resource type="PackedScene" path="res://weapons/flak_gun.tscn" id="7_gun"]
+[ext_resource type="PackedScene" path="res://weapons/flak_gun_preview.tscn" id="7_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Pulse_blaster.png" id="8_icon"]
+[ext_resource type="PackedScene" path="res://weapons/pulse_blaster.tscn" id="8_gun"]
+[ext_resource type="PackedScene" path="res://weapons/pulse_blaster_preview.tscn" id="8_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Point_defense_turret.png" id="9_icon"]
+[ext_resource type="PackedScene" path="res://weapons/point_defense_turret.tscn" id="9_gun"]
+[ext_resource type="PackedScene" path="res://weapons/point_defense_turret_preview.tscn" id="9_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Shield_charger.png" id="10_icon"]
+[ext_resource type="PackedScene" path="res://weapons/shield_charger.tscn" id="10_gun"]
+[ext_resource type="PackedScene" path="res://weapons/shield_charger_preview.tscn" id="10_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Railgun.png" id="11_icon"]
+[ext_resource type="PackedScene" path="res://weapons/railgun.tscn" id="11_gun"]
+[ext_resource type="PackedScene" path="res://weapons/railgun_preview.tscn" id="11_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Beam_lance.png" id="12_icon"]
+[ext_resource type="PackedScene" path="res://weapons/beam_lance.tscn" id="12_gun"]
+[ext_resource type="PackedScene" path="res://weapons/beam_lance_preview.tscn" id="12_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Torpedo_tube.png" id="13_icon"]
+[ext_resource type="PackedScene" path="res://weapons/torpedo_tube.tscn" id="13_gun"]
+[ext_resource type="PackedScene" path="res://weapons/torpedo_tube_preview.tscn" id="13_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Main_battery.png" id="21_icon"]
+[ext_resource type="PackedScene" path="res://weapons/main_battery.tscn" id="21_gun"]
+[ext_resource type="PackedScene" path="res://weapons/main_battery_preview.tscn" id="21_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Storm_array.png" id="22_icon"]
+[ext_resource type="PackedScene" path="res://weapons/storm_array.tscn" id="22_gun"]
+[ext_resource type="PackedScene" path="res://weapons/storm_array_preview.tscn" id="22_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Salvo_cannon.png" id="24_icon"]
+[ext_resource type="PackedScene" path="res://weapons/salvo_cannon.tscn" id="24_gun"]
+[ext_resource type="PackedScene" path="res://weapons/salvo_cannon_preview.tscn" id="24_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Mine_launcher.png" id="25_icon"]
+[ext_resource type="PackedScene" path="res://weapons/mine_launcher.tscn" id="25_gun"]
+[ext_resource type="PackedScene" path="res://weapons/mine_launcher_preview.tscn" id="25_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Harpoon.png" id="26_icon"]
+[ext_resource type="PackedScene" path="res://weapons/harpoon.tscn" id="26_gun"]
+[ext_resource type="PackedScene" path="res://weapons/harpoon_preview.tscn" id="26_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Plasma_spitter.png" id="27_icon"]
+[ext_resource type="PackedScene" path="res://weapons/plasma_spitter.tscn" id="27_gun"]
+[ext_resource type="PackedScene" path="res://weapons/plasma_spitter_preview.tscn" id="27_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Micro_missile_rack.png" id="28_icon"]
+[ext_resource type="PackedScene" path="res://weapons/micro_missile_rack.tscn" id="28_gun"]
+[ext_resource type="PackedScene" path="res://weapons/micro_missile_rack_preview.tscn" id="28_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Static_coil.png" id="29_icon"]
+[ext_resource type="PackedScene" path="res://weapons/static_coil.tscn" id="29_gun"]
+[ext_resource type="PackedScene" path="res://weapons/static_coil_preview.tscn" id="29_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Target_painter.png" id="30_icon"]
+[ext_resource type="PackedScene" path="res://weapons/target_painter.tscn" id="30_gun"]
+[ext_resource type="PackedScene" path="res://weapons/target_painter_preview.tscn" id="30_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Fighter_hangar.png" id="31_icon"]
+[ext_resource type="PackedScene" path="res://weapons/fighter_hangar.tscn" id="31_gun"]
+[ext_resource type="PackedScene" path="res://weapons/fighter_hangar_preview.tscn" id="31_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Bomber_hangar.png" id="32_icon"]
+[ext_resource type="PackedScene" path="res://weapons/bomber_hangar.tscn" id="32_gun"]
+[ext_resource type="PackedScene" path="res://weapons/bomber_hangar_preview.tscn" id="32_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Fighter_deck.png" id="23_icon"]
+[ext_resource type="PackedScene" path="res://weapons/fighter_deck.tscn" id="23_gun"]
+[ext_resource type="PackedScene" path="res://weapons/fighter_deck_preview.tscn" id="23_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Bomber_deck.png" id="33_icon"]
+[ext_resource type="PackedScene" path="res://weapons/bomber_deck.tscn" id="33_gun"]
+[ext_resource type="PackedScene" path="res://weapons/bomber_deck_preview.tscn" id="33_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Burst_emitter.png" id="34_icon"]
+[ext_resource type="PackedScene" path="res://weapons/burst_emitter.tscn" id="34_gun"]
+[ext_resource type="PackedScene" path="res://weapons/burst_emitter_preview.tscn" id="34_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Rift_launcher.png" id="35_icon"]
+[ext_resource type="PackedScene" path="res://weapons/rift_launcher.tscn" id="35_gun"]
+[ext_resource type="PackedScene" path="res://weapons/rift_launcher_preview.tscn" id="35_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Rift_battery.png" id="36_icon"]
+[ext_resource type="PackedScene" path="res://weapons/rift_battery.tscn" id="36_gun"]
+[ext_resource type="PackedScene" path="res://weapons/rift_battery_preview.tscn" id="36_preview"]
+
+[sub_resource type="Resource" id="Resource_2nwxu"]
+script = ExtResource("1_eg8wa")
+Kind = 1
+PowerCost = 48.0
+FiringType = 3
+ItemName = "Laser"
+Rarity = 1
+Description = "Beam that grows while you fire"
+Price = 500
+Icon = ExtResource("2_d3qrn")
+WeaponScene = ExtResource("4_cvnly")
+PreviewScene = ExtResource("3_ymrxd")
+SlotType = 1
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_8ly5n"]
+script = ExtResource("1_eg8wa")
+ItemId = 1
+Kind = 2
+MaxAmmo = 160
+FirstRow = 4
+ItemName = "Kinetic"
+Rarity = 2
+Description = "Simple and good against everything"
+Price = 800
+Icon = ExtResource("5_4l8lf")
+WeaponScene = ExtResource("7_liknc")
+PreviewScene = ExtResource("6_kyoq2")
+SlotType = 1
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_plasma_caster"]
+script = ExtResource("1_eg8wa")
+ItemId = 2
+Kind = 3
+MaxAmmo = 40
+FiringType = 1
+ItemName = "Plasma caster"
+Rarity = 1
+Description = "Slow shots that burst"
+Price = 650
+Icon = ExtResource("2_icon")
+WeaponScene = ExtResource("2_gun")
+PreviewScene = ExtResource("2_preview")
+SlotType = 1
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_scatter_cannon"]
+script = ExtResource("1_eg8wa")
+ItemId = 3
+Kind = 2
+MaxAmmo = 48
+ItemName = "Scatter cannon"
+Rarity = 2
+Description = "Seven pellets, best up close"
+Price = 600
+Icon = ExtResource("3_icon")
+WeaponScene = ExtResource("3_gun")
+PreviewScene = ExtResource("3_preview")
+SlotType = 1
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_gatling_gun"]
+script = ExtResource("1_eg8wa")
+ItemId = 4
+Kind = 2
+MaxAmmo = 560
+FirstRow = 4
+ItemName = "Gatling gun"
+Rarity = 1
+Description = "The fastest, but weaker shots"
+Price = 750
+Icon = ExtResource("4_icon")
+WeaponScene = ExtResource("4_gun")
+PreviewScene = ExtResource("4_preview")
+SlotType = 1
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_arc_emitter"]
+script = ExtResource("1_eg8wa")
+ItemId = 5
+Kind = 1
+PowerCost = 12.0
+FirstRow = 4
+FiringType = 4
+ItemName = "Arc emitter"
+Rarity = 1
+Description = "Jumps twice, stops shield recharge"
+Price = 700
+Icon = ExtResource("5_icon")
+WeaponScene = ExtResource("5_gun")
+PreviewScene = ExtResource("5_preview")
+SlotType = 1
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_cryo_projector"]
+script = ExtResource("1_eg8wa")
+ItemId = 6
+Kind = 1
+PowerCost = 28.0
+FirstRow = 4
+FiringType = 3
+UnlockedBy = 1
+UnlockLevel = 1
+ItemName = "Cryo projector"
+Description = "Growing beam that slows enemies"
+Price = 600
+Icon = ExtResource("6_icon")
+WeaponScene = ExtResource("6_gun")
+PreviewScene = ExtResource("6_preview")
+SlotType = 1
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_flak_gun"]
+script = ExtResource("1_eg8wa")
+ItemId = 7
+Kind = 2
+MaxAmmo = 52
+FirstRow = 9
+FiringType = 1
+ItemName = "Flak gun"
+Rarity = 2
+Description = "Shells with a wide blast"
+Price = 850
+Icon = ExtResource("7_icon")
+WeaponScene = ExtResource("7_gun")
+PreviewScene = ExtResource("7_preview")
+SlotType = 1
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_pulse_blaster"]
+script = ExtResource("1_eg8wa")
+ItemId = 8
+Kind = 1
+AutoRange = 750.0
+TurnSpeed = 6.0
+Inaccuracy = 3.0
+FiringType = 5
+ItemName = "Pulse blaster"
+Description = "Simple and cheap"
+Price = 150
+Icon = ExtResource("8_icon")
+WeaponScene = ExtResource("8_gun")
+PreviewScene = ExtResource("8_preview")
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_point_defense_turret"]
+script = ExtResource("1_eg8wa")
+ItemId = 9
+Kind = 2
+AutoRange = 400.0
+TurnSpeed = 10.5
+Inaccuracy = 5.5
+FiringType = 5
+ItemName = "Point defense turret"
+Rarity = 1
+Description = "Rapid fire at short range"
+Price = 200
+Icon = ExtResource("9_icon")
+WeaponScene = ExtResource("9_gun")
+PreviewScene = ExtResource("9_preview")
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_shield_charger"]
+script = ExtResource("1_eg8wa")
+ItemId = 10
+AutoRange = 700.0
+TurnSpeed = 6.0
+FiringType = 6
+ItemName = "Shield charger"
+Rarity = 2
+Description = "Charges your shield and an ally's"
+Price = 300
+Icon = ExtResource("10_icon")
+WeaponScene = ExtResource("10_gun")
+PreviewScene = ExtResource("10_preview")
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_railgun"]
+script = ExtResource("1_eg8wa")
+ItemId = 11
+Kind = 2
+MaxAmmo = 15
+ItemName = "Railgun"
+Rarity = 1
+Description = "Pierces everything in its way"
+Price = 1800
+Icon = ExtResource("11_icon")
+WeaponScene = ExtResource("11_gun")
+PreviewScene = ExtResource("11_preview")
+SlotType = 2
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_beam_lance"]
+script = ExtResource("1_eg8wa")
+ItemId = 12
+Kind = 1
+PowerCost = 60.0
+FiringType = 3
+ItemName = "Beam lance"
+Rarity = 2
+Description = "Huge beam that grows while you fire"
+Price = 2000
+Icon = ExtResource("12_icon")
+WeaponScene = ExtResource("12_gun")
+PreviewScene = ExtResource("12_preview")
+SlotType = 2
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_torpedo_tube"]
+script = ExtResource("1_eg8wa")
+ItemId = 13
+Kind = 2
+MaxAmmo = 4
+FirstRow = 14
+FiringType = 2
+ItemName = "Torpedo tube"
+Rarity = 1
+Description = "Huge blast, ignores shields"
+Price = 2200
+Icon = ExtResource("13_icon")
+WeaponScene = ExtResource("13_gun")
+PreviewScene = ExtResource("13_preview")
+SlotType = 2
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_rocket_launcher"]
+script = ExtResource("1_eg8wa")
+Kind = 2
+MaxAmmo = 12
+ItemId = 14
+FirstRow = 9
+FiringType = 2
+ItemName = "Rocket launcher"
+Rarity = 2
+Description = "Strong rockets, but few of them"
+Price = 900
+Icon = ExtResource("14_icon")
+WeaponScene = ExtResource("14_gun")
+PreviewScene = ExtResource("14_preview")
+SlotType = 1
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_swarm_launcher"]
+script = ExtResource("1_eg8wa")
+ItemId = 15
+Kind = 2
+MaxAmmo = 14
+FirstRow = 9
+FiringType = 2
+ItemName = "Swarm launcher"
+Rarity = 1
+Description = "Ten missiles swarm around one point"
+Price = 950
+Icon = ExtResource("15_icon")
+WeaponScene = ExtResource("15_gun")
+PreviewScene = ExtResource("15_preview")
+SlotType = 1
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_light_flak_cannon"]
+script = ExtResource("1_eg8wa")
+ItemId = 16
+Kind = 2
+AutoRange = 500.0
+TurnSpeed = 7.5
+Inaccuracy = 8.0
+FiringType = 5
+UnlockedBy = 2
+UnlockLevel = 1
+ItemName = "Light flak cannon"
+Rarity = 2
+Description = "Shells that burst at the target"
+Price = 225
+Icon = ExtResource("16_icon")
+WeaponScene = ExtResource("16_gun")
+PreviewScene = ExtResource("16_preview")
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_needle_gun"]
+script = ExtResource("1_eg8wa")
+ItemId = 17
+Kind = 2
+AutoRange = 900.0
+TurnSpeed = 4.5
+FirstRow = 4
+Inaccuracy = 2.5
+FiringType = 5
+UnlockedBy = 1
+UnlockLevel = 3
+ItemName = "Needle gun"
+Rarity = 2
+Description = "Precise, flies through enemies"
+Price = 225
+Icon = ExtResource("17_icon")
+WeaponScene = ExtResource("17_gun")
+PreviewScene = ExtResource("17_preview")
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_ion_blaster"]
+script = ExtResource("1_eg8wa")
+ItemId = 18
+Kind = 1
+AutoRange = 700.0
+TurnSpeed = 6.0
+Inaccuracy = 4.0
+FiringType = 5
+ItemName = "Ion blaster"
+Description = "Stops shields from recharging"
+Price = 200
+Icon = ExtResource("18_icon")
+WeaponScene = ExtResource("18_gun")
+PreviewScene = ExtResource("18_preview")
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_plasma_mortar"]
+script = ExtResource("1_eg8wa")
+ItemId = 19
+Kind = 3
+MaxAmmo = 20
+FirstRow = 9
+FiringType = 1
+UnlockedBy = 2
+UnlockLevel = 5
+ItemName = "Plasma mortar"
+Description = "Flies over rocks to your mouse"
+Price = 850
+Icon = ExtResource("19_icon")
+WeaponScene = ExtResource("19_gun")
+PreviewScene = ExtResource("19_preview")
+SlotType = 1
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_sun_cannon"]
+script = ExtResource("1_eg8wa")
+ItemId = 20
+Kind = 3
+MaxAmmo = 10
+FirstRow = 14
+FiringType = 1
+UnlockedBy = 2
+UnlockLevel = 5
+ItemName = "Sun cannon"
+Rarity = 1
+Description = "Slow ball that burns all around it"
+Price = 2100
+Icon = ExtResource("20_icon")
+WeaponScene = ExtResource("20_gun")
+PreviewScene = ExtResource("20_preview")
+SlotType = 2
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_main_battery"]
+script = ExtResource("1_eg8wa")
+ItemId = 21
+Kind = 2
+MaxAmmo = 10
+FiringType = 1
+ItemName = "Main battery"
+Rarity = 2
+Description = "Three heavy shells to your mouse"
+Price = 1000
+Icon = ExtResource("21_icon")
+WeaponScene = ExtResource("21_gun")
+PreviewScene = ExtResource("21_preview")
+SlotType = 2
+
+[sub_resource type="Resource" id="Resource_storm_array"]
+script = ExtResource("1_eg8wa")
+ItemId = 22
+Kind = 1
+PowerCost = 25.0
+FirstRow = 9
+FiringType = 4
+ItemName = "Storm array"
+Description = "Lightning into six enemies nearby"
+Price = 1900
+Icon = ExtResource("22_icon")
+WeaponScene = ExtResource("22_gun")
+PreviewScene = ExtResource("22_preview")
+SlotType = 2
+
+[sub_resource type="Resource" id="Resource_salvo_cannon"]
+script = ExtResource("1_eg8wa")
+ItemId = 24
+Kind = 2
+MaxAmmo = 60
+FirstRow = 4
+ItemName = "Salvo cannon"
+Description = "Hold to load five shells, let go"
+Price = 800
+Icon = ExtResource("24_icon")
+WeaponScene = ExtResource("24_gun")
+PreviewScene = ExtResource("24_preview")
+SlotType = 1
+
+[sub_resource type="Resource" id="Resource_mine_launcher"]
+script = ExtResource("1_eg8wa")
+ItemId = 25
+CanBeFound = false
+Kind = 3
+MaxAmmo = 24
+MaxCraft = 5
+FirstRow = 4
+FiringType = 1
+ItemName = "Mine launcher"
+Description = "Drops mines behind your ship"
+Price = 650
+Icon = ExtResource("25_icon")
+WeaponScene = ExtResource("25_gun")
+PreviewScene = ExtResource("25_preview")
+SlotType = 1
+
+[sub_resource type="Resource" id="Resource_harpoon"]
+script = ExtResource("1_eg8wa")
+ItemId = 26
+Kind = 2
+MaxAmmo = 30
+FirstRow = 9
+UnlockedBy = 2
+UnlockLevel = 3
+ItemName = "Harpoon"
+Description = "Pulls small enemies toward you"
+Price = 600
+Icon = ExtResource("26_icon")
+WeaponScene = ExtResource("26_gun")
+PreviewScene = ExtResource("26_preview")
+SlotType = 1
+
+[sub_resource type="Resource" id="Resource_plasma_spitter"]
+script = ExtResource("1_eg8wa")
+ItemId = 27
+Kind = 3
+AutoRange = 500.0
+TurnSpeed = 6.0
+Inaccuracy = 4.0
+FiringType = 5
+ItemName = "Plasma spitter"
+Rarity = 1
+Description = "Slow drops, strong against armor"
+Price = 200
+Icon = ExtResource("27_icon")
+WeaponScene = ExtResource("27_gun")
+PreviewScene = ExtResource("27_preview")
+
+[sub_resource type="Resource" id="Resource_micro_missile_rack"]
+script = ExtResource("1_eg8wa")
+ItemId = 28
+Kind = 2
+AutoRange = 900.0
+TurnSpeed = 4.5
+PrefersBig = true
+FirstRow = 4
+FiringType = 5
+ItemName = "Micro missile rack"
+Rarity = 1
+Description = "Small missiles at the biggest enemy"
+Price = 250
+Icon = ExtResource("28_icon")
+WeaponScene = ExtResource("28_gun")
+PreviewScene = ExtResource("28_preview")
+
+[sub_resource type="Resource" id="Resource_static_coil"]
+script = ExtResource("1_eg8wa")
+ItemId = 29
+Kind = 1
+AutoRange = 240.0
+TurnSpeed = 10.0
+FiringType = 4
+ItemName = "Static coil"
+Description = "Hits three enemies that are close"
+Price = 200
+Icon = ExtResource("29_icon")
+WeaponScene = ExtResource("29_gun")
+PreviewScene = ExtResource("29_preview")
+
+[sub_resource type="Resource" id="Resource_target_painter"]
+script = ExtResource("1_eg8wa")
+ItemId = 30
+PowerCost = 0.3
+AutoRange = 800.0
+TurnSpeed = 6.0
+PrefersBig = true
+FirstRow = 4
+FiringType = 6
+ItemName = "Target painter"
+CanBeFound = false
+Rarity = 1
+Description = "All of you hurt its target more"
+Price = 300
+Icon = ExtResource("30_icon")
+WeaponScene = ExtResource("30_gun")
+PreviewScene = ExtResource("30_preview")
+
+[sub_resource type="Resource" id="Resource_fighter_hangar"]
+script = ExtResource("1_eg8wa")
+ItemId = 31
+Kind = 2
+MaxAmmo = 10
+IsHangar = true
+FiringType = 7
+ItemName = "Fighter hangar"
+Description = "Five fighters that follow orders"
+Price = 600
+Icon = ExtResource("31_icon")
+WeaponScene = ExtResource("31_gun")
+PreviewScene = ExtResource("31_preview")
+SlotType = 6
+
+[sub_resource type="Resource" id="Resource_bomber_hangar"]
+script = ExtResource("1_eg8wa")
+ItemId = 32
+Kind = 2
+MaxAmmo = 8
+IsHangar = true
+HasBombers = true
+FirstRow = 4
+FiringType = 7
+ItemName = "Bomber hangar"
+Rarity = 1
+Description = "Four bombers, strong against ships"
+Price = 750
+Icon = ExtResource("32_icon")
+WeaponScene = ExtResource("32_gun")
+PreviewScene = ExtResource("32_preview")
+SlotType = 6
+
+[sub_resource type="Resource" id="Resource_fighter_deck"]
+script = ExtResource("1_eg8wa")
+ItemId = 23
+Kind = 2
+MaxAmmo = 16
+IsHangar = true
+FirstRow = 9
+FiringType = 7
+ItemName = "Fighter deck"
+Rarity = 1
+Description = "Ten fighters that follow orders"
+Price = 1200
+Icon = ExtResource("23_icon")
+WeaponScene = ExtResource("23_gun")
+PreviewScene = ExtResource("23_preview")
+SlotType = 6
+
+[sub_resource type="Resource" id="Resource_bomber_deck"]
+script = ExtResource("1_eg8wa")
+ItemId = 33
+Kind = 2
+MaxAmmo = 12
+IsHangar = true
+HasBombers = true
+FirstRow = 14
+FiringType = 7
+ItemName = "Bomber deck"
+Rarity = 2
+Description = "Eight bombers, strong against ships"
+Price = 1500
+Icon = ExtResource("33_icon")
+WeaponScene = ExtResource("33_gun")
+PreviewScene = ExtResource("33_preview")
+SlotType = 6
+
+[sub_resource type="Resource" id="Resource_burst_emitter"]
+script = ExtResource("1_eg8wa")
+ItemId = 34
+Kind = 1
+PowerCost = 1.5
+FirstRow = 5
+ItemName = "Burst emitter"
+Description = "Bursts of five green bolts"
+Price = 650
+Icon = ExtResource("34_icon")
+WeaponScene = ExtResource("34_gun")
+PreviewScene = ExtResource("34_preview")
+SlotType = 1
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_rift_launcher"]
+script = ExtResource("1_eg8wa")
+ItemId = 35
+Kind = 1
+PowerCost = 26.0
+FirstRow = 15
+FiringType = 2
+UnlockedBy = 1
+UnlockLevel = 5
+ItemName = "Rift launcher"
+Rarity = 2
+Description = "Bursts a moment after it hits"
+Price = 1000
+Icon = ExtResource("35_icon")
+WeaponScene = ExtResource("35_gun")
+PreviewScene = ExtResource("35_preview")
+SlotType = 1
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_rift_battery"]
+script = ExtResource("1_eg8wa")
+ItemId = 36
+Kind = 1
+PowerCost = 45.0
+FirstRow = 15
+FiringType = 2
+UnlockedBy = 1
+UnlockLevel = 5
+ItemName = "Rift battery"
+Rarity = 2
+Description = "Big burst a moment after it hits"
+Price = 2200
+Icon = ExtResource("36_icon")
+WeaponScene = ExtResource("36_gun")
+PreviewScene = ExtResource("36_preview")
+SlotType = 2
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[resource]
+script = ExtResource("8_3hwb0")
+Weapons = Array[ExtResource("1_eg8wa")]([SubResource("Resource_2nwxu"), SubResource("Resource_8ly5n"), SubResource("Resource_plasma_caster"), SubResource("Resource_scatter_cannon"), SubResource("Resource_gatling_gun"), SubResource("Resource_arc_emitter"), SubResource("Resource_cryo_projector"), SubResource("Resource_flak_gun"), SubResource("Resource_pulse_blaster"), SubResource("Resource_point_defense_turret"), SubResource("Resource_shield_charger"), SubResource("Resource_railgun"), SubResource("Resource_beam_lance"), SubResource("Resource_torpedo_tube"), SubResource("Resource_rocket_launcher"), SubResource("Resource_swarm_launcher"), SubResource("Resource_light_flak_cannon"), SubResource("Resource_needle_gun"), SubResource("Resource_ion_blaster"), SubResource("Resource_plasma_mortar"), SubResource("Resource_sun_cannon"), SubResource("Resource_main_battery"), SubResource("Resource_storm_array"), SubResource("Resource_salvo_cannon"), SubResource("Resource_mine_launcher"), SubResource("Resource_harpoon"), SubResource("Resource_plasma_spitter"), SubResource("Resource_micro_missile_rack"), SubResource("Resource_static_coil"), SubResource("Resource_target_painter"), SubResource("Resource_fighter_hangar"), SubResource("Resource_bomber_hangar"), SubResource("Resource_fighter_deck"), SubResource("Resource_bomber_deck"), SubResource("Resource_burst_emitter"), SubResource("Resource_rift_launcher"), SubResource("Resource_rift_battery")])

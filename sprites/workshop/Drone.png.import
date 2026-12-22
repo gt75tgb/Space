@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://doh61jhky0xrw"
+path="res://.godot/imported/Drone.png-9c08cd34a6246a3b9cd3e5bdd5aff184.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Drone.png"
+dest_files=["res://.godot/imported/Drone.png-9c08cd34a6246a3b9cd3e5bdd5aff184.image"]
+
+[params]
+

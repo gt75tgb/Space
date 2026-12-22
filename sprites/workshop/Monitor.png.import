@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://dhilrq80ni3ob"
+path="res://.godot/imported/Monitor.png-8206bcaa7bb0f9aac261076ff53f19e3.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Monitor.png"
+dest_files=["res://.godot/imported/Monitor.png-8206bcaa7bb0f9aac261076ff53f19e3.image"]
+
+[params]
+

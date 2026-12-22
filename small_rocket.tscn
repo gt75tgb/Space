@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://7ilnaplvbe12"]
+
+[ext_resource type="Script" uid="uid://dknt7srg12uof" path="res://scripts/Bullet.cs" id="1_toykc"]
+[ext_resource type="Texture2D" uid="uid://deoq71nh1kxw4" path="res://sprites/Kinetic_ammo.png.png" id="2_8q1ac"]
+[ext_resource type="Texture2D" path="res://weapons/effects/soft_dot.tres" id="dot"]
+[ext_resource type="Material" path="res://weapons/effects/additive.tres" id="add"]
+[ext_resource type="Gradient" path="res://weapons/effects/fire.tres" id="fire"]
+[ext_resource type="Gradient" path="res://weapons/effects/smoke.tres" id="smoke"]
+[ext_resource type="PackedScene" path="res://weapons/effects/missile_glow.tscn" id="glow"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_4x0jh"]
+radius = 3.0
+height = 10.0
+
+[node name="Area2D" type="Area2D" unique_id=883558954]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_toykc")
+Speed = 100.0
+IsRocket = true
+Damage = 240.0
+Lifetime = 6.0
+ExplosionRadius = 100.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=212906475]
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_4x0jh")
+
+[node name="Smoke" type="CPUParticles2D" parent="."]
+amount = 40
+texture = ExtResource("dot")
+lifetime = 1.0
+position = Vector2(-5, 0)
+direction = Vector2(-1, 0)
+spread = 25.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 10.0
+initial_velocity_max = 45.0
+scale_amount_min = 0.24
+scale_amount_max = 0.66
+color_ramp = ExtResource("smoke")
+
+[node name="Exhaust" type="CPUParticles2D" parent="."]
+material = ExtResource("add")
+amount = 60
+texture = ExtResource("dot")
+lifetime = 0.35
+position = Vector2(-5, 0)
+direction = Vector2(-1, 0)
+spread = 9.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 60.0
+initial_velocity_max = 170.0
+scale_amount_min = 0.12
+scale_amount_max = 0.36
+color_ramp = ExtResource("fire")
+
+[node name="Glow" parent="." instance=ExtResource("glow")]
+position = Vector2(-8, 0)
+Radius = 230.0
+Energy = 4.5
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1670411125]
+rotation = 1.5707964
+texture = ExtResource("2_8q1ac")

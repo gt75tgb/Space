@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bag7x8y3s841r"
+path="res://.godot/imported/Basic_reactor.png-7a9676b01ae2bbb7e0e3f893cc4004db.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Basic_reactor.png"
+dest_files=["res://.godot/imported/Basic_reactor.png-7a9676b01ae2bbb7e0e3f893cc4004db.image"]
+
+[params]
+
