@@ -4,8 +4,9 @@ using Godot;
 // the beam until that has burnt it away.
 public partial class RingWreck : BreakableRock
 {
-	private const float ClosestStop = 640f;
-	private const float FurthestStop = 930f;
+	// The longest ships need about 430 px to turn around, on both sides of a wreck
+	private const float ClosestStop = 960f;
+	private const float FurthestStop = 1300f;
 
 	private float _spin;
 	private float _stop;

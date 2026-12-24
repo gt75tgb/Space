@@ -48,8 +48,8 @@ public partial class AimLines : Node2D
 
 				// The one that is chosen, or all that can fire at the mouse
 				if (ship.Data.FiresTogether
-					? mount.CanPointAt(GetGlobalMousePosition())
-					: i == _run.ActiveMount)
+					? mount.CanPointAt(FightInput.GetAim(this))
+					: _run.IsChosen(i))
 				{
 					if (mount.Gun.HasAimLine)
 						_lines.Add(Cast(mount));
@@ -96,7 +96,7 @@ public partial class AimLines : Node2D
 		// Shells fly over everything and land where the mouse is
 		if (gun.LandsAtMouse)
 		{
-			float distance = Mathf.Min(from.DistanceTo(GetGlobalMousePosition()), range);
+			float distance = Mathf.Min(from.DistanceTo(FightInput.GetAim(this)), range);
 			return new Line(from, from + way * distance, true, isReady);
 		}
 

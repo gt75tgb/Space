@@ -20,6 +20,6 @@ public interface IShot
 	// What the levels of its gun have given it
 	Upgrade Upgrades { get; set; }
 
-	// Fired by a small weapon, see DamageRules.VersusSize
+	// Fired by a small weapon, see DamageRules.VersusTarget
 	bool IsSmall { get; set; }
 }

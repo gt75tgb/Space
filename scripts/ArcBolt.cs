@@ -141,7 +141,7 @@ public partial class ArcBolt : Node2D, IShot
 
 			if (DealsDamage)
 			{
-				damageable.TakeDamage(damage * DamageRules.VersusSize(IsSmall, target), Kind, new Attacker(OwnerId, ItemId));
+				damageable.TakeDamage(damage * DamageRules.VersusTarget(IsSmall, target), Kind, new Attacker(OwnerId, ItemId));
 
 				if (Upgrades.HasFlag(Upgrade.Paralysis) && target is Enemy enemy)
 					enemy.KeepQuiet(ParalysisTime);
@@ -156,7 +156,7 @@ public partial class ArcBolt : Node2D, IShot
 		int spare = Jumps + 1 - struck.Count;
 
 		if (DealsDamage && spare > 0 && Upgrades.HasFlag(Upgrade.Discharge) && struck[0] is IDamageable first)
-			first.TakeDamage(Damage * SpareBolt * spare * DamageRules.VersusSize(IsSmall, struck[0]), Kind, new Attacker(OwnerId, ItemId));
+			first.TakeDamage(Damage * SpareBolt * spare * DamageRules.VersusTarget(IsSmall, struck[0]), Kind, new Attacker(OwnerId, ItemId));
 	}
 
 	private Node2D FindNext(Vector2 point, List<Node2D> struck)

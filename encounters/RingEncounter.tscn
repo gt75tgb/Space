@@ -11,7 +11,7 @@
 [node name="RingEncounter" instance=ExtResource("1_combatencounter")]
 script = ExtResource("2_ringencounter")
 Wreck = ExtResource("7_wreck")
-ArenaSize = Vector2(3300, 3300)
+ArenaSize = Vector2(4540, 4540)
 StartZoomOut = 1.6
 
 [node name="RingHull" type="Node2D" parent="."]

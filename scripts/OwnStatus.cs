@@ -19,6 +19,9 @@ public partial class OwnStatus : Control
 	private const int MoonPieces = 28;
 	private const int BallPieces = 40;
 
+	// What the ball needs without the power below it
+	private const float BallHeight = 100f;
+
 	private const int BigFont = 20;
 	private const int NormalFont = 15;
 	private const int SmallFont = 12;
@@ -48,6 +51,18 @@ public partial class OwnStatus : Control
 	private Color _shieldColor = UiStyle.Shield;
 	private string _shieldNote = "";
 	private int _cruise;
+	private bool _hasPowerBar;
+
+	// On a phone the power is right below the ball, because that isn't in the middle there
+	public void TakePowerBar()
+	{
+		CustomMinimumSize = new Vector2(CustomMinimumSize.X, BallHeight + PowerBar.CustomMinimumSize.Y + 2f);
+		PowerBar.GetParent().RemoveChild(PowerBar);
+		AddChild(PowerBar);
+		PowerBar.Position = new Vector2(0f, BallHeight + 2f);
+		PowerBar.Size = PowerBar.CustomMinimumSize;
+		_hasPowerBar = true;
+	}
 
 	// Cruise is 1 or -1 while the ship keeps flying by itself, see Cruise
 	public void Show(Ship ship, int hull, int maxHull, int armor, int maxArmor, int cruise)
@@ -112,7 +127,7 @@ public partial class OwnStatus : Control
 
 	public override void _Draw()
 	{
-		Vector2 middle = Size / 2f;
+		Vector2 middle = _hasPowerBar ? new Vector2(Size.X, BallHeight) / 2f : Size / 2f;
 
 		DrawBall(middle, (float)_hull / _maxHull);
 		DrawMoon(middle, -1f, _maxShield > 0f ? _shield / _maxShield : 0f, _shieldColor);

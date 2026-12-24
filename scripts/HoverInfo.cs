@@ -45,9 +45,15 @@ public partial class HoverInfo : Control
 			.MinBy(enemy => enemy.Size);
 	}
 
+	// In the arena. With a finger it is what was tapped last, for a moment.
+	private Vector2? GetPointed()
+	{
+		return FightInput.IsTouch ? FightInput.Touch?.TipPlace : _run.GetGlobalMousePosition();
+	}
+
 	public override void _Draw()
 	{
-		if (_run?.Encounter == null || Find(_run.GetGlobalMousePosition()) is not { } enemy)
+		if (_run?.Encounter == null || GetPointed() is not { } pointed || Find(pointed) is not { } enemy)
 			return;
 
 		Font font = GetThemeDefaultFont();
@@ -59,7 +65,7 @@ public partial class HoverInfo : Control
 		Vector2 size = new Vector2(width, nameHeight + LineGap + font.GetHeight(TipSize)) + Vector2.One * Padding * 2f;
 
 		// Next to the mouse, but always on the screen
-		Vector2 place = (GetLocalMousePosition() + FromMouse).Clamp(Vector2.Zero, Size - size);
+		Vector2 place = (_run.GetViewport().CanvasTransform * pointed + FromMouse).Clamp(Vector2.Zero, Size - size);
 		Vector2 text = place + Vector2.One * Padding;
 
 		DrawRect(new Rect2(place, size), BackColor);

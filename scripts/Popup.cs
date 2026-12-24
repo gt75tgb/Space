@@ -31,8 +31,7 @@ public partial class Popup : CanvasLayer
 		};
 		AddChild(dim);
 
-		var center = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-		center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+		var center = new PopupRoom();
 		AddChild(center);
 
 		var panel = new PanelContainer();

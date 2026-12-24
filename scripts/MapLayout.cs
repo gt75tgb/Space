@@ -8,13 +8,16 @@ using Godot;
 public class MapLayout
 {
 	private static readonly Vector2 FirstNode = new(64f, 116f);
-	private static readonly Vector2 Spacing = new(93f, 86f);
+	private static readonly Vector2 Spacing = new(FightInput.IsTouch ? 105f : 93f, 86f);
+
+	// How wide all of it is
+	private static readonly float Width = FirstNode.X * 2f + Spacing.X * (RunMap.Rows - 1);
 
 	// How far a stop can be from its place on the grid
 	private static readonly Vector2 Noise = new(12f, 25f);
 
 	// The room that a stop and its name need
-	private static readonly Vector2 Room = new(92f, 66f);
+	private static readonly Vector2 Room = new(Spacing.X - 1f, 66f);
 
 	// How often it looks for stops that are too close, and how much closer to the grid
 	// those go every time
@@ -57,7 +60,7 @@ public class MapLayout
 		for (int i = 0; i < RockCount; i++)
 		{
 			Rocks.Add(new Rock(
-				new Vector2(random.RandfRange(20f, 1130f), random.RandfRange(70f, 515f)),
+				new Vector2(random.RandfRange(20f, Width - 20f), random.RandfRange(70f, 515f)),
 				random.RandfRange(5f, 19f),
 				random.RandfRange(0f, Mathf.Tau),
 				random.RandiRange(5, 8)
@@ -65,7 +68,7 @@ public class MapLayout
 		}
 
 		for (int i = 0; i < CloudCount; i++)
-			Clouds.Add((new Vector2(random.RandfRange(0f, 1150f), random.RandfRange(80f, 500f)), random.RandfRange(70f, 190f)));
+			Clouds.Add((new Vector2(random.RandfRange(0f, Width), random.RandfRange(80f, 500f)), random.RandfRange(70f, 190f)));
 	}
 
 	public Vector2 GetPlace(int index) => _places[index];

@@ -2355,7 +2355,7 @@ IsFixed = true
 [sub_resource type="Resource" id="Wave_ring_0_generator"]
 script = ExtResource("3_wavedata")
 Enemy = ExtResource("ringgenerator")
-Position = Vector2(522.7, -1262)
+Position = Vector2(760, -1834.8)
 FacingDegrees = 202.5
 IsFixed = true
 
@@ -2363,15 +2363,15 @@ IsFixed = true
 script = ExtResource("3_wavedata")
 Enemy = ExtResource("ringturret")
 Count = 2
-Position = Vector2(498.8, -1204.1)
+Position = Vector2(731.3, -1765.4)
 FacingDegrees = 202.5
 IsFixed = true
-Spacing = 530.3
+Spacing = 777.5
 
 [sub_resource type="Resource" id="Wave_ring_1_generator"]
 script = ExtResource("3_wavedata")
 Enemy = ExtResource("ringgenerator")
-Position = Vector2(1262, -522.7)
+Position = Vector2(1834.8, -760)
 FacingDegrees = 247.5
 IsFixed = true
 MinPlayers = 3
@@ -2381,17 +2381,17 @@ Chain = 1
 script = ExtResource("3_wavedata")
 Enemy = ExtResource("ringturret")
 Count = 2
-Position = Vector2(1204.1, -498.8)
+Position = Vector2(1765.4, -731.3)
 FacingDegrees = 247.5
 IsFixed = true
-Spacing = 530.3
+Spacing = 777.5
 MinPlayers = 3
 Chain = 1
 
 [sub_resource type="Resource" id="Wave_ring_2_generator"]
 script = ExtResource("3_wavedata")
 Enemy = ExtResource("ringgenerator")
-Position = Vector2(1262, 522.7)
+Position = Vector2(1834.8, 760)
 FacingDegrees = 292.5
 IsFixed = true
 Chain = 2
@@ -2400,16 +2400,16 @@ Chain = 2
 script = ExtResource("3_wavedata")
 Enemy = ExtResource("ringturret")
 Count = 2
-Position = Vector2(1204.1, 498.8)
+Position = Vector2(1765.4, 731.3)
 FacingDegrees = 292.5
 IsFixed = true
-Spacing = 530.3
+Spacing = 777.5
 Chain = 2
 
 [sub_resource type="Resource" id="Wave_ring_3_generator"]
 script = ExtResource("3_wavedata")
 Enemy = ExtResource("ringgenerator")
-Position = Vector2(522.7, 1262)
+Position = Vector2(760, 1834.8)
 FacingDegrees = 337.5
 IsFixed = true
 MinPlayers = 4
@@ -2419,17 +2419,17 @@ Chain = 3
 script = ExtResource("3_wavedata")
 Enemy = ExtResource("ringturret")
 Count = 2
-Position = Vector2(498.8, 1204.1)
+Position = Vector2(731.3, 1765.4)
 FacingDegrees = 337.5
 IsFixed = true
-Spacing = 530.3
+Spacing = 777.5
 MinPlayers = 4
 Chain = 3
 
 [sub_resource type="Resource" id="Wave_ring_4_generator"]
 script = ExtResource("3_wavedata")
 Enemy = ExtResource("ringgenerator")
-Position = Vector2(-522.7, 1262)
+Position = Vector2(-760, 1834.8)
 FacingDegrees = 22.5
 IsFixed = true
 Chain = 4
@@ -2438,16 +2438,16 @@ Chain = 4
 script = ExtResource("3_wavedata")
 Enemy = ExtResource("ringturret")
 Count = 2
-Position = Vector2(-498.8, 1204.1)
+Position = Vector2(-731.3, 1765.4)
 FacingDegrees = 22.5
 IsFixed = true
-Spacing = 530.3
+Spacing = 777.5
 Chain = 4
 
 [sub_resource type="Resource" id="Wave_ring_5_generator"]
 script = ExtResource("3_wavedata")
 Enemy = ExtResource("ringgenerator")
-Position = Vector2(-1262, 522.7)
+Position = Vector2(-1834.8, 760)
 FacingDegrees = 67.5
 IsFixed = true
 MinPlayers = 2
@@ -2457,17 +2457,17 @@ Chain = 5
 script = ExtResource("3_wavedata")
 Enemy = ExtResource("ringturret")
 Count = 2
-Position = Vector2(-1204.1, 498.8)
+Position = Vector2(-1765.4, 731.3)
 FacingDegrees = 67.5
 IsFixed = true
-Spacing = 530.3
+Spacing = 777.5
 MinPlayers = 2
 Chain = 5
 
 [sub_resource type="Resource" id="Wave_ring_6_generator"]
 script = ExtResource("3_wavedata")
 Enemy = ExtResource("ringgenerator")
-Position = Vector2(-1262, -522.7)
+Position = Vector2(-1834.8, -760)
 FacingDegrees = 112.5
 IsFixed = true
 Chain = 6
@@ -2476,16 +2476,16 @@ Chain = 6
 script = ExtResource("3_wavedata")
 Enemy = ExtResource("ringturret")
 Count = 2
-Position = Vector2(-1204.1, -498.8)
+Position = Vector2(-1765.4, -731.3)
 FacingDegrees = 112.5
 IsFixed = true
-Spacing = 530.3
+Spacing = 777.5
 Chain = 6
 
 [sub_resource type="Resource" id="Wave_ring_7_generator"]
 script = ExtResource("3_wavedata")
 Enemy = ExtResource("ringgenerator")
-Position = Vector2(-522.7, -1262)
+Position = Vector2(-760, -1834.8)
 FacingDegrees = 157.5
 IsFixed = true
 MinPlayers = 4
@@ -2495,10 +2495,10 @@ Chain = 7
 script = ExtResource("3_wavedata")
 Enemy = ExtResource("ringturret")
 Count = 2
-Position = Vector2(-498.8, -1204.1)
+Position = Vector2(-731.3, -1765.4)
 FacingDegrees = 157.5
 IsFixed = true
-Spacing = 530.3
+Spacing = 777.5
 MinPlayers = 4
 Chain = 7
 

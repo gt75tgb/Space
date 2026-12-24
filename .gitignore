@@ -12,3 +12,7 @@
 *.TMP
 *.zip
 *.7z
+
+# Keys that sign the Android app
+*.keystore
+*.jks

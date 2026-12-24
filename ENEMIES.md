@@ -1,6 +1,6 @@
 # Enemies
 
-How every enemy behaves, how to beat it, and where to change it. The numbers are for one player. All other enemies get 25% more hull, armor and shield for each extra player, and leaders, and things there can't be more of, 60% instead.
+How every enemy behaves, how to beat it, and where to change it. The numbers are for one player. All other enemies get 25% more hull, armor and shield for each extra player, leaders, and things there can't be more of, 60% instead, and missiles, fighters and bombers 20%.
 
 For comparison, everybody starts with the Interceptor, which has 85 hull and a top speed of 99. The Hauler has 100 hull and a top speed of 66. Only the biggest enemies are slower than the Hauler. Most others are faster, and drones, Phantoms, Aces, thieves and those that help others can't be outrun.
 
@@ -268,7 +268,7 @@ Enemy missiles and mines are kinetic, so they are dangerous to your shield and a
 - **Protected (gold ring):** can't be hurt at all right now. Something else has to be destroyed first.
 - **The way:** they plan a way around rocks, walls and wrecks, also long ones, and take shortcuts as soon as they can see further. They turn early to fly past your ship instead of into it. Those that circle use three different circles, and turn around at the edge of the map.
 - **Obstacles:** they fly around rocks and walls, but their shots and missiles are stopped by them. Use rocks as cover.
-- **Small weapons:** do 20% less damage to enemies that are as big as a medium ship (`Enemy.Size` from 65 on, such as the Ace, Monitor, Aegis, Corsair and Freighter), and 30% less to big ones (from 140 on, such as the Cruiser, Carrier, Warden, Reaver and bosses). Blasts and lightning of small weapons too.
+- **Small weapons:** do double damage to everything that flies at you like a missile (missiles, torpedoes, Spikes, Stingers and the bombs of a Trebuchet), and four times as much with the upgrade Interceptor. They do 20% less damage to enemies that are as big as a medium ship (`Enemy.Size` from 65 on, such as the Ace, Monitor, Aegis, Corsair and Freighter), and 30% less to big ones (from 140 on, such as the Cruiser, Carrier, Warden, Reaver and bosses). Blasts and lightning of small weapons too.
 - **Sight:** they only fire when nothing solid is between them and their target: rocks, walls, wrecks, blocks that break and closed doors all count, gas doesn't.
 - **Waiting:** in the built arenas (The Hulk, Wreck field) those that are there from the start wait where they are. They wake up when they see a ship within 1,300 px, when one comes within 450 px, when something hits them, or when another one within 900 px wakes up. Those that come later are awake.
 - **Guards:** in Rescue the squads circle around the Trebuchets until a ship comes within 1,100 px of the Trebuchet or 800 px of one of them, or something is hit. After 8 seconds without that they go back.
@@ -798,10 +798,10 @@ The other boss of the second sector. Its body has 900 hull and 150 armor, and fo
 
 ## Boss: The Ring
 
-The other boss of the last sector. A station around the whole arena, with the party inside.
+The other boss of the last sector. A station around the whole arena, with the party inside. There are 1,860 px from the middle to its inner edge, so that the longest ships have room to turn.
 
 - **Eight sections,** each with two turrets (45 hull, 25 armor, 30 shield) and a generator (130 hull). Without the generator the turrets have no shield. A section is lost with its last part. Dark ones have no weapons.
-- **The Eye** in the middle has a beam that reaches the ring. It turns by 5 degrees every second and does 12 damage per second. Within 600 px of the Eye even the slowest ship is faster than the beam.
+- **The Eye** in the middle has a beam that reaches the ring. It turns by 3 degrees every second and does 12 damage per second. Within 900 px of the Eye even the slowest ship is faster than the beam.
 - **Wrecks:** two pieces come loose from every lost section. They stop the beam until it has burnt them away.
 - **Squads** come out of the hatches between the sections, one ship after the other.
 - **Second half:** when half of the armed sections are gone, a second beam comes out of the other side, four small guns begin to fire, and the Eye can be hurt (650 hull, 250 armor). Everyone gets 25% ammo and 25 hull. Destroying the Eye wins the fight.
@@ -864,7 +864,7 @@ Bulkheads between the sections have one or two doorways. Where there are two, a 
 
 ## What more players change
 
-Every player brings squads of their own, which are there at the same time as the others but in another place. Every enemy also gets 25% more hull, armor and shield for each player after the first, and leaders, boss parts and those that grow with the party 60% instead. Rocks, missiles, mines, enemy craft and what is on the party's side stay the same. Some fights also get something special:
+Every player brings squads of their own, which are there at the same time as the others but in another place. Every enemy also gets 25% more hull, armor and shield for each player after the first, and leaders, boss parts and those that grow with the party 60% instead. Enemy missiles, torpedoes, fighters and bombers get 20%. Rocks, mines and what is on the party's side stay the same. Some fights also get something special:
 
 | Fight | 2 players | 3 players | 4 players |
 |---|---|---|---|

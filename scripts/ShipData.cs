@@ -117,12 +117,14 @@ public partial class ShipData : Resource
 	[Export]
 	public bool FiresTogether { get; set; }
 
-	// A directed shield that is always up, and how fast it charges
+	// A directed shield that is always up. This is how much it can stop, as a
+	// part of the main shield, and 0 for ships without one.
 	[Export]
-	public float ProjectorCharge { get; set; }
+	public float ProjectorShare { get; set; }
 
+	// Seconds from empty to full. A broken one stays down for that long.
 	[Export]
-	public float ProjectorRecharge { get; set; } = 6f;
+	public float ProjectorSeconds { get; set; } = 7f;
 
 	// With its own key all weapons are off, and enemies lose sight of it
 	[Export]
@@ -211,8 +213,11 @@ public partial class ShipData : Resource
 		foreach (var items in ComesWith.GroupBy(itemId => itemId))
 			parts.Add($"Comes with {items.Count()} × {GameData.GetItem(items.Key).ItemName}");
 
-		if (ProjectorCharge > 0f)
+		if (ProjectorShare > 0f)
+		{
 			parts.Add("A directed shield that is always up, also for who is behind it");
+			parts.Add($"It has {ProjectorShare:P0} of the main shield, and is back {ProjectorSeconds:0.#} s after it breaks");
+		}
 
 		if (CanHide)
 			parts.Add("Can switch everything off to hide. The first shot then hits twice as hard");

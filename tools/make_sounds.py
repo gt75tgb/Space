@@ -252,6 +252,26 @@ def event_bad():
     return 0.56, room(mix(tone(165, 0.7, 0.25, shape="triangle"), (0.0, thump(60, 0.8, 0.25, 1.0)), (0.22, tone(139, 1.0, 0.35, shape="triangle"))), 0.45, 0.7)
 
 
+def unlock():
+    # Slam and Burst in UnlockPopup.cs are the same moments
+    slam, burst = 0.5, 1.15
+    rise = burst - slam
+    return 0.60, room(mix(
+        (0.05, rush(slam - 0.05, 150, 1100, 0.9, 41, 0.9)),
+        (slam, thump(66, 0.45, 0.13, 1.2)),
+        (slam, clank(0.45, 0.6, 0.06)),
+        (slam, swell(tone(110, rise, bend=1.6, level=0.5), 0.9)),
+        (slam, rush(rise, 300, 3200, 0.9, 42, 0.8)),
+        (burst, thump(55, 0.9, 0.3, 1.3, -0.5)),
+        (burst, scale(crack(0.5, 0.1, 2200, 1.0, 43), 0.7)),
+        (burst, bell(220, 1.4, 0.5, 0.7)),
+        (burst + 0.02, bell(330, 1.4, 0.5, 0.6)),
+        (burst + 0.10, bell(440, 1.4, 0.5, 0.55)),
+        (burst + 0.20, bell(554, 1.4, 0.5, 0.45)),
+        (burst + 0.32, bell(659, 1.6, 0.6, 0.45)),
+    ), 0.4, 0.8)
+
+
 def radio():
     return 0.30, mix(lowpass(crack(0.05, 0.02, 2600, 0.8, 130), 2200), (0.04, tone(880, 0.07, 0.03, level=0.5)), (0.12, tone(1175, 0.08, 0.03, level=0.45)))
 
@@ -261,7 +281,7 @@ def ping():
 
 
 UI = (hover, click, popup_close, popup_open, denied, ready, all_ready, equip, sell, buy,
-      reward, travel, countdown, fight_start, ping, radio, event_opens, event_good, event_bad)
+      reward, travel, countdown, fight_start, ping, radio, event_opens, event_good, event_bad, unlock)
 
 # ---------------------------------------------------------------- Fights: building blocks
 

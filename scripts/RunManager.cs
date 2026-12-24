@@ -1257,7 +1257,7 @@ public partial class RunManager : Node
 		State = null;
 		Log = null;
 		_arriving.Clear();
-		GetTree().ChangeSceneToFile("res://Lobby.tscn");
+		_lobby.OpenLobby();
 	}
 
 	// =========================
@@ -1308,6 +1308,10 @@ public partial class RunManager : Node
 		_run?.SaveShip(ownerId, slot, seconds);
 	}
 
+	// The linked guns share a number with the utility items. An older host then only sees the
+	// active gun, instead of not understanding the message at all.
+	private const int LinkedShift = 8;
+
 	public void SendInput(ShipInput input)
 	{
 		RpcId(
@@ -1318,7 +1322,7 @@ public partial class RunManager : Node
 			input.Aim,
 			input.Fire,
 			input.Weapon,
-			input.Utilities,
+			input.Utilities | (input.Linked << LinkedShift),
 			input.ChargesShield,
 			input.Special,
 			input.Focuses
@@ -1354,10 +1358,11 @@ public partial class RunManager : Node
 				aim,
 				fire,
 				weapon,
-				utilities,
+				utilities & ((1 << LinkedShift) - 1),
 				chargesShield,
 				special,
-				focuses
+				focuses,
+				utilities >> LinkedShift
 			)
 		);
 	}

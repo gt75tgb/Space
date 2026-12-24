@@ -8,11 +8,11 @@ using Godot;
 public partial class PackageScreen : Control
 {
 	private static readonly Vector2 ScreenSize = new(1152f, 648f);
-	private static readonly Vector2 GearPlace = new(688f, 62f);
+	private static readonly Vector2 GearPlace = FightInput.IsTouch ? SheetView.GearPlace : new Vector2(688f, 62f);
 
 	private const float LeftSide = 24f;
 	private const float LeftWidth = 642f;
-	private const float ListTop = 118f;
+	private static readonly float ListTop = FightInput.IsTouch ? 82f : 118f;
 	private const float ListHeight = 422f;
 	private const float Gap = 10f;
 
@@ -58,7 +58,7 @@ public partial class PackageScreen : Control
 				: $"Wave {state.Wave} is beaten!",
 			32,
 			Colors.White,
-			24f
+			FightInput.IsTouch ? 10f : 24f
 		);
 		AddText(
 			state.Wave == 0
@@ -68,7 +68,7 @@ public partial class PackageScreen : Control
 				: $"All ammo is full again. Pick one before wave {state.Wave + 1}",
 			15,
 			UiStyle.Quiet,
-			76f
+			FightInput.IsTouch ? 54f : 76f
 		);
 
 		_list = new GridContainer
@@ -81,11 +81,13 @@ public partial class PackageScreen : Control
 		_list.AddThemeConstantOverride("v_separation", (int)Gap);
 		AddChild(_list);
 
-		_waitingLabel = AddText("", 14, UiStyle.Quiet, 550f);
-		_goButton = AddButton(new Rect2(LeftSide + LeftWidth / 2f - 130f, 582f, 260f, 44f));
+		_waitingLabel = AddText("", 14, UiStyle.Quiet, FightInput.IsTouch ? 507f : 550f);
+
+		// A phone finds these two by their name and shows them on the side
+		_goButton = AddButton("GoButton", new Rect2(LeftSide + LeftWidth / 2f - 130f, 582f, 260f, 44f));
 		_goButton.Text = $"Start wave {state.Wave + 1}";
 		_goButton.Pressed += GoOn;
-		_endButton = AddButton(new Rect2(LeftSide, 588f, 180f, 34f));
+		_endButton = AddButton("EndButton", new Rect2(LeftSide, 588f, 180f, 34f));
 		_endButton.AddThemeFontSizeOverride("font_size", 13);
 		_endButton.Pressed += OnEndPressed;
 
@@ -115,10 +117,11 @@ public partial class PackageScreen : Control
 		return label;
 	}
 
-	private Button AddButton(Rect2 place)
+	private Button AddButton(string name, Rect2 place)
 	{
 		var button = new Button
 		{
+			Name = name,
 			Position = place.Position,
 			Size = place.Size,
 			Visible = false,
@@ -271,7 +274,7 @@ public partial class PackageScreen : Control
 		_endButton.Text = _isEndSure ? "Sure? You keep the win" : "End the arena here";
 
 		_waitingLabel.Text = _goButton.Visible && !_goButton.Disabled
-			? "Not everything fits on your ship. Click on your items to swap them"
+			? FightInput.Adapt("Not everything fits on your ship. Click on your items to swap them")
 			: _lobby.Players.Count > 1
 			? $"{ready} of {_lobby.Players.Count} players are done"
 			: "";

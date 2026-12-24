@@ -27,15 +27,20 @@ public static class DamageRules
 		_ => 1f
 	};
 
-	// Small weapons are made for drones and missiles, so they do less to enemies that
-	// are as big as a medium ship or bigger. Size is that of Enemy.Size.
+	// Small weapons are made for drones and missiles, so they do more to missiles, and
+	// less to enemies that are as big as a medium ship or bigger. Size is that of
+	// Enemy.Size.
+	public const float SmallVersusMissile = 2f;
 	public const float MediumSize = 65f;
 	public const float LargeSize = 140f;
 
-	public static float VersusSize(bool isSmallWeapon, Godot.Node2D body)
+	public static float VersusTarget(bool isSmallWeapon, Godot.Node2D body)
 	{
 		if (!isSmallWeapon || body is not Enemy { IsObstacle: false, IsFriendly: false } enemy)
 			return 1f;
+
+		if (enemy is Missile)
+			return SmallVersusMissile;
 
 		return enemy.Size >= LargeSize ? 0.7f : enemy.Size >= MediumSize ? 0.8f : 1f;
 	}

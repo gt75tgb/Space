@@ -168,13 +168,19 @@ public partial class LobbyManager : Node
 		_isGuest = false;
 		LeaderId = 1;
 		AddPlayer(1, playerName == "" ? "Host" : playerName);
-		GetTree().ChangeSceneToFile("res://Lobby.tscn");
+		OpenLobby();
 	}
 
 	private void OnJoined()
 	{
 		_isGuest = true;
-		GetTree().ChangeSceneToFile("res://Lobby.tscn");
+		OpenLobby();
+	}
+
+	// Also after a run. Whoever plays alone has a page without a party.
+	public void OpenLobby()
+	{
+		GetTree().ChangeSceneToFile(_network.IsAlone ? "res://SoloMenu.tscn" : "res://Lobby.tscn");
 	}
 
 	private void OnPeerJoined(long id, string playerName)

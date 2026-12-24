@@ -19,7 +19,7 @@ What is **bold** is better than without the gear.
 | | Event | Gear | New choice | What it does |
 |---|---|---|---|---|
 | 0 | Distress call | Smoke screen | Hide the freighter in smoke | 200 credits, `Friend`, **no fight** |
-| 1 | Derelict freighter | Supply drone | Send the supply drone in | 75 credits **and 20% of all ammo** |
+| 1 | Derelict freighter | Extradimensional magazine | Pour the cargo into your magazine | 75 credits **and 20% of all ammo** |
 | 2 | Pirate toll | Any large weapon | Turn your biggest gun toward them | **They pay you:** 100 credits |
 | 3 | Ion storm | Reserve battery | Catch the lightning and sell it | **150 credits,** but no skipped row |
 | 4 | Rogue AI core | Overcharge | Connect it to your Overcharge | 15% faster fire for **only 5** maximum hull |
@@ -46,7 +46,7 @@ Credits are for each player.
 | | Result |
 |---|---|
 | 0 | *The smoke is so thick that the freighter has to ask where it is. When it clears, the hunters are gone, and so is their patience. 200 credits for each of you, and a friend.* |
-| 1 | *It is gone for ten minutes and comes back with its arms full. 75 credits for each of you, and shells that somebody packed very carefully, long ago.* |
+| 1 | *Crate after crate falls in, and you never hear one land. 75 credits for each of you, and shells that somebody packed very carefully, long ago.* |
 | 2 | *It takes a while until it points at them. That is the best part. "There is a discount today," says the voice, and sends you 100 credits each.* |
 | 3 | *Three strikes, and the battery glows. A station nearby pays 150 credits to each of you and doesn't ask why it smells burnt.* |
 | 4 | *There was a place where your guns already think faster than you. It moves in there, and hardly needs any room. It says that it likes the company.* |

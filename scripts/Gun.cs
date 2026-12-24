@@ -132,7 +132,7 @@ public partial class Gun : Node2D
 	// to missiles and craft
 	public bool IsSharp;
 
-	// A small weapon of a player, see DamageRules.VersusSize
+	// A small weapon of a player, see DamageRules.VersusTarget
 	public bool IsSmall;
 
 	// Host only, see Volley
@@ -183,6 +183,9 @@ public partial class Gun : Node2D
 		if (OwnerId > 0 && BulletScene != null)
 			LookAtShot();
 	}
+
+	// Whether it can fire together with others. Not when something happens as it is let go.
+	public virtual bool CanBeLinked => true;
 
 	public bool HasAmmo => MaxAmmo == 0 || Ammo > 0;
 

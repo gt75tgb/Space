@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-// The two factions, and how far XP gets in them. Which weapons and ships they unlock
+// The two factions, and how far XP gets in them. Which items and ships they unlock
 // is in the data of those (UnlockedBy), and what their other levels do is in
 // FactionLevels.
 public static class Factions
@@ -50,23 +50,11 @@ public static class Factions
 		return level;
 	}
 
-	// What there is of the next level, and what it costs. Both are the same at the top.
-	public static (int Xp, int Cost) GetProgress(int xp)
+	// Weapons and utility items. Empty for levels that give something else.
+	public static ItemData[] GetItems(Faction faction, int level)
 	{
-		int level = GetLevel(xp);
-
-		if (level == MaxLevel)
-			return (1, 1);
-
-		int before = GetTotalXp(level);
-		return (xp - before, GetTotalXp(level + 1) - before);
-	}
-
-	// Empty for levels that give something else
-	public static WeaponData[] GetWeapons(Faction faction, int level)
-	{
-		return GameData.Weapons.Weapons
-			.Where(weapon => weapon.UnlockedBy == faction && weapon.UnlockLevel == level)
+		return GameData.Items
+			.Where(item => item.UnlockedBy == faction && item.UnlockLevel == level)
 			.ToArray();
 	}
 
@@ -77,7 +65,17 @@ public static class Factions
 			.ToArray();
 	}
 
+	// Everything that a level gives. A bonus can come together with an item.
 	public static string Describe(Faction faction, int level)
+	{
+		string things = string.Join(" and ", GetItems(faction, level).Select(item => item.ItemName)
+			.Concat(GetShips(faction, level).Select(ship => $"{ship.ShipName}, a ship that markets sell")));
+
+		return string.Join(". ", new[] { things, DescribeBonus(faction, level) }.Where(text => text != ""));
+	}
+
+	// Empty for levels without one
+	public static string DescribeBonus(Faction faction, int level)
 	{
 		return (faction, level) switch
 		{
@@ -87,8 +85,22 @@ public static class Factions
 			(Faction.Skarn, 4) => $"{FactionLevels.PlatedHulls} more maximum armor, and ships start with it",
 			(Faction.Meridian, 6) => $"Ships fly, speed up and turn {FactionLevels.FasterShips * 100f:0}% faster",
 			(Faction.Skarn, 6) => $"{FactionLevels.BiggerHulls} more hull for all ships",
-			_ => string.Join(" and ", GetWeapons(faction, level).Select(weapon => weapon.ItemName)
-				.Concat(GetShips(faction, level).Select(ship => $"{ship.ShipName}, a ship that markets sell")))
+			_ => ""
+		};
+	}
+
+	// The number of the bonus of a level, and the color of what it is about
+	public static (string Value, Color Color) GetBonus(Faction faction, int level)
+	{
+		return (faction, level) switch
+		{
+			(Faction.Meridian, 2) => ($"+{FactionLevels.FasterShields * 100f:0}%", UiStyle.Shield),
+			(Faction.Meridian, 4) => ($"+{FactionLevels.MorePower * 100f:0}%", UiStyle.Power),
+			(Faction.Meridian, 6) => ($"+{FactionLevels.FasterShips * 100f:0}%", UiStyle.Engine),
+			(Faction.Skarn, 2) => ($"+{FactionLevels.FirstMarketCredits}", UiStyle.Credits),
+			(Faction.Skarn, 4) => ($"+{FactionLevels.PlatedHulls}", UiStyle.Armor),
+			(Faction.Skarn, 6) => ($"+{FactionLevels.BiggerHulls}", UiStyle.Hull),
+			_ => ("", Colors.White)
 		};
 	}
 

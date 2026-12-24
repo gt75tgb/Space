@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.NetworkInformation;
@@ -11,6 +12,10 @@ using Godot;
 // Who is in the party lives in LobbyManager, the run itself in RunManager.
 public partial class NetworkManager : Node
 {
+	// LeaveGame goes to the first one, or to the second when it has something to say
+	public const string MainMenuScene = "res://LanderPage.tscn";
+	public const string MultiplayerScene = "res://MultiplayerPage.tscn";
+
 	public const int Port = 9999;
 	public const int MaxPlayers = 4;
 
@@ -71,8 +76,11 @@ public partial class NetworkManager : Node
 	// Host only: who decides that
 	public Func<string, ReturnAnswer> AskReturn { get; set; }
 
-	// Hosting, joined or still trying to join
-	public bool IsInGame => _peer != null;
+	// Hosting, joined, still trying to join, or playing alone
+	public bool IsInGame => _peer != null || IsAlone;
+
+	// Playing without a connection, so nobody can join and no port is needed
+	public bool IsAlone { get; private set; }
 
 	// Why we ended up back on the start screen, if there is something to say
 	public string LastMessage { get; private set; } = "";
@@ -154,6 +162,21 @@ public partial class NetworkManager : Node
 	}
 
 	// =========================
+	// ALONE
+	// =========================
+
+	// Godot has a peer for this that sends nothing and is always the host, so everything else
+	// works as if this was a party of one.
+	public void PlayAlone(string playerName)
+	{
+		CloseConnection();
+
+		IsAlone = true;
+		LastMessage = "";
+		EmitSignal(SignalName.Hosted, CleanName(playerName));
+	}
+
+	// =========================
 	// HOST
 	// =========================
 
@@ -191,6 +214,17 @@ public partial class NetworkManager : Node
 	public static List<string> GetLocalAddresses()
 	{
 		var addresses = new List<string>();
+
+		// Android doesn't tell apps about gateways
+		if (OS.HasFeature("android"))
+		{
+			return IP.GetLocalAddresses()
+				.Where(text => IPAddress.TryParse(text, out IPAddress address) &&
+					address.AddressFamily == AddressFamily.InterNetwork &&
+					!IPAddress.IsLoopback(address))
+				.OrderBy(text => text.StartsWith("192.168.") ? 0 : 1)
+				.ToList();
+		}
 
 		foreach (NetworkInterface adapter in NetworkInterface.GetAllNetworkInterfaces())
 		{
@@ -243,7 +277,10 @@ public partial class NetworkManager : Node
 
 		string text = "";
 
-		try
+		// The encryption of .NET doesn't work on Android and takes the whole game down
+		if (OS.HasFeature("android"))
+			text = await AskWithGodot(AddressService);
+		else try
 		{
 			// Not Godot's HttpRequest, because that fails on PCs where an
 			// antivirus such as Avast scans websites. This one trusts what
@@ -267,6 +304,65 @@ public partial class NetworkManager : Node
 		PublicAddress = isAddress ? text : "";
 		IsFindingPublicAddress = false;
 		EmitSignal(SignalName.PublicAddressChanged);
+	}
+
+	private async Task<string> AskWithGodot(string address)
+	{
+		var request = new HttpRequest { Timeout = 8.0 };
+
+		AddChild(request);
+
+		if (request.Request(address) != Error.Ok)
+		{
+			request.QueueFree();
+			return "";
+		}
+
+		Variant[] answer = await ToSignal(request, HttpRequest.SignalName.RequestCompleted);
+
+		request.QueueFree();
+		return answer[0].AsInt64() == (long)HttpRequest.Result.Success && answer[1].AsInt32() == 200
+			? answer[3].AsByteArray().GetStringFromUtf8().Trim()
+			: "";
+	}
+
+	// =========================
+	// SLEEP
+	// =========================
+
+	// A phone stops the whole game when another app is in front. Longer than this and the
+	// host has already given up on us, see SetPatience.
+	private const double LongestSleep = 12.0;
+
+	private ulong _asleepSince;
+
+	// The Multiplayer page joins again by itself
+	private bool _wantsRejoin;
+
+	public bool TakeRejoin()
+	{
+		bool wants = _wantsRejoin;
+
+		_wantsRejoin = false;
+		return wants;
+	}
+
+	public override void _Notification(int what)
+	{
+		if (what == NotificationApplicationPaused)
+			_asleepSince = Time.GetTicksMsec();
+		else if (what == NotificationApplicationResumed && _asleepSince > 0)
+		{
+			double seconds = (Time.GetTicksMsec() - _asleepSince) / 1000.0;
+
+			_asleepSince = 0;
+
+			if (seconds < LongestSleep || _peer == null || _joining || Multiplayer.IsServer())
+				return;
+
+			_wantsRejoin = true;
+			LeaveGame("Joining again...");
+		}
 	}
 
 	// =========================
@@ -529,14 +625,14 @@ public partial class NetworkManager : Node
 		EmitSignal(SignalName.PeerJoined, id, _admitted[id]);
 	}
 
-	// Host only: how long somebody can be silent before they count as gone. Short
-	// in a fight, so that a ship without a pilot doesn't stay there: ENet only looks
-	// at growing intervals, and with these values it takes about 4 seconds. Everywhere
+	// Host only: how long somebody can be silent before they count as gone. In a fight about
+	// 15 seconds: enough for a phone that was put away for a moment, because nobody can come
+	// back in the middle of one, but a ship without a pilot doesn't stay for long. Everywhere
 	// else it has its normal ones, because a slow PC says nothing while it loads.
 	public void SetPatience(bool isFighting)
 	{
 		foreach (int id in Multiplayer.GetPeers())
-			_peer.GetPeer(id)?.SetTimeout(32, isFighting ? 2000 : 5000, isFighting ? 3000 : 30000);
+			_peer.GetPeer(id)?.SetTimeout(32, isFighting ? 12000 : 5000, isFighting ? 15000 : 30000);
 	}
 
 	private void OnPeerDisconnected(long id)
@@ -554,12 +650,12 @@ public partial class NetworkManager : Node
 
 	public void LeaveGame(string message = "")
 	{
-		if (_peer == null)
+		if (!IsInGame)
 			return;
 
 		CloseConnection();
 		LastMessage = message;
-		GetTree().ChangeSceneToFile("res://LanderPage.tscn");
+		GetTree().ChangeSceneToFile(message == "" ? MainMenuScene : MultiplayerScene);
 	}
 
 	private void CloseConnection()
@@ -574,6 +670,13 @@ public partial class NetworkManager : Node
 		_relay = null;
 		_lane = null;
 		_joinCode = "";
+
+		if (IsAlone)
+		{
+			IsAlone = false;
+			EmitSignal(SignalName.Closed);
+			return;
+		}
 
 		if (_peer == null)
 			return;

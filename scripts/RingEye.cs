@@ -4,8 +4,8 @@ using Godot;
 // what is solid stops it. When the Eye can be hurt a second beam comes out of its back.
 public partial class RingEye : Enemy
 {
-	// Radians per second. Every ship is faster than the beam within 600 px of the Eye.
-	private const float BeamTurn = 5f * Mathf.Pi / 180f;
+	// Radians per second. Every ship is faster than the beam within 900 px of the Eye.
+	private const float BeamTurn = 3f * Mathf.Pi / 180f;
 
 	// Seconds until the first one burns, and the second one
 	private const double FirstDelay = 5.0;

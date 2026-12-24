@@ -100,12 +100,12 @@ Result = "You fly on."
 
 [sub_resource type="Resource" id="Choice_1_g"]
 script = ExtResource("choice")
-Text = "Send the supply drone in (75 credits each, 20% of all ammo)"
-Result = "It is gone for ten minutes and comes back with its arms full. 75 credits for each of you, and shells that somebody packed very carefully, long ago."
+Text = "Pour the cargo into your magazine (75 credits each, 20% of all ammo)"
+Result = "Crate after crate falls in, and you never hear one land. 75 credits for each of you, and shells that somebody packed very carefully, long ago."
 Credits = 75
 AmmoPercent = 20
-NeedsItems = PackedInt32Array(217)
-NeedName = "a supply drone"
+NeedsItems = PackedInt32Array(222)
+NeedName = "an extradimensional magazine"
 
 [sub_resource type="Resource" id="Event_1"]
 script = ExtResource("event")

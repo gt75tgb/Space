@@ -443,6 +443,9 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	// after the first
 	private const float HealthPerExtraPlayer = 0.25f;
 
+	// The same for missiles, fighters and bombers
+	private const float SmallHealthPerExtraPlayer = 0.2f;
+
 	// Called before the enemy enters the tree
 	public void Setup(
 		Run run,
@@ -472,12 +475,16 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 			MaxShield += MaxHull * ChargedPart;
 
 		// Leaders and parts of bosses get a lot more for every further player, all
-		// other enemies a bit. Rocks, missiles and what is on the party's side don't.
+		// other enemies a bit. Rocks, mines and what is on the party's side don't.
 		if (!IsLeader && Stage == 0 && !GrowsWithParty)
 		{
-			healthFactor = Counts && !IsFriendly && !IsObstacle
-				? 1f + HealthPerExtraPlayer * (run.PlayerCount - 1)
-				: 1f;
+			float perPlayer =
+				IsFriendly || IsObstacle ? 0f
+				: this is Missile or WingCraft ? SmallHealthPerExtraPlayer
+				: Counts ? HealthPerExtraPlayer
+				: 0f;
+
+			healthFactor = 1f + perPlayer * (run.PlayerCount - 1);
 		}
 
 		MaxHull *= healthFactor;

@@ -1,85 +1,44 @@
 using Godot;
 
-public partial class GameMenu : Control
+// The lobby: the party, how friends can join, and what the host has chosen
+public partial class GameMenu : RunChoices
 {
-	private NetworkManager _networkManager;
-	private LobbyManager _lobby;
-	private RunManager _run;
-	private LineEdit _nameInput;
 	private VBoxContainer _partyList;
-	private Button _startButton;
-	private Button _resumeButton;
-	private OptionButton _difficultyButton;
-	private OptionButton _levelButton;
-	private OptionButton _modeButton;
-
-	// Which mode the saved run on the screen is from
-	private RunMode _shownMode;
 	private Button _openPortButton;
 	private Button _copyButton;
 	private Label _addressLabel;
 	private Label _codeLabel;
-	private Label _hintLabel;
 
 	private PackedScene _playerEntryScene;
 
 
 	public override void _Ready()
 	{
-		_networkManager =
-			GetNode<NetworkManager>("/root/NetworkManager");
-		_lobby = GetNode<LobbyManager>("/root/LobbyManager");
-		_run = GetNode<RunManager>("/root/RunManager");
+		base._Ready();
 
 		_partyList = GetNode<VBoxContainer>("PartyList");
-		_startButton = GetNode<Button>("StartButton");
-		_resumeButton = GetNode<Button>("ResumeButton");
-		_difficultyButton = GetNode<OptionButton>("DifficultyPanel/DifficultyButton");
-
-		foreach (string name in System.Enum.GetNames<Difficulty>())
-			_difficultyButton.AddItem(name);
-
-		_levelButton = GetNode<OptionButton>("NgPanel/NgButton");
-		_levelButton.AddItem("None");
-
-		for (int level = 1; level <= RunRules.MaxLevel; level++)
-		{
-			_levelButton.AddItem($"NG+{level}");
-			_levelButton.SetItemDisabled(level, level > Progress.HighestLevel);
-		}
-
-		// In the order of RunMode
-		_modeButton = GetNode<OptionButton>("ModeButton");
-		_modeButton.AddItem("Run: a route and 3 sectors");
-		_modeButton.AddItem("Arena: only hard waves");
-
-		_nameInput = GetNode<LineEdit>("NameInput");
 		_openPortButton = GetNode<Button>("AddressPanel/OpenPortButton");
 		_copyButton = GetNode<Button>("AddressPanel/CopyButton");
 		_addressLabel = GetNode<Label>("AddressPanel/AddressLabel");
 		_codeLabel = GetNode<Label>("AddressPanel/CodeLabel");
-		_hintLabel = GetNode<Label>("HintLabel");
 		_playerEntryScene =
 			GD.Load<PackedScene>("res://PlayerEntry.tscn");
 
-		_lobby.LobbyUpdated += RefreshPlayerList;
-		_networkManager.PortStatusChanged += RefreshAddress;
-		_networkManager.CodeChanged += RefreshAddress;
+		Network.PortStatusChanged += RefreshAddress;
+		Network.CodeChanged += RefreshAddress;
 
 		RefreshAddress();
-		ShowSavedRun();
-		RefreshPlayerList();
-		ShowShip();
+		Refresh();
 
 		// The others only know the ship of the last run, or none at all
-		_lobby.SendLocalShip();
-		_lobby.SendLocalFaction();
+		Lobby.SendLocalShip();
+		Lobby.SendLocalFaction();
 	}
 
 
-	private void ShowShip()
+	protected override void ShowShip()
 	{
-		ShipData ship = _lobby.LocalShip;
+		ShipData ship = Lobby.LocalShip;
 
 		var place = GetNode<Control>("ShipPanel/ShipPicture");
 
@@ -96,141 +55,52 @@ public partial class GameMenu : Control
 	// The hull also depends on the levels of the host
 	private void ShowShipText()
 	{
-		ShipData ship = _lobby.LocalShip;
+		ShipData ship = Lobby.LocalShip;
 
 		GetNode<Label>("ShipPanel/ShipLabel").Text =
-			$"{ship.ShipName}\n{ship.MaxHull + _lobby.Unlocks.ExtraHull} hull\n{ship.Description}";
-	}
-
-
-	private void OnShipButtonPressed()
-	{
-		_lobby.SelectNextShip();
-		_lobby.SendLocalShip();
-		ShowShip();
+			$"{ship.ShipName}\n{ship.MaxHull + Lobby.Unlocks.ExtraHull} hull\n{ship.Description}";
 	}
 
 
 	// The code, or else the address, from the internet when there is one
 	private void OnCopyButtonPressed()
 	{
-		string code = _networkManager.Code;
-		DisplayServer.ClipboardSet(code != "" ? code : _networkManager.BestAddress);
+		string code = Network.Code;
+		DisplayServer.ClipboardSet(code != "" ? code : Network.BestAddress);
 		_copyButton.Text = "Copied!";
 	}
 
 
-	// These managers outlive this screen, so let go of them
 	public override void _ExitTree()
 	{
-		_lobby.LobbyUpdated -= RefreshPlayerList;
-		_networkManager.PortStatusChanged -= RefreshAddress;
-		_networkManager.CodeChanged -= RefreshAddress;
-	}
-
-
-	// Only the host has the save
-	private void ShowSavedRun()
-	{
-		RunState saved = _lobby.IsHost ? SavedRun.Load(_lobby.Mode) : null;
-
-		_shownMode = _lobby.Mode;
-
-		_resumeButton.Visible = saved != null;
-
-		if (saved != null)
-			_resumeButton.Text = $"Continue: {SavedRun.Describe(saved)}";
-	}
-
-
-	// Only called when somebody picks one, not when it is changed from here
-	private void OnDifficultySelected(int index)
-	{
-		_lobby.SetDifficulty((Difficulty)index);
-	}
-
-
-	private void OnModeSelected(int index)
-	{
-		_lobby.SetMode((RunMode)index);
-	}
-
-
-	private void ShowMode()
-	{
-		int best = Progress.GetBestWave(_lobby.Difficulty);
-
-		_modeButton.Select((int)_lobby.Mode);
-		_modeButton.Disabled = !_lobby.IsHost;
-		GetNode<Label>("ModeLabel").Text = _lobby.Mode == RunMode.Run
-			? "Fights, markets and events, with 3 bosses"
-			: best > 0
-				? $"Your best on {_lobby.Difficulty}: {best} waves"
-				: $"No map or shops. Won after {RunState.WavesToWin} waves";
-
-		// Each mode has a save of its own
-		if (_shownMode != _lobby.Mode)
-			ShowSavedRun();
-	}
-
-
-	private void OnLevelSelected(int index)
-	{
-		_lobby.SetLevel(index);
-	}
-
-
-	private void OnLevelListPressed()
-	{
-		NgList.Open(this, _lobby.Level);
-	}
-
-
-	private void ShowLevel()
-	{
-		_levelButton.Select(_lobby.Level);
-		_levelButton.Disabled = !_lobby.IsHost || Progress.HighestLevel == 0;
-
-		string text;
-
-		if (_lobby.Level > 0)
-		{
-			var (name, rule) = RunRules.Levels[_lobby.Level - 1];
-			text = $"{name}: {rule}" + (_lobby.Level > 1 ? ", and all before it" : "");
-		}
-		else
-		{
-			text = Progress.HighestLevel > 0
-				? $"Open up to NG+{Progress.HighestLevel}"
-				: "Win a run on Normal or higher to open NG+1";
-		}
-
-		GetNode<Label>("NgPanel/NgRuleLabel").Text = text;
+		base._ExitTree();
+		Network.PortStatusChanged -= RefreshAddress;
+		Network.CodeChanged -= RefreshAddress;
 	}
 
 
 	private void OnResumeButtonPressed()
 	{
-		if (!_run.ResumeRun())
-			_hintLabel.Text = "Nobody here has a ship in that run";
+		if (!Runs.ResumeRun())
+			HintLabel.Text = "Nobody here has a ship in that run";
 	}
 
 
 	private void OnStartButtonPressed()
 	{
-		_run.StartLoadout();
+		Runs.StartLoadout();
 	}
 
 
 	private void OnReadyToggled(bool ready)
 	{
-		_lobby.SetLocalReady(ready);
+		Lobby.SetLocalReady(ready);
 	}
 
 
 	private void OnNameSubmitted(string newName)
 	{
-		_lobby.SetLocalName(newName);
+		Lobby.SetLocalName(newName);
 
 		// Whoever loses the connection comes back with this name
 		if (newName.Trim() != "")
@@ -240,34 +110,34 @@ public partial class GameMenu : Control
 
 	private void OnOpenPortButtonPressed()
 	{
-		_networkManager.OpenPort();
+		Network.OpenPort();
 	}
 
 
 	private void OnDisconnectButtonPressed()
 	{
-		_networkManager.LeaveGame();
+		Network.LeaveGame();
 	}
 
 
 	private void RefreshAddress()
 	{
-		GetNode<Control>("AddressPanel").Visible = _lobby.IsHost;
+		GetNode<Control>("AddressPanel").Visible = Lobby.IsHost;
 
-		if (!_lobby.IsHost)
+		if (!Lobby.IsHost)
 			return;
 
-		string code = _networkManager.Code;
+		string code = Network.Code;
 		bool hasCode = code != "";
 
-		_codeLabel.Text = hasCode ? code : _networkManager.CodeProblem;
+		_codeLabel.Text = hasCode ? code : Network.CodeProblem;
 		_codeLabel.AddThemeFontSizeOverride("font_size", hasCode ? 32 : 13);
 
 		_copyButton.Text = hasCode ? "Copy code" : "Copy address";
-		_copyButton.Disabled = !hasCode && _networkManager.BestAddress == "";
+		_copyButton.Disabled = !hasCode && Network.BestAddress == "";
 
-		// With a code nobody needs an open port
-		_openPortButton.Visible = !hasCode;
+		// With a code nobody needs an open port, and in a mobile network there is none to open
+		_openPortButton.Visible = !hasCode && !FightInput.IsTouch;
 
 		string addresses = string.Join("  or  ", NetworkManager.GetLocalAddresses());
 
@@ -276,17 +146,18 @@ public partial class GameMenu : Control
 
 		_addressLabel.Text = hasCode
 			? $"They type this code. In the same home the address works, too:\n{addresses}"
-			: $"{addresses}\n{_networkManager.PortStatus}";
+			: $"{addresses}\n{Network.PortStatus}";
 
 		// One attempt at a time, and no second one after it worked
 		_openPortButton.Disabled =
-			_networkManager.PortStatus.StartsWith("Asking") ||
-			_networkManager.PortStatus.StartsWith("Internet");
+			Network.PortStatus.StartsWith("Asking") ||
+			Network.PortStatus.StartsWith("Internet");
 	}
 
 
-	private void RefreshPlayerList()
+	protected override void Refresh()
 	{
+		base.Refresh();
 		ShowShipText();
 
 		// Remove old entries
@@ -296,48 +167,43 @@ public partial class GameMenu : Control
 		long ownId = Multiplayer.GetUniqueId();
 
 		// Create new entries
-		foreach (LobbyManager.PlayerInfo player in _lobby.Players.Values)
+		foreach (LobbyManager.PlayerInfo player in Lobby.Players.Values)
 		{
 			PlayerEntry entry =
 				_playerEntryScene.Instantiate<PlayerEntry>();
 
 			entry.Setup(
 				player,
-				player.Id == _lobby.LeaderId,
+				player.Id == Lobby.LeaderId,
 				player.Id == ownId,
-				UiStyle.GetPlayerColor(_lobby.Players.Keys, player.Id)
+				UiStyle.GetPlayerColor(Lobby.Players.Keys, player.Id)
 			);
 
-			if (_lobby.CanPickLeader)
+			if (Lobby.CanPickLeader)
 			{
-				entry.TooltipText = "Click to make this player the leader";
-				entry.Pressed += () => _lobby.PassLeadership(player.Id);
+				entry.TooltipText = FightInput.IsTouch ? "Tap to make this player the leader" : "Click to make this player the leader";
+				entry.Pressed += () => Lobby.PassLeadership(player.Id);
 			}
 
 			_partyList.AddChild(entry);
 		}
 
-		_difficultyButton.Select((int)_lobby.Difficulty);
-		_difficultyButton.Disabled = !_lobby.IsHost;
-		ShowLevel();
-		ShowMode();
-
-		bool allReady = _lobby.AreAllPlayersReady();
+		bool allReady = Lobby.AreAllPlayersReady();
 		bool hasFaction = Progress.PickedFaction != Faction.None;
 
 		GetNode<CheckButton>("ReadyToggle").Disabled = !hasFaction;
 
-		_startButton.Visible = _lobby.IsLeader;
-		_startButton.Disabled = !allReady;
-		_resumeButton.Disabled = !allReady;
+		StartButton.Visible = Lobby.IsLeader;
+		StartButton.Disabled = !allReady;
+		ResumeButton.Disabled = !allReady;
 
 		if (!hasFaction)
-			_hintLabel.Text = "Pick a faction on the left first";
+			HintLabel.Text = "Pick a faction on the left first";
 		else if (!allReady)
-			_hintLabel.Text = "Waiting until everyone is ready";
-		else if (_lobby.IsLeader)
-			_hintLabel.Text = "Everyone is ready";
+			HintLabel.Text = "Waiting until everyone is ready";
+		else if (Lobby.IsLeader)
+			HintLabel.Text = "Everyone is ready";
 		else
-			_hintLabel.Text = "Waiting for the leader to start";
+			HintLabel.Text = "Waiting for the leader to start";
 	}
 }

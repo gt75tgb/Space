@@ -1,7 +1,7 @@
 using System.Linq;
 using Godot;
 
-// What this player has beaten so far, on the opening page.
+// What this player has beaten so far, on the main menu.
 public static class Logbook
 {
 	private const int Columns = 7;

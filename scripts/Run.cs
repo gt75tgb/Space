@@ -240,16 +240,15 @@ public partial class Run : Node2D
 	}
 
 	// How far next to somebody a click still means them
-	private const float OrderReach = 80f;
+	private static readonly float OrderReach = FightInput.IsTouch ? 120f : 80f;
 
 	// To whatever is below the mouse. Nothing there means that they come home. Mount
 	// is -1 for all wings.
-	private void GiveOrder(int mountIndex)
+	private void GiveOrder(int mountIndex, Vector2 place)
 	{
 		if (Encounter == null || IsPaused || _hasResult || OwnShip is not { } own)
 			return;
 
-		Vector2 place = GetGlobalMousePosition();
 		var options = _ships.Values
 			.Where(ship => !ship.IsQueuedForDeletion())
 			.Select(ship => (Id: ship.OwnerId, Distance: ship.GlobalPosition.DistanceTo(place) - ship.Radius))
@@ -400,6 +399,12 @@ public partial class Run : Node2D
 	// Index of the mount of the own ship that fires
 	private int _activeMount;
 
+	// One bit for every gun that fires together with others, 0 when it is only the active one
+	private int _linked;
+
+	// The mount of the hangar that the next order is for, -1 for all that are out
+	public int PickedHangar { get; private set; } = -1;
+
 	// Whether the own shield takes power to charge
 	private bool _chargesShield = true;
 
@@ -407,6 +412,16 @@ public partial class Run : Node2D
 	private bool _special;
 
 	private readonly Cruise _cruise = new();
+
+	// Only on a touch screen, see TouchControls
+	private TouchControls _touch;
+
+	public Cruise Cruise => _cruise;
+	public ItemBar ItemBar => _itemBar;
+	public bool UsesSpecial => _special;
+
+	// Nothing else is in front of the fight
+	public bool CanControl => Encounter != null && !_isFrozen && !_hasResult && !_menu.IsOpen;
 
 	private int _tick;
 
@@ -637,6 +652,9 @@ public partial class Run : Node2D
 		_partyHulls = GetNode<PartyHulls>("HUD/PartyHulls");
 		_creditsLabel = GetNode<Label>("HUD/CreditsLabel");
 
+		if (FightInput.IsTouch)
+			PrepareTouch();
+
 		Wings = new WingSet(this);
 		AddChild(new WingMarks(this));
 		_leaks = new HullLeaks(this);
@@ -661,6 +679,30 @@ public partial class Run : Node2D
 		KeyBindings.Changed += ShowHelp;
 
 		_runManager.OnRunLoaded(this);
+	}
+
+	private void PrepareTouch()
+	{
+		_touch = new TouchControls(this);
+		GetNode("HUD").AddChild(_touch);
+		_ownStatus.TakePowerBar();
+
+		// Below the list of enemies and everything else that is only there for a moment
+		GetNode("HUD").MoveChild(_touch, _arrows.GetIndex() + 1);
+
+		// Keys are nothing to read about here
+		_isHelpShown = false;
+
+		// The one of the fight is a round button. This one is for all other screens.
+		var menu = GetNode<Button>("HUD/MenuButton");
+
+		menu.AddThemeFontSizeOverride("font_size", 20);
+		menu.OffsetLeft = -140f;
+		menu.OffsetBottom = 74f;
+		_creditsLabel.OffsetLeft = -330f;
+		_creditsLabel.OffsetRight = -156f;
+		_creditsLabel.OffsetBottom = 74f;
+		_creditsLabel.AddThemeFontSizeOverride("font_size", 20);
 	}
 
 	public override void _ExitTree()
@@ -706,7 +748,7 @@ public partial class Run : Node2D
 
 			case RunManager.Phase.Reward:
 				if (IsArena)
-					_screens.AddChild(new PackageScreen());
+					_screens.AddChild(SheetView.Wrap(new PackageScreen()));
 				else
 					OpenScreen("res://RewardScreen.tscn");
 
@@ -764,7 +806,9 @@ public partial class Run : Node2D
 		_hasResult = false;
 		_chargesShield = true;
 		_special = false;
+		PickedHangar = -1;
 		_cruise.Stop();
+		_touch?.Reset();
 		_sounds.Stop();
 		EndPause();
 		_hulls.Clear();
@@ -797,6 +841,10 @@ public partial class Run : Node2D
 		_partyHulls.Visible = visible;
 		_guide.Visible = visible;
 		_hoverInfo.Visible = visible;
+
+		if (_touch != null)
+			GetNode<Control>("HUD/MenuButton").Visible = !visible;
+
 		_creditsLabel.Visible = _runManager.State?.IsArena != true;
 		_countdownLabel.Visible = false;
 
@@ -807,18 +855,55 @@ public partial class Run : Node2D
 	// Every part grows from the edge of the screen that it belongs to
 	private void ScaleHud()
 	{
+		if (_touch != null)
+			KeepInSafeRoom();
+
 		foreach (var (part, corner) in new[]
 		{
 			(_partyHulls, new Vector2(0f, 0f)),
 			(_topGroup, new Vector2(0.5f, 0f)),
 			(_helpPanel, new Vector2(0f, 1f)),
 			(_bottomGroup, new Vector2(0.5f, 1f)),
-			(_intro, new Vector2(0.5f, 0.5f))
+			(_intro, new Vector2(0.5f, 0.5f)),
+			(_guide, new Vector2(0.5f, 0f))
 		})
 		{
 			part.PivotOffset = part.Size * corner;
-			part.Scale = Vector2.One * Settings.HudScale;
+			part.Scale = Vector2.One * (_touch == null ? Settings.HudScale : FitOnPhone(part));
 		}
+	}
+
+	// The lines of the guide have to fit beside the buttons
+	private float FitOnPhone(Control part)
+	{
+		return part == _guide ? Mathf.Min(Settings.HudScale, 1.2f) : Settings.HudScale;
+	}
+
+	// The weapons and items are as big as they fit between what the thumbs use, which always
+	// stays in the same place
+	private void FitItemBar()
+	{
+		Vector2 between = _touch.GetRoomBetween();
+
+		_itemBar.Fit((between.Y - between.X) / Settings.HudScale);
+
+		float middle = (between.X + between.Y - GetViewportRect().Size.X) / 2f;
+		float half = (between.Y - between.X) / Settings.HudScale / 2f;
+
+		_bottomGroup.OffsetLeft = middle - half;
+		_bottomGroup.OffsetRight = middle + half;
+	}
+
+	// Not below the camera of the phone or in its round corners
+	private void KeepInSafeRoom()
+	{
+		Rect2 room = SafeRoom.Get(_partyHulls);
+		Vector2 size = GetViewportRect().Size;
+
+		_partyHulls.Position = room.Position + new Vector2(20f, 14f);
+		_bottomGroup.OffsetBottom = room.End.Y - size.Y - 8f;
+		_topGroup.OffsetTop = room.Position.Y + 10f;
+		FitItemBar();
 	}
 
 	private void SetCameraLimits(Vector2 distance)
@@ -831,7 +916,7 @@ public partial class Run : Node2D
 
 	private void OpenScreen(string path)
 	{
-		_screens.AddChild(GD.Load<PackedScene>(path).Instantiate());
+		_screens.AddChild(SheetView.Wrap(GD.Load<PackedScene>(path).Instantiate<Control>()));
 	}
 
 	// Host only. Seconds since the fight has started, without the pause before it.
@@ -864,6 +949,8 @@ public partial class Run : Node2D
 			_guide.Begin();
 		else if (canHide && !Settings.KnowsCloak)
 			_guide.BeginCloak();
+		else if (!Settings.KnowsLinks && OwnShip is { } flown && GetLinkable(flown).Count > 1)
+			_guide.BeginLinks();
 		else
 			_guide.Stop();
 
@@ -901,6 +988,34 @@ public partial class Run : Node2D
 		FirstPlaces = new Vector2[0];
 		_intro.Visible = false;
 		_helpPanel.Visible = _isHelpShown && Encounter != null;
+	}
+
+	// Seconds after a phone was asleep, before a fight that nobody else is in goes on
+	private const double WakeTime = 3.0;
+
+	public override void _Notification(int what)
+	{
+		if (_runManager?.State == null || Encounter == null || _hasResult || !IsInsideTree())
+			return;
+
+		if (what == NotificationApplicationPaused)
+		{
+			_touch?.LetGo();
+			_cruise.Stop();
+
+			// The host keeps the last input that it got, and that must not be a held trigger
+			if (!Multiplayer.IsServer())
+			{
+				_runManager.SendInput(ReadLocalInput());
+				Multiplayer.Poll();
+			}
+		}
+		else if (what == NotificationApplicationResumed &&
+			!IsPaused && !_isFrozen && Multiplayer.IsServer() && _runManager.State.Players.Count == 1)
+		{
+			IsPaused = true;
+			StartCountdown(WakeTime);
+		}
 	}
 
 	private void TickPause(double delta)
@@ -2060,11 +2175,30 @@ public partial class Run : Node2D
 			hull,
 			_runManager.State.Players[ownId].MaxHull,
 			armor,
-			ownShip?.Mounts[Mathf.Min(_activeMount, ownShip.Mounts.Count - 1)].Gun,
-			isPlaying && Input.IsActionPressed("fire"),
+			FindSoundingGun(ownShip),
+			isPlaying && FightInput.IsPressed("fire"),
 			_hasResult ? 0f : _cruise.GetThrust(!_menu.IsOpen),
 			delta
 		);
+	}
+
+	// The gun whose empty click is heard. Of linked ones only when all of them are empty.
+	private Gun FindSoundingGun(Ship ship)
+	{
+		if (ship == null)
+			return null;
+
+		Gun active = ship.Mounts[Mathf.Min(_activeMount, ship.Mounts.Count - 1)].Gun;
+
+		if (_linked != 0)
+		{
+			active = ship.Mounts
+				.Where((mount, index) => IsChosen(index))
+				.Select(mount => mount.Gun)
+				.FirstOrDefault(gun => gun.HasAmmo && ship.Power.Has(gun.NeededPower)) ?? active;
+		}
+
+		return active is Hangar ? null : active;
 	}
 
 	private void MoveCamera(Ship ship, double delta)
@@ -2125,7 +2259,7 @@ public partial class Run : Node2D
 		Ship ownShip = _ships.GetValueOrDefault(ownId);
 		var (ownHull, ownArmor) = GetLife(ownId);
 
-		_itemBar.Show(ownShip, _activeMount);
+		_itemBar.Show(ownShip);
 		_ownStatus.Visible = _ownStatus.PowerBar.Visible = ownShip != null;
 
 		if (ownShip != null)
@@ -2202,16 +2336,18 @@ public partial class Run : Node2D
 			ChangeWeapon(1);
 		else if (@event.IsActionPressed("previous_weapon"))
 			ChangeWeapon(-1);
-		else if (@event.IsActionPressed("toggle_shield"))
-			_chargesShield = !_chargesShield;
+		else if (@event.IsActionPressed("toggle_shield") && !FightInput.IsTouch)
+			ToggleShield();
 		else if (@event.IsActionPressed("ship_special"))
-			_special = !_special;
+			ToggleSpecial();
 		else if (@event.IsActionPressed("wing_order"))
-			GiveOrder(-1);
-		else if (@event.IsActionPressed("fire") && IsHangarActive)
-			GiveOrder(_activeMount);
+			OrderWings(FightInput.GetAim(this));
+		else if (@event.IsActionPressed("link_weapons"))
+			SwitchLinks();
+		else if (@event.IsActionPressed("next_wing"))
+			PickNextHangar();
 		else if (@event.IsActionPressed("ping"))
-			SendPing();
+			SendPing(FightInput.GetAim(this));
 		else if (@event.IsActionPressed("help"))
 			ToggleHelp();
 		else if (@event.IsActionPressed("zoom_in"))
@@ -2220,18 +2356,128 @@ public partial class Run : Node2D
 			ChangeZoom(ZoomStep);
 	}
 
-	private bool IsHangarActive =>
-		OwnShip is { } ship &&
-		_activeMount < ship.Mounts.Count &&
-		ship.Mounts[_activeMount].Gun is Hangar;
+	// Not on phones, the user doesn't want it there
+	private void ToggleShield() => _chargesShield = !_chargesShield;
+	public void ToggleSpecial() => _special = !_special;
+	public void OpenMenu() => _menu.Open();
+
+	// =========================
+	// GUNS AND WINGS
+	// =========================
+
+	// Only this one, and one that the player fires
+	public void ChooseWeapon(int mountIndex)
+	{
+		if (OwnShip is not { } ship || mountIndex >= ship.Mounts.Count || !IsFired(ship.Mounts[mountIndex]))
+			return;
+
+		_activeMount = mountIndex;
+		_linked = 0;
+	}
+
+	// Hangars only get orders
+	private static bool IsFired(GunMountScript mount)
+	{
+		return mount.Weapon is { IsAutomatic: false } && mount.Gun is not (null or Hangar);
+	}
+
+	// Whether the fire button is for this mount
+	public bool IsChosen(int mountIndex)
+	{
+		return _linked == 0 ? mountIndex == _activeMount : (_linked & (1 << mountIndex)) != 0;
+	}
+
+	public bool HasLinkedGuns => _linked != 0;
+
+	// Ships that fire everything together have nothing to link
+	private static List<int> GetLinkable(Ship ship)
+	{
+		return Enumerable.Range(0, ship.Data.FiresTogether ? 0 : ship.Mounts.Count)
+			.Where(index => IsFired(ship.Mounts[index]) && ship.Mounts[index].Gun.CanBeLinked)
+			.ToList();
+	}
+
+	// All that can be linked, or back to only one
+	private void SwitchLinks()
+	{
+		if (OwnShip is not { } ship)
+			return;
+
+		SetLinks(ship, _linked != 0 ? 0 : GetLinkable(ship).Aggregate(0, (bits, index) => bits | (1 << index)));
+		Sounds.Play(Sound.Click);
+	}
+
+	// Adds this gun to those that fire, or takes it away again
+	public void ToggleLink(int mountIndex)
+	{
+		if (OwnShip is not { } ship)
+			return;
+
+		if (!GetLinkable(ship).Contains(mountIndex))
+		{
+			ChooseWeapon(mountIndex);
+			return;
+		}
+
+		int linked = _linked != 0 ? _linked : 1 << _activeMount;
+
+		SetLinks(ship, IsChosen(mountIndex) && _linked != 0 ? linked & ~(1 << mountIndex) : linked | (1 << mountIndex));
+	}
+
+	// Only what is there and can be linked, and never only one
+	private void SetLinks(Ship ship, int links)
+	{
+		List<int> chosen = GetLinkable(ship).Where(index => (links & (1 << index)) != 0).ToList();
+
+		_linked = chosen.Count > 1 ? chosen.Aggregate(0, (bits, index) => bits | (1 << index)) : 0;
+
+		if (chosen.Count > 0 && !chosen.Contains(_activeMount))
+			_activeMount = chosen[0];
+
+		if (_linked != 0 && !Settings.KnowsLinks)
+			Settings.KnowsLinks = true;
+	}
+
+	// The next order is for this one, or for all of them with -1
+	public void PickHangar(int mountIndex) => PickedHangar = mountIndex;
+
+	// One after the other, and then all of them again
+	private void PickNextHangar()
+	{
+		if (OwnShip is not { } ship)
+			return;
+
+		int[] hangars = Enumerable.Range(0, ship.Mounts.Count).Where(index => ship.Mounts[index].Gun is Hangar).ToArray();
+
+		if (hangars.Length < 2)
+			return;
+
+		int next = Array.IndexOf(hangars, PickedHangar) + 1;
+
+		PickedHangar = next < hangars.Length ? hangars[next] : -1;
+		Sounds.Play(Sound.Click);
+	}
+
+	public void OrderWings(Vector2 place)
+	{
+		GiveOrder(PickedHangar, place);
+		PickedHangar = -1;
+	}
+
+	// 1 is the closest
+	public float ZoomOut
+	{
+		get => _zoomOut;
+		set => _zoomOut = Mathf.Clamp(value, 1f, MaxZoomOut);
+	}
+
 
 	// Marks the enemy below the mouse, or that place
-	private void SendPing()
+	public void SendPing(Vector2 place)
 	{
 		if (Encounter == null || _hasResult)
 			return;
 
-		Vector2 place = GetGlobalMousePosition();
 		Enemy enemy = _enemies.Values
 			.Where(other =>
 				other.IsAlive &&
@@ -2263,11 +2509,11 @@ public partial class Run : Node2D
 			$"{Key("thrust_forward")}/{Key("thrust_reverse")}  thrust{(Settings.HasCruise ? ", twice: keep going" : "")}\n" +
 			$"{Key("rotate_left")}/{Key("rotate_right")}  turn\n" +
 			$"{Key("fire")}  fire at the cursor\n" +
-			$"{Key("previous_weapon")}/{Key("next_weapon")}  change weapon\n" +
+			$"{Key("previous_weapon")}/{Key("next_weapon")}  change weapon, {Key("link_weapons")} links them\n" +
 			"Small weapons fire alone\n" +
 			$"{Key("focus")}  hold: all of them at the cursor\n" +
 			$"{Key("ping")}  mark for the others\n" +
-			$"{Key("wing_order")}  orders for your wings\n" +
+			$"{Key("wing_order")}  orders for your wings, {Key("next_wing")} picks one\n" +
 			$"{string.Join(" ", Enumerable.Range(1, ship.UtilitySlots).Select(i => Key($"utility_{i}")))}  utility items\n" +
 			$"{Key("toggle_shield")}  shield charging on/off\n" +
 			special +
@@ -2296,11 +2542,13 @@ public partial class Run : Node2D
 
 		int count = ship.Mounts.Count;
 
+		SetLinks(ship, step == 0 ? _linked : 0);
+
 		for (int i = 0; i < count; i++)
 		{
 			_activeMount = Mathf.PosMod(_activeMount + step, count);
 
-			if (ship.Mounts[_activeMount].Weapon is { IsAutomatic: false })
+			if (IsFired(ship.Mounts[_activeMount]))
 				return;
 
 			step = step == 0 ? 1 : step;
@@ -2318,12 +2566,13 @@ public partial class Run : Node2D
 			return new ShipInput(
 				_cruise.GetThrust(false),
 				0f,
-				GetGlobalMousePosition(),
+				FightInput.GetAim(this),
 				false,
 				_activeMount,
 				0,
 				_chargesShield,
-				_special
+				_special,
+				Linked: _linked
 			);
 		}
 
@@ -2331,20 +2580,21 @@ public partial class Run : Node2D
 
 		for (int i = 0; i < GameData.UtilitySlots; i++)
 		{
-			if (Input.IsActionPressed($"utility_{i + 1}"))
+			if (FightInput.IsPressed($"utility_{i + 1}"))
 				utilities |= 1 << i;
 		}
 
 		return new ShipInput(
 			_cruise.GetThrust(true),
-			Input.GetAxis("rotate_left", "rotate_right"),
-			GetGlobalMousePosition(),
-			Input.IsActionPressed("fire"),
+			FightInput.Turn,
+			FightInput.GetAim(this),
+			FightInput.IsPressed("fire"),
 			_activeMount,
 			utilities,
 			_chargesShield,
 			_special,
-			Input.IsActionPressed("focus")
+			FightInput.IsPressed("focus"),
+			_linked
 		);
 	}
 

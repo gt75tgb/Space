@@ -122,7 +122,7 @@ public partial class EventScreen : Control
 			: $"{state.EventNote}\n\n{data.GetDescription(state.EventPage)}";
 		_waitingLabel.Text = _lobby.IsLeader
 			? "You decide for the party"
-			: "Click to suggest, the leader decides";
+			: FightInput.Adapt("Click to suggest, the leader decides");
 
 		// Hidden ones don't count for the width of the list, which they would until they are gone
 		foreach (Control child in _choiceList.GetChildren().Cast<Control>())

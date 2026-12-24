@@ -13,8 +13,6 @@
 
 ## APPROVED DEVELOPMENT
 
-- **Balance the bosses:** more stats for the weak ones, less for those that are far too hard. Done when bots lose about the same to both bosses of a sector
-
 ## IDEAS
 
 **Playing together**

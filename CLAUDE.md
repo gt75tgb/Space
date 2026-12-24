@@ -10,7 +10,7 @@ Co-op space roguelike for 1–4 players over IP. Godot 4.7.1 (.NET), C#, net8.0.
 
 ## How a run goes
 
-Lobby → Loadout (`ShipSetup.tscn`, `Shop.cs`) → Map → a stop (Encounter, Market, Event or Reward) → Map → ... → Boss → the next sector, three times → Complete. `RunManager.Phase` says where the party is. Repair stations, salvage and the reward of a boss use the Reward phase and screen. The host can continue a saved run from the lobby, which skips the loadout.
+Main menu → Singleplayer (`SoloMenu`) or Multiplayer and its lobby → Loadout (`ShipSetup.tscn`, `Shop.cs`) → Map → a stop (Encounter, Market, Event or Reward) → Map → ... → Boss → the next sector, three times → Complete. `RunManager.Phase` says where the party is. Repair stations, salvage and the reward of a boss use the Reward phase and screen. The host can continue a saved run from the lobby, which skips the loadout.
 
 The other mode is the arena (`RunMode`): Lobby → pick a package → a wave → the fight stays frozen while everybody picks a package → the next wave → ..., without an end. It has no loadout, map, markets or credits on purpose, the user doesn't want them there.
 
@@ -19,6 +19,8 @@ The other mode is the arena (`RunMode`): Lobby → pick a package → a wave →
 | File | What it does |
 |---|---|
 | `NetworkManager` (autoload) | Connection, join checks (version, full, started), UDP 9999 |
+| `MainMenu` (`LanderPage.tscn`), `MultiplayerPage` | The first page, and hosting or joining with everything about addresses and codes |
+| `RunChoices`, `SoloMenu`, `GameMenu` (`Lobby.tscn`) | What is chosen before a run (mode, difficulty, NG+, saved run), and the two pages that have it: for one player, and the lobby. Their scenes use the same names for the shared parts |
 | `RelayClient` | Gets the code from the relay server and shows it the secrets that open the way. Made by `NetworkManager`, and the only file that knows about the relay |
 | `LobbyManager` (autoload) | Players, leader, ready marks, loadouts |
 | `RunManager` (autoload) | Phases, and all RPCs sent during a run |
@@ -42,7 +44,8 @@ The other mode is the arena (`RunMode`): Lobby → pick a package → a wave →
 | `FirstFightGuide` | Lines for somebody new, and how to cloak for whoever flies the Wraith and never has |
 | `Progress`, `Logbook`, `NgList`, `Popup` | What this player has reached (`user://progress.cfg`), and the pages that show it |
 | `Faction`, `Factions`, `FactionLevels` | The Meridian Accord and The Skarn: names, XP and levels, and what the levels change in a run. `FactionLevels` is only asked, like `RunRules` |
-| `FactionPanel`, `FactionList`, `FactionResult`, `FactionBar`, `FactionEmblem` | The pick in the lobby, the page with all levels, the XP after a run, and their parts |
+| `FactionPanel`, `FactionList`, `FactionPath`, `FactionResult`, `FactionBar`, `FactionEmblem` | The pick in the lobby, the page with all levels, the line with the unlocks of one faction (right click on it in the lobby, or hold a finger on it), the XP after a run, and their parts |
+| `Unlock`, `UnlockPopup`, `UnlockBurst` | After a run: what a new faction level has opened bursts onto the screen, once for each. `FactionResult` stops the bar at every level for it. Everything is worked out from the time since it opened, and the sound (`unlock` in `tools/make_sounds.py`) has the same moments as `Slam` and `Burst` |
 | `News`, `NewsPages`, `NewsPicture` + subclasses | Pages that explain something new when the game starts, each only once |
 | `MusicPlayer` (autoload) | Which music plays, see Sounds |
 | `Rarity`, `Rarities` | How often an item comes up, and its color |
@@ -66,6 +69,9 @@ The other mode is the arena (`RunMode`): Lobby → pick a package → a wave →
 | `GrowingBeamGun`, `GrowingBeam`, `Fireflies` | Laser, Cryo projector and Beam lance. On for as long as the button is held and there is power. Damage, width and power grow, and the weapon turns slower and slower. The host sends a pulse 10 times a second. Numbers are in `weapons/laser_beam.tscn`, `cryo_beam.tscn` and `lance_beam.tscn`, and `PowerCost` is the power per second at the end. With `PowerGrowth` (all three have 0.35) it keeps growing at full strength, so that a big reactor doesn't keep it on forever. Against bosses (`Run.IsBoss`) the Laser does 80% of its damage, but takes only 12% of the power and doesn't grow it (`BossDamage`, `BossPower`), also for 1.5 seconds after it slips off, because power decides the damage in long fights. `BeamGun` and `Beam` are only for the Target painter |
 | `ChargeGun`, `ChargedBall`, `Crackle` | The Nova cannon: a ball that grows while the button is held, and is fired when it is let go. Its energy (0 to 1) is what is sent as the distance of the shot, and decides damage, blast and size. From `ChargedBall.LightningEnergy` on it throws `StormBurst`s of energy damage, on its way and where it bursts. `PowerCost` is the power of a full ball. Without power it stops growing, and never fires by itself |
 | `AutoGunner` | Host: what a small weapon aims at, because those fire by themselves |
+| `FightInput`, `TouchControls` | What the player does in a fight: from mouse and keys, or on a phone from a stick, touching the arena and round buttons |
+| `SheetView`, `SheetScene` | On a phone: arranges the parts of a screen in another way (`Layouts`), as big as they fit, with tabs on the left for what doesn't |
+| `PopupRoom`, `SafeRoom`, `TouchTips`, `HoldButton` | On a phone: popups as big as they fit, the room without the camera hole, tooltips after holding a finger, and buttons that do something else after 1.5 seconds |
 | `Layers` | Collision layers as constants |
 | `Effects` | Loads the scenes that fights need all the time, and keeps them in memory. Use it instead of `GD.Load` for those |
 | `Sounds` (autoload), `Sound` | Sounds of menus and screens. Finds every button by itself |
@@ -123,11 +129,13 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 - Players have positive IDs, enemies negative ones.
 - Ready marks also mean "done here" at every stop.
 - Whoever leaves a run can come back under the same name. `RunState.SetAway` keeps their `PlayerState` untouched (also in the save), and `Return` puts it back under the new ID. At the stop where they left, everything they did still counts (`_room`). At another one they get what everybody gets there, so what a stop gives to each player has to go through `RunState.OfferToAll`.
-- Nobody can join in the middle of a fight, because Godot sends the ships and enemies before the run scene is open. The host answers with `NetworkManager.NotYet`, and the start page tries again by itself. While somebody is loading (`RunManager._arriving`), the party can't leave the stop.
-- In a fight the host gives up on a silent connection after about 4 seconds (`NetworkManager.SetPatience`), everywhere else after up to 30.
+- Nobody can join in the middle of a fight, because Godot sends the ships and enemies before the run scene is open. The host answers with `NetworkManager.NotYet`, and the Multiplayer page tries again by itself. While somebody is loading (`RunManager._arriving`), the party can't leave the stop.
+- In a fight the host gives up on a silent connection after about 15 seconds, because phones fall asleep (`NetworkManager.SetPatience`), everywhere else after up to 30.
 - On the map everyone votes (`RunManager.Suggestions`), and the party travels when all have. The host's vote breaks a tie, not the leader's. In events the leader still decides. What the others suggest there is the choice and the player it is about in one number (`RunManager.GetSuggestion`), and it is forgotten on the next page.
 - With a server for codes (`Settings.RelayServer`, or `RelayClient.DefaultServer`, which is empty until one is rented) the host gets a code, and joining takes a code or an address (`RelayClient.ReadCode`). Both work in the same party. Only the way of the packets is different, so nothing else may care how somebody joined. The host gets the same code back when the line to the server breaks.
-- The opening page (`LanderPage.tscn`, `UI.cs`) explains hosting and shows the addresses. The one from the internet comes from api.ipify.org (`NetworkManager.FindPublicAddress`), once per start of the game.
+- Playing alone (`NetworkManager.PlayAlone`, `IsAlone`) has no connection and opens no port. It is a party of one with the normal phases and RPCs, because the offline peer of Godot is always the host. Ready marks are still set, but never shown before the run: the pages have a start button instead.
+- `NetworkManager.LeaveGame` goes to the main menu, or with a message to the Multiplayer page, which shows it.
+- The Multiplayer page explains hosting and shows the addresses. The one from the internet comes from api.ipify.org (`NetworkManager.FindPublicAddress`), once per start of the game and only when that page is opened.
 
 ## How to add things
 
@@ -147,7 +155,7 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 - **Surprise or condition:** a value in `TwistKind`, a line in `Twists` and a class. Both only run on the host. What everybody has to see goes through `Run.ShowTwist` or `Run.Say`.
 - **Thing in the arena:** an enemy scene that is placed with `CombatEncounter.PlaceThing`.
 - **NG+ rule:** only in `RunRules`.
-- **Faction level:** a weapon or a ship only needs `UnlockedBy` and `UnlockLevel` in its data (the Wraith and the Broadside have them). Anything else is a property in `FactionLevels` and a line in `Factions.Describe`.
+- **Faction level:** a weapon, a utility item or a ship only needs `UnlockedBy` and `UnlockLevel` in its data. Anything else is a property in `FactionLevels`, a line in `Factions.DescribeBonus`, and its number in `Factions.GetBonus` for the `UnlockPopup`. A level can have both, like 2 and 4.
 - **Weapon upgrade:** a value in `Upgrade`, its line in `WeaponUpgrades.All`, and a picture in `UpgradePicture`. What it changes is in `WeaponUpgrades.Apply` and `ApplyToShot`, or where the shot hits. Every type needs exactly four. A new weapon only needs its `FiringType`.
 - **Hangar:** like a weapon, with `Hangar` as script, `IsHangar` in its data, a `WingCraft` scene as `BulletScene` and `SlotType` 6 (Hangar). Its picture is a hatch of 34 × 46 without the round base, and has no offset, because it never turns (`hangar` in `tools/make_pictures.py`, also for the Workshop style).
 - **Boss:** like a fight with type Boss. The sector that its `FirstRow` is in decides where it comes. There are two for each sector, and `RunState.PickBosses` picks one of them by chance when a run starts. Any number works. A new one goes to the end of the list, because old saves take the first one of a sector. It needs a part with `Stage` 1, or the event "Plans" does nothing, and what the logbook shows is the last of its `Targets`.
@@ -164,13 +172,14 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 - Floor that can't be reached from the start of a built arena is filled again. Blocks that break only go where the wall behind and beside them is thick, so they never open a way out of a corridor.
 - Enemies fly with `Enemy.FlyToward`, which finds the way around obstacles (`PathFinder`) and past ships. `Fly` only avoids what is right in front, and `Dash` nothing. Obstacles have to be on `Layers.Obstacles` with a shape called `CollisionShape2D`, or the grid doesn't know them.
 - The small weapons of a ship share their targets (`AutoGunner.IsTakenCareOf`). The loadout starts with two of them (`RunState.StartingWeapons`), and small ones can be bought more than once.
-- What only some ships can do is data in `ShipData`: `FiresTogether` (Broadside and Dreadnought, with the `ArcMiddle` and `ArcHalf` of its mounts), `Fighters` (Nest), `WingsOut` (Mothership), `ComesWith` (Dreadnought, because no medium gun fits on it), `ProjectorCharge` (Guardian), `CanHide` (Wraith, with the action `ship_special`), `AmmoUse`, `CooldownFactor`, `StartingArmor`.
+- What only some ships can do is data in `ShipData`: `FiresTogether` (Broadside and Dreadnought, with the `ArcMiddle` and `ArcHalf` of its mounts), `Fighters` (Nest), `WingsOut` (Mothership), `ComesWith` (Dreadnought, because no medium gun fits on it), `ProjectorShare` (Guardian, half of its main shield), `CanHide` (Wraith, with the action `ship_special`), `AmmoUse`, `CooldownFactor`, `StartingArmor`.
 - A sector has 12 stops (`RunMap.Rows`), but `FirstRow` of everything (weapons, engines, enemies, fights, twists) is on a scale of 10 steps for each sector (`Sectors.Steps`), from 0 to 29 over a run, that the arena uses too. Every stop is 0.85 steps further (`RunMap.DepthPerStop`), so two stops in a row can have the same depth. Compare `FirstRow` with `RunState.Depth` or `Run.Depth`. What gets harder with every stop uses `Hardness`, which is the same without rounding, and what players read uses `RunState.Stop`. `MapNode.Row` is only for the map of one sector, 0 to 11.
 - Right after a boss `RunState.CurrentNode` is null, until the party has picked the first stop of the next sector.
 - Wings: only the host thinks, in `Wing.Think` and `Steer`. Orders are sent (`Run.SendWingOrder`), and craft have a snapshot of their own with 9 bytes each (`Run.SendCraft`), which also says which wing they are in. Their shots are never sent: the host decides what they hit, and every machine draws a `CraftShot` when a craft fires.
 - `WingCraft` don't count (`Enemy.Counts`), except for those of the Strike wing, which come without a carrier. They fly over everything. The enemies have at most 12 at once, and 6 more for every further player. A ship has room for one hangar, and only the Nest has a second wing. The Mothership has four hangars, but the user wants only two wings out at once: the others have the order `WingOrder.Land`, which is also how clients know it. An order for all never reaches those. The ammo of a hangar is its spare craft.
 - `Ship.Mounts` has the hangar at the end, so that no fight starts with it as the active weapon. In old saves hangars sit on gun mounts, and `RunState.MoveWhatDoesNotFit` moves them.
-- The right mouse button is `wing_order`. With a hangar as the active weapon, the fire button gives the order only to that one.
+- The right mouse button is `wing_order`. A hangar is never the active weapon: `Run.PickedHangar` is the one that the next order is for, -1 for all, and it is -1 again after every order (`Run.OrderWings`). On a PC the key `next_wing` picks one, on a phone a tap on its square, and dragging from there to the target works too.
+- Linked guns: `Run._linked` has one bit for every big gun that fires with the button, 0 for only the active one (the key `link_weapons`, or holding a finger on a gun). The host lets each of them fire only when it nearly points at the aim (`Ship.IsFired`). What fires when it is let go can't be linked (`Gun.CanBeLinked`), and ships with `FiresTogether` have nothing to link. The bits are sent in the number of the utility items, so that older builds still understand the message.
 - Own mines and sentries are enemies with `IsFriendly`, spawned by the host and synced like all others. Their scenes are in `enemies/` too.
 - Prime enemies are `EnemyVariant.Prime`: the planner makes one out of a squad member (`FightPlanner.AddPrime`), it costs `Enemy.PrimeCostFactor` times as much, and every machine boosts and paints it from the variant (`ui/prime.gdshader`). Damage that isn't from its guns or launched things isn't raised.
 - A weapon has no level number. In the place of the level its item ID has one bit for each of its four upgrades (`GameData.GetUpgrades`), so every machine knows them from the ID. What a player has learned is in `PlayerState.Upgrades` by weapon, and `RunState.WithUpgrades` puts it into every ID. All weapons with the same ID share it. `GameData.GetPower` is always 1 for weapons and utility items.
@@ -207,6 +216,7 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 - Weapons that the player aims turn at `GunMountScript.MediumTurnSpeed` or `LargeTurnSpeed`, small ones at their own `TurnSpeed`, and those of enemies at what their scene says.
 - `Gun.State` is the ammo and goes into the snapshots. Nothing overheats any more.
 - `Ship.Power` is shared by energy weapons, shield recharging and utility items (`UtilityData.PowerCost`).
+- The Extradimensional magazine doubles all ammo, also the spare craft of hangars. How much more a weapon can hold is part of its item ID, above the bits of its upgrades (`GameData.WithMagazine`), so ask `GameData.GetMaxAmmo(itemId)` and not `WeaponData.MaxAmmo`. `RunState.FitMagazines` has to run after every change of what is on a ship. Weapons stay as full as they were, so taking it off and on never makes ammo.
 - An empty gun gets 10% of its ammo back after 12 seconds, so that no fight is impossible to win.
 - A fight starts paused (`Run.IsPaused`). The host plans it, sends a `FightPreview`, waits until everyone has answered, and then 3 seconds more. Waves that are fixed and have no delay are already there.
 - In most fights all enemies are there from the start (`PlannedWave.IsThere`), and more come once at the most (`IsReinforcement`): when 40% of the first ones are left, mostly from an edge, rarely as an ambush (`FightPlanner.AmbushChance`). None come when the twist already has `BringsEnemies`. The delays of waves and squads only count with `EncounterData.KeepsComing`, which is for fights where the party holds out or protects something, and for bosses.
@@ -223,8 +233,8 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 - Glow needs colors above 1. It comes from `hdr_2d` and the environment in `Run.tscn`.
 - Missiles (`weapons/effects/missile_glow.tscn`) and explosions have a real light that shines on ships and rocks. A new missile needs one called `Glow`. Explosions smaller than `Explosion.SmallestLight` have none, because small weapons make too many.
 - A new bolt of energy needs a `weapons/effects/shot_light.tscn` called `Light`, with its color, `Radius` and `Brightness`. It never shines on what has a `ZIndex` below -4, so backgrounds and floors belong there (stars -10, floor of a built arena -5). On white paper it colors instead of adding light (`VisualStyle.IsPaper`).
-- More players get more and other enemies, and every enemy that counts gets 25% more hull, armor and shield per further player (`Enemy.Setup`). Leaders, boss parts and `GrowsWithParty` get 60% instead. Rocks, missiles, craft and the party's things don't change. Waves with `IsFixed` don't use the budget.
-- Small weapons of players do less damage to medium and large enemies (`DamageRules.VersusSize`). Every shot carries `IShot.IsSmall`, and blasts get it from their shot.
+- More players get more and other enemies, and every enemy that counts gets 25% more hull, armor and shield per further player (`Enemy.Setup`). Leaders, boss parts and `GrowsWithParty` get 60% instead, enemy missiles and craft (`WingCraft`) 20%. Rocks, mines and the party's things don't change. Waves with `IsFixed` don't use the budget.
+- Small weapons of players do double damage to missiles, and less to medium and large enemies (`DamageRules.VersusTarget`). Every shot carries `IShot.IsSmall`, and blasts get it from their shot.
 - The host sets `Difficulty` in the lobby. It is saved in `RunState` and only changes the threat budget.
 - The Escort: its waves come by how far the transport has flown (`EscortEncounter.IsTimeFor`), so `SquadDelay` is in seconds of its way. Enemies never come from an edge behind it (`MayArriveAt`), because many are slower. It is also faster than six of the ships of the players, which the user wants. Nothing may ever stop it for good, or the fight never ends (`Transport.PushThrough`), and props stay out of its lane (`MayPlaceThing`).
 - Rescue: the hull of the station for each number of players is the `Toughness` of its four waves, because with `GrowsWithParty` it was never in danger. Trebuchets that come later are waves with a delay, and one comes earlier for every one that is lost. Guards never attack the station (`CombatEncounter.MayTarget`), only the Bandits from fixed waves do.
@@ -254,6 +264,7 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 - Every sector has two bosses, and one of them comes (`RunState.BossId`): The Vanguard or The Flagship, The Hive or The Kraken, the Capital ship or The Ring. With NG+10 the one of sector 2 that the party didn't meet comes after the last one.
 - `Ship.BeDragged(velocity)` pulls a ship, also faster than its engine. The host has to call it every tick.
 - The Kraken and its claws: `Kraken.IsOpen` and `RingEncounter.IsExposed` are worked out by every machine from the parts that are left. How many there are for each number of players is in the database and in `ArmCounts` and `ArmedSections`, so change both.
+- The Ring is 1860 px from the middle to its inner edge, so that ships of 430 px can turn beside the Eye and the wrecks. Its size is in `RingEncounter`, `RingWreck`, `ArenaSize` in its scene, the places of its parts in the database, `FireRange` of the Eye and the turrets, and `RING_IN` in `tools/make_new_bosses.py`. When it changes, `RingEye.BeamTurn` has to change too, or the Mothership (48 px/s) can't stay ahead of the beam.
 - The Flagship has a disabled `CollisionShape2D` that is only for its size. What is hit are its other shapes, and a hull with a hangar on it is off while that is there.
 - A market always has two ships (`PlayerState.ShipsForSale`), a small and a bigger weapon, two utility items, and four random slots, one of which can be an upgrade (`RunState.OpenMarket`). Ten cards of 316 × 80 are all that fits (`ItemCard` with `isCompact`).
 - No market offers anything for less than selling it gives (`RunState.PickPrice`), also not the event with half prices.
@@ -269,7 +280,7 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 - `PlayerState.ExtraArmor` is the armor from the Skarn. It is part of `GetMaxArmor`, and every new ship starts with it.
 - The colors of the factions are only for menus, because orange, blue and red mean other things in a fight.
 - Offers are always drawn with `Rarities.Shuffle`, never `random.Shuffle`: common 4, uncommon 2, rare 1. Good items are meant to be better and rarer, so don't balance them back to the middle.
-- The Target painter, the Mine launcher and the Harpoon are switched off for now with `CanBeFound = false`. Nothing offers them, but whoever has one in an old save keeps it. Delete that line to bring one back.
+- The Target painter, the Mine launcher, the Harpoon and the Supply drone are switched off for now with `CanBeFound = false`. Nothing offers them, but whoever has one in an old save keeps it. Delete that line to bring one back.
 - Items that were removed from the game are dropped when an old save is read (`RunState.IsKnown`).
 - `ShipInput.Focuses` is the focus key, `Ship.FocusTarget` what it means.
 - `Enemy.IsUnseen` hides an enemy from the whole party, small weapons too: cloaked (`IsCloaked`) or lost in a cloud (`IsLostInCloud`, worked out by every machine). Anything new that an enemy fires has to call `Enemy.RevealByShot` on every machine. `Enemy.SendsBack` makes them wait, see `Mirror`.
@@ -288,6 +299,25 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 - Shots carry `OwnerId`, so that damage and kills are counted for the end of the run, and `ItemId` for the `RunLog`. Whatever hurts enemies in a new way has to pass an `Attacker` with both. Item 0 is the Laser, so what doesn't come from an item uses `Attacker.Other` and never 0.
 - `RunLog` only watches and nothing of it is sent. When what it writes changes so that old files can't be read, raise its `Format` and the one in `tools/read_runs.py`.
 - Pictures of the game taken with `GetImage` are too dark, because `hdr_2d` is linear. Convert them to sRGB first.
+
+## Phones
+
+- There is one game for PC and Android, and both can play together. Ask `FightInput.IsTouch` for everything that is different. What is left to do is in [MOBILE_PLAN.md](MOBILE_PLAN.md).
+- Try it on a PC with `-- --touch` after the other arguments, `--rendering-method mobile` and `--resolution 1800x810`.
+- Fights never ask for the mouse or a key directly, only `FightInput` (`IsPressed`, `Thrust`, `Turn`, `GetAim`). A new action needs a place in `TouchControls` too.
+- Nothing scrolls on phones either. The user wants every option of a screen on one page, small, with the rest in the popup.
+- A new screen, or something that moves on one, needs its place in `SheetView.Layouts`, or phones never show it. `Moved` gives a part another place there, and `GearPlace` is where the ship and the storage are. The top right belongs to the credits and the button for the menu. A new popup uses `PopupRoom` instead of a `CenterContainer`.
+- An `ItemCard` of `ItemCard.TileSize` is a small tile without its description, for markets and the loadout.
+- The map has small stops, and a finger gets the closest one (`MapScreen.Tap`): the first tap explains it, the second one votes.
+- Aiming: a finger on the arena moves the aim, which stays there. A tap fires once, as soon as the weapon points there and is loaded (`TouchControls.WaitForShot`, which needs a correct `Gun.CooldownLeft`), and FIRE as long as it is held. The second stick is an option (`Settings.AimsByTouch`), so a change has to work with both.
+- Two fingers on the arena zoom (`TouchControls.StartPinch`), and there is no button for it. The shield can't be turned off on phones, because the user doesn't want it there. `NewsPage.IsOnlyForKeys` hides pages about such things.
+- The weapons and items in a fight are as big as they fit between the stick and FIRE (`ItemBar.Fit`, `Run.FitItemBar`). Many of them go into two rows. Small weapons are not shown there. Sticks and buttons never move, because the user wants them always in the same places.
+- Sentences about clicking or the mouse go through `FightInput.Adapt`.
+- No https with .NET on Android, it crashes there. `NetworkManager` uses `HttpRequest` instead.
+- Physics bodies in menus have to be frozen (`Shop.CreateShipPreview`), or they stay behind when a phone moves the screen.
+- Whoever comes back after a long sleep joins again by themselves (`NetworkManager.TakeRejoin`).
+- The preset "Android" makes `builds/Space.apk`. Raise its `version/code` for every new one. The key that signs it is outside of the project and must never get into git.
+- After an Android export, build with a normal `dotnet build` once, because `--no-restore` fails.
 
 ## Sounds
 

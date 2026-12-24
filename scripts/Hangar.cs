@@ -1,12 +1,14 @@
 using Godot;
 
-// A weapon that has a wing instead of shots. The button gives orders to it, see
-// Run.GiveOrder. Its ammo is the craft that can still replace lost ones, and the fire
+// A weapon that has a wing instead of shots. It is never the active weapon, but it can be
+// picked for the next order, see Run.OrderWings. Its ammo is the craft that can still replace lost ones, and the fire
 // rate is how often it builds one.
 public partial class Hangar : Gun
 {
 	[Export]
 	public int WingSize = 5;
+
+	public override bool CanBeLinked => false;
 
 	private HangarBay _bay;
 

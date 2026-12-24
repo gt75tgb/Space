@@ -76,11 +76,10 @@ public partial class ShieldProjector : GunMountScript
 	{
 	}
 
-	// A broken one comes back with this part of its charge
-	private const float ReturnsAt = 0.3f;
-
 	private bool _staysUp;
 	private float _chargePerSecond;
+
+	// What a broken one has charged so far. It only comes back when it is full.
 	private float _rebuilt;
 
 	// For ships that have one built in. Called on every machine.
@@ -102,6 +101,8 @@ public partial class ShieldProjector : GunMountScript
 
 		if (Charge > 0f)
 		{
+			_rebuilt = 0f;
+
 			// Never takes away what an item has added
 			if (Charge < _fullCharge)
 				Charge = Mathf.Min(Charge + _chargePerSecond * (float)delta, _fullCharge);
@@ -111,11 +112,8 @@ public partial class ShieldProjector : GunMountScript
 
 		_rebuilt += _chargePerSecond * (float)delta;
 
-		if (_rebuilt < _fullCharge * ReturnsAt)
-			return;
-
-		Charge = _rebuilt;
-		_rebuilt = 0f;
+		if (_rebuilt >= _fullCharge)
+			Charge = _fullCharge;
 	}
 
 	// Called on every machine

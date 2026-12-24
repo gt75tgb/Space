@@ -454,6 +454,7 @@ public partial class RunState
 
 		state.Equipped.TryAdd(GameData.ShieldMount, StartingShieldId);
 		AddBuiltIns(state);
+		FitMagazines(state);
 		state.Armor = GameData.GetShip(player.ShipId).StartingArmor + GetPlating(state) + state.ExtraArmor;
 		return state;
 	}
@@ -1142,6 +1143,8 @@ public partial class RunState
 
 		for (int i = 0; i < player.Market.Count; i++)
 			player.Market[i] = player.Market[i] with { ItemId = WithUpgrades(player, player.Market[i].ItemId) };
+
+		FitMagazines(player);
 	}
 
 	// Somebody finds an item that is better than normal. Returns its ID.
@@ -1812,6 +1815,8 @@ public partial class RunState
 			else
 				player.Storage.Add(pair.Value);
 		}
+
+		FitMagazines(player);
 	}
 
 	// A ship without any other engine or reactor has the one it comes with
@@ -2077,6 +2082,26 @@ public partial class RunState
 			player.Storage.Add(itemId);
 			player.FullPlatings += IsPlating(itemId) ? 1 : 0;
 		}
+
+		FitMagazines(player);
+	}
+
+	// How much ammo everything of a player can hold, also what is stored. Has to be called
+	// after every change of what is on the ship. Only the best magazine counts.
+	private static void FitMagazines(PlayerState player)
+	{
+		float factor = player.Equipped.Values
+			.Select(itemId => GameData.GetItem(itemId) is UtilityData { Kind: UtilityKind.ExtradimensionalMagazine } magazine
+				? UtilityUpgrades.GetNumbers(magazine, GameData.GetUtilityOption(itemId)).Strength
+				: 1f)
+			.DefaultIfEmpty(1f)
+			.Max();
+
+		foreach (int mountId in player.Equipped.Keys.ToArray())
+			player.Equipped[mountId] = GameData.WithMagazine(player.Equipped[mountId], factor);
+
+		for (int i = 0; i < player.Storage.Count; i++)
+			player.Storage[i] = GameData.WithMagazine(player.Storage[i], factor);
 	}
 
 	private static bool IsPlating(int itemId)
@@ -2112,6 +2137,7 @@ public partial class RunState
 
 		player.Equipped[mountId] = itemId;
 		LimitArmor(player);
+		FitMagazines(player);
 	}
 
 	// False when there is nothing on that mount.
@@ -2136,6 +2162,7 @@ public partial class RunState
 		player.Equipped.Remove(mountId);
 		LimitArmor(player);
 		AddBuiltIns(player);
+		FitMagazines(player);
 		return true;
 	}
 
