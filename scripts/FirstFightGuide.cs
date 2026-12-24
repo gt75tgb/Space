@@ -43,6 +43,16 @@ public partial class FirstFightGuide : PanelContainer
 		new(() => $"{Key("help")} shows all keys again. Good luck!", null)
 	};
 
+	// For whoever flies the Wraith and has never hidden, also long after the first fight
+	private static readonly Step[] CloakSteps =
+	{
+		new(() => $"Cloak with {Key("ship_special")}: your guns are off, and after 3 s enemies lose sight of you",
+			_ => Input.IsActionPressed("ship_special")),
+		new(() => $"Press {Key("ship_special")} again and fire your big weapon right away: double damage",
+			_ => Input.IsActionPressed("ship_special"))
+	};
+
+	private Step[] _steps = Steps;
 	private Label _label;
 	private int _step = int.MaxValue;
 	private double _time;
@@ -59,8 +69,13 @@ public partial class FirstFightGuide : PanelContainer
 		AddChild(_label);
 	}
 
-	public void Begin()
+	public void Begin() => Start(Steps);
+
+	public void BeginCloak() => Start(CloakSteps);
+
+	private void Start(Step[] steps)
 	{
+		_steps = steps;
 		_step = 0;
 		_time = _heldFor = _doneLeft = 0.0;
 	}
@@ -70,12 +85,12 @@ public partial class FirstFightGuide : PanelContainer
 	// Called every frame during a fight
 	public void Show(Run run, Ship ship, bool isWaiting, double delta)
 	{
-		Visible = _step < Steps.Length && ship != null && !isWaiting;
+		Visible = _step < _steps.Length && ship != null && !isWaiting;
 
 		if (!Visible)
 			return;
 
-		Step step = Steps[_step];
+		Step step = _steps[_step];
 
 		_time += delta;
 		_label.Text = step.Text();
@@ -106,7 +121,13 @@ public partial class FirstFightGuide : PanelContainer
 		_heldFor += step.IsDone(ship) ? delta : 0.0;
 
 		if (_heldFor >= HoldTime || (_heldFor > 0.0 && !step.IsDone(ship)))
+		{
 			_doneLeft = DoneTime;
+
+			// Only once they have also come out again
+			if (_steps == CloakSteps && _step == CloakSteps.Length - 1)
+				Settings.KnowsCloak = true;
+		}
 		else if (_time > LongestTime)
 			GoOn();
 	}

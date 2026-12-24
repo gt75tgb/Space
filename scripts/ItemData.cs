@@ -52,8 +52,8 @@ public partial class ItemData : Resource
 	[Export]
 	public Rarity Rarity { get; set; }
 
-	// Shops and rewards only have it from this map row on. Rows are counted
-	// from 0, so the first stop is row 0.
+	// Shops and rewards only have it from this depth on, from 0 to 29. See
+	// RunMap.GetDepth.
 	[Export]
 	public int FirstRow { get; set; }
 

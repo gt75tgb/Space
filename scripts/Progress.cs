@@ -68,6 +68,22 @@ public static class Progress
 		return next;
 	}
 
+	// The most waves of an arena that were beaten, 0 without any
+	public static int GetBestWave(Difficulty difficulty)
+	{
+		return File.GetValue("arena", difficulty.ToString(), 0).AsInt32();
+	}
+
+	// Every machine calls this for itself after every wave. Whether that is a new record.
+	public static bool AddWaves(Difficulty difficulty, int waves)
+	{
+		if (waves <= GetBestWave(difficulty))
+			return false;
+
+		Save("arena", difficulty.ToString(), waves);
+		return true;
+	}
+
 	// Which faction gets the XP, None until the first pick
 	public static Faction PickedFaction
 	{

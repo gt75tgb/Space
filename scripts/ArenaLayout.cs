@@ -35,13 +35,15 @@ public partial class ArenaLayout : Node2D
 
 	private readonly List<NebulaCloud> _clouds = new();
 
-	// Called before the layout enters the tree
+	// Called before the layout enters the tree. Both sides also leaves room on the other
+	// side of the arena, where the waves of an arena can appear instead.
 	public void Setup(
 		Run run,
 		int seed,
-		EncounterData encounter,
+		IEnumerable<WaveData> waves,
 		Vector2 arenaSize,
-		IEnumerable<Vector2> startPoints)
+		IEnumerable<Vector2> startPoints,
+		bool bothSides = false)
 	{
 		var random = new Random(seed);
 		var taken = new List<(Vector2 Position, float Room)>();
@@ -49,8 +51,15 @@ public partial class ArenaLayout : Node2D
 		foreach (Vector2 point in startPoints)
 			taken.Add((point, ShipRoom));
 
-		foreach (WaveData wave in encounter.Waves)
-			taken.Add((wave.Position, EnemyRoom + wave.Spacing * (wave.Count - 1) / 2f));
+		foreach (WaveData wave in waves)
+		{
+			float room = EnemyRoom + wave.Spacing * (wave.Count - 1) / 2f;
+
+			taken.Add((wave.Position, room));
+
+			if (bothSides)
+				taken.Add((-wave.Position, room));
+		}
 
 		foreach (ObstacleGroup group in Groups)
 		{
@@ -115,6 +124,9 @@ public partial class ArenaLayout : Node2D
 	{
 		_spawned.Add(new Place(scene, position, rotation));
 	}
+
+	// Whether that was put there by this layout
+	public bool Spawns(string scenePath) => _spawned.Any(place => place.Scene.ResourcePath == scenePath);
 
 	// Host only, once the fight runs
 	public virtual void SpawnObstacles(Run run)

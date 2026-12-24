@@ -2,9 +2,13 @@
 
 importer="image"
 type="Image"
+uid="uid://hgqwuqde2yat"
+path="res://.godot/imported/Flagship.png-eba95c14ac698a1dc314be70406d4984.image"
 
 [deps]
 
 source_file="res://sprites/workshop/Flagship.png"
+dest_files=["res://.godot/imported/Flagship.png-eba95c14ac698a1dc314be70406d4984.image"]
 
 [params]
+

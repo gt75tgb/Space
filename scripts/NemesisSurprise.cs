@@ -5,7 +5,7 @@ public class NemesisSurprise : Surprise
 {
 	private const double JumpTime = 1.3;
 	private const double FlashInterval = 0.35;
-	private const float Toughness = 1.35f;
+	private const float Toughness = 1.05f;
 	private const int Bounty = 200;
 
 	private Vector2? _place;
@@ -56,6 +56,6 @@ public class NemesisSurprise : Surprise
 			return;
 
 		_isOver = true;
-		Run.GiveCredits(Bounty, $"The Nemesis is gone for good. {Bounty} credits for everyone");
+		Run.GiveCredits(Bounty, $"The Nemesis is gone for good. {Run.DescribePay(Bounty)} for everyone");
 	}
 }

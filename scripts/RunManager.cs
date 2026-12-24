@@ -40,6 +40,9 @@ public partial class RunManager : Node
 	// one
 	public int? OpenedLevel { get; private set; }
 
+	// This player has never beaten that many waves of an arena before
+	public bool HasNewBest { get; private set; }
+
 	// The XP that this player got since this run was started or continued
 	public int EarnedXp { get; private set; }
 
@@ -203,6 +206,14 @@ public partial class RunManager : Node
 				: $"{TooLate} Only somebody who was in it can come back: {string.Join(", ", missing)}");
 		}
 
+		// The last wave is still on the screen of the others. Godot would send its ships and
+		// enemies to somebody whose run scene isn't open yet, so they have to go first.
+		if (CurrentPhase == Phase.Reward && State.IsArena)
+		{
+			_run.RemoveEverything();
+			State.Places.Clear();
+		}
+
 		// Godot can't show a fight to somebody who comes in the middle of it
 		return CurrentPhase switch
 		{
@@ -261,7 +272,7 @@ public partial class RunManager : Node
 	// because whoever left may come back.
 	private void StopRun()
 	{
-		State.IsWon = false;
+		State.IsWon = State.HasWonArena;
 		Log?.End("stopped");
 		BroadcastState();
 		ChangePhase(Phase.Complete);
@@ -305,7 +316,12 @@ public partial class RunManager : Node
 
 		_network.AcceptingPlayers = false;
 		_lobby.ClearReady();
-		Rpc(MethodName.EnterLoadout);
+
+		// The first package of an arena is there instead of a loadout
+		if (_lobby.Mode == RunMode.Arena)
+			StartRun();
+		else
+			Rpc(MethodName.EnterLoadout);
 	}
 
 	// Host only, because the save is on this machine. Skips the loadout. False
@@ -319,7 +335,7 @@ public partial class RunManager : Node
 			return false;
 		}
 
-		_resumed = SavedRun.Load();
+		_resumed = SavedRun.Load(_lobby.Mode);
 		_resumed?.Rejoin(_lobby.Players.Values);
 
 		if (_resumed == null || _resumed.IsPartyDestroyed)
@@ -357,6 +373,7 @@ public partial class RunManager : Node
 	{
 		CurrentPhase = Phase.Loading;
 		EarnedXp = 0;
+		HasNewBest = false;
 		GetTree().ChangeSceneToFile("res://Run.tscn");
 	}
 
@@ -399,7 +416,13 @@ public partial class RunManager : Node
 				return;
 		}
 
-		State = _resumed ?? RunState.Create(_lobby.Players.Values, _lobby.Difficulty, _lobby.Level, Progress.FactionLevels);
+		State = _resumed ?? RunState.Create(
+			_lobby.Players.Values,
+			_lobby.Difficulty,
+			_lobby.Level,
+			Progress.FactionLevels,
+			_lobby.Mode
+		);
 
 		if (_resumed != null)
 			State.Rejoin(_lobby.Players.Values);
@@ -410,9 +433,20 @@ public partial class RunManager : Node
 
 		// Somebody can leave while everything is loading
 		if (State.IsPartyDestroyed)
+		{
 			StopRun();
+		}
+		else if (State.IsArena)
+		{
+			// Taking away the ready marks calls this again, and then nobody is loaded
+			_loaded.Clear();
+			State.OfferPackages(new Random(), true);
+			OpenStop(Phase.Reward);
+		}
 		else
+		{
 			ChangePhase(Phase.Map);
+		}
 	}
 
 	// =========================
@@ -460,9 +494,14 @@ public partial class RunManager : Node
 	private void ChangePhase(Phase phase)
 	{
 		_network.SetPatience(false);
+
+		// The last wave of an arena can still be there
+		if (phase == Phase.Complete)
+			_run?.RemoveEverything();
+
 		State.EnterRoom(phase is Phase.Reward or Phase.Market);
 
-		if (phase == Phase.Map)
+		if (IsBetweenStops(phase))
 		{
 			State.FinishStop();
 			SavedRun.Save(State);
@@ -470,6 +509,10 @@ public partial class RunManager : Node
 
 		Rpc(MethodName.EnterPhase, (int)phase);
 	}
+
+	// When the last stop is finished and the run is saved. An arena has no map, so that is
+	// when everybody picks a package.
+	private bool IsBetweenStops(Phase phase) => phase == (State.IsArena ? Phase.Reward : Phase.Map);
 
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
 	private void EnterPhase(int phase)
@@ -486,14 +529,19 @@ public partial class RunManager : Node
 
 		// Every machine writes down its own progress
 		if (CurrentPhase == Phase.Complete)
-			OpenedLevel = State.IsWon ? Progress.AddWin(State.Rules) : null;
+			OpenedLevel = State.IsWon && !State.IsArena ? Progress.AddWin(State.Rules) : null;
 
 		// Not only at the end, so that nobody loses XP with the connection
-		if (CurrentPhase == Phase.Map)
+		if (IsBetweenStops(CurrentPhase))
 			State.FinishStop();
 
-		if (CurrentPhase is Phase.Map or Phase.Complete)
+		if (IsBetweenStops(CurrentPhase) || CurrentPhase == Phase.Complete)
+		{
 			EarnedXp += Progress.AddStops(Progress.PickedFaction, State.RunId, State.FinishedStops);
+
+			if (State.IsArena)
+				HasNewBest |= Progress.AddWaves(State.Difficulty, State.BeatenWaves);
+		}
 
 		_run.ShowPhase(CurrentPhase);
 	}
@@ -602,6 +650,13 @@ public partial class RunManager : Node
 		{
 			State.FinishStop();
 			StopRun();
+		}
+		else if (State.IsArena)
+		{
+			// The ships come back with their new equipment, in the same places
+			_run.RemoveEverything();
+			State.GoToNextWave();
+			StartFight();
 		}
 		// Nobody is left for a duel when the one who wanted it is gone
 		else if (CurrentPhase == Phase.Event && State.EventStartsFight && !State.IsDuelLost)
@@ -817,6 +872,12 @@ public partial class RunManager : Node
 			(CurrentPhase == Phase.Market || (CurrentPhase == Phase.Reward && State.IsFittingOut(playerId)));
 	}
 
+	// There is nothing to buy in an arena, but what is on the ship can be changed between waves
+	private bool CanChangeEquipment(long playerId)
+	{
+		return CanTrade(playerId) || (Multiplayer.IsServer() && CurrentPhase == Phase.Reward && State.IsArena);
+	}
+
 	// Players only say what they want. The host looks up the price and checks
 	// the credits, and always for the player who asked.
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
@@ -852,7 +913,7 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestStore(int mountId)
 	{
-		if (CanTrade(Multiplayer.GetRemoteSenderId()) &&
+		if (CanChangeEquipment(Multiplayer.GetRemoteSenderId()) &&
 			State.TryStore(Multiplayer.GetRemoteSenderId(), mountId))
 		{
 			BroadcastState();
@@ -862,7 +923,7 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestEquip(int itemId)
 	{
-		if (CanTrade(Multiplayer.GetRemoteSenderId()) &&
+		if (CanChangeEquipment(Multiplayer.GetRemoteSenderId()) &&
 			State.TryEquip(Multiplayer.GetRemoteSenderId(), itemId))
 		{
 			BroadcastState();
@@ -911,6 +972,12 @@ public partial class RunManager : Node
 
 	private void LeaveFight(bool won)
 	{
+		if (won && State.IsArena)
+		{
+			FinishWave();
+			return;
+		}
+
 		float rewardShare = _run.Encounter.RewardShare;
 		bool isSmallReward = _run.Encounter.IsSmallReward;
 		bool hasGoal = won && !_run.Encounter.Goal.IsLost;
@@ -948,13 +1015,14 @@ public partial class RunManager : Node
 
 		if (!won || State.CurrentNode.Type == NodeType.Boss)
 		{
-			State.IsWon = won;
+			// An arena can also be lost after it was won
+			State.IsWon = won || State.HasWonArena;
 
 			if (won)
 				State.FinishStop();
 
-			Log?.End(won ? "won" : "lost");
-			SavedRun.Delete();
+			Log?.End(State.IsWon ? "won" : "lost");
+			SavedRun.Delete(State.Mode);
 			BroadcastState();
 			ChangePhase(Phase.Complete);
 			return;
@@ -972,6 +1040,15 @@ public partial class RunManager : Node
 		bool isOver = rewardShare <= 0f && State.Players.Values.All(player => player.HasShip);
 
 		OpenStop(isOver ? Phase.Map : Phase.Reward);
+	}
+
+	// Everything stays where it is on the screen, until everybody has picked a package
+	private void FinishWave()
+	{
+		_run.KeepObstacles();
+		_run.SavePlaces(State.Places);
+		State.FinishWave(new Random());
+		OpenStop(Phase.Reward);
 	}
 
 	private void LeaveDuel(bool won)
@@ -1029,6 +1106,24 @@ public partial class RunManager : Node
 	public void PickReward(int index, int choice = 0)
 	{
 		RpcId(1, MethodName.RequestReward, index, choice);
+	}
+
+	// The same in an arena
+	public void PickPackage(int index)
+	{
+		RpcId(1, MethodName.RequestPackage, index);
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
+	private void RequestPackage(int index)
+	{
+		if (Multiplayer.IsServer() &&
+			CurrentPhase == Phase.Reward &&
+			State.IsArena &&
+			State.TryPickPackage(Multiplayer.GetRemoteSenderId(), index))
+		{
+			BroadcastState();
+		}
 	}
 
 	// The one that the market sells
@@ -1109,6 +1204,30 @@ public partial class RunManager : Node
 		}
 
 		BroadcastState();
+	}
+
+	// =========================
+	// THE END OF AN ARENA
+	// =========================
+
+	// It goes on until everybody is destroyed, or the leader has had enough
+	public void EndArena()
+	{
+		RpcId(1, MethodName.RequestEnd);
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
+	private void RequestEnd()
+	{
+		// Not while somebody is still loading, because they would never see the end
+		if (!SenderIsLeader() || CurrentPhase != Phase.Reward || !State.HasWonArena || _arriving.Count > 0)
+			return;
+
+		State.IsWon = true;
+		Log?.End("won");
+		SavedRun.Delete(State.Mode);
+		BroadcastState();
+		ChangePhase(Phase.Complete);
 	}
 
 	// =========================
@@ -1339,6 +1458,18 @@ public partial class RunManager : Node
 		_run?.ShowExplosion(position, radius, color, (BlastKind)kind);
 	}
 
+	// Host only, right before a big enemy is removed
+	public void SendWreck(long enemyId)
+	{
+		Rpc(MethodName.ReceiveWreck, enemyId);
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.Authority)]
+	private void ReceiveWreck(long enemyId)
+	{
+		_run?.ShowWreck(enemyId);
+	}
+
 	// Host only. The effect happens on every machine.
 	// Power is the shield that a shield wave uses, or the power of a power wave.
 	public void SendUtility(long ownerId, int slot, Vector2 position, Vector2 target, float power)
@@ -1381,6 +1512,19 @@ public partial class RunManager : Node
 	{
 		if (CurrentPhase == Phase.Encounter)
 			_run?.Wings.ShowOrder((byte)wing, ownerId, mountIndex, (WingOrder)order, targetId);
+	}
+
+	// Host only. What an enemy wing is going to do in a moment.
+	public void SendWingPlan(int wing, int plan, long targetId, double seconds)
+	{
+		Rpc(MethodName.ReceiveWingPlan, wing, plan, targetId, seconds);
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
+	private void ReceiveWingPlan(int wing, int plan, long targetId, double seconds)
+	{
+		if (CurrentPhase == Phase.Encounter)
+			_run?.Wings.ShowPlan((byte)wing, (WingOrder)plan, targetId, seconds);
 	}
 
 	// Host only, see Run.SendCraft for what is in there

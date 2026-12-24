@@ -26,7 +26,30 @@ public partial class RepairBuoy : Enemy
 			other.Position.DistanceTo(Position) < Reach &&
 			Run.GetHullShare(other.OwnerId) < 1f);
 
-		if (ship == null || !Run.RemoveEnemy(this))
+		if (ship != null)
+			GiveTo(ship);
+	}
+
+	// Host only, when the fight is won, so that nobody has to fly there first. The closest
+	// ship that needs it gets it from any distance.
+	public void GiveToClosest()
+	{
+		Ship ship = Run.Ships
+			.Where(other => Run.GetHullShare(other.OwnerId) < 1f)
+			.MinBy(other => other.Position.DistanceTo(Position));
+
+		if (ship == null)
+			return;
+
+		GiveTo(ship);
+
+		// It can be far away from the buoy
+		Run.Flash(ship.Position, 130f, RingColor, BlastKind.Collect);
+	}
+
+	private void GiveTo(Ship ship)
+	{
+		if (!Run.RemoveEnemy(this))
 			return;
 
 		ship.Repair(Amount);

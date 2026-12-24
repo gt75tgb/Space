@@ -1,0 +1,279 @@
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+
+// In an arena everybody picks a package here: before the first wave, and after every one.
+// The last wave stands still behind it. What is on the ship can also be changed, because
+// there are no markets for that.
+public partial class PackageScreen : Control
+{
+	private static readonly Vector2 ScreenSize = new(1152f, 648f);
+	private static readonly Vector2 GearPlace = new(688f, 62f);
+
+	private const float LeftSide = 24f;
+	private const float LeftWidth = 642f;
+	private const float ListTop = 118f;
+	private const float ListHeight = 422f;
+	private const float Gap = 10f;
+
+	private LobbyManager _lobby;
+	private RunManager _run;
+	private GridContainer _list;
+	private Label _waitingLabel;
+	private Button _goButton;
+	private Button _endButton;
+	private GearPanel _gear;
+
+	private readonly List<PackageCard> _cards = new();
+
+	// What the cards were last built from
+	private string _shown;
+
+	// How much was in the storage before a package was picked here, -1 when none was
+	private int _storedBefore = -1;
+	private bool _isEndSure;
+
+	private RunState.PlayerState Player => _run.State.Players[Multiplayer.GetUniqueId()];
+
+	public override void _Ready()
+	{
+		_lobby = GetNode<LobbyManager>("/root/LobbyManager");
+		_run = GetNode<RunManager>("/root/RunManager");
+
+		SetAnchorsAndOffsetsPreset(LayoutPreset.Center);
+		OffsetLeft = -ScreenSize.X / 2f;
+		OffsetRight = ScreenSize.X / 2f;
+		OffsetTop = -ScreenSize.Y / 2f;
+		OffsetBottom = ScreenSize.Y / 2f;
+		MouseFilter = MouseFilterEnum.Ignore;
+
+		RunState state = _run.State;
+		bool isAfterBoss = state.CurrentNode == null && state.Wave > 0;
+
+		AddText(
+			state.Wave == 0
+				? "Pick a package to start with"
+				: state.Wave == RunState.WavesToWin
+				? "You have won the arena!"
+				: $"Wave {state.Wave} is beaten!",
+			32,
+			Colors.White,
+			24f
+		);
+		AddText(
+			state.Wave == 0
+				? $"Every wave is a hard one. {RunState.WavesToWin} of them win the arena"
+				: isAfterBoss
+				? "You are repaired, and these are worth twice as much. Next: a new place"
+				: $"All ammo is full again. Pick one before wave {state.Wave + 1}",
+			15,
+			UiStyle.Quiet,
+			76f
+		);
+
+		_list = new GridContainer
+		{
+			Position = new Vector2(LeftSide, ListTop),
+			Size = new Vector2(LeftWidth, ListHeight),
+			Columns = 2
+		};
+		_list.AddThemeConstantOverride("h_separation", (int)Gap);
+		_list.AddThemeConstantOverride("v_separation", (int)Gap);
+		AddChild(_list);
+
+		_waitingLabel = AddText("", 14, UiStyle.Quiet, 550f);
+		_goButton = AddButton(new Rect2(LeftSide + LeftWidth / 2f - 130f, 582f, 260f, 44f));
+		_goButton.Text = $"Start wave {state.Wave + 1}";
+		_goButton.Pressed += GoOn;
+		_endButton = AddButton(new Rect2(LeftSide, 588f, 180f, 34f));
+		_endButton.AddThemeFontSizeOverride("font_size", 13);
+		_endButton.Pressed += OnEndPressed;
+
+		_gear = new GearPanel(OpenOwned, false) { Position = GearPlace };
+		AddChild(_gear);
+
+		_run.RunChanged += Refresh;
+		_lobby.LobbyUpdated += RefreshWaiting;
+		Refresh();
+		RefreshWaiting();
+	}
+
+	public override void _ExitTree()
+	{
+		_run.RunChanged -= Refresh;
+		_lobby.LobbyUpdated -= RefreshWaiting;
+	}
+
+	private Label AddText(string text, int size, Color color, float top)
+	{
+		Label label = Popup.CreateLabel(text, size, color);
+
+		label.HorizontalAlignment = HorizontalAlignment.Center;
+		label.Position = new Vector2(LeftSide, top);
+		label.Size = new Vector2(LeftWidth, size * 1.4f);
+		AddChild(label);
+		return label;
+	}
+
+	private Button AddButton(Rect2 place)
+	{
+		var button = new Button
+		{
+			Position = place.Position,
+			Size = place.Size,
+			Visible = false,
+			FocusMode = FocusModeEnum.None
+		};
+
+		AddChild(button);
+		return button;
+	}
+
+	// Also called when the others pick something
+	private void Refresh()
+	{
+		if (!IsInsideTree() || !_run.State.Players.ContainsKey(Multiplayer.GetUniqueId()))
+			return;
+
+		RunState.PlayerState player = Player;
+		string current = $"{player.ShipId}|{player.HasLargeMount}|{player.Hull}|{player.Armor}|{player.MaxHull}|" +
+			$"{string.Join(",", player.Equipped)}|{string.Join(",", player.Storage)}|{player.Packages.Count}";
+
+		// Replacing the buttons could swallow a click
+		if (current == _shown)
+			return;
+
+		_shown = current;
+		_gear.ShowPlayer(
+			player,
+			UiStyle.GetPlayerColor(_run.State.Players.Keys, Multiplayer.GetUniqueId()),
+			_run.State.Depth,
+			_run.State.Unlocks
+		);
+
+		if (player.Packages.Count > 0)
+			ShowPackages(player);
+		else
+			FinishPick(player);
+	}
+
+	private void ShowPackages(RunState.PlayerState player)
+	{
+		foreach (PackageCard card in _cards)
+		{
+			_list.RemoveChild(card);
+			card.QueueFree();
+		}
+
+		_cards.Clear();
+
+		for (int i = 0; i < player.Packages.Count; i++)
+		{
+			int index = i;
+			var card = new PackageCard(player.Packages[i], player);
+
+			card.Pressed += () => Pick(index);
+			_cards.Add(card);
+			_list.AddChild(card);
+		}
+	}
+
+	private void Pick(int index)
+	{
+		if (_storedBefore >= 0)
+			return;
+
+		Sounds.Play(Sound.Reward);
+		_storedBefore = Player.Storage.Count;
+
+		for (int i = 0; i < _cards.Count; i++)
+			_cards[i].ShowPicked(i == index);
+
+		_run.PickPackage(index);
+	}
+
+	// The host has put everything on the ship. When something had no room, the player may want
+	// to swap it before the next wave.
+	private void FinishPick(RunState.PlayerState player)
+	{
+		if (_lobby.IsLocalReady || _goButton.Visible)
+			return;
+
+		if (_storedBefore >= 0 && player.Storage.Count <= _storedBefore)
+		{
+			// Not in the middle of the message that has brought this
+			Callable.From(GoOn).CallDeferred();
+			return;
+		}
+
+		_goButton.Visible = true;
+		RefreshWaiting();
+	}
+
+	private void GoOn()
+	{
+		if (!IsInsideTree())
+			return;
+
+		_goButton.Visible = true;
+		_goButton.Disabled = true;
+		_lobby.SetLocalReady(true);
+	}
+
+	// =========================
+	// WHAT YOU HAVE
+	// =========================
+
+	private void OpenOwned(GearPanel.Selection place)
+	{
+		if (GearPanel.GetItem(Player, place) is not int itemId)
+			return;
+
+		ItemData item = GameData.GetItem(itemId);
+		var actions = new List<PopupAction>();
+
+		if (place.IsStored)
+		{
+			actions.Add(RunState.GetMounts(Player).Values.Contains(item.SlotType)
+				? new PopupAction("Put on the ship", () => _run.EquipStored(itemId), true, Sound.Equip)
+				: new PopupAction("Doesn't fit your ship", null, false));
+		}
+		else if (!RunState.IsBuiltIn(itemId))
+		{
+			actions.Add(new PopupAction("Put in storage", () => _run.StoreItem(place.Index), true, Sound.Equip));
+		}
+
+		ItemPopup.Open(this, itemId, GameData.GetShip(Player.ShipId), actions.ToArray());
+	}
+
+	// =========================
+	// GOING ON OR NOT
+	// =========================
+
+	// Needs a second click, like leaving the game
+	private void OnEndPressed()
+	{
+		if (_isEndSure)
+			_run.EndArena();
+
+		_isEndSure = true;
+		RefreshWaiting();
+	}
+
+	private void RefreshWaiting()
+	{
+		if (!IsInsideTree())
+			return;
+
+		int ready = _lobby.Players.Values.Count(player => player.Ready);
+
+		_endButton.Visible = _run.State?.HasWonArena == true && _lobby.IsLeader;
+		_endButton.Text = _isEndSure ? "Sure? You keep the win" : "End the arena here";
+
+		_waitingLabel.Text = _goButton.Visible && !_goButton.Disabled
+			? "Not everything fits on your ship. Click on your items to swap them"
+			: _lobby.Players.Count > 1
+			? $"{ready} of {_lobby.Players.Count} players are done"
+			: "";
+	}
+}

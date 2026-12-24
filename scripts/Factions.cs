@@ -2,12 +2,12 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-// The two factions, and how far XP gets in them. Which weapons they unlock is in
-// the data of the weapons (ItemData.UnlockedBy), and what their other levels do is
-// in FactionLevels.
+// The two factions, and how far XP gets in them. Which weapons and ships they unlock
+// is in the data of those (UnlockedBy), and what their other levels do is in
+// FactionLevels.
 public static class Factions
 {
-	public const int MaxLevel = 5;
+	public const int MaxLevel = 7;
 	public const int XpPerStop = 10;
 
 	// Every level costs this much more than the one before it
@@ -70,6 +70,13 @@ public static class Factions
 			.ToArray();
 	}
 
+	public static ShipData[] GetShips(Faction faction, int level)
+	{
+		return GameData.Ships.Ships
+			.Where(ship => ship.UnlockedBy == faction && ship.UnlockLevel == level)
+			.ToArray();
+	}
+
 	public static string Describe(Faction faction, int level)
 	{
 		return (faction, level) switch
@@ -78,7 +85,10 @@ public static class Factions
 			(Faction.Meridian, 4) => $"Ships make {FactionLevels.MorePower * 100f:0}% more power",
 			(Faction.Skarn, 2) => $"{FactionLevels.FirstMarketCredits} credits for each player at the first market",
 			(Faction.Skarn, 4) => $"{FactionLevels.PlatedHulls} more maximum armor, and ships start with it",
-			_ => string.Join(" and ", GetWeapons(faction, level).Select(weapon => weapon.ItemName))
+			(Faction.Meridian, 6) => $"Ships fly, speed up and turn {FactionLevels.FasterShips * 100f:0}% faster",
+			(Faction.Skarn, 6) => $"{FactionLevels.BiggerHulls} more hull for all ships",
+			_ => string.Join(" and ", GetWeapons(faction, level).Select(weapon => weapon.ItemName)
+				.Concat(GetShips(faction, level).Select(ship => $"{ship.ShipName}, a ship that markets sell")))
 		};
 	}
 

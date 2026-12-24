@@ -30,6 +30,9 @@ public class HangarBay
 
 	public Wing Wing { get; }
 
+	// Off while its wing has to stay inside, see FlightDeck
+	public bool MayLaunch { get; set; } = true;
+
 	// All of them came out, and none of them is left
 	public bool IsSpent => _launched >= _size && Wing.Craft.Count == 0;
 
@@ -53,11 +56,23 @@ public class HangarBay
 		_buildTime = buildTime;
 		_power = power;
 		Wing = run.Wings.Create(ownerId, mountIndex, home, upgrades, itemId);
+		Wing.LandsAt = () => _home.ToGlobal(Exit);
+		Wing.Landed = Land;
 	}
 
 	public void Tick(double delta)
 	{
+		if (!MayLaunch)
+		{
+			Refill(delta);
+			return;
+		}
+
 		bool isFirst = _launched < _size;
+
+		// Those that were inside don't have to be built
+		if (isFirst)
+			_launchIn = Math.Min(_launchIn, LaunchPause);
 
 		if (!isFirst && Wing.Craft.Count >= _size)
 		{
@@ -77,6 +92,32 @@ public class HangarBay
 		_launched++;
 		_launchIn = _launched < _size ? LaunchPause : _buildTime;
 		Launch();
+	}
+
+	// Craft that were lost are also built while the others are inside
+	private void Refill(double delta)
+	{
+		if (_launched <= Wing.Craft.Count)
+		{
+			_launchIn = _buildTime;
+			return;
+		}
+
+		_launchIn -= delta;
+
+		if (_launchIn > 0.0 || TakeSpare?.Invoke() == false)
+			return;
+
+		_launchIn = _buildTime;
+		_launched--;
+	}
+
+	// It can start again without a spare one
+	private void Land(WingCraft craft)
+	{
+		_launched--;
+		Wing.Craft.Remove(craft);
+		_run.RemoveEnemy(craft);
 	}
 
 	private void Launch()

@@ -12,6 +12,7 @@ public partial class ItemBar : HBoxContainer
 	// Small weapons need no attention, so they are together in two rows
 	private static readonly Vector2 SmallSquareSize = new(27f, 27f);
 	private const int SmallColumns = 3;
+	private const int SmallRows = 2;
 	private const int SmallGap = 2;
 
 	private static readonly StyleBoxFlat NormalStyle = CreateStyle(new Color(0.4f, 0.4f, 0.4f));
@@ -77,8 +78,7 @@ public partial class ItemBar : HBoxContainer
 			{
 				Wing wing = ship.Run.Wings.Find(ship.OwnerId, pair.Key);
 
-				pair.Value.Text.Text =
-					$"{(wing?.Order == WingOrder.Attack ? "attack" : "defend")}\n{wing?.Count ?? 0} +{gun.Ammo}";
+				pair.Value.Text.Text = $"{DescribeOrder(wing)}\n{wing?.Count ?? 0} +{gun.Ammo}";
 				pair.Value.Text.AddThemeFontSizeOverride("font_size", 12);
 				pair.Value.Text.Modulate = Colors.White;
 				continue;
@@ -92,6 +92,13 @@ public partial class ItemBar : HBoxContainer
 			ShowUtility(ship, i);
 	}
 
+	private static string DescribeOrder(Wing wing) => wing?.Order switch
+	{
+		WingOrder.Attack => "attack",
+		WingOrder.Land => wing.Count > 0 ? "landing" : "inside",
+		_ => "defend"
+	};
+
 	// How strong a beam is or the time until the next shot if there is any, otherwise the
 	// ammo
 	private static string DescribeState(Gun gun)
@@ -101,6 +108,9 @@ public partial class ItemBar : HBoxContainer
 
 		if (gun is GrowingBeamGun { IsFiring: true } beam)
 			return $"{beam.Strength * 100f:0}%";
+
+		if (gun is ChargeGun { IsCharging: true } ball)
+			return $"{ball.Energy * 100f:0}%";
 
 		// Faster ones would only flicker
 		if (gun.FireRate <= 1f && gun.CooldownLeft > 0.05)
@@ -123,15 +133,14 @@ public partial class ItemBar : HBoxContainer
 		Square square = _utilities[index];
 		UtilitySlot slot = ship.Utilities[index];
 
-		if (slot == null)
-		{
-			// Empty from the start, or bulkheads that have saved the ship
-			if (_hadUtility[index])
-			{
-				square.Text.Text = "used";
-				square.Panel.Modulate = UsedColor;
-			}
+		// Empty from the start, or bulkheads that have saved the ship
+		if (slot == null && !_hadUtility[index])
+			return;
 
+		if (slot == null || slot.IsUsedUp)
+		{
+			square.Text.Text = "used";
+			square.Panel.Modulate = UsedColor;
 			return;
 		}
 
@@ -149,8 +158,16 @@ public partial class ItemBar : HBoxContainer
 				isReady = true;
 				break;
 
+			case UtilityKind.RepairKit when ship.Run.GetHullShare(ship.OwnerId) >= 1f:
+				isReady = false;
+				break;
+
 			case UtilityKind.ShieldWave or UtilityKind.ShieldLink when isReady:
 				isReady = ship.Shield is { IsUp: true, Current: >= 1f };
+				break;
+
+			case UtilityKind.Countermeasures when isReady:
+				isReady = ship.Run.HasCounterTarget(ship, slot.Numbers.Radius);
 				break;
 
 			default:
@@ -185,7 +202,10 @@ public partial class ItemBar : HBoxContainer
 
 		var small = new GridContainer
 		{
-			Columns = SmallColumns,
+			Columns = Mathf.Max(
+				SmallColumns,
+				Mathf.CeilToInt(ship.Mounts.Count(mount => mount.Weapon?.IsAutomatic == true) / (float)SmallRows)
+			),
 			MouseFilter = MouseFilterEnum.Ignore,
 			SizeFlagsVertical = SizeFlags.ShrinkCenter
 		};

@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://sprites/Lithoid_gun.png" id="1_picture"]
+[ext_resource type="Script" path="res://scripts/Gun.cs" id="2_gun"]
+[ext_resource type="PackedScene" path="res://enemies/lithoid_splinter.tscn" id="3_shot"]
+[ext_resource type="AudioStream" path="res://audio/fight/enemy_gun.wav" id="fire_sound"]
+
+[node name="LithoidGun" type="Sprite2D"]
+texture = ExtResource("1_picture")
+offset = Vector2(0, -8.5)
+script = ExtResource("2_gun")
+BulletScene = ExtResource("3_shot")
+FireRate = 0.9
+Kind = 2
+FireSound = ExtResource("fire_sound")
+
+[node name="Muzzle" type="Node2D" parent="."]
+position = Vector2(0, -23)

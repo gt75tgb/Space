@@ -1,11 +1,15 @@
 using Godot;
 
 // The three parts of a run. Each one has a map of its own and ends with a boss. Depth is
-// how far a party is over all of them: 0 is the first stop of the run and 29 the last.
+// how far a party is over all of them, from 0 to 29. It isn't the number of the stop,
+// because a sector has more stops than steps of the depth, see RunMap.GetDepth.
 public static class Sectors
 {
 	public const int Count = 3;
-	public const int Depth = Count * RunMap.Rows;
+
+	// Of the depth in every sector, and also in every round of an arena
+	public const int Steps = 10;
+	public const int Depth = Count * Steps;
 
 	private static readonly string[] Names = { "The border", "The deep", "The core" };
 
@@ -22,17 +26,46 @@ public static class Sectors
 	private static readonly float[] Strengths = { 1f, 1.2f, 1.45f };
 	private static readonly float[] Damages = { 1f, 1.1f, 1.2f };
 
+	// Normal enemies get tougher and more dangerous with every stop, and this is how much more
+	// at the last one. Fights with an elite or a boss only follow the sector, because they are
+	// balanced one by one.
+	private const float LastStrength = 0.64f;
+	private const float LastDamage = 0.3f;
+
+	// Below 1, so that it rises faster in the first half of a run
+	private const float AggressionCurve = 0.65f;
+
 	// And how much more everything costs
 	private static readonly float[] Prices = { 1f, 1.15f, 1.3f };
 
-	public static string GetName(int sector) => Names[sector];
-	public static Color GetColor(int sector) => Colors[sector];
-	public static float GetStrength(int depth) => Strengths[Get(depth)];
-	public static float GetDamage(int depth) => Damages[Get(depth)];
-	public static float GetPrices(int sector) => Prices[sector];
+	// An arena goes on after the last sector. What every further round adds.
+	private const float StrengthPerRound = 0.15f;
+	private const float DamagePerRound = 0.05f;
 
-	public static int Get(int depth) => Mathf.Clamp(depth / RunMap.Rows, 0, Count - 1);
+	public static string GetName(int sector) => Names[Mathf.Min(sector, Count - 1)];
+	public static Color GetColor(int sector) => Colors[sector % Count];
+	public static float GetStrength(int depth) => Strengths[Get(depth)] * (1f + StrengthPerRound * GetLateRounds(depth));
+	public static float GetDamage(int depth) => Damages[Get(depth)] * (1f + DamagePerRound * GetLateRounds(depth));
 
-	// For example "stop 4 of 30"
-	public static string DescribeStop(int depth) => $"stop {depth + 1} of {Depth}";
+	// Hardness is the depth without steps, see RunMap.GetHardness
+	public static float GetNormalStrength(float hardness) =>
+		(1f + LastStrength * GetAggression(hardness)) * (1f + StrengthPerRound * GetLateRounds((int)hardness));
+	public static float GetNormalDamage(float hardness) =>
+		(1f + LastDamage * GetAggression(hardness)) * (1f + DamagePerRound * GetLateRounds((int)hardness));
+
+	// How boldly enemies fight, from 0 at the first stop to 1 at the last one: how close
+	// they come, how many attack at once, how long they wait between two attacks, and how
+	// much of the threat goes into strong ones. Nobody flies faster because of it.
+	public static float GetAggression(float hardness) =>
+		Mathf.Pow(Mathf.Clamp(hardness / (Depth - 1), 0f, 1f), AggressionCurve);
+
+	public static float GetPrices(int sector) => Prices[Mathf.Min(sector, Count - 1)];
+
+	// Always 0 in a run
+	private static int GetLateRounds(int depth) => Mathf.Max(depth / Steps - (Count - 1), 0);
+
+	public static int Get(int depth) => Mathf.Clamp(depth / Steps, 0, Count - 1);
+
+	// For example "stop 4 of 36"
+	public static string DescribeStop(int stop) => $"stop {stop + 1} of {Count * RunMap.Rows}";
 }

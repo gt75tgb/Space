@@ -96,6 +96,34 @@
 [ext_resource type="PackedScene" path="res://enemies/swarm_frigate.tscn" id="new_swarm_frigate"]
 [ext_resource type="PackedScene" path="res://enemies/tether_pair.tscn" id="new_tether"]
 [ext_resource type="PackedScene" path="res://enemies/battle_carrier.tscn" id="new_battle_carrier"]
+[ext_resource type="PackedScene" path="res://enemies/flagship.tscn" id="flagship"]
+[ext_resource type="PackedScene" path="res://enemies/flagship_hangar.tscn" id="flagshiphangar"]
+[ext_resource type="PackedScene" path="res://enemies/flagship_deck.tscn" id="flagshipdeck"]
+[ext_resource type="PackedScene" path="res://encounters/BossEncounter.tscn" id="bossencounter"]
+[ext_resource type="PackedScene" path="res://enemies/kraken.tscn" id="kraken"]
+[ext_resource type="PackedScene" path="res://enemies/kraken_claw.tscn" id="krakenclaw"]
+[ext_resource type="PackedScene" path="res://enemies/ring_eye.tscn" id="ringeye"]
+[ext_resource type="PackedScene" path="res://enemies/ring_generator.tscn" id="ringgenerator"]
+[ext_resource type="PackedScene" path="res://enemies/ring_turret.tscn" id="ringturret"]
+[ext_resource type="PackedScene" path="res://encounters/RingEncounter.tscn" id="ringencounter"]
+[ext_resource type="PackedScene" path="res://enemies/station.tscn" id="station"]
+[ext_resource type="PackedScene" path="res://enemies/bandit.tscn" id="bandit"]
+[ext_resource type="PackedScene" path="res://enemies/trebuchet.tscn" id="trebuchet"]
+[ext_resource type="PackedScene" path="res://enemies/shard.tscn" id="shard"]
+[ext_resource type="PackedScene" path="res://enemies/flint.tscn" id="flint"]
+[ext_resource type="PackedScene" path="res://enemies/basalt.tscn" id="basalt"]
+[ext_resource type="PackedScene" path="res://enemies/obelisk.tscn" id="obelisk"]
+[ext_resource type="PackedScene" path="res://enemies/monolith.tscn" id="monolith"]
+[ext_resource type="PackedScene" path="res://enemies/geode.tscn" id="geode"]
+[ext_resource type="PackedScene" path="res://enemies/colossus.tscn" id="colossus"]
+[ext_resource type="PackedScene" path="res://enemies/barb.tscn" id="barb"]
+[ext_resource type="PackedScene" path="res://enemies/sickle.tscn" id="sickle"]
+[ext_resource type="PackedScene" path="res://enemies/pincer.tscn" id="pincer"]
+[ext_resource type="PackedScene" path="res://enemies/spindle.tscn" id="spindle"]
+[ext_resource type="PackedScene" path="res://enemies/husk.tscn" id="husk"]
+[ext_resource type="PackedScene" path="res://enemies/harrow.tscn" id="harrow"]
+[ext_resource type="PackedScene" path="res://enemies/maw.tscn" id="maw"]
+[ext_resource type="PackedScene" path="res://encounters/StationEncounter.tscn" id="stationencounter"]
 
 [sub_resource type="Resource" id="Member_Swarm_0"]
 script = ExtResource("54_squadmember")
@@ -642,6 +670,261 @@ KeepsTogether = true
 IsRare = true
 Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Battle_carrier_0"), SubResource("Member_Battle_carrier_1"), SubResource("Member_Battle_carrier_2")])
 
+[sub_resource type="Resource" id="Member_Shards_0"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("shard")
+Count = 4
+Max = 7
+
+[sub_resource type="Resource" id="Squad_Shards"]
+script = ExtResource("53_squaddata")
+SquadName = "Shards"
+Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Shards_0")])
+
+[sub_resource type="Resource" id="Member_Flints_0"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("flint")
+Count = 2
+Max = 4
+
+[sub_resource type="Resource" id="Member_Flints_1"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("shard")
+Count = 0
+Max = 2
+
+[sub_resource type="Resource" id="Squad_Flints"]
+script = ExtResource("53_squaddata")
+SquadName = "Flints"
+Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Flints_0"), SubResource("Member_Flints_1")])
+
+[sub_resource type="Resource" id="Member_Basalts_0"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("basalt")
+Count = 1
+Max = 2
+
+[sub_resource type="Resource" id="Member_Basalts_1"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("flint")
+Count = 0
+Max = 2
+
+[sub_resource type="Resource" id="Squad_Basalts"]
+script = ExtResource("53_squaddata")
+SquadName = "Basalts"
+Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Basalts_0"), SubResource("Member_Basalts_1")])
+
+[sub_resource type="Resource" id="Member_Obelisks_0"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("obelisk")
+Count = 1
+Max = 2
+IsBehind = true
+
+[sub_resource type="Resource" id="Member_Obelisks_1"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("flint")
+Count = 1
+Max = 2
+
+[sub_resource type="Resource" id="Squad_Obelisks"]
+script = ExtResource("53_squaddata")
+SquadName = "Obelisks"
+Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Obelisks_0"), SubResource("Member_Obelisks_1")])
+
+[sub_resource type="Resource" id="Member_Monoliths_0"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("monolith")
+Count = 1
+Max = 2
+
+[sub_resource type="Resource" id="Member_Monoliths_1"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("obelisk")
+Count = 0
+Max = 1
+IsBehind = true
+
+[sub_resource type="Resource" id="Member_Monoliths_2"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("flint")
+Count = 0
+Max = 2
+
+[sub_resource type="Resource" id="Squad_Monoliths"]
+script = ExtResource("53_squaddata")
+SquadName = "Monoliths"
+KeepsTogether = true
+Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Monoliths_0"), SubResource("Member_Monoliths_1"), SubResource("Member_Monoliths_2")])
+
+[sub_resource type="Resource" id="Member_Geode_0"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("geode")
+Count = 1
+Max = 1
+IsBehind = true
+
+[sub_resource type="Resource" id="Member_Geode_1"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("flint")
+Count = 0
+Max = 2
+
+[sub_resource type="Resource" id="Member_Geode_2"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("monolith")
+Count = 0
+Max = 1
+
+[sub_resource type="Resource" id="Squad_Geode"]
+script = ExtResource("53_squaddata")
+SquadName = "Geode"
+KeepsTogether = true
+IsRare = true
+NeverEarly = true
+Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Geode_0"), SubResource("Member_Geode_1"), SubResource("Member_Geode_2")])
+
+[sub_resource type="Resource" id="Member_Barbs_0"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("barb")
+Count = 5
+Max = 9
+
+[sub_resource type="Resource" id="Squad_Barbs"]
+script = ExtResource("53_squaddata")
+SquadName = "Barbs"
+Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Barbs_0")])
+
+[sub_resource type="Resource" id="Member_Sickles_0"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("sickle")
+Count = 2
+Max = 4
+
+[sub_resource type="Resource" id="Member_Sickles_1"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("barb")
+Count = 0
+Max = 3
+
+[sub_resource type="Resource" id="Squad_Sickles"]
+script = ExtResource("53_squaddata")
+SquadName = "Sickles"
+Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Sickles_0"), SubResource("Member_Sickles_1")])
+
+[sub_resource type="Resource" id="Member_Pincers_0"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("pincer")
+Count = 1
+Max = 2
+
+[sub_resource type="Resource" id="Member_Pincers_1"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("sickle")
+Count = 0
+Max = 2
+
+[sub_resource type="Resource" id="Squad_Pincers"]
+script = ExtResource("53_squaddata")
+SquadName = "Pincers"
+Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Pincers_0"), SubResource("Member_Pincers_1")])
+
+[sub_resource type="Resource" id="Member_Spindles_0"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("spindle")
+Count = 1
+Max = 2
+IsBehind = true
+
+[sub_resource type="Resource" id="Member_Spindles_1"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("sickle")
+Count = 1
+Max = 2
+
+[sub_resource type="Resource" id="Squad_Spindles"]
+script = ExtResource("53_squaddata")
+SquadName = "Spindles"
+Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Spindles_0"), SubResource("Member_Spindles_1")])
+
+[sub_resource type="Resource" id="Member_Husk_0"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("husk")
+Count = 1
+Max = 1
+
+[sub_resource type="Resource" id="Member_Husk_1"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("sickle")
+Count = 1
+Max = 3
+
+[sub_resource type="Resource" id="Member_Husk_2"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("spindle")
+Count = 0
+Max = 1
+IsBehind = true
+
+[sub_resource type="Resource" id="Squad_Husk"]
+script = ExtResource("53_squaddata")
+SquadName = "Husk"
+KeepsTogether = true
+IsRare = true
+NeverEarly = true
+Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Husk_0"), SubResource("Member_Husk_1"), SubResource("Member_Husk_2")])
+
+[sub_resource type="Resource" id="Member_Harrow_0"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("harrow")
+Count = 1
+Max = 1
+IsBehind = true
+
+[sub_resource type="Resource" id="Member_Harrow_1"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("sickle")
+Count = 0
+Max = 2
+
+[sub_resource type="Resource" id="Member_Harrow_2"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("pincer")
+Count = 0
+Max = 1
+
+[sub_resource type="Resource" id="Squad_Harrow"]
+script = ExtResource("53_squaddata")
+SquadName = "Harrow"
+KeepsTogether = true
+IsRare = true
+NeverEarly = true
+Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Harrow_0"), SubResource("Member_Harrow_1"), SubResource("Member_Harrow_2")])
+
+[sub_resource type="Resource" id="Member_Bandits_0"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("bandit")
+Count = 1
+Max = 3
+
+[sub_resource type="Resource" id="Member_Bandits_1"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("dart")
+Count = 0
+Max = 4
+
+[sub_resource type="Resource" id="Member_Bandits_2"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("9_gunship")
+Count = 0
+Max = 2
+
+[sub_resource type="Resource" id="Squad_Bandits"]
+script = ExtResource("53_squaddata")
+SquadName = "Bandits"
+Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Bandits_0"), SubResource("Member_Bandits_1"), SubResource("Member_Bandits_2")])
+
 [sub_resource type="Resource" id="Wave_0_0"]
 script = ExtResource("3_wavedata")
 Enemy = ExtResource("6_splitter")
@@ -699,7 +982,7 @@ Objective = "Destroy the patrol"
 UsesLayouts = true
 EncounterScene = ExtResource("8_combatencounter")
 Threat = 9
-Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Patrol"), SubResource("Squad_Missile_nest"), SubResource("Squad_Raiders"), SubResource("Squad_Bombers"), SubResource("Squad_Strike_wing"), SubResource("Squad_Boarders"), SubResource("Squad_Fog"), SubResource("Squad_Cruiser"), SubResource("Squad_Escorted"), SubResource("Squad_Darts"), SubResource("Squad_Scrappers"), SubResource("Squad_Corsairs"), SubResource("Squad_Assault"), SubResource("Squad_Flares"), SubResource("Squad_Tether")])
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Patrol"), SubResource("Squad_Missile_nest"), SubResource("Squad_Raiders"), SubResource("Squad_Bombers"), SubResource("Squad_Strike_wing"), SubResource("Squad_Boarders"), SubResource("Squad_Fog"), SubResource("Squad_Cruiser"), SubResource("Squad_Escorted"), SubResource("Squad_Darts"), SubResource("Squad_Scrappers"), SubResource("Squad_Corsairs"), SubResource("Squad_Assault"), SubResource("Squad_Flares"), SubResource("Squad_Tether"), SubResource("Squad_Sickles"), SubResource("Squad_Barbs"), SubResource("Squad_Flints"), SubResource("Squad_Shards")])
 Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_1_0"), SubResource("Wave_1_1"), SubResource("Wave_1_2")])
 
 [sub_resource type="Resource" id="Encounter_2"]
@@ -711,7 +994,7 @@ FirstRow = 1
 EncounterScene = ExtResource("16_asteroidfield")
 Threat = 11
 FirstArrival = 5
-Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Patrol"), SubResource("Squad_Raiders"), SubResource("Squad_Missile_nest"), SubResource("Squad_Bombers"), SubResource("Squad_Strike_wing"), SubResource("Squad_Fog"), SubResource("Squad_Battery"), SubResource("Squad_Escorted"), SubResource("Squad_Darts"), SubResource("Squad_Corsairs"), SubResource("Squad_Assault"), SubResource("Squad_Tether")])
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Patrol"), SubResource("Squad_Raiders"), SubResource("Squad_Missile_nest"), SubResource("Squad_Bombers"), SubResource("Squad_Strike_wing"), SubResource("Squad_Fog"), SubResource("Squad_Battery"), SubResource("Squad_Escorted"), SubResource("Squad_Darts"), SubResource("Squad_Corsairs"), SubResource("Squad_Assault"), SubResource("Squad_Tether"), SubResource("Squad_Flints"), SubResource("Squad_Obelisks"), SubResource("Squad_Monoliths")])
 
 [sub_resource type="Resource" id="Wave_3_0"]
 script = ExtResource("3_wavedata")
@@ -839,7 +1122,7 @@ Targets = Array[PackedScene]([ExtResource("21_minefieldcaptain")])
 Type = 2
 FirstRow = 3
 EncounterScene = ExtResource("22_minefieldencounter")
-Threat = 6
+Threat = 9
 SquadCount = 2
 FirstSquadDelay = 20.0
 SquadDelay = 30.0
@@ -852,6 +1135,7 @@ Enemy = ExtResource("23_warden")
 Position = Vector2(0, -1150)
 FacingDegrees = 180.0
 IsFixed = true
+Toughness = 1.3
 
 [sub_resource type="Resource" id="Wave_7_1"]
 script = ExtResource("3_wavedata")
@@ -880,7 +1164,7 @@ Type = 2
 FirstRow = 3
 UsesLayouts = true
 EncounterScene = ExtResource("8_combatencounter")
-Threat = 6
+Threat = 8
 SquadCount = 2
 FirstSquadDelay = 25.0
 SquadDelay = 35.0
@@ -1002,8 +1286,7 @@ Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_10_0")])
 [sub_resource type="Resource" id="Wave_11_0"]
 script = ExtResource("3_wavedata")
 Enemy = ExtResource("28_transport")
-Position = Vector2(-2000, -320)
-FacingDegrees = 90.0
+Position = Vector2(0, 1950)
 IsFixed = true
 
 [sub_resource type="Resource" id="Encounter_11"]
@@ -1011,12 +1294,13 @@ script = ExtResource("2_encounterdata")
 EncounterId = 11
 KeepsComing = true
 EncounterName = "Escort"
-Objective = "Keep the transport alive until it is on the other side"
+Objective = "Keep the transport alive until it is at the top"
 FirstRow = 2
 EncounterScene = ExtResource("29_escortencounter")
-Threat = 15
-SquadCount = 3
-SquadDelay = 22.0
+Threat = 18
+SquadCount = 4
+SquadDelay = 14.0
+Heavies = Array[PackedScene]([ExtResource("6_splitter"), ExtResource("52_torpedobomber"), ExtResource("escort_carrier"), ExtResource("corsair"), ExtResource("15_phantom"), ExtResource("new_assault"), ExtResource("new_cruiser")])
 Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Patrol"), SubResource("Squad_Raiders"), SubResource("Squad_Bombers"), SubResource("Squad_Missile_nest"), SubResource("Squad_Strike_wing"), SubResource("Squad_Fire_ships"), SubResource("Squad_Escorted")])
 Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_11_0")])
 
@@ -1194,6 +1478,7 @@ FacingDegrees = 180.0
 Spacing = 500.0
 IsFixed = true
 PerExtraPlayer = 1
+Toughness = 1.15
 
 [sub_resource type="Resource" id="Encounter_15"]
 script = ExtResource("2_encounterdata")
@@ -1205,7 +1490,7 @@ Type = 2
 FirstRow = 3
 UsesLayouts = true
 EncounterScene = ExtResource("8_combatencounter")
-Threat = 8
+Threat = 9
 SquadCount = 2
 FirstSquadDelay = 15.0
 SquadDelay = 30.0
@@ -1436,7 +1721,7 @@ FirstRow = 14
 UsesLayouts = true
 EncounterScene = ExtResource("8_combatencounter")
 Threat = 18
-Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Hunters"), SubResource("Squad_Wall"), SubResource("Squad_Patrol"), SubResource("Squad_Strike_wing"), SubResource("Squad_Fog"), SubResource("Squad_Battery"), SubResource("Squad_Darts"), SubResource("Squad_Corsairs"), SubResource("Squad_Assault"), SubResource("Squad_Tether")])
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Hunters"), SubResource("Squad_Wall"), SubResource("Squad_Patrol"), SubResource("Squad_Strike_wing"), SubResource("Squad_Fog"), SubResource("Squad_Battery"), SubResource("Squad_Darts"), SubResource("Squad_Corsairs"), SubResource("Squad_Assault"), SubResource("Squad_Tether"), SubResource("Squad_Sickles"), SubResource("Squad_Spindles"), SubResource("Squad_Barbs"), SubResource("Squad_Flints"), SubResource("Squad_Obelisks"), SubResource("Squad_Shards")])
 
 [sub_resource type="Resource" id="Encounter_19"]
 script = ExtResource("2_encounterdata")
@@ -1447,7 +1732,7 @@ FirstRow = 15
 UsesLayouts = true
 EncounterScene = ExtResource("8_combatencounter")
 Threat = 18
-Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Wall"), SubResource("Squad_Missile_nest"), SubResource("Squad_Raiders"), SubResource("Squad_Cruiser"), SubResource("Squad_Aegis"), SubResource("Squad_Screen"), SubResource("Squad_Escorted"), SubResource("Squad_Corsairs"), SubResource("Squad_Scrappers"), SubResource("Squad_Assault"), SubResource("Squad_Flares"), SubResource("Squad_Battle_carrier")])
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Wall"), SubResource("Squad_Missile_nest"), SubResource("Squad_Raiders"), SubResource("Squad_Cruiser"), SubResource("Squad_Aegis"), SubResource("Squad_Screen"), SubResource("Squad_Escorted"), SubResource("Squad_Corsairs"), SubResource("Squad_Scrappers"), SubResource("Squad_Assault"), SubResource("Squad_Flares"), SubResource("Squad_Battle_carrier"), SubResource("Squad_Pincers"), SubResource("Squad_Husk"), SubResource("Squad_Harrow"), SubResource("Squad_Monoliths"), SubResource("Squad_Basalts"), SubResource("Squad_Geode")])
 
 [sub_resource type="Resource" id="Wave_20_0"]
 script = ExtResource("3_wavedata")
@@ -1465,7 +1750,7 @@ FirstRow = 17
 UsesLayouts = true
 EncounterScene = ExtResource("8_combatencounter")
 Threat = 14
-Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Brood"), SubResource("Squad_Raiders"), SubResource("Squad_Missile_nest"), SubResource("Squad_Boarders"), SubResource("Squad_Aegis"), SubResource("Squad_Scrappers"), SubResource("Squad_Flares"), SubResource("Squad_Battle_carrier")])
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Brood"), SubResource("Squad_Raiders"), SubResource("Squad_Missile_nest"), SubResource("Squad_Boarders"), SubResource("Squad_Aegis"), SubResource("Squad_Scrappers"), SubResource("Squad_Flares"), SubResource("Squad_Battle_carrier"), SubResource("Squad_Harrow"), SubResource("Squad_Barbs"), SubResource("Squad_Geode"), SubResource("Squad_Shards")])
 Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_20_0")])
 
 [sub_resource type="Resource" id="Wave_21_0"]
@@ -1485,7 +1770,7 @@ FirstRow = 20
 UsesLayouts = true
 EncounterScene = ExtResource("8_combatencounter")
 Threat = 22
-Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Jammer_guard"), SubResource("Squad_Wall"), SubResource("Squad_Miners"), SubResource("Squad_Patrol"), SubResource("Squad_Fog"), SubResource("Squad_Aegis"), SubResource("Squad_Screen"), SubResource("Squad_Escorted"), SubResource("Squad_Corsairs"), SubResource("Squad_Flares"), SubResource("Squad_Tether"), SubResource("Squad_Battle_carrier")])
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Jammer_guard"), SubResource("Squad_Wall"), SubResource("Squad_Miners"), SubResource("Squad_Patrol"), SubResource("Squad_Fog"), SubResource("Squad_Aegis"), SubResource("Squad_Screen"), SubResource("Squad_Escorted"), SubResource("Squad_Corsairs"), SubResource("Squad_Flares"), SubResource("Squad_Tether"), SubResource("Squad_Battle_carrier"), SubResource("Squad_Sickles"), SubResource("Squad_Pincers"), SubResource("Squad_Spindles"), SubResource("Squad_Barbs")])
 Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_21_0")])
 
 [sub_resource type="Resource" id="Wave_22_0"]
@@ -1496,6 +1781,7 @@ Position = Vector2(0, -1150)
 FacingDegrees = 180.0
 Spacing = 1100.0
 IsFixed = true
+Toughness = 1.2
 
 [sub_resource type="Resource" id="Wave_22_1"]
 script = ExtResource("3_wavedata")
@@ -1529,7 +1815,7 @@ Targets = Array[PackedScene]([ExtResource("5_shieldtender"), ExtResource("23_war
 Type = 2
 FirstRow = 10
 EncounterScene = ExtResource("8_combatencounter")
-Threat = 6
+Threat = 8
 SquadCount = 2
 FirstSquadDelay = 30.0
 SquadDelay = 35.0
@@ -1741,7 +2027,7 @@ Targets = Array[PackedScene]([ExtResource("harvester")])
 Type = 2
 FirstRow = 3
 EncounterScene = ExtResource("asteroidfight")
-Threat = 6
+Threat = 9
 SquadCount = 2
 FirstSquadDelay = 22.0
 SquadDelay = 32.0
@@ -1757,7 +2043,7 @@ Targets = Array[PackedScene]([ExtResource("silent_one")])
 Type = 2
 FirstRow = 10
 EncounterScene = ExtResource("8_combatencounter")
-Threat = 6
+Threat = 9
 SquadCount = 2
 FirstSquadDelay = 22.0
 SquadDelay = 32.0
@@ -1820,7 +2106,7 @@ Targets = Array[PackedScene]([ExtResource("binary")])
 Type = 2
 FirstRow = 10
 EncounterScene = ExtResource("8_combatencounter")
-Threat = 6
+Threat = 7
 SquadCount = 2
 FirstSquadDelay = 22.0
 SquadDelay = 32.0
@@ -1837,7 +2123,7 @@ Type = 2
 FirstRow = 18
 UsesLayouts = true
 EncounterScene = ExtResource("8_combatencounter")
-Threat = 6
+Threat = 9
 SquadCount = 2
 FirstSquadDelay = 22.0
 SquadDelay = 32.0
@@ -1941,7 +2227,7 @@ Type = 2
 FirstRow = 10
 UsesLayouts = true
 EncounterScene = ExtResource("8_combatencounter")
-Threat = 6
+Threat = 9
 SquadCount = 2
 FirstSquadDelay = 24.0
 SquadDelay = 34.0
@@ -1973,7 +2259,524 @@ EncounterScene = ExtResource("wreckfieldencounter")
 Threat = 11
 Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Patrol"), SubResource("Squad_Raiders"), SubResource("Squad_Swarm"), SubResource("Squad_Darts"), SubResource("Squad_Scrappers")])
 
+[sub_resource type="Resource" id="Wave_flagship"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("flagship")
+Position = Vector2(0, -1150)
+FacingDegrees = 180.0
+IsFixed = true
+
+[sub_resource type="Resource" id="Wave_flagship_0"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("flagshiphangar")
+Position = Vector2(156, -1147)
+FacingDegrees = 180.0
+IsFixed = true
+
+[sub_resource type="Resource" id="Wave_flagship_1"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("flagshipdeck")
+Position = Vector2(0, -1004)
+FacingDegrees = 180.0
+IsFixed = true
+Chain = 1
+
+[sub_resource type="Resource" id="Wave_flagship_2"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("flagshiphangar")
+Position = Vector2(-156, -1147)
+FacingDegrees = 180.0
+IsFixed = true
+Chain = 2
+
+[sub_resource type="Resource" id="Wave_kraken"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("kraken")
+Position = Vector2(0, -1150)
+FacingDegrees = 180.0
+IsFixed = true
+
+[sub_resource type="Resource" id="Wave_kraken_0"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("krakenclaw")
+Position = Vector2(-170, -630)
+FacingDegrees = 180.0
+IsFixed = true
+
+[sub_resource type="Resource" id="Wave_kraken_1"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("krakenclaw")
+Position = Vector2(170, -630)
+FacingDegrees = 180.0
+IsFixed = true
+Chain = 1
+
+[sub_resource type="Resource" id="Wave_kraken_2"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("krakenclaw")
+Position = Vector2(-500, -1000)
+FacingDegrees = 180.0
+IsFixed = true
+Chain = 2
+
+[sub_resource type="Resource" id="Wave_kraken_3"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("krakenclaw")
+Position = Vector2(500, -1000)
+FacingDegrees = 180.0
+IsFixed = true
+Chain = 3
+
+[sub_resource type="Resource" id="Wave_kraken_4"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("krakenclaw")
+Position = Vector2(-400, -760)
+FacingDegrees = 180.0
+IsFixed = true
+Chain = 4
+MinPlayers = 2
+
+[sub_resource type="Resource" id="Wave_kraken_5"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("krakenclaw")
+Position = Vector2(400, -760)
+FacingDegrees = 180.0
+IsFixed = true
+Chain = 5
+MinPlayers = 3
+
+[sub_resource type="Resource" id="Wave_ring"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("ringeye")
+Position = Vector2(0, 0)
+FacingDegrees = 0.0
+IsFixed = true
+
+[sub_resource type="Resource" id="Wave_ring_0_generator"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("ringgenerator")
+Position = Vector2(522.7, -1262)
+FacingDegrees = 202.5
+IsFixed = true
+
+[sub_resource type="Resource" id="Wave_ring_0_turret"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("ringturret")
+Count = 2
+Position = Vector2(498.8, -1204.1)
+FacingDegrees = 202.5
+IsFixed = true
+Spacing = 530.3
+
+[sub_resource type="Resource" id="Wave_ring_1_generator"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("ringgenerator")
+Position = Vector2(1262, -522.7)
+FacingDegrees = 247.5
+IsFixed = true
+MinPlayers = 3
+Chain = 1
+
+[sub_resource type="Resource" id="Wave_ring_1_turret"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("ringturret")
+Count = 2
+Position = Vector2(1204.1, -498.8)
+FacingDegrees = 247.5
+IsFixed = true
+Spacing = 530.3
+MinPlayers = 3
+Chain = 1
+
+[sub_resource type="Resource" id="Wave_ring_2_generator"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("ringgenerator")
+Position = Vector2(1262, 522.7)
+FacingDegrees = 292.5
+IsFixed = true
+Chain = 2
+
+[sub_resource type="Resource" id="Wave_ring_2_turret"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("ringturret")
+Count = 2
+Position = Vector2(1204.1, 498.8)
+FacingDegrees = 292.5
+IsFixed = true
+Spacing = 530.3
+Chain = 2
+
+[sub_resource type="Resource" id="Wave_ring_3_generator"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("ringgenerator")
+Position = Vector2(522.7, 1262)
+FacingDegrees = 337.5
+IsFixed = true
+MinPlayers = 4
+Chain = 3
+
+[sub_resource type="Resource" id="Wave_ring_3_turret"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("ringturret")
+Count = 2
+Position = Vector2(498.8, 1204.1)
+FacingDegrees = 337.5
+IsFixed = true
+Spacing = 530.3
+MinPlayers = 4
+Chain = 3
+
+[sub_resource type="Resource" id="Wave_ring_4_generator"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("ringgenerator")
+Position = Vector2(-522.7, 1262)
+FacingDegrees = 22.5
+IsFixed = true
+Chain = 4
+
+[sub_resource type="Resource" id="Wave_ring_4_turret"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("ringturret")
+Count = 2
+Position = Vector2(-498.8, 1204.1)
+FacingDegrees = 22.5
+IsFixed = true
+Spacing = 530.3
+Chain = 4
+
+[sub_resource type="Resource" id="Wave_ring_5_generator"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("ringgenerator")
+Position = Vector2(-1262, 522.7)
+FacingDegrees = 67.5
+IsFixed = true
+MinPlayers = 2
+Chain = 5
+
+[sub_resource type="Resource" id="Wave_ring_5_turret"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("ringturret")
+Count = 2
+Position = Vector2(-1204.1, 498.8)
+FacingDegrees = 67.5
+IsFixed = true
+Spacing = 530.3
+MinPlayers = 2
+Chain = 5
+
+[sub_resource type="Resource" id="Wave_ring_6_generator"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("ringgenerator")
+Position = Vector2(-1262, -522.7)
+FacingDegrees = 112.5
+IsFixed = true
+Chain = 6
+
+[sub_resource type="Resource" id="Wave_ring_6_turret"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("ringturret")
+Count = 2
+Position = Vector2(-1204.1, -498.8)
+FacingDegrees = 112.5
+IsFixed = true
+Spacing = 530.3
+Chain = 6
+
+[sub_resource type="Resource" id="Wave_ring_7_generator"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("ringgenerator")
+Position = Vector2(-522.7, -1262)
+FacingDegrees = 157.5
+IsFixed = true
+MinPlayers = 4
+Chain = 7
+
+[sub_resource type="Resource" id="Wave_ring_7_turret"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("ringturret")
+Count = 2
+Position = Vector2(-498.8, -1204.1)
+FacingDegrees = 157.5
+IsFixed = true
+Spacing = 530.3
+MinPlayers = 4
+Chain = 7
+
+[sub_resource type="Resource" id="Encounter_flagship"]
+script = ExtResource("2_encounterdata")
+EncounterId = 41
+KeepsComing = true
+EncounterName = "The Flagship"
+Objective = "Destroy it. Every hangar has a wing of its own"
+Targets = Array[PackedScene]([ExtResource("flagship")])
+Type = 6
+FirstRow = 9
+EncounterScene = ExtResource("bossencounter")
+Threat = 12
+SquadCount = 2
+FirstSquadDelay = 30.0
+SquadDelay = 40.0
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Patrol"), SubResource("Squad_Raiders"), SubResource("Squad_Bombers")])
+Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_flagship"), SubResource("Wave_flagship_0"), SubResource("Wave_flagship_1"), SubResource("Wave_flagship_2")])
+
+[sub_resource type="Resource" id="Encounter_kraken"]
+script = ExtResource("2_encounterdata")
+EncounterId = 42
+KeepsComing = true
+EncounterName = "The Kraken"
+Objective = "Destroy half of its arms, then its body"
+Targets = Array[PackedScene]([ExtResource("krakenclaw"), ExtResource("kraken")])
+Type = 6
+FirstRow = 19
+EncounterScene = ExtResource("bossencounter")
+Threat = 20
+SquadCount = 4
+FirstSquadDelay = 12.0
+SquadDelay = 30.0
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Patrol"), SubResource("Squad_Raiders"), SubResource("Squad_Bombers")])
+Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_kraken"), SubResource("Wave_kraken_0"), SubResource("Wave_kraken_1"), SubResource("Wave_kraken_2"), SubResource("Wave_kraken_3"), SubResource("Wave_kraken_4"), SubResource("Wave_kraken_5")])
+
+[sub_resource type="Resource" id="Encounter_ring"]
+script = ExtResource("2_encounterdata")
+EncounterId = 43
+KeepsComing = true
+EncounterName = "The Ring"
+Objective = "Destroy the armed sections, then the Eye"
+Targets = Array[PackedScene]([ExtResource("ringgenerator"), ExtResource("ringeye")])
+Type = 6
+FirstRow = 29
+EncounterScene = ExtResource("ringencounter")
+Threat = 22
+SquadCount = 4
+FirstSquadDelay = 14.0
+SquadDelay = 40.0
+FromHangar = true
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Patrol"), SubResource("Squad_Raiders"), SubResource("Squad_Bombers")])
+Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_ring"), SubResource("Wave_ring_0_generator"), SubResource("Wave_ring_0_turret"), SubResource("Wave_ring_1_generator"), SubResource("Wave_ring_1_turret"), SubResource("Wave_ring_2_generator"), SubResource("Wave_ring_2_turret"), SubResource("Wave_ring_3_generator"), SubResource("Wave_ring_3_turret"), SubResource("Wave_ring_4_generator"), SubResource("Wave_ring_4_turret"), SubResource("Wave_ring_5_generator"), SubResource("Wave_ring_5_turret"), SubResource("Wave_ring_6_generator"), SubResource("Wave_ring_6_turret"), SubResource("Wave_ring_7_generator"), SubResource("Wave_ring_7_turret")])
+
+[sub_resource type="Resource" id="Wave_station_0"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("station")
+Position = Vector2(0, 0)
+FacingDegrees = 0.0
+MinPlayers = 1
+MaxPlayers = 1
+IsFixed = true
+Toughness = 1.0
+
+[sub_resource type="Resource" id="Wave_station_0_2"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("station")
+Position = Vector2(0, 0)
+FacingDegrees = 0.0
+MinPlayers = 2
+MaxPlayers = 2
+IsFixed = true
+Toughness = 1.25
+
+[sub_resource type="Resource" id="Wave_station_0_3"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("station")
+Position = Vector2(0, 0)
+FacingDegrees = 0.0
+MinPlayers = 3
+MaxPlayers = 3
+IsFixed = true
+Toughness = 1.5
+
+[sub_resource type="Resource" id="Wave_station_0_4"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("station")
+Position = Vector2(0, 0)
+FacingDegrees = 0.0
+MinPlayers = 4
+MaxPlayers = 4
+IsFixed = true
+Toughness = 1.75
+
+[sub_resource type="Resource" id="Wave_station_1"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("trebuchet")
+Position = Vector2(-1200, -800)
+FacingDegrees = 124.0
+IsFixed = true
+
+[sub_resource type="Resource" id="Wave_station_2"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("trebuchet")
+Position = Vector2(1200, -800)
+FacingDegrees = 236.0
+IsFixed = true
+
+[sub_resource type="Resource" id="Wave_station_3"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("trebuchet")
+Position = Vector2(0, -1280)
+FacingDegrees = 180.0
+MinPlayers = 2
+IsFixed = true
+
+[sub_resource type="Resource" id="Wave_station_4"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("trebuchet")
+Position = Vector2(1750, -150)
+FacingDegrees = 265.0
+MinPlayers = 3
+IsFixed = true
+
+[sub_resource type="Resource" id="Wave_station_5"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("trebuchet")
+Position = Vector2(-1750, -150)
+FacingDegrees = 95.0
+MinPlayers = 4
+IsFixed = true
+
+[sub_resource type="Resource" id="Wave_station_6"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("bandit")
+Position = Vector2(0, -1000)
+FacingDegrees = 180.0
+PerExtraPlayer = 1
+IsFixed = true
+
+[sub_resource type="Resource" id="Wave_station_7"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("trebuchet")
+Delay = 35.0
+RandomSide = true
+IsFixed = true
+
+[sub_resource type="Resource" id="Wave_station_8"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("bandit")
+RandomSide = true
+IsFixed = true
+
+[sub_resource type="Resource" id="Wave_station_9"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("trebuchet")
+Delay = 25.0
+RandomSide = true
+MinPlayers = 3
+IsFixed = true
+
+[sub_resource type="Resource" id="Encounter_station"]
+script = ExtResource("2_encounterdata")
+EncounterId = 44
+KeepsComing = true
+EncounterName = "Rescue"
+Objective = "Destroy the Trebuchets"
+Targets = Array[PackedScene]([ExtResource("trebuchet")])
+FirstRow = 5
+HasSurprises = false
+EncounterScene = ExtResource("stationencounter")
+Threat = 13
+SquadCount = 4
+SquadDelay = 0.0
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Bandits"), SubResource("Squad_Patrol"), SubResource("Squad_Missile_nest"), SubResource("Squad_Screen"), SubResource("Squad_Wall"), SubResource("Squad_Raiders"), SubResource("Squad_Boarders"), SubResource("Squad_Darts"), SubResource("Squad_Escorted"), SubResource("Squad_Bombers"), SubResource("Squad_Scrappers"), SubResource("Squad_Fog"), SubResource("Squad_Corsairs"), SubResource("Squad_Assault"), SubResource("Squad_Flares"), SubResource("Squad_Jammer_guard"), SubResource("Squad_Tether"), SubResource("Squad_Cruiser"), SubResource("Squad_Aegis"), SubResource("Squad_Battery"), SubResource("Squad_Battle_carrier")])
+Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_station_0"), SubResource("Wave_station_0_2"), SubResource("Wave_station_0_3"), SubResource("Wave_station_0_4"), SubResource("Wave_station_1"), SubResource("Wave_station_2"), SubResource("Wave_station_3"), SubResource("Wave_station_4"), SubResource("Wave_station_5"), SubResource("Wave_station_6"), SubResource("Wave_station_7"), SubResource("Wave_station_8"), SubResource("Wave_station_9")])
+
+[sub_resource type="Resource" id="Encounter_lithoids"]
+script = ExtResource("2_encounterdata")
+EncounterId = 48
+EncounterName = "Lithoid field"
+Objective = "Destroy the lithoid ships"
+FirstRow = 10
+LastRow = 19
+UsesLayouts = true
+EncounterScene = ExtResource("8_combatencounter")
+Threat = 12
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Flints"), SubResource("Squad_Shards"), SubResource("Squad_Basalts"), SubResource("Squad_Obelisks"), SubResource("Squad_Monoliths"), SubResource("Squad_Geode")])
+
+[sub_resource type="Resource" id="Encounter_geode"]
+script = ExtResource("2_encounterdata")
+EncounterId = 49
+EncounterName = "The Geode"
+Objective = "Destroy the Geode and its guards"
+Targets = Array[PackedScene]([ExtResource("geode")])
+FirstRow = 13
+LastRow = 19
+UsesLayouts = true
+EncounterScene = ExtResource("8_combatencounter")
+Threat = 13
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Geode"), SubResource("Squad_Flints"), SubResource("Squad_Basalts"), SubResource("Squad_Obelisks"), SubResource("Squad_Monoliths"), SubResource("Squad_Shards")])
+
+[sub_resource type="Resource" id="Wave_colossus_0"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("colossus")
+Position = Vector2(0, -950)
+FacingDegrees = 180.0
+IsFixed = true
+IsLeader = true
+
+[sub_resource type="Resource" id="Encounter_colossus"]
+script = ExtResource("2_encounterdata")
+EncounterId = 50
+EncounterName = "The Colossus"
+Objective = "Destroy the lithoid flagship"
+Targets = Array[PackedScene]([ExtResource("colossus")])
+Type = 2
+FirstRow = 10
+LastRow = 19
+UsesLayouts = true
+EncounterScene = ExtResource("8_combatencounter")
+Threat = 4
+SquadCount = 2
+FirstSquadDelay = 22.0
+SquadDelay = 32.0
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Flints"), SubResource("Squad_Shards"), SubResource("Squad_Obelisks")])
+Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_colossus_0")])
+
+[sub_resource type="Resource" id="Encounter_insectoids"]
+script = ExtResource("2_encounterdata")
+EncounterId = 45
+EncounterName = "Insectoid raid"
+Objective = "Destroy the insectoid ships"
+FirstRow = 20
+UsesLayouts = true
+EncounterScene = ExtResource("8_combatencounter")
+Threat = 17
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Sickles"), SubResource("Squad_Barbs"), SubResource("Squad_Pincers"), SubResource("Squad_Spindles"), SubResource("Squad_Husk"), SubResource("Squad_Harrow")])
+
+[sub_resource type="Resource" id="Encounter_harrow"]
+script = ExtResource("2_encounterdata")
+EncounterId = 46
+EncounterName = "The Harrow"
+Objective = "Destroy the Harrow and its guards"
+Targets = Array[PackedScene]([ExtResource("harrow")])
+FirstRow = 20
+UsesLayouts = true
+EncounterScene = ExtResource("8_combatencounter")
+Threat = 15
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Harrow"), SubResource("Squad_Sickles"), SubResource("Squad_Pincers"), SubResource("Squad_Spindles"), SubResource("Squad_Barbs"), SubResource("Squad_Husk")])
+
+[sub_resource type="Resource" id="Wave_maw_0"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("maw")
+Position = Vector2(0, -950)
+FacingDegrees = 180.0
+IsFixed = true
+IsLeader = true
+
+[sub_resource type="Resource" id="Encounter_maw"]
+script = ExtResource("2_encounterdata")
+EncounterId = 47
+EncounterName = "The Maw"
+Objective = "Destroy the insectoid flagship"
+Targets = Array[PackedScene]([ExtResource("maw")])
+Type = 2
+FirstRow = 20
+UsesLayouts = true
+EncounterScene = ExtResource("8_combatencounter")
+Threat = 4
+SquadCount = 2
+FirstSquadDelay = 22.0
+SquadDelay = 32.0
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Sickles"), SubResource("Squad_Barbs"), SubResource("Squad_Spindles")])
+Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_maw_0")])
+
 [resource]
 script = ExtResource("1_encounterdatabase")
-Encounters = Array[ExtResource("2_encounterdata")]([SubResource("Encounter_0"), SubResource("Encounter_1"), SubResource("Encounter_2"), SubResource("Encounter_3"), SubResource("Encounter_4"), SubResource("Encounter_5"), SubResource("Encounter_6"), SubResource("Encounter_7"), SubResource("Encounter_8"), SubResource("Encounter_9"), SubResource("Encounter_10"), SubResource("Encounter_11"), SubResource("Encounter_12"), SubResource("Encounter_13"), SubResource("Encounter_14"), SubResource("Encounter_15"), SubResource("Encounter_16"), SubResource("Encounter_17"), SubResource("Encounter_18"), SubResource("Encounter_19"), SubResource("Encounter_20"), SubResource("Encounter_21"), SubResource("Encounter_22"), SubResource("Encounter_23"), SubResource("Encounter_24"), SubResource("Encounter_25"), SubResource("Encounter_26"), SubResource("Encounter_27"), SubResource("Encounter_28"), SubResource("Encounter_29"), SubResource("Encounter_30"), SubResource("Encounter_31"), SubResource("Encounter_32"), SubResource("Encounter_33"), SubResource("Encounter_34"), SubResource("Encounter_vanguard"), SubResource("Encounter_picket"), SubResource("Encounter_airfield"), SubResource("Encounter_reaver"), SubResource("Encounter_hulk"), SubResource("Encounter_wreck_field")])
+Encounters = Array[ExtResource("2_encounterdata")]([SubResource("Encounter_0"), SubResource("Encounter_1"), SubResource("Encounter_2"), SubResource("Encounter_3"), SubResource("Encounter_4"), SubResource("Encounter_5"), SubResource("Encounter_6"), SubResource("Encounter_7"), SubResource("Encounter_8"), SubResource("Encounter_9"), SubResource("Encounter_10"), SubResource("Encounter_11"), SubResource("Encounter_12"), SubResource("Encounter_13"), SubResource("Encounter_14"), SubResource("Encounter_15"), SubResource("Encounter_16"), SubResource("Encounter_17"), SubResource("Encounter_18"), SubResource("Encounter_19"), SubResource("Encounter_20"), SubResource("Encounter_21"), SubResource("Encounter_22"), SubResource("Encounter_23"), SubResource("Encounter_24"), SubResource("Encounter_25"), SubResource("Encounter_26"), SubResource("Encounter_27"), SubResource("Encounter_28"), SubResource("Encounter_29"), SubResource("Encounter_30"), SubResource("Encounter_31"), SubResource("Encounter_32"), SubResource("Encounter_33"), SubResource("Encounter_34"), SubResource("Encounter_vanguard"), SubResource("Encounter_picket"), SubResource("Encounter_airfield"), SubResource("Encounter_reaver"), SubResource("Encounter_hulk"), SubResource("Encounter_wreck_field"), SubResource("Encounter_flagship"), SubResource("Encounter_kraken"), SubResource("Encounter_ring"), SubResource("Encounter_station"), SubResource("Encounter_insectoids"), SubResource("Encounter_harrow"), SubResource("Encounter_maw"), SubResource("Encounter_lithoids"), SubResource("Encounter_geode"), SubResource("Encounter_colossus")])
 Layouts = Array[ExtResource("46_layoutdata")]([SubResource("Layout_0"), SubResource("Layout_1"), SubResource("Layout_2"), SubResource("Layout_3"), SubResource("Layout_4")])

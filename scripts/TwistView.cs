@@ -13,5 +13,8 @@ public enum TwistView
 	GoalLost,
 
 	// What a mine has left behind, and how far its blast reached
-	Cloud
+	Cloud,
+
+	// A place, its size and how many seconds everybody can hide in it
+	Ink
 }

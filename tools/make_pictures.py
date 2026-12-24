@@ -214,6 +214,77 @@ def reactor():
     return c
 
 
+def mothership():
+    c = Canvas(216, 400)
+    # Two hulls with the deck between them
+    middle(c, [(0, 40), (30, 34), (30, 12), (48, 6), (62, 22), (70, 74), (98, 104), (98, 292), (80, 322), (74, 386), (0, 386)], S1)
+    both(c, [(108, 48), (74, 42), (74, 20), (62, 14), (52, 26), (46, 80), (20, 112), (20, 284), (40, 312), (44, 374), (108, 374)], S2)
+    # Glass at the end of both bows
+    both(c, [(60, 20), (70, 26), (70, 40), (54, 40)], C2)
+    both_rect(c, 57, 30, 12, 3, C3)
+    # The ledges for the small guns
+    for y in (112, 174, 236):
+        both(c, [(14, y), (38, y + 4), (38, y + 38), (14, y + 42)], S0)
+        both(c, [(17, y + 4), (35, y + 7), (35, y + 35), (17, y + 38)], S3)
+        both_rect(c, 17, y + 18, 3, 7, G3)
+    # The bridge below the big gun
+    middle(c, [(0, 72), (24, 80), (30, 100), (30, 138), (20, 152), (0, 152)], S0)
+    middle(c, [(0, 77), (20, 84), (25, 102), (25, 135), (17, 147), (0, 147)], S3)
+    # The flight deck, with a runway in the middle
+    middle(c, [(0, 158), (56, 158), (62, 168), (62, 300), (54, 310), (0, 310)], S0)
+    middle(c, [(0, 162), (53, 162), (58, 170), (58, 298), (52, 306), (0, 306)], N1)
+    middle(c, [(0, 162), (11, 162), (11, 306), (0, 306)], S1)
+    for y in range(168, 302, 16):
+        middle(c, [(0, y), (1.5, y), (1.5, y + 8), (0, y + 8)], S4)
+        both_rect(c, 97, y + 2, 2, 3, G3)
+    # The way out between the bows
+    middle(c, [(0, 46), (9, 46), (9, 70), (0, 70)], N1)
+    for y in (50, 58):
+        middle(c, [(0, y + 5), (7, y + 7), (7, y + 4), (0, y)], G3)
+    # Stern
+    middle(c, [(0, 318), (28, 318), (28, 366), (0, 366)], S0)
+    for y in range(323, 362, 10):
+        middle(c, [(0, y), (22, y), (22, y + 4), (0, y + 4)], N2)
+    both_rect(c, 44, 326, 26, 34, S3)
+    engines(c, (50, 82), 384, 26)
+    return c
+
+
+def dreadnought():
+    c = Canvas(184, 420)
+    middle(c, [(0, 4), (10, 12), (24, 56), (44, 92), (64, 112), (80, 126), (80, 176), (62, 194), (62, 230),
+               (80, 248), (80, 298), (64, 314), (56, 350), (48, 404), (0, 404)], S1)
+    middle(c, [(0, 14), (7, 20), (18, 62), (34, 98), (34, 340), (30, 392), (0, 392)], S2)
+    # The ram, and plates that lie over each other like scales
+    middle(c, [(0, 4), (10, 12), (18, 38), (0, 30)], S4)
+    for y in (70, 88):
+        both(c, [(92, y), (92, y + 8), (70 - (y - 70) * 0.4, y + 20), (70 - (y - 70) * 0.4, y + 12)], S3)
+    # A deep ring below every big gun, and the lift that brings its shells
+    for y in (148, 272):
+        both(c, [(14, y - 18), (28, y - 32), (58, y - 32), (66, y - 22), (66, y + 22), (58, y + 32), (28, y + 32), (14, y + 18)], S0)
+        both(c, [(17, y - 17), (30, y - 28), (56, y - 28), (62, y - 20), (62, y + 20), (56, y + 28), (30, y + 28), (17, y + 17)], S3)
+        both_circle(c, 42, y, 19, S0)
+        both_circle(c, 42, y, 16.5, GRAY)
+        both_circle(c, 42, y, 14.5, S1)
+        both_rect(c, 66, y - 7, 10, 14, E0)
+        both_rect(c, 68, y - 5, 8, 3, R2)
+        both_rect(c, 68, y + 2, 8, 3, R2)
+    # Armor along the waist
+    both(c, [(33, 196), (46, 190), (46, 234), (33, 228)], S4)
+    # The tower
+    middle(c, [(0, 112), (14, 122), (17, 160), (17, 262), (12, 296), (0, 302)], S0)
+    middle(c, [(0, 118), (10, 126), (13, 162), (13, 260), (9, 291), (0, 296)], S3)
+    middle(c, [(0, 174), (10, 180), (12, 200), (0, 206)], C1)
+    middle(c, [(0, 179), (7, 184), (8, 195), (0, 199)], C2)
+    c.circle(92, 236, 12, S0)
+    c.circle(92, 236, 9, E0)
+    c.circle(92, 236, 5, E1)
+    middle(c, [(0, 312), (20, 316), (20, 332), (0, 336)], S0)
+    middle(c, [(0, 380), (24, 380), (24, 388), (0, 388)], S0)
+    engines(c, (56, 80), 402, 20)
+    return c
+
+
 # =========================
 # ENEMIES
 # =========================
@@ -1434,6 +1505,20 @@ def fast_charger():
     return c
 
 
+def countermeasures():
+    """Tiny missiles that leave a launcher in all directions."""
+    c = item(HOT)
+    for turn in range(8):
+        a = math.tau * turn / 8
+        x, y = math.sin(a), -math.cos(a)
+        spot = lambda out, side: (24 + x * out - y * side, 24 + y * out + x * side)
+        c.poly([spot(16, 0), spot(12, 1.9), spot(8, 1.9), spot(8, -1.9), spot(12, -1.9)], SMOKE3)
+        c.poly([spot(16.5, 0), spot(13, 1.7), spot(13, -1.7)], HOT)
+    c.circle(24, 24, 5.5, GRAY)
+    c.circle(24, 24, 3, HOT)
+    return c
+
+
 def sentry_turret():
     c = item(G3)
     c.rect(22, 10, 4, 14, G3)
@@ -1839,9 +1924,134 @@ def rift_ammo():
     return c
 
 
+def nova_cannon():
+    """Two bent arms around an open end, where the ball grows."""
+    c, m, y = weapon("medium", G2, G4)
+    c.rect(8, 18, 9, 16, BLACK)
+    c.rect(9, 19, 7, 14, GRAY)
+    c.rect(11, 14, 3, 18, G2)
+    c.rect(12, 14, 1, 18, G4)
+    both(c, [(3, 32), (3, 22), (8, 15), (9, 4), (12, 9), (11, 20), (7, 32)], BLACK)
+    both(c, [(4, 31), (4, 23), (9, 16), (9.5, 7), (11, 10), (10, 19), (6, 31)], SMOKE2)
+    both_rect(c, 9, 9, 1, 5, T3)
+    for top in (21, 27):
+        c.rect(7, top, 11, 3, BLACK)
+        c.rect(9, top + 1, 7, 1, T3)
+    return c
+
+
+def nova_ammo():
+    c = Canvas(29, 29)
+    c.circle(14.5, 14.5, 14.5, G2)
+    c.circle(14.5, 14.5, 11.5, G3)
+    c.circle(14.5, 14.5, 7.5, G4)
+    c.circle(14.5, 14.5, 4, WHITE)
+    return c
+
+
+def proton_launcher():
+    """One wide tube between two rails, with the head of the torpedo in its mouth."""
+    c, m, y = weapon("medium", G2, G4)
+    both(c, [(3, 14), (6, 9), (7, 32), (3, 29)], BLACK)
+    both(c, [(4, 15), (6, 12), (6, 30), (4, 28)], SMOKE2)
+    c.rect(6, 5, 13, 30, BLACK)
+    c.rect(7, 6, 11, 28, GRAY)
+    c.rect(8, 6, 1, 28, SMOKE3)
+    c.rect(9, 6, 7, 12, BLACK)
+    middle(c, [(0, 2), (2.5, 7), (2.5, 17), (0, 17)], G3)
+    middle(c, [(0, 4), (1, 7), (1, 15), (0, 15)], G4)
+    for top in (20, 25, 30):
+        c.rect(8, top, 9, 3, BLACK)
+        c.rect(9, top + 1, 7, 1, G3)
+    return c
+
+
+def proton_ammo():
+    c = Canvas(11, 28)
+    both(c, [(3, 17), (0, 24), (0, 27), (4, 24)], GRAY)
+    middle(c, [(0, 0), (4, 7), (4, 23), (2.5, 27), (0, 27)], SMOKE2)
+    middle(c, [(0, 2), (2.5, 8), (2.5, 20), (0, 20)], G3)
+    middle(c, [(0, 4), (1.2, 9), (1.2, 17), (0, 17)], G4)
+    return c
+
+
+# =========================
+# THE FREIGHTER OF THE ESCORT
+# =========================
+
+# Green like all friendly things, from dark to light, and the paint of its cargo
+FREIGHT_FIRST = len(make_boss.COLORS)
+make_boss.COLORS.extend([
+    (24, 36, 32), (38, 56, 48), (54, 80, 68), (78, 112, 94), (112, 150, 126),
+    (150, 92, 34), (204, 136, 52), (34, 88, 98), (58, 134, 142),
+])
+Q0, Q1, Q2, Q3, Q4, O1, O2, W1, W2 = range(FREIGHT_FIRST, len(make_boss.COLORS))
+
+
+def container(c, x, y, w, h, dark, light):
+    """A box of cargo with ribs, on both sides."""
+    both_rect(c, x, y, w, h, BLACK)
+    both_rect(c, x + 3, y + 3, w - 6, h - 6, dark)
+    for rib in range(x + 5, x + w - 5, 6):
+        both_rect(c, rib, y + 5, 3, h - 10, light)
+    both_rect(c, x + 3, y + h // 2 - 2, w - 6, 4, dark)
+
+
+def transport():
+    """A long spine with six containers in clamps, a bridge like a hammer, and big engines."""
+    c = Canvas(160, 336)
+    # The spine that carries everything
+    middle(c, [(0, 60), (24, 60), (24, 270), (0, 270)], BLACK)
+    middle(c, [(0, 60), (20, 60), (20, 270), (0, 270)], Q1)
+    # Cargo, and the clamps between it
+    for y, dark, light in ((92, O1, O2), (148, W1, W2), (204, O1, O2)):
+        container(c, 13, y, 45, 50, dark, light)
+    for y in (84, 141, 197, 253):
+        both(c, [(6, y + 2), (12, y - 3), (64, y - 3), (64, y + 11), (12, y + 11), (6, y + 6)], BLACK)
+        both_rect(c, 11, y, 53, 8, Q3)
+        both_rect(c, 11, y, 53, 2, Q4)
+        both_rect(c, 8, y + 2, 3, 4, G3)
+    # The bridge: armored cheeks around a long window
+    outlined(c, [(0, 6), (14, 9), (26, 24), (46, 38), (51, 47), (56, 56), (56, 78), (42, 88), (0, 88)], Q2, Q4, Q1, 4)
+    both(c, [(30, 52), (44, 42), (53, 50), (36, 62)], Q0)
+    both(c, [(30, 70), (36, 66), (54, 60), (54, 72), (40, 82), (30, 82)], Q3)
+    middle(c, [(0, 14), (9, 17), (18, 32), (18, 46), (10, 54), (0, 54)], BLACK)
+    middle(c, [(0, 17), (7, 20), (15, 33), (15, 44), (8, 51), (0, 51)], C1)
+    middle(c, [(0, 19), (5, 21), (11, 32), (0, 34)], C3)
+    middle(c, [(0, 37), (13, 37), (13, 42), (0, 42)], C2)
+    # The back of the ship from above: pipes, hatches, a dish
+    both_rect(c, 63, 92, 3, 166, Q3)
+    for y in (100, 126, 152, 206, 232):
+        middle(c, [(0, y), (10, y), (10, y + 16), (0, y + 16)], BLACK)
+        middle(c, [(0, y + 2), (8, y + 2), (8, y + 14), (0, y + 14)], Q2)
+        middle(c, [(0, y + 6), (5, y + 6), (5, y + 9), (0, y + 9)], G3)
+    c.circle(80, 187, 17, BLACK)
+    c.circle(80, 187, 14, Q3)
+    c.circle(80, 187, 11, Q4)
+    c.circle(80, 187, 7, Q2)
+    c.line((80, 187), (87, 179), 3, BLACK)
+    c.circle(87, 179, 3, G4)
+    # Three engines behind a block of armor
+    outlined(c, [(0, 262), (44, 262), (58, 270), (64, 280), (66, 290), (60, 312), (0, 312)], Q2, Q4, Q1, 4)
+    both(c, [(20, 272), (42, 268), (44, 300), (24, 304)], Q0)
+    for x in (26, 33, 40):
+        both(c, [(x, 276), (x + 3, 275), (x + 3, 299), (x, 300)], Q3)
+    middle(c, [(0, 270), (12, 270), (16, 280), (16, 302), (0, 302)], Q3)
+    middle(c, [(0, 275), (7, 275), (7, 296), (0, 296)], BLACK)
+    middle(c, [(0, 277), (5, 277), (5, 294), (0, 294)], G2)
+    middle(c, [(0, 280), (2, 280), (2, 291), (0, 291)], G4)
+    for x, w in ((40, 32), (80, 28), (120, 32)):
+        c.poly([(x - w / 2 + 3, 310), (x + w / 2 - 3, 310), (x + w / 2, 328), (x - w / 2, 328)], BLACK)
+        c.poly([(x - w / 2 + 6, 312), (x + w / 2 - 6, 312), (x + w / 2 - 4, 322), (x - w / 2 + 4, 322)], GRAY)
+        c.rect(x - w / 2 + 3, 322, w - 6, 8, T2)
+        c.rect(x - w / 2 + 7, 323, w - 14, 5, T3)
+    return c
+
+
 PICTURES = {
     "Broadside": broadside, "Nest": nest, "Juggernaut": juggernaut, "Engineer": engineer,
     "Guardian": guardian, "Wraith": wraith, "Arsenal": arsenal, "Reactor": reactor,
+    "Mothership": mothership, "Dreadnought": dreadnought,
     "Vanguard": vanguard, "Cruiser": cruiser, "Cruiser_engine": cruiser_engine, "Aegis": aegis, "Monitor": monitor,
     "Escort_carrier": escort_carrier, "Breacher": breacher, "Leech": leech, "Screener": screener,
     "Veil": veil, "Fire_ship": fire_ship,
@@ -1858,7 +2068,7 @@ PICTURES = {
     "Fire_at_will": fire_at_will, "Anchor": anchor, "Smoke_screen": smoke_screen,
     "Basic_reactor": lambda: reactor_item(SMOKE1, SMOKE3), "Advanced_reactor": lambda: reactor_item(T2, T3),
     "High_capacity_reactor": lambda: reactor_item(G2, G4, True, 2), "Antimatter_reactor": lambda: reactor_item(M2, M3, True),
-    "Fast_charger": fast_charger, "Sentry_turret": sentry_turret, "Supply_drone": supply_drone,
+    "Fast_charger": fast_charger, "Countermeasures": countermeasures, "Sentry_turret": sentry_turret, "Supply_drone": supply_drone,
     "Emergency_bulkheads": emergency_bulkheads,
     "Patrol_ship": patrol_ship,
     "Overloaded_reactor": overloaded_reactor,
@@ -1872,6 +2082,7 @@ PICTURES = {
     "Siege_mortar": siege_mortar,
     "Flak_turret": flak_turret,
     "Stranded_ship": stranded_ship,
+    "Transport": transport,
     "Black_box": black_box,
     "Harvester": harvester,
     "Silent_one": silent_one,
@@ -1891,6 +2102,8 @@ PICTURES = {
     "Flare_missile": flare_missile, "Tether_ship": tether_ship,
     "Battle_carrier": battle_carrier, "Guard_turret": guard_turret,
     "Rift_launcher": rift_launcher, "Rift_battery": rift_battery, "Rift_ammo": rift_ammo,
+    "Nova_cannon": nova_cannon, "Nova_ammo": nova_ammo,
+    "Proton_launcher": proton_launcher, "Proton_ammo": proton_ammo,
 }
 
 

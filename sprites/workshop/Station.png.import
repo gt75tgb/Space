@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cv2q3qhdvvvbs"
+path="res://.godot/imported/Station.png-152653af7d112ff0ea95e7a11c8114d2.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Station.png"
+dest_files=["res://.godot/imported/Station.png-152653af7d112ff0ea95e7a11c8114d2.image"]
+
+[params]
+

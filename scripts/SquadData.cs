@@ -18,6 +18,10 @@ public partial class SquadData : Resource
 	[Export]
 	public bool IsRare { get; set; }
 
+	// No NG+ level lets it come earlier. For rare ones that belong to one sector.
+	[Export]
+	public bool NeverEarly { get; set; }
+
 	[Export]
 	public Godot.Collections.Array<SquadMember> Members { get; set; } = new();
 
@@ -31,6 +35,12 @@ public partial class SquadData : Resource
 	public int GetCost(int row)
 	{
 		return GetCore(row).Sum(member => GameData.GetEnemy(member.Enemy).Cost * member.Count);
+	}
+
+	// Whether nothing in it has already stopped coming
+	public bool StillComes(int row)
+	{
+		return Members.All(member => row <= GameData.GetEnemy(member.Enemy).LastRow);
 	}
 
 	// Whether everything that it needs already comes on this map row

@@ -2,9 +2,13 @@
 
 importer="image"
 type="Image"
+uid="uid://cpg5jqo1uwcm"
+path="res://.godot/imported/Flagship_hangar.png-9f1fa41ff7248eca46f99373c03b56e5.image"
 
 [deps]
 
 source_file="res://sprites/workshop/Flagship_hangar.png"
+dest_files=["res://.godot/imported/Flagship_hangar.png-9f1fa41ff7248eca46f99373c03b56e5.image"]
 
 [params]
+

@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Pincer.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Pincer.png" id="2_picture"]
+[ext_resource type="PackedScene" path="res://enemies/stinger.tscn" id="stinger"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/insectoid_laser.tscn" id="insectoid_laser"]
+[ext_resource type="PackedScene" path="res://enemies/insectoid_gun.tscn" id="insectoid_gun"]
+[ext_resource type="Script" path="res://scripts/LaserCycle.cs" id="lasers"]
+
+[sub_resource type="ConvexPolygonShape2D" id="Shape_collisionshape2d"]
+points = PackedVector2Array(27, -84, 65, -25, 60, 15, 37, 78, 8, 84, -8, 84, -37, 78, -60, 15, -65, -25, -27, -84)
+
+[node name="Pincer" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.85
+CraftPerSecond = 1.0
+Tip = "Its lasers burn one after the other. Break it before the missiles add up"
+MaxHull = 150.0
+MaxArmor = 75.0
+Speed = 58.0
+Acceleration = 90.0
+TurnSpeed = 0.7
+FireRange = 720.0
+PersonalSpace = 70.0
+WreckRadius = 190.0
+OrbitDistance = 560.0
+LaunchInterval = 11.0
+LaunchCount = 2
+Cost = 8
+Role = 1
+FirstRow = 20
+Launches = ExtResource("stinger")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_collisionshape2d")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+scale = Vector2(0.7, 0.7)
+position = Vector2(-46, 27)
+script = ExtResource("mount")
+RotationSpeed = 1.0
+SlotType = 1
+
+[node name="Gun" parent="Mount1" instance=ExtResource("insectoid_laser")]
+
+[node name="Mount2" type="Node2D" parent="."]
+scale = Vector2(0.7, 0.7)
+position = Vector2(46, 27)
+script = ExtResource("mount")
+RotationSpeed = 1.0
+SlotType = 1
+
+[node name="Gun" parent="Mount2" instance=ExtResource("insectoid_laser")]
+
+[node name="Mount3" type="Node2D" parent="."]
+scale = Vector2(0.7, 0.7)
+position = Vector2(-9, 8)
+script = ExtResource("mount")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount3" instance=ExtResource("insectoid_gun")]
+
+[node name="Mount4" type="Node2D" parent="."]
+scale = Vector2(0.7, 0.7)
+position = Vector2(9, 8)
+script = ExtResource("mount")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount4" instance=ExtResource("insectoid_gun")]
+
+[node name="Lasers" type="Node2D" parent="."]
+script = ExtResource("lasers")
+WarnTime = 0.6
+BurnTime = 3.6
+RestTime = 1.8
+TakesTurns = true

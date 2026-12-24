@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Bullet.cs" id="1_bullet"]
+[ext_resource type="Texture2D" path="res://sprites/Lithoid_slug.png" id="2_picture"]
+[ext_resource type="Texture2D" path="res://weapons/effects/soft_dot.tres" id="dot"]
+[ext_resource type="Material" path="res://weapons/effects/additive.tres" id="add"]
+[ext_resource type="PackedScene" path="res://weapons/effects/shot_light.tscn" id="light"]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_shot"]
+radius = 5.0
+height = 26.0
+
+[node name="LithoidSlug" type="Area2D"]
+collision_layer = 0
+script = ExtResource("1_bullet")
+Speed = 370.0
+Damage = 6.5
+Lifetime = 4.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+rotation = 1.5707964
+shape = SubResource("CapsuleShape2D_shot")
+
+[node name="Trail" type="Sprite2D" parent="."]
+modulate = Color(2.2, 0.95, 0.35, 0.8)
+material = ExtResource("add")
+position = Vector2(-13.2, 0)
+scale = Vector2(1.5, 0.48)
+texture = ExtResource("dot")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(1.1, 1.1)
+texture = ExtResource("2_picture")
+
+[node name="Light" parent="." instance=ExtResource("light")]
+color = Color(1, 0.55, 0.25, 1)
+Radius = 150.0
+Brightness = 10.0

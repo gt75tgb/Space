@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/RingEye.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Ring_eye.png" id="2_picture"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_gun.tscn" id="gun"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 166.0
+
+[node name="RingEye" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 3.0
+CraftPerSecond = 1.0
+Tip = "Wrecks stop its beam. Opens when half of the ring is gone"
+MaxHull = 650.0
+MaxArmor = 250.0
+Speed = 0.0
+FireRange = 700.0
+FireRateFactor = 0.35
+IsLeader = true
+Stage = 2
+WreckRadius = 600.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -15)
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(-115, -115)
+script = ExtResource("mount")
+RotationSpeed = 1.2
+
+[node name="Gun" parent="Mount1" instance=ExtResource("gun")]
+
+[node name="Mount2" type="Node2D" parent="."]
+position = Vector2(115, -115)
+script = ExtResource("mount")
+RotationSpeed = 1.2
+
+[node name="Gun" parent="Mount2" instance=ExtResource("gun")]
+
+[node name="Mount3" type="Node2D" parent="."]
+position = Vector2(115, 115)
+script = ExtResource("mount")
+RotationSpeed = 1.2
+
+[node name="Gun" parent="Mount3" instance=ExtResource("gun")]
+
+[node name="Mount4" type="Node2D" parent="."]
+position = Vector2(-115, 115)
+script = ExtResource("mount")
+RotationSpeed = 1.2
+
+[node name="Gun" parent="Mount4" instance=ExtResource("gun")]

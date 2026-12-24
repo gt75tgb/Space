@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://baymn8xtj2og2"
+path="res://.godot/imported/Lithoid_cannon.png-48d4ab74e3e4ce8888e0277a1a7e68e4.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Lithoid_cannon.png"
+dest_files=["res://.godot/imported/Lithoid_cannon.png-48d4ab74e3e4ce8888e0277a1a7e68e4.image"]
+
+[params]
+

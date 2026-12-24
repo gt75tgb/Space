@@ -11,9 +11,14 @@ public partial class GameMenu : Control
 	private Button _resumeButton;
 	private OptionButton _difficultyButton;
 	private OptionButton _levelButton;
+	private OptionButton _modeButton;
+
+	// Which mode the saved run on the screen is from
+	private RunMode _shownMode;
 	private Button _openPortButton;
 	private Button _copyButton;
 	private Label _addressLabel;
+	private Label _codeLabel;
 	private Label _hintLabel;
 
 	private PackedScene _playerEntryScene;
@@ -43,16 +48,23 @@ public partial class GameMenu : Control
 			_levelButton.SetItemDisabled(level, level > Progress.HighestLevel);
 		}
 
+		// In the order of RunMode
+		_modeButton = GetNode<OptionButton>("ModeButton");
+		_modeButton.AddItem("Run: a route and 3 sectors");
+		_modeButton.AddItem("Arena: only hard waves");
+
 		_nameInput = GetNode<LineEdit>("NameInput");
 		_openPortButton = GetNode<Button>("AddressPanel/OpenPortButton");
 		_copyButton = GetNode<Button>("AddressPanel/CopyButton");
 		_addressLabel = GetNode<Label>("AddressPanel/AddressLabel");
+		_codeLabel = GetNode<Label>("AddressPanel/CodeLabel");
 		_hintLabel = GetNode<Label>("HintLabel");
 		_playerEntryScene =
 			GD.Load<PackedScene>("res://PlayerEntry.tscn");
 
 		_lobby.LobbyUpdated += RefreshPlayerList;
 		_networkManager.PortStatusChanged += RefreshAddress;
+		_networkManager.CodeChanged += RefreshAddress;
 
 		RefreshAddress();
 		ShowSavedRun();
@@ -75,10 +87,19 @@ public partial class GameMenu : Control
 			child.QueueFree();
 
 		place.AddChild(UiStyle.CreatePicture(ship.Icon, place.Size.Y));
-		GetNode<Label>("ShipPanel/ShipLabel").Text =
-			$"{ship.ShipName}\n{ship.MaxHull} hull\n{ship.Description}";
+		ShowShipText();
 		GetNode<Control>("ShipPanel/ShipButton").Visible = LobbyManager.CanChooseShip;
 		GetNode<Control>("ShipPanel/OtherShipsLabel").Visible = !LobbyManager.CanChooseShip;
+	}
+
+
+	// The hull also depends on the levels of the host
+	private void ShowShipText()
+	{
+		ShipData ship = _lobby.LocalShip;
+
+		GetNode<Label>("ShipPanel/ShipLabel").Text =
+			$"{ship.ShipName}\n{ship.MaxHull + _lobby.Unlocks.ExtraHull} hull\n{ship.Description}";
 	}
 
 
@@ -90,10 +111,11 @@ public partial class GameMenu : Control
 	}
 
 
-	// The one from the internet when there is one
+	// The code, or else the address, from the internet when there is one
 	private void OnCopyButtonPressed()
 	{
-		DisplayServer.ClipboardSet(_networkManager.BestAddress);
+		string code = _networkManager.Code;
+		DisplayServer.ClipboardSet(code != "" ? code : _networkManager.BestAddress);
 		_copyButton.Text = "Copied!";
 	}
 
@@ -103,13 +125,16 @@ public partial class GameMenu : Control
 	{
 		_lobby.LobbyUpdated -= RefreshPlayerList;
 		_networkManager.PortStatusChanged -= RefreshAddress;
+		_networkManager.CodeChanged -= RefreshAddress;
 	}
 
 
 	// Only the host has the save
 	private void ShowSavedRun()
 	{
-		RunState saved = _lobby.IsHost ? SavedRun.Load() : null;
+		RunState saved = _lobby.IsHost ? SavedRun.Load(_lobby.Mode) : null;
+
+		_shownMode = _lobby.Mode;
 
 		_resumeButton.Visible = saved != null;
 
@@ -122,6 +147,30 @@ public partial class GameMenu : Control
 	private void OnDifficultySelected(int index)
 	{
 		_lobby.SetDifficulty((Difficulty)index);
+	}
+
+
+	private void OnModeSelected(int index)
+	{
+		_lobby.SetMode((RunMode)index);
+	}
+
+
+	private void ShowMode()
+	{
+		int best = Progress.GetBestWave(_lobby.Difficulty);
+
+		_modeButton.Select((int)_lobby.Mode);
+		_modeButton.Disabled = !_lobby.IsHost;
+		GetNode<Label>("ModeLabel").Text = _lobby.Mode == RunMode.Run
+			? "Fights, markets and events, with 3 bosses"
+			: best > 0
+				? $"Your best on {_lobby.Difficulty}: {best} waves"
+				: $"No map or shops. Won after {RunState.WavesToWin} waves";
+
+		// Each mode has a save of its own
+		if (_shownMode != _lobby.Mode)
+			ShowSavedRun();
 	}
 
 
@@ -208,16 +257,26 @@ public partial class GameMenu : Control
 		if (!_lobby.IsHost)
 			return;
 
-		_copyButton.Text = "Copy address";
-		_copyButton.Disabled = _networkManager.BestAddress == "";
+		string code = _networkManager.Code;
+		bool hasCode = code != "";
+
+		_codeLabel.Text = hasCode ? code : _networkManager.CodeProblem;
+		_codeLabel.AddThemeFontSizeOverride("font_size", hasCode ? 32 : 13);
+
+		_copyButton.Text = hasCode ? "Copy code" : "Copy address";
+		_copyButton.Disabled = !hasCode && _networkManager.BestAddress == "";
+
+		// With a code nobody needs an open port
+		_openPortButton.Visible = !hasCode;
 
 		string addresses = string.Join("  or  ", NetworkManager.GetLocalAddresses());
 
 		if (addresses == "")
 			addresses = "no network found";
 
-		_addressLabel.Text =
-			$"{addresses}\n{_networkManager.PortStatus}";
+		_addressLabel.Text = hasCode
+			? $"They type this code. In the same home the address works, too:\n{addresses}"
+			: $"{addresses}\n{_networkManager.PortStatus}";
 
 		// One attempt at a time, and no second one after it worked
 		_openPortButton.Disabled =
@@ -228,6 +287,8 @@ public partial class GameMenu : Control
 
 	private void RefreshPlayerList()
 	{
+		ShowShipText();
+
 		// Remove old entries
 		foreach (Node child in _partyList.GetChildren())
 			child.QueueFree();
@@ -259,6 +320,7 @@ public partial class GameMenu : Control
 		_difficultyButton.Select((int)_lobby.Difficulty);
 		_difficultyButton.Disabled = !_lobby.IsHost;
 		ShowLevel();
+		ShowMode();
 
 		bool allReady = _lobby.AreAllPlayersReady();
 		bool hasFaction = Progress.PickedFaction != Faction.None;

@@ -30,6 +30,9 @@ public partial class LobbyManager : Node
 	// For the next run. Only the host can change it.
 	public Difficulty Difficulty { get; private set; } = Difficulty.Normal;
 
+	// A run or an arena
+	public RunMode Mode { get; private set; }
+
 	// NG+ on top of that, 0 without it
 	public int Level { get; private set; }
 
@@ -215,6 +218,7 @@ public partial class LobbyManager : Node
 		_isGuest = false;
 		Difficulty = Difficulty.Normal;
 		Level = 0;
+		Mode = RunMode.Run;
 	}
 
 	// =========================
@@ -274,6 +278,15 @@ public partial class LobbyManager : Node
 			return;
 
 		Difficulty = difficulty;
+		BroadcastLobbyState();
+	}
+
+	public void SetMode(RunMode mode)
+	{
+		if (!Multiplayer.IsServer() || mode == Mode)
+			return;
+
+		Mode = mode;
 		BroadcastLobbyState();
 	}
 
@@ -413,6 +426,7 @@ public partial class LobbyManager : Node
 			LeaderId,
 			(int)Difficulty,
 			Level,
+			(int)Mode,
 			Unlocks.Meridian,
 			Unlocks.Skarn
 		);
@@ -430,6 +444,7 @@ public partial class LobbyManager : Node
 		long leaderId,
 		int difficulty,
 		int level,
+		int mode,
 		int meridian,
 		int skarn)
 	{
@@ -450,6 +465,7 @@ public partial class LobbyManager : Node
 		LeaderId = leaderId;
 		Difficulty = (Difficulty)difficulty;
 		Level = level;
+		Mode = (RunMode)mode;
 		Unlocks = new FactionLevels(meridian, skarn);
 		EmitSignal(SignalName.LobbyUpdated);
 	}

@@ -1,11 +1,11 @@
 using System.Linq;
 using Godot;
 
-// Weak, but calls a squad every 20 seconds through one of its antennas. Which one
+// Weak, but calls a squad every 16 seconds through one of its antennas. Which one
 // comes next can be seen.
 public partial class CommanderShip : Enemy
 {
-	private const double CallPause = 20.0;
+	private const double CallPause = 16.0;
 	private const double FirstCall = 6.0;
 	private const double WarningTime = 5.0;
 

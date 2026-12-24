@@ -167,7 +167,7 @@ public partial class MarketScreen : Control
 		int missing = price - player.Credits;
 
 		card.SetCategory("Ship", UiStyle.Good);
-		card.SetText($"{ship.MaxHull} hull  ·  {ship.DescribeGuns()}", ship.Description);
+		card.SetText($"{ship.MaxHull} hull  ·  {ship.DescribeGuns(player.HasLargeMount)}", ship.Description);
 		card.SetPrice(price);
 		card.SetBright(missing <= 0);
 
@@ -189,6 +189,7 @@ public partial class MarketScreen : Control
 			this,
 			ship,
 			Ship,
+			Player.HasLargeMount,
 			missing > 0
 				? new PopupAction($"You need {missing} more credits", null, false)
 				: new PopupAction(price > 0 ? $"Buy for {price}" : "Swap for free", () => _run.BuyShip(ship.ShipId), true, Sound.Buy)
@@ -261,7 +262,8 @@ public partial class MarketScreen : Control
 				RunState.LargeMountPrice,
 				player.Credits,
 				_run.OpenLargeMount,
-				"open for"
+				"open for",
+				"Stays open until the end of the run, on every ship that has one"
 			);
 		}
 
@@ -284,7 +286,8 @@ public partial class MarketScreen : Control
 		int price,
 		int credits,
 		Action buy,
-		string what = "")
+		string what = "",
+		string tip = "")
 	{
 		string offer = price <= 0
 			? "full"
@@ -296,6 +299,7 @@ public partial class MarketScreen : Control
 		{
 			CustomMinimumSize = ServiceSize,
 			Text = $"{text}   {offer}",
+			TooltipText = tip,
 			Disabled = price <= 0 || credits < price
 		};
 

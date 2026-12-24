@@ -83,13 +83,17 @@ public class ShieldCharge
 		IsBroken |= Current <= 0f && _returnsAt > 0f;
 	}
 
-	// From somebody else, without the power of its ship
-	public void Give(float amount)
+	// From somebody else, without the power of its ship. Returns how much it got.
+	public float Give(float amount)
 	{
+		float before = Current;
+
 		Current = Math.Min(Current + amount, Max);
 
 		if (Current >= Max * _returnsAt)
 			IsBroken = false;
+
+		return Current - before;
 	}
 
 	// How much it would get now if nothing limits it. Speed is 1 normally and

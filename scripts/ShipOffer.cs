@@ -65,7 +65,7 @@ public partial class ShipOffer : VBoxContainer
 			(missing > 0
 				? $"You need {missing} more credits"
 				: $"Empty, but with {RunState.NewShipCredits} credits and a shop");
-		_buy.TooltipText = "What was on your old ship is gone. The upgrades of your weapons stay";
+		_buy.TooltipText = "What was on your old ship is gone. Upgrades and an opened large mount stay";
 		_buy.Disabled = missing > 0;
 	}
 

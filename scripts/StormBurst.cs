@@ -74,14 +74,18 @@ public partial class StormBurst : Node2D, IShot
 			QueueFree();
 	}
 
+	// The closest one first. Lightning goes around rocks, and doesn't look for them. Call it
+	// during a physics tick.
+	public static IEnumerable<Node2D> FindTargets(Node2D from, Vector2 place, float range, uint mask)
+	{
+		return Nearby.Find(from, place, range, mask)
+			.Where(body => body is Enemy { IsObstacle: false, IsProtected: false, IsAlive: true })
+			.OrderBy(body => body.GlobalPosition.DistanceSquaredTo(place));
+	}
+
 	private void Strike()
 	{
-		// Lightning goes around rocks, and doesn't look for them
-		Node2D[] struck = Nearby.Find(this, GlobalPosition, Range, CollisionMask)
-			.Where(body => body is Enemy { IsObstacle: false, IsProtected: false, IsAlive: true })
-			.OrderBy(body => body.GlobalPosition.DistanceSquaredTo(GlobalPosition))
-			.Take(Targets)
-			.ToArray();
+		Node2D[] struck = FindTargets(this, GlobalPosition, Range, CollisionMask).Take(Targets).ToArray();
 
 		int spare = struck.Length > 0 && Upgrades.HasFlag(Upgrade.Discharge) ? Targets - struck.Length : 0;
 

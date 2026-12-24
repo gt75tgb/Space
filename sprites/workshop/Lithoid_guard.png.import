@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://clvfbmf7ymr1c"
+path="res://.godot/imported/Lithoid_guard.png-370b1b024e255a4b2fe670dcd17db70b.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Lithoid_guard.png"
+dest_files=["res://.godot/imported/Lithoid_guard.png-370b1b024e255a4b2fe670dcd17db70b.image"]
+
+[params]
+

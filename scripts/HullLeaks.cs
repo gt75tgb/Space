@@ -89,7 +89,7 @@ public partial class HullLeaks : Node2D
 
 		foreach (Enemy enemy in _run.Enemies)
 		{
-			if (enemy.IsCloaked && enemy.IsAlive)
+			if (enemy.LeavesWake && enemy.IsAlive)
 				LeaveWake(enemy, delta);
 
 			if (enemy.Leaks && enemy.IsAlive && !enemy.IsLostInCloud)

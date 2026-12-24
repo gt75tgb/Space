@@ -6,6 +6,6 @@
 [node name="StormBurst" type="Node2D"]
 script = ExtResource("1_storm")
 Damage = 40.0
-Range = 520.0
+Range = 620.0
 Targets = 6
 TargetEffect = ExtResource("effect")

@@ -17,6 +17,7 @@ public partial class FightIntro : PanelContainer
 	private const int OneColumn = 3;
 	private const int TwoColumns = 12;
 
+	private Label _wave;
 	private Label _time;
 	private GridContainer _list;
 	private Label _rules;
@@ -33,6 +34,10 @@ public partial class FightIntro : PanelContainer
 
 		rows.AddThemeConstantOverride("separation", 10);
 
+		_wave = CreateLabel(34, Colors.White);
+		_wave.HorizontalAlignment = HorizontalAlignment.Center;
+		_wave.Visible = false;
+
 		_time = CreateLabel(22, Colors.White);
 		_time.HorizontalAlignment = HorizontalAlignment.Center;
 
@@ -45,6 +50,7 @@ public partial class FightIntro : PanelContainer
 
 		AddChild(margin);
 		margin.AddChild(rows);
+		rows.AddChild(_wave);
 		rows.AddChild(_time);
 		rows.AddChild(_rules);
 		rows.AddChild(_list);
@@ -57,6 +63,13 @@ public partial class FightIntro : PanelContainer
 		label.AddThemeFontSizeOverride("font_size", size);
 		label.AddThemeColorOverride("font_color", color);
 		return label;
+	}
+
+	// 0 outside of an arena
+	public void ShowWave(int wave)
+	{
+		_wave.Visible = wave > 0;
+		_wave.Text = $"Wave {wave}";
 	}
 
 	// What is special about this fight

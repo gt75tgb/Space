@@ -2,9 +2,13 @@
 
 importer="image"
 type="Image"
+uid="uid://rgkcgxvs15mu"
+path="res://.godot/imported/Flagship_deck.png-98f8b05ca686c473fd6c6b3bbe65d489.image"
 
 [deps]
 
 source_file="res://sprites/workshop/Flagship_deck.png"
+dest_files=["res://.godot/imported/Flagship_deck.png-98f8b05ca686c473fd6c6b3bbe65d489.image"]
 
 [params]
+

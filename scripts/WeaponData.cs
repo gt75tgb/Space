@@ -73,6 +73,8 @@ public partial class WeaponData : ItemData
 			? $"Shields charge ×{1f + stats.ShieldBoost:0.##}"
 			: stats.GrowTime > 0f
 			? $"{stats.StartDamage:0} to {stats.Damage:0} damage/s"
+			: stats.ChargeTime > 0f
+			? $"{stats.StartDamage:0} to {stats.PerShot:0} damage"
 			: stats.PerShot > 0f && !IsAutomatic
 				? $"{stats.PerShot:0} damage / {stats.Interval:0.#} s"
 				: $"{stats.Damage:0} damage/s";
@@ -80,6 +82,7 @@ public partial class WeaponData : ItemData
 			? $"{MaxAmmo} shots"
 			: stats.PowerGrowth > 0f ? $"{stats.PowerCost:0}+ power/s"
 			: stats.GrowTime > 0f ? $"up to {stats.PowerCost:0} power/s"
+			: stats.ChargeTime > 0f ? $"up to {stats.PowerCost:0} power"
 			: stats.PowerCost > 0f ? $"{stats.PowerCost:0.#} power" : "no ammo needed";
 
 		return $"{effect}  ·  {supply}";
@@ -172,6 +175,13 @@ public partial class WeaponData : ItemData
 			yield return new ItemStat("Damage", $"{stats.StartDamage:0} to {stats.Damage:0} per second", $"grows for {stats.GrowTime:0.#} s while you fire");
 			yield return new ItemStat("Turning", "slows down to 10%", "the longer the beam is on");
 		}
+		else if (stats.ChargeTime > 0f)
+		{
+			string balls = stats.Bullets > 1 ? $"{stats.Bullets} × " : "";
+
+			yield return new ItemStat("Damage", $"{balls}{stats.StartDamage / stats.Bullets:0} to {stats.PerShot / stats.Bullets:0}", $"grows for {stats.ChargeTime:0.#} s, until you let go");
+			yield return new ItemStat("Lightning", $"from {ChargedBall.LightningEnergy * 100f:0}% energy", "into enemies on its way, and more where it bursts");
+		}
 		else if (stats.PerShot > 0f)
 		{
 			string shot = stats.Bullets > 1
@@ -188,7 +198,7 @@ public partial class WeaponData : ItemData
 		}
 
 		if (stats.Blast > 0f)
-			yield return new ItemStat("Blast", $"{stats.Blast:0} px", "hits everything this close");
+			yield return new ItemStat("Blast", $"{stats.Blast:0} px", stats.ChargeTime > 0f ? "with a full ball" : "hits everything this close");
 
 		yield return new ItemStat("Range", $"{stats.Range:0} px", "how far it reaches");
 
@@ -207,6 +217,8 @@ public partial class WeaponData : ItemData
 			yield return new ItemStat("Power", $"{stats.PowerCost:0} per second at full strength", $"and {stats.PowerGrowth:0%} more for every second after that. Your ship holds {ship.MaxPower:0} without a better reactor");
 		else if (stats.GrowTime > 0f)
 			yield return new ItemStat("Power", $"up to {stats.PowerCost:0} per second", $"little at first. Your ship holds {ship.MaxPower:0} without a better reactor");
+		else if (stats.ChargeTime > 0f)
+			yield return new ItemStat("Power", $"up to {stats.PowerCost:0}", $"more and more while it grows. Your ship holds {ship.MaxPower:0} without a better reactor");
 		else if (PowerCost > 0f)
 			yield return new ItemStat("Power", $"{stats.PowerCost:0.#}", stats.PerShot > 0f ? $"per shot. Your ship holds {ship.MaxPower:0} without a better reactor" : $"per pulse, {stats.PowerCost * stats.ShotsPerSecond:0.#} per second");
 		else

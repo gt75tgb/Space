@@ -4,8 +4,8 @@ using Godot;
 public static class FactionList
 {
 	private const float ColumnWidth = 420f;
-	private const float RowHeight = 50f;
-	private const float SlotSize = 46f;
+	private const float RowHeight = 44f;
+	private const float SlotSize = 42f;
 
 	private static readonly Color WaitingColor = new(1f, 1f, 1f, 0.45f);
 
@@ -17,7 +17,8 @@ public static class FactionList
 		rows.AddThemeConstantOverride("separation", 14);
 		columns.AddThemeConstantOverride("separation", 40);
 		rows.AddChild(Popup.CreateLabel(
-			$"Every finished stop of a run gives {Factions.XpPerStop} XP to the faction that you picked. " +
+			$"Every finished stop of a run gives {Factions.XpPerStop} XP, and every wave of an arena {Factions.XpPerStop * RunMap.StopsPerWave}, " +
+				"to the faction that you picked. " +
 				"The levels of the host count for the whole party.",
 			15,
 			UiStyle.Quiet
@@ -39,7 +40,8 @@ public static class FactionList
 		var texts = new VBoxContainer();
 		var bar = new FactionBar(faction, new Vector2(ColumnWidth, 20f));
 
-		column.AddThemeConstantOverride("separation", 8);
+		// All levels have to fit on the screen
+		column.AddThemeConstantOverride("separation", 5);
 		head.AddThemeConstantOverride("separation", 14);
 		texts.AddThemeConstantOverride("separation", 0);
 		column.AddChild(head);
@@ -83,6 +85,9 @@ public static class FactionList
 			slot.FocusMode = Control.FocusModeEnum.None;
 			row.AddChild(slot);
 		}
+
+		foreach (ShipData ship in Factions.GetShips(faction, level))
+			row.AddChild(UiStyle.CreatePicture(ship.Icon, SlotSize));
 
 		row.AddChild(Popup.CreateLabel(Factions.Describe(faction, level), 15, Colors.White));
 		return row;

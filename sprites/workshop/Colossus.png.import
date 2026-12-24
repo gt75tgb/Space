@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://l1qj7okvo1mf"
+path="res://.godot/imported/Colossus.png-ddfec77ea23e43c8d4ea29eca47bed7b.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Colossus.png"
+dest_files=["res://.godot/imported/Colossus.png-ddfec77ea23e43c8d4ea29eca47bed7b.image"]
+
+[params]
+

@@ -13,6 +13,12 @@ public partial class GearPanel : Control
 
 	// Smaller when there are more than nine of them in the row
 	private const float GunSlotSize = 44f;
+
+	// With more than this many the small ones get a row of their own, and all of them are a
+	// bit smaller, so that both fit above the storage
+	private const int MostInRow = 11;
+	private const float TwoRowsSize = 38f;
+	private const float TwoRowsOtherSize = 48f;
 	private const float GunRowGap = 5f;
 	private const float OtherRowGap = 8f;
 	private const float StorageSlotSize = 56f;
@@ -29,6 +35,7 @@ public partial class GearPanel : Control
 
 	private Label _title;
 	private HBoxContainer _shipRow;
+	private HBoxContainer _smallRow;
 	private HBoxContainer _otherRow;
 	private Label _storageTitle;
 	private Button _pageButton;
@@ -61,6 +68,7 @@ public partial class GearPanel : Control
 	{
 		_title = AddLabel(new Vector2(0f, 4f), PanelSize.X);
 		_shipRow = AddRow(new Vector2(0f, 40f), 44f, GunRowGap);
+		_smallRow = AddRow(new Vector2(0f, 76f), TwoRowsSize, GunRowGap);
 		_otherRow = AddRow(new Vector2(0f, 100f), 60f, OtherRowGap);
 		_storageTitle = AddLabel(new Vector2(0f, 174f), 352f);
 
@@ -147,7 +155,7 @@ public partial class GearPanel : Control
 		_layout.ShowShip(player, playerColor);
 		_comingUp?.ShowAfter(depth, RunState.GetMounts(player).Values, ship, unlocks);
 
-		foreach (Container list in new Container[] { _shipRow, _otherRow, _storageGrid })
+		foreach (Container list in new Container[] { _shipRow, _smallRow, _otherRow, _storageGrid })
 			Clear(list);
 
 		var mounts = RunState.GetMounts(player);
@@ -156,12 +164,23 @@ public partial class GearPanel : Control
 		float gunSize = Mathf.Min(GunSlotSize, Mathf.Floor((PanelSize.X + GunRowGap) / guns - GunRowGap));
 		float otherSize = Mathf.Min(SlotSize, Mathf.Floor((PanelSize.X + OtherRowGap) / others - OtherRowGap));
 
+		bool hasTwoRows = guns > MostInRow;
+
+		if (hasTwoRows)
+		{
+			gunSize = TwoRowsSize;
+			otherSize = Mathf.Min(otherSize, TwoRowsOtherSize);
+		}
+
+		SetTop(_shipRow, hasTwoRows ? 32f : 40f, hasTwoRows ? TwoRowsSize : GunSlotSize);
+		SetTop(_otherRow, hasTwoRows ? 121f : 100f, hasTwoRows ? TwoRowsOtherSize : SlotSize);
+
 		foreach (var mount in mounts)
 		{
 			bool isGun = mount.Key < GameData.EngineMount;
 
 			AddSlot(
-				isGun ? _shipRow : _otherRow,
+				!isGun ? _otherRow : hasTwoRows && mount.Value == SlotType.Small ? _smallRow : _shipRow,
 				isGun ? gunSize : otherSize,
 				new Selection(false, mount.Key),
 				mount.Value == SlotType.Utility
@@ -183,6 +202,12 @@ public partial class GearPanel : Control
 
 		for (int i = first; i < Mathf.Min(first + StoragePage, player.Storage.Count); i++)
 			AddSlot(_storageGrid, StorageSlotSize, new Selection(true, i), "");
+	}
+
+	private static void SetTop(Control row, float top, float height)
+	{
+		row.Position = new Vector2(0f, top);
+		row.Size = new Vector2(PanelSize.X, height);
 	}
 
 	private static void Clear(Container list)

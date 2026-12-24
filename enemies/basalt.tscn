@@ -1,0 +1,75 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Basalt.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Basalt.png" id="2_picture"]
+[ext_resource type="PackedScene" path="res://enemies/spike.tscn" id="spike"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/lithoid_cannon.tscn" id="lithoid_cannon"]
+[ext_resource type="PackedScene" path="res://enemies/lithoid_gun.tscn" id="lithoid_gun"]
+
+[sub_resource type="ConvexPolygonShape2D" id="Shape_collisionshape2d"]
+points = PackedVector2Array(-18, -98, 14, -92, 30, -70, 34, 20, 26, 86, 2, 102, -24, 86, -36, 30, -32, -68)
+
+[node name="Basalt" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 1.0
+CraftPerSecond = 1.0
+Tip = "Its Spikes don't explode, but they hit hard. Fly aside, or shoot them"
+MaxHull = 125.0
+MaxArmor = 115.0
+Speed = 50.0
+Acceleration = 80.0
+TurnSpeed = 0.6
+FireRange = 720.0
+ShotSpeed = 370.0
+PersonalSpace = 70.0
+WreckRadius = 190.0
+OrbitDistance = 560.0
+LaunchInterval = 12.0
+LaunchCount = 2
+Cost = 8
+Role = 1
+FirstRow = 10
+LastRow = 19
+Launches = ExtResource("spike")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_collisionshape2d")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.7, 0.7)
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+scale = Vector2(0.7, 0.7)
+position = Vector2(0, 28)
+script = ExtResource("mount")
+RotationSpeed = 1.0
+SlotType = 1
+
+[node name="Gun" parent="Mount1" instance=ExtResource("lithoid_cannon")]
+
+[node name="Mount2" type="Node2D" parent="."]
+scale = Vector2(0.7, 0.7)
+position = Vector2(-2, -44)
+script = ExtResource("mount")
+RotationSpeed = 1.0
+SlotType = 1
+
+[node name="Gun" parent="Mount2" instance=ExtResource("lithoid_cannon")]
+
+[node name="Mount3" type="Node2D" parent="."]
+scale = Vector2(0.7, 0.7)
+position = Vector2(-20, 34)
+script = ExtResource("mount")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount3" instance=ExtResource("lithoid_gun")]
+
+[node name="Mount4" type="Node2D" parent="."]
+scale = Vector2(0.7, 0.7)
+position = Vector2(20, 34)
+script = ExtResource("mount")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount4" instance=ExtResource("lithoid_gun")]

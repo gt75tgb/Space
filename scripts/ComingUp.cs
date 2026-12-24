@@ -32,7 +32,7 @@ public partial class ComingUp : HBoxContainer
 		AddThemeConstantOverride("separation", (int)GroupGap);
 	}
 
-	// Row is where the party is now, counted from 0. Slots are what the ship
+	// Row is the depth where the party is now. Slots are what the ship
 	// has room for. What isn't unlocked never comes in this run.
 	public void ShowAfter(int row, IEnumerable<SlotType> slots, ShipData ship, FactionLevels unlocks)
 	{
@@ -65,7 +65,7 @@ public partial class ComingUp : HBoxContainer
 			_squareSize--;
 
 		foreach (var group in weapons)
-			AddGroup(group.Key + 1, group);
+			AddGroup(RunMap.GetFirstStop(group.Key) + 1, group);
 	}
 
 	private static int GetColumns(int squares, float size)

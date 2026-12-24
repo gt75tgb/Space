@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/CruiserPart.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Lithoid_turret.png" id="2_picture"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/lithoid_cannon.tscn" id="lithoid_cannon"]
+
+[sub_resource type="CircleShape2D" id="Shape_collisionshape2d"]
+radius = 22.0
+
+[node name="LithoidTurret" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.3
+MaxHull = 42.0
+MaxArmor = 32.0
+FireRange = 800.0
+FireRateFactor = 0.75
+ShotSpeed = 370.0
+WreckRadius = 90.0
+Speed = 0.0
+Counts = false
+GrowsWithParty = true
+Cost = 0
+FirstRow = 10
+LastRow = 19
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_collisionshape2d")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.68, 0.68)
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+scale = Vector2(0.82, 0.82)
+position = Vector2(0, 0)
+script = ExtResource("mount")
+RotationSpeed = 0.9
+SlotType = 1
+
+[node name="Gun" parent="Mount1" instance=ExtResource("lithoid_cannon")]
+FireRate = 0.45

@@ -15,6 +15,9 @@ public partial class NetworkManager : Node
 	public const int MaxPlayers = 4;
 
 	private const double JoinTimeout = 5.0;
+
+	// First the server for codes has to answer, and then the host
+	private const double CodeTimeout = 12.0;
 	private const int MaxNameLength = 20;
 
 	// Answers with the address it was asked from, and nothing else
@@ -47,6 +50,10 @@ public partial class NetworkManager : Node
 
 	[Signal]
 	public delegate void PublicAddressChangedEventHandler();
+
+	// The code of the party, or why there is none
+	[Signal]
+	public delegate void CodeChangedEventHandler();
 
 	// Signals about other players (host only)
 	[Signal]
@@ -86,7 +93,18 @@ public partial class NetworkManager : Node
 	// Result of asking the router to open the port
 	public string PortStatus { get; private set; } = "";
 
+	// What friends type in to join. Friends know it, too, as long as they joined with it.
+	public string Code => _joinCode != "" ? _joinCode : _relay?.Code ?? "";
+
+	// Host only: why there is no code
+	public string CodeProblem => _relay?.Problem ?? "";
+
 	private ENetMultiplayerPeer _peer;
+
+	// Finds the way through the relay server. Null for whoever joined by IP address.
+	private RelayClient _relay;
+	private RelayClient.Lane _lane;
+	private string _joinCode = "";
 	private bool _joining;
 	private int _joinAttempt;
 	private string _joinName = "";
@@ -159,6 +177,10 @@ public partial class NetworkManager : Node
 		_peer = peer;
 		Net.MultiplayerPeer = peer;
 		LastMessage = "";
+
+		// Joining by IP address works at the same time, also when there is no code
+		AddRelay();
+		_relay.KeepCode();
 
 		GD.Print("Server started!");
 		EmitSignal(SignalName.Hosted, CleanName(playerName));
@@ -251,42 +273,95 @@ public partial class NetworkManager : Node
 	// JOIN
 	// =========================
 
+	// Address is the one of the host, or the code of the party.
 	// The result arrives through the Joined or JoinFailed signal.
 	public void JoinGame(string address, string playerName)
 	{
+		Join(address, playerName, null);
+	}
+
+	// With a lane when there already is one from the last try
+	private void Join(string address, string playerName, RelayClient.Lane lane)
+	{
 		CloseConnection();
 
-		var peer = new ENetMultiplayerPeer();
-		Error error = peer.CreateClient(address, Port);
-
-		if (error != Error.Ok)
-		{
-			GD.PrintErr($"Failed to create client: {error}");
-			EmitSignal(SignalName.JoinFailed, $"\"{address}\" is not a valid address.");
-			return;
-		}
-
-		_peer = peer;
 		_joining = true;
 		_joinName = CleanName(playerName);
 		_joinAddress = address;
+		_joinCode = RelayClient.ReadCode(address);
 		LastMessage = "";
-		Net.MultiplayerPeer = peer;
 
 		int attempt = ++_joinAttempt;
+		bool hasCode = _joinCode != "";
 
-		GetTree().CreateTimer(JoinTimeout).Timeout += () =>
+		GetTree().CreateTimer(hasCode ? CodeTimeout : JoinTimeout).Timeout += () =>
 		{
 			if (attempt == _joinAttempt)
 			{
-				FailJoin(
-					$"No answer from {address}. Check the address, that the host " +
-					$"is in the lobby, and that UDP port {Port} is allowed through."
+				FailJoin(hasCode
+					? "The host doesn't answer. Check with them that the game is still open, and try again."
+					: $"No answer from {address}. Check the address, that the host " +
+						$"is in the lobby, and that UDP port {Port} is allowed through."
 				);
 			}
 		};
 
 		GD.Print($"Connecting to {address}...");
+
+		if (!hasCode)
+			Connect(address, Port);
+		else if (lane != null)
+			ConnectThrough(lane);
+		else
+			AskForLane(_joinCode, attempt);
+	}
+
+	private async void AskForLane(string code, int attempt)
+	{
+		RelayClient.Answer answer = await RelayClient.AskForLane(code);
+
+		// Stopped or closed in the meantime
+		if (!IsInstanceValid(this) || attempt != _joinAttempt)
+			return;
+
+		if (answer.Lane == null)
+			FailJoin(answer.Problem);
+		else
+			ConnectThrough(answer.Lane);
+	}
+
+	private void ConnectThrough(RelayClient.Lane lane)
+	{
+		if (!Connect(lane.Address, lane.Port))
+			return;
+
+		_lane = lane;
+		AddRelay();
+		_relay.Use(lane);
+	}
+
+	private bool Connect(string address, int port)
+	{
+		var peer = new ENetMultiplayerPeer();
+		Error error = peer.CreateClient(address, port);
+
+		if (error != Error.Ok)
+		{
+			GD.PrintErr($"Failed to create client: {error}");
+			FailJoin($"\"{address}\" is not a valid address.");
+			return false;
+		}
+
+		_peer = peer;
+		Net.MultiplayerPeer = peer;
+		return true;
+	}
+
+	private void AddRelay()
+	{
+		_relay = new RelayClient(_peer);
+		_relay.Changed += () => EmitSignal(SignalName.CodeChanged);
+		AddChild(_relay);
 	}
 
 	private void FailJoin(string reason)
@@ -305,6 +380,9 @@ public partial class NetworkManager : Node
 		if (!_joining)
 			return;
 
+		// Every try with a new lane would soon use up all of them
+		RelayClient.Lane lane = _lane;
+
 		CloseConnection();
 		EmitSignal(SignalName.JoinWaits, reason);
 
@@ -313,7 +391,7 @@ public partial class NetworkManager : Node
 		GetTree().CreateTimer(RetryTime).Timeout += () =>
 		{
 			if (attempt == _joinAttempt)
-				JoinGame(_joinAddress, _joinName);
+				Join(_joinAddress, _joinName, lane);
 		};
 	}
 
@@ -491,6 +569,11 @@ public partial class NetworkManager : Node
 		_admitted.Clear();
 		AcceptingPlayers = true;
 		ClosePort();
+
+		_relay?.QueueFree();
+		_relay = null;
+		_lane = null;
+		_joinCode = "";
 
 		if (_peer == null)
 			return;

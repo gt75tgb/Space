@@ -1,0 +1,97 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Flagship.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Flagship.png" id="2_picture"]
+[ext_resource type="Script" path="res://scripts/FlagshipDecks.cs" id="3_decks"]
+[ext_resource type="Texture2D" path="res://sprites/Enemy_fighter.png" id="4_fighter"]
+[ext_resource type="Texture2D" path="res://sprites/Enemy_bomber.png" id="5_bomber"]
+[ext_resource type="Texture2D" path="res://sprites/Flagship_hangar_lost.png" id="6_hangarlost"]
+[ext_resource type="Texture2D" path="res://sprites/Flagship_deck_lost.png" id="7_decklost"]
+[ext_resource type="PackedScene" path="res://enemies/enemy_gun.tscn" id="gun"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+
+[sub_resource type="RectangleShape2D" id="Shape_size"]
+size = Vector2(144, 600)
+
+[sub_resource type="RectangleShape2D" id="Shape_middle"]
+size = Vector2(144, 380)
+
+[sub_resource type="RectangleShape2D" id="Shape_bow"]
+size = Vector2(120, 210)
+
+[sub_resource type="RectangleShape2D" id="Shape_side"]
+size = Vector2(124, 448)
+
+[node name="Flagship" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 1.8
+CraftPerSecond = 1.0
+Tip = "Swords: this wing attacks. Shield: it stays at home"
+MaxHull = 1200.0
+MaxArmor = 320.0
+MaxShield = 250.0
+Speed = 42.0
+Acceleration = 112.0
+TurnSpeed = 0.25
+FireRange = 850.0
+IsLeader = true
+WreckRadius = 480.0
+OrbitDistance = 720.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_size")
+disabled = true
+
+[node name="MiddleHull" type="CollisionShape2D" parent="."]
+position = Vector2(0, 112)
+shape = SubResource("Shape_middle")
+
+[node name="Bow" type="CollisionShape2D" parent="."]
+position = Vector2(0, -180)
+shape = SubResource("Shape_bow")
+
+[node name="LeftHull" type="CollisionShape2D" parent="."]
+position = Vector2(-157, 34)
+shape = SubResource("Shape_side")
+
+[node name="RightHull" type="CollisionShape2D" parent="."]
+position = Vector2(157, 34)
+shape = SubResource("Shape_side")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+
+[node name="Decks" type="Node2D" parent="."]
+script = ExtResource("3_decks")
+Fighter = ExtResource("4_fighter")
+Bomber = ExtResource("5_bomber")
+HangarLost = ExtResource("6_hangarlost")
+DeckLost = ExtResource("7_decklost")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(-54, -88)
+script = ExtResource("mount")
+RotationSpeed = 1.1
+
+[node name="Gun" parent="Mount1" instance=ExtResource("gun")]
+
+[node name="Mount2" type="Node2D" parent="."]
+position = Vector2(54, -88)
+script = ExtResource("mount")
+RotationSpeed = 1.1
+
+[node name="Gun" parent="Mount2" instance=ExtResource("gun")]
+
+[node name="Mount3" type="Node2D" parent="."]
+position = Vector2(-50, 160)
+script = ExtResource("mount")
+RotationSpeed = 1.1
+
+[node name="Gun" parent="Mount3" instance=ExtResource("gun")]
+
+[node name="Mount4" type="Node2D" parent="."]
+position = Vector2(50, 160)
+script = ExtResource("mount")
+RotationSpeed = 1.1
+
+[node name="Gun" parent="Mount4" instance=ExtResource("gun")]

@@ -26,8 +26,8 @@ public partial class WaveData : Resource
 	[Export]
 	public float Delay { get; set; }
 
-	// Only comes with at least this many players, or from this map row on. Rows
-	// are counted from 0.
+	// Only comes with at least this many players, or from this depth on, see
+	// RunMap.GetDepth.
 	[Export]
 	public int MinPlayers { get; set; } = 1;
 

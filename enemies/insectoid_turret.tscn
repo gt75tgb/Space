@@ -1,0 +1,46 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/CruiserPart.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Insectoid_turret.png" id="2_picture"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/insectoid_laser.tscn" id="insectoid_laser"]
+[ext_resource type="Script" path="res://scripts/LaserCycle.cs" id="lasers"]
+
+[sub_resource type="CircleShape2D" id="Shape_collisionshape2d"]
+radius = 21.0
+
+[node name="InsectoidTurret" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.25
+MaxHull = 48.0
+MaxArmor = 25.0
+FireRange = 720.0
+WreckRadius = 90.0
+Speed = 0.0
+Counts = false
+GrowsWithParty = true
+Cost = 0
+FirstRow = 20
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_collisionshape2d")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.65, 0.65)
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+scale = Vector2(0.8, 0.8)
+position = Vector2(0, 0)
+script = ExtResource("mount")
+RotationSpeed = 1.0
+SlotType = 1
+
+[node name="Gun" parent="Mount1" instance=ExtResource("insectoid_laser")]
+
+[node name="Lasers" type="Node2D" parent="."]
+script = ExtResource("lasers")
+WarnTime = 0.6
+BurnTime = 3.6
+RestTime = 6.5
+FirstRest = 2.0

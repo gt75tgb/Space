@@ -1,10 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Vector2 = Godot.Vector2;
 
 // Everything there is to know about a run between two encounters. The host
 // changes it and sends the whole thing to everyone. It is also what gets saved.
-public class RunState
+public partial class RunState
 {
 	// The loadout starts with some small weapons that are paid from this
 	public const int StartingCredits = 1400;
@@ -119,6 +120,9 @@ public class RunState
 		// What this player can pick one of. Empty once picked.
 		public List<Reward> Rewards = new();
 
+		// In an arena, instead of rewards: what this player can pick one of. Empty once picked.
+		public List<Package> Packages = new();
+
 		// What the current market sells to this player. Never runs out.
 		public List<MarketOffer> Market = new();
 
@@ -130,7 +134,8 @@ public class RunState
 		// The ships that the market sells
 		public List<int> ShipsForSale = new();
 
-		// Whether the large mount can be used, which ships start without
+		// Whether the large mount can be used, which ships start without. Belongs to the
+		// player and not to the ship, so it counts for every ship until the run ends.
 		public bool HasLargeMount;
 
 		// How much faster the guns fire, in percent
@@ -139,6 +144,13 @@ public class RunState
 		// During the whole run, shown at the end
 		public float DamageDealt;
 		public int EnemiesDestroyed;
+
+		// Missiles, mines and craft
+		public int ShotDown;
+
+		// By a directed shield or for a teammate, and how much shield others got from them
+		public float DamageBlocked;
+		public float ShieldGiven;
 
 		// Only on the host, for the moment right after emergency bulkheads have saved the
 		// ship: the slot they were in, or -1
@@ -170,7 +182,24 @@ public class RunState
 	// NG+, 0 without it
 	public int Level { get; private set; }
 
-	public RunRules Rules => new(Difficulty, Level);
+	public RunRules Rules => new(Difficulty, RulesLevel, Mode);
+
+	// Every round of an arena after the last sector adds the rules of one more level. Never
+	// those of the last one, because there is no second boss in an arena.
+	private int RulesLevel => IsArena
+		? Math.Max(Level, Math.Min(Level + Math.Max(Sector - (Sectors.Count - 1), 0), RunRules.MaxLevel - 1))
+		: Level;
+
+	public bool IsArena => Map.IsArena;
+	public RunMode Mode => IsArena ? RunMode.Arena : RunMode.Run;
+
+	// The one that the party fights in or was in last, counted from 1. Only in an arena.
+	public int Wave => Map.GetWave(CurrentNode);
+	public int BeatenWaves => FinishedStops / RunMap.StopsPerWave;
+
+	// The party can go on after that for as long as it likes, and keeps the victory
+	public const int WavesToWin = Sectors.Count * RunMap.WavesPerRound;
+	public bool HasWonArena => IsArena && Sector >= Sectors.Count;
 
 	// Those of the host when the run started
 	public FactionLevels Unlocks { get; private set; }
@@ -184,7 +213,11 @@ public class RunState
 	// The party is done with the current stop
 	public void FinishStop()
 	{
-		FinishedStops = Math.Max(FinishedStops, CurrentNode == null ? Depth : Depth + 1);
+		int finished = IsArena
+			? Wave * RunMap.StopsPerWave
+			: CurrentNode == null ? Stop : Stop + 1;
+
+		FinishedStops = Math.Max(FinishedStops, finished);
 	}
 
 	// What makes the current fight special. Surprise is nothing that a player
@@ -255,6 +288,10 @@ public class RunState
 	// The fight that an event ends in, -1 for any normal one
 	private int _eventFight = None;
 
+	// How much of the normal threat comes in it. Only the host plans fights, so
+	// nobody else knows it.
+	public float EventThreat { get; private set; } = 1f;
+
 	// After an event: what a market asks for, as a part of the normal prices. 0
 	// without one.
 	public float MarketPrices { get; private set; }
@@ -274,19 +311,57 @@ public class RunState
 	public int BossesBeaten { get; private set; }
 
 	public int Sector => Map.Sector;
-	public bool IsLastSector => Sector == Sectors.Count - 1;
+	public bool IsLastSector => !IsArena && Sector == Sectors.Count - 1;
 
-	// Every sector has its own boss. The second one at the end of NG+10 is the one from
-	// the sector before.
-	public int BossId => GetBoss(Sector - BossesBeaten);
+	// One for every sector, by chance and picked when the run starts
+	private int[] _bosses = Array.Empty<int>();
+
+	// The second one at the end of NG+10 is from the sector before: the one that the party
+	// hasn't met there.
+	public int BossId => IsArena
+		? Map.Nodes.Values.First(node => node.Type == NodeType.Boss).EncounterId
+		: BossesBeaten == 0 ? _bosses[Sector] : GetOtherBoss(Sector - BossesBeaten);
 	public bool HasAnotherBoss => IsLastSector && Rules.HasTwoBosses && BossesBeaten == 0;
 
-	private static int GetBoss(int sector)
+	private static int[] GetBosses(int sector)
 	{
 		return GameData.Encounters.Encounters
-			.First(data => data.Type == NodeType.Boss && Sectors.Get(data.FirstRow) == sector)
-			.EncounterId;
+			.Where(data => data.Type == NodeType.Boss && Sectors.Get(data.FirstRow) == sector)
+			.Select(data => data.EncounterId)
+			.ToArray();
 	}
+
+	private static int[] PickBosses(Random random)
+	{
+		return Enumerable.Range(0, Sectors.Count)
+			.Select(GetBosses)
+			.Select(options => options[random.Next(options.Length)])
+			.ToArray();
+	}
+
+	private RunMap CreateArena(Random random, int round)
+	{
+		int[] bosses = round < _bosses.Length
+			? new[] { _bosses[round] }
+			: Enumerable.Range(0, Sectors.Count)
+				.SelectMany(GetBosses)
+				.Where(boss => boss != BossId)
+				.ToArray();
+
+		return RunMap.GenerateArena(
+			random,
+			round,
+			bosses[random.Next(bosses.Length)],
+			Map?.LayoutId ?? None,
+			_seenEncounters
+		);
+	}
+
+	private int GetOtherBoss(int sector)
+	{
+		return GetBosses(sector).Where(boss => boss != _bosses[sector]).DefaultIfEmpty(_bosses[sector]).First();
+	}
+
 	public bool KnowsBoss => _memories.Contains((int)EventMemory.BossPlans);
 	public bool HasMechanic => _mechanicStops > 0;
 
@@ -317,24 +392,29 @@ public class RunState
 
 	public MapNode CurrentNode => Map.Nodes.GetValueOrDefault(Position);
 
-	// How far the party is over all sectors, counted from 0
-	public int Depth => Sector * RunMap.Rows + (CurrentNode?.Row ?? 0);
+	// How far the party is over all sectors, counted from 0, see RunMap for the difference
+	public int Stop => Map.GetStop(CurrentNode);
+	public int Depth => Map.GetDepth(CurrentNode);
+	public float Hardness => Map.GetHardness(CurrentNode);
 
 	public static RunState Create(
 		IEnumerable<LobbyManager.PlayerInfo> party,
 		Difficulty difficulty,
 		int level = 0,
-		FactionLevels unlocks = default)
+		FactionLevels unlocks = default,
+		RunMode mode = RunMode.Run)
 	{
 		var random = new Random();
 		var state = new RunState
 		{
-			Map = RunMap.Generate(random, 0),
+			_bosses = PickBosses(random),
 			Difficulty = difficulty,
 			Level = level,
 			Unlocks = unlocks,
 			RunId = random.Next(1, int.MaxValue)
 		};
+
+		state.Map = mode == RunMode.Arena ? state.CreateArena(random, 0) : RunMap.Generate(random, 0);
 
 		foreach (LobbyManager.PlayerInfo player in party)
 		{
@@ -349,7 +429,7 @@ public class RunState
 
 	private PlayerState CreatePlayer(LobbyManager.PlayerInfo player)
 	{
-		int maxHull = GameData.GetShip(player.ShipId).MaxHull;
+		int maxHull = GameData.GetShip(player.ShipId).MaxHull + Unlocks.ExtraHull;
 
 		var state = new PlayerState
 		{
@@ -358,9 +438,19 @@ public class RunState
 			Hull = maxHull,
 			MaxHull = maxHull,
 			ExtraArmor = Unlocks.ExtraArmor,
-			Credits = GetCreditsLeft(player.Weapons.Values),
-			Equipped = new Dictionary<int, int>(player.Weapons)
+			Credits = IsArena ? 0 : GetCreditsLeft(player.Weapons.Values)
 		};
+
+		// An arena has no loadout. Everybody starts with the same small weapons and a package.
+		if (IsArena)
+		{
+			for (int i = 0; i < StartingWeapons; i++)
+				AddItem(state, StartingWeaponId);
+		}
+		else
+		{
+			state.Equipped = new Dictionary<int, int>(player.Weapons);
+		}
 
 		state.Equipped.TryAdd(GameData.ShieldMount, StartingShieldId);
 		AddBuiltIns(state);
@@ -402,6 +492,9 @@ public class RunState
 
 		Players = joined;
 
+		// Nobody knows any more where the rocks were
+		Places.Clear();
+
 		// They can still come later
 		_away.Clear();
 		_away.AddRange(saved.Select(state => new AwayPlayer { Player = state }));
@@ -432,7 +525,7 @@ public class RunState
 			return false;
 
 		// The others lose it at the end of the fight
-		if (isFight && !player.HasShip)
+		if (isFight && !player.HasShip && !IsArena)
 			LoseEverything(player);
 
 		_away.Add(new AwayPlayer
@@ -466,6 +559,7 @@ public class RunState
 		}
 
 		player.Rewards.Clear();
+		player.Packages.Clear();
 		player.Market.Clear();
 		player.ShipsForSale.Clear();
 		player.MarketUpgrade = None;
@@ -520,6 +614,7 @@ public class RunState
 		Visited.Add(index);
 		CanSkipRow = false;
 		EventStartsFight = false;
+		EventThreat = 1f;
 		DuelistId = 0;
 		MarketPrices = 0f;
 
@@ -537,10 +632,10 @@ public class RunState
 	// =========================
 
 	// Picks the fight for the current node
-	// The first fight of somebody new is always the simplest one.
+	// The first fight of somebody new is always the simplest one, but not in an arena.
 	public void PickEncounter(Random random, bool isSimple = false)
 	{
-		if (isSimple && Depth == 0)
+		if (isSimple && Stop == 0 && !IsArena)
 		{
 			EncounterId = SimpleFight;
 			_seenEncounters.Add(EncounterId);
@@ -594,7 +689,9 @@ public class RunState
 		if (fight.Type != NodeType.Combat || DuelistId != 0)
 			return;
 
-		Goal = PickGoal(fight, random);
+		// There are no credits in an arena
+		if (!IsArena)
+			Goal = PickGoal(fight, random);
 
 		if (CurrentNode.IsDanger)
 			Condition = CurrentNode.Condition;
@@ -626,7 +723,7 @@ public class RunState
 		Random random)
 	{
 		TwistKind[] options = all
-			.Where(twist => twist.Kind != last && twist.Fits(fight, Depth))
+			.Where(twist => twist.Kind != last && twist.Fits(fight, Depth) && Map.FitsPlace(twist.Kind))
 			.Select(twist => twist.Kind)
 			.ToArray();
 
@@ -643,7 +740,7 @@ public class RunState
 			case "SalvageEncounter.tscn":
 				return BonusGoal.AllCrates;
 
-			case "EscortEncounter.tscn" or "StrandedEncounter.tscn":
+			case "EscortEncounter.tscn" or "StrandedEncounter.tscn" or "StationEncounter.tscn":
 				return BonusGoal.HealthyShip;
 		}
 
@@ -666,11 +763,16 @@ public class RunState
 		}
 	}
 
-	// Those with enough big things to hide behind
-	private static readonly int[] RockyLayouts = { 0, 1, 4 };
-
 	private void PickLayout(Random random)
 	{
+		// The same for the whole round. Bosses have a place of their own.
+		if (IsArena && CurrentNode.Type != NodeType.Boss)
+		{
+			LayoutId = Map.LayoutId;
+			LayoutSeed = Map.LayoutSeed;
+			return;
+		}
+
 		int lastLayout = LayoutId;
 
 		LayoutId = None;
@@ -683,7 +785,7 @@ public class RunState
 			.Select(layout => layout.LayoutId)
 			.Append(None)
 			.Where(id => id != lastLayout)
-			.Where(id => Condition != TwistKind.SolarFlare || RockyLayouts.Contains(id))
+			.Where(id => Condition != TwistKind.SolarFlare || RunMap.RockyLayouts.Contains(id))
 			.ToArray();
 
 		LayoutId = options[random.Next(options.Length)];
@@ -784,6 +886,24 @@ public class RunState
 	{
 		if (Players.TryGetValue(playerId, out PlayerState player))
 			player.EnemiesDestroyed++;
+	}
+
+	public void AddShotDown(long playerId)
+	{
+		if (Players.TryGetValue(playerId, out PlayerState player))
+			player.ShotDown++;
+	}
+
+	public void AddBlocked(long playerId, float damage)
+	{
+		if (Players.TryGetValue(playerId, out PlayerState player))
+			player.DamageBlocked += Math.Max(damage, 0f);
+	}
+
+	public void AddShieldGiven(long playerId, float amount)
+	{
+		if (Players.TryGetValue(playerId, out PlayerState player))
+			player.ShieldGiven += Math.Max(amount, 0f);
 	}
 
 	// Can't bring back a destroyed ship.
@@ -1266,6 +1386,7 @@ public class RunState
 			// An ambush instead of everything else
 			EventChoice = index;
 			_eventFight = choice.FightId;
+			EventThreat = choice.FightThreat;
 
 			// When the fight is certain, the money was the reason for it
 			if (choice.FightChance >= 1f)
@@ -1481,10 +1602,10 @@ public class RunState
 	}
 
 	// Those that can't be had any other way, and not the kind the player has
-	private static void OfferShips(PlayerState player, Random random)
+	private void OfferShips(PlayerState player, Random random)
 	{
 		ShipData[] ships = GameData.Ships.Ships
-			.Where(ship => !ship.IsStarter && ship.ShipId != player.ShipId)
+			.Where(ship => !ship.IsStarter && ship.ShipId != player.ShipId && IsAvailable(ship))
 			.ToArray();
 
 		random.Shuffle(ships);
@@ -1492,10 +1613,13 @@ public class RunState
 	}
 
 	// The old one is a part of the payment. The same everywhere, without the prices of the
-	// market.
+	// market. Never less than what selling the weapons on it gives.
 	public static int GetShipPrice(PlayerState player, ShipData ship)
 	{
-		return Math.Max(ship.Price - GameData.GetShip(player.ShipId).Price, 0);
+		return Math.Max(
+			ship.Price - GameData.GetShip(player.ShipId).Price,
+			ship.ComesWith.Sum(itemId => GetSellPrice(GameData.GetItem(itemId)))
+		);
 	}
 
 	// For something of their own, instead of one of the random items
@@ -1570,20 +1694,30 @@ public class RunState
 
 		player.Credits -= GetShipPrice(player, ship);
 		player.ShipsForSale.Remove(shipId);
+		MoveToShip(player, ship);
+		return true;
+	}
+
+	// With everything that they own, and the new one is whole
+	private static void MoveToShip(PlayerState player, ShipData ship)
+	{
 		player.MaxHull += ship.MaxHull - GameData.GetShip(player.ShipId).MaxHull;
-		player.ShipId = shipId;
+		player.ShipId = ship.ShipId;
 		player.Hull = player.MaxHull;
 		player.HullWear = 0f;
 		MoveEquipment(player);
 
+		foreach (int itemId in ship.ComesWith)
+			AddItem(player, itemId);
+
 		// The armor of the old ship comes along
 		player.Armor = Math.Max(Math.Min(player.Armor, GetMaxArmor(player)), ship.StartingArmor + player.ExtraArmor);
 		player.ArmorWear = 0f;
-		return true;
 	}
 
 	// Somebody has lost theirs. The new one is always a starter and empty, and comes with
-	// credits and a shop. Upgrades stay, because they belong to the player.
+	// credits and a shop. Upgrades and an opened large mount stay, because they belong to
+	// the player.
 	private bool TryReplaceShip(PlayerState player, ShipData ship, Random random)
 	{
 		if (!ship.IsStarter || player.Credits < ship.Price)
@@ -1592,8 +1726,8 @@ public class RunState
 		LoseEverything(player);
 		player.Credits += NewShipCredits - ship.Price;
 		player.ShipId = ship.ShipId;
-		player.MaxHull = ship.MaxHull;
-		player.Hull = ship.MaxHull;
+		player.MaxHull = ship.MaxHull + Unlocks.ExtraHull;
+		player.Hull = player.MaxHull;
 		player.HullWear = 0f;
 		player.Armor = ship.StartingArmor + player.ExtraArmor;
 		player.ArmorWear = 0f;
@@ -1615,14 +1749,13 @@ public class RunState
 		return true;
 	}
 
-	// What was on a wreck is gone
+	// What was on a wreck is gone. An opened large mount stays, like the upgrades.
 	private static void LoseEverything(PlayerState player)
 	{
 		player.Equipped.Clear();
 		player.Storage.Clear();
 		player.FullPlatings = 0;
 		player.FireRateBonus = 0;
-		player.HasLargeMount = false;
 	}
 
 	// After every fight
@@ -1857,9 +1990,15 @@ public class RunState
 	// Mount ID -> slot type, for everything this player can use.
 	public static SortedDictionary<int, SlotType> GetMounts(PlayerState player)
 	{
-		var mounts = new SortedDictionary<int, SlotType>(GameData.GetMounts(player.ShipId));
+		return GetMounts(player.ShipId, player.HasLargeMount);
+	}
 
-		if (player.HasLargeMount && GameData.GetLockedMount(player.ShipId) is int mountId)
+	// The same for any ship, also one that the player doesn't have yet
+	public static SortedDictionary<int, SlotType> GetMounts(int shipId, bool hasLargeMount)
+	{
+		var mounts = new SortedDictionary<int, SlotType>(GameData.GetMounts(shipId));
+
+		if (hasLargeMount && GameData.GetLockedMount(shipId) is int mountId)
 			mounts[mountId] = SlotType.Large;
 
 		return mounts;
@@ -1902,13 +2041,19 @@ public class RunState
 	{
 		var mounts = GetMounts(player);
 
-		return GameData.Items.Where(item =>
-			item.CanBeFound &&
+		return GameData.Items.Where(item => IsAvailable(item, rowsAhead) && mounts.ContainsValue(item.SlotType));
+	}
+
+	// For any ship
+	private bool IsAvailable(ItemData item, int rowsAhead = 0)
+	{
+		return item.CanBeFound &&
 			Unlocks.Has(item) &&
 			item.FirstRow <= Depth + rowsAhead &&
-			(Players.Count > 1 || !item.NeedsTeammate) &&
-			mounts.ContainsValue(item.SlotType));
+			(Players.Count > 1 || !item.NeedsTeammate);
 	}
+
+	private bool IsAvailable(ShipData ship) => Unlocks.Has(ship) && ship.FirstRow <= Depth;
 
 	// Goes on the ship when there is a free mount. With only one mount of that
 	// kind it replaces what is there, otherwise it goes into the storage.
@@ -2084,9 +2229,13 @@ public class RunState
 			["memories"] = _memories.ToArray(),
 			["mechanic"] = _mechanicStops,
 			["nemesis"] = (int)NemesisKind,
+			["bosses"] = _bosses,
 			["bosses_beaten"] = BossesBeaten,
 			["skip_row"] = CanSkipRow,
 			["earned"] = EarnedCredits,
+			["place_ids"] = Places.Keys.ToArray(),
+			["places"] = Places.Values.Select(place => place.Position).ToArray(),
+			["place_turns"] = Places.Values.Select(place => place.Rotation).ToArray(),
 			["won"] = IsWon,
 			["seen_encounters"] = _seenEncounters.ToArray(),
 			["seen_events"] = _seenEvents.ToArray()
@@ -2120,6 +2269,10 @@ public class RunState
 			["event_upgrades"] = player.EventUpgrades.ToArray(),
 			["reward_kinds"] = player.Rewards.Select(reward => (int)reward.Kind).ToArray(),
 			["reward_values"] = player.Rewards.Select(reward => reward.Value).ToArray(),
+			["package_kinds"] = player.Packages.Select(package => (int)package.Kind).ToArray(),
+			["package_sizes"] = player.Packages.Select(package => package.Parts.Count).ToArray(),
+			["part_kinds"] = player.Packages.SelectMany(package => package.Parts).Select(part => (int)part.Kind).ToArray(),
+			["part_values"] = player.Packages.SelectMany(package => package.Parts).Select(part => part.Value).ToArray(),
 			["market_items"] = player.Market.Select(offer => offer.ItemId).ToArray(),
 			["market_prices"] = player.Market.Select(offer => offer.Price).ToArray(),
 			["ships_for_sale"] = player.ShipsForSale.ToArray(),
@@ -2127,7 +2280,10 @@ public class RunState
 			["fire_rate"] = player.FireRateBonus,
 			["event_item"] = player.EventItem,
 			["damage"] = player.DamageDealt,
-			["kills"] = player.EnemiesDestroyed
+			["kills"] = player.EnemiesDestroyed,
+			["shot_down"] = player.ShotDown,
+			["blocked"] = player.DamageBlocked,
+			["shield_given"] = player.ShieldGiven
 		};
 	}
 
@@ -2157,6 +2313,11 @@ public class RunState
 			_mechanicStops = data["mechanic"].AsInt32(),
 			NemesisKind = (DamageKind)data["nemesis"].AsInt32(),
 			BossesBeaten = data["bosses_beaten"].AsInt32(),
+
+			// Older saves are from when every sector had only one, which is still the first
+			_bosses = data.TryGetValue("bosses", out var bosses)
+				? bosses.AsInt32Array()
+				: Enumerable.Range(0, Sectors.Count).Select(sector => GetBosses(sector)[0]).ToArray(),
 			CanSkipRow = data["skip_row"].AsBool(),
 			EarnedCredits = data["earned"].AsInt32(),
 			IsWon = data["won"].AsBool()
@@ -2185,6 +2346,17 @@ public class RunState
 		// Older saves don't have it, and the next fight sets it anyway
 		if (data.TryGetValue("fighters", out var fighters))
 			state._fighters.UnionWith(fighters.AsInt64Array());
+
+		// Older saves don't have it
+		if (data.TryGetValue("place_ids", out var placeIds))
+		{
+			long[] ids = placeIds.AsInt64Array();
+			Vector2[] places = data["places"].AsVector2Array();
+			float[] turns = data["place_turns"].AsFloat32Array();
+
+			for (int i = 0; i < ids.Length; i++)
+				state.Places[ids[i]] = (places[i], turns[i]);
+		}
 
 		foreach (var pair in data["players"].AsGodotDictionary())
 			state.Players[pair.Key.AsInt64()] = ReadPlayer(pair.Value.AsGodotDictionary());
@@ -2232,7 +2404,10 @@ public class RunState
 				? forSale.AsInt32Array().ToList()
 				: new List<int>(),
 			DamageDealt = data.TryGetValue("damage", out var damage) ? damage.AsSingle() : 0f,
-			EnemiesDestroyed = data.TryGetValue("kills", out var kills) ? kills.AsInt32() : 0
+			EnemiesDestroyed = data.TryGetValue("kills", out var kills) ? kills.AsInt32() : 0,
+			ShotDown = data.TryGetValue("shot_down", out var shotDown) ? shotDown.AsInt32() : 0,
+			DamageBlocked = data.TryGetValue("blocked", out var blocked) ? blocked.AsSingle() : 0f,
+			ShieldGiven = data.TryGetValue("shield_given", out var given) ? given.AsSingle() : 0f
 		};
 
 		int[] mounts = data["mounts"].AsInt32Array();
@@ -2270,6 +2445,8 @@ public class RunState
 			if (kind != RewardKind.Item || IsKnown(rewardValues[i]))
 				player.Rewards.Add(new Reward(kind, rewardValues[i]));
 		}
+
+		ReadPackages(player, data);
 
 		for (int i = 0; i < marketItems.Length; i++)
 		{

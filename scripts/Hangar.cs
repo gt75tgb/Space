@@ -13,8 +13,11 @@ public partial class Hangar : Gun
 	// Nothing to fire
 	public override bool TryFire(bool triggerHeld, double delta) => false;
 
+	// Host only. Nothing is left, neither outside nor inside.
+	public bool IsSpent => !HasAmmo && _bay?.IsSpent == true;
+
 	// Host only, called every tick
-	public void TickWing(Ship ship, int mountIndex, double delta)
+	public void TickWing(Ship ship, int mountIndex, bool mayLaunch, double delta)
 	{
 		_bay ??= new HangarBay(
 			ship.Run,
@@ -31,6 +34,7 @@ public partial class Hangar : Gun
 			Exit = ship.ToLocal(GlobalPosition),
 			TakeSpare = TakeSpare
 		};
+		_bay.MayLaunch = mayLaunch;
 		_bay.Tick(delta);
 	}
 

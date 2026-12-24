@@ -35,25 +35,25 @@ public class MapNode
 }
 
 // The branching map of one sector. Rows are counted from 0 here, so the first stop is
-// on row 0 and the boss on row 9.
+// on row 0 and the boss on row 11.
 public class RunMap
 {
-	public const int Rows = 10;
+	public const int Rows = 12;
 	public const int Columns = 5;
 
 	// More of them make a wide map, and few a narrow one
 	private const int FewestPaths = 4;
 	private const int MostPaths = 6;
 
-	private const int SalvageRow = 4;
-	private const int RepairRow = 8;
-	private const int BossRow = 9;
+	private const int SalvageRow = 5;
+	private const int RepairRow = 10;
+	private const int BossRow = 11;
 	// In the first sector and in all others
 	private const int FirstEliteRow = 3;
 	private const int LaterEliteRow = 1;
 
 	// Every route has come past a market by then
-	private const int LastMarketRow = 5;
+	private const int LastMarketRow = 6;
 
 	// How often each type shows up on the rows that aren't fixed
 	private static readonly (NodeType Type, int Weight)[] Weights =
@@ -74,7 +74,48 @@ public class RunMap
 	// Of the run, counted from 0
 	public int Sector { get; private set; }
 
-	public int GetDepth(MapNode node) => Sector * Rows + node.Row;
+	// How much harder a run gets with every stop, in percent of a step of the depth. That
+	// is below 100, so a sector has more stops than steps. See Sectors.
+	private const int DepthPerStop = 85;
+
+	// Counted from 0 over the whole run. Only for what players read and for XP, everything
+	// that gets harder goes by the depth. Null is before the first stop of this sector.
+	public int GetStop(MapNode node)
+	{
+		return IsArena ? GetDepth(node) : Sector * Rows + (node?.Row ?? 0);
+	}
+
+	// Which enemies, fights and items there are by now. Two stops can have the same.
+	public int GetDepth(MapNode node)
+	{
+		if (!IsArena || node == null)
+			return Sector * Sectors.Steps + GetStep(node?.Row ?? 0);
+
+		// Two stops for every wave, so that everything that grows over a run fits, and the
+		// bosses come where they belong
+		int wave = GetWave(node);
+		return wave == 1 ? 0 : wave * StopsPerWave - 1;
+	}
+
+	// The same scale without steps, so that every stop is a bit harder than the last one
+	public float GetHardness(MapNode node)
+	{
+		return IsArena ? GetDepth(node) : GetStop(node) * DepthPerStop / 100f;
+	}
+
+	// Rounded, and the last row is still in its own sector
+	private static int GetStep(int row) => Math.Min((row * DepthPerStop + 50) / 100, Sectors.Steps - 1);
+
+	// The first stop of a run with this depth, counted from 0
+	public static int GetFirstStop(int depth)
+	{
+		int row = 0;
+
+		while (row < Rows - 1 && GetStep(row) < depth % Sectors.Steps)
+			row++;
+
+		return depth / Sectors.Steps * Rows + row;
+	}
 
 	public static int IndexOf(int row, int column) => row * Columns + column;
 
@@ -263,13 +304,110 @@ public class RunMap
 	}
 
 	// =========================
+	// THE ARENA
+	// =========================
+
+	public const int WavesPerRound = 5;
+
+	// What a wave counts for, so that everything that grows over a run fits
+	public const int StopsPerWave = 2;
+
+	// One round. There is nothing to choose, so every row has one stop.
+	private static readonly NodeType[] RoundWaves =
+	{
+		NodeType.Combat,
+		NodeType.Combat,
+		NodeType.Elite,
+		NodeType.Combat,
+		NodeType.Boss
+	};
+
+	// A map of an arena is one round, and its sector is the number of the round, counted
+	// from 0
+	public bool IsArena { get; private set; }
+
+	// All waves of a round except for the boss are in the same place
+	public int LayoutId { get; private set; } = -1;
+	public int LayoutSeed { get; private set; }
+
+	// Counted from 1 over the whole arena. Null is right after the last boss.
+	public int GetWave(MapNode node) => Sector * WavesPerRound + (node == null ? 0 : node.Row + 1);
+
+	// What the fights of this round have in a fixed place. The obstacles leave room for
+	// all of it, so that they are the same in every wave.
+	public IEnumerable<WaveData> FixedWaves => Nodes.Values
+		.Where(node => node.Type != NodeType.Boss)
+		.SelectMany(node => GameData.GetEncounter(node.EncounterId).Waves)
+		.Where(wave => wave.IsFixed);
+
+	// Last layout is the one of the round before, and seen are the fights that the party
+	// has met already
+	public static RunMap GenerateArena(Random random, int round, int bossId, int lastLayout, IReadOnlySet<int> seen)
+	{
+		int[] layouts = GameData.Encounters.Layouts
+			.Select(layout => layout.LayoutId)
+			.Where(id => id != lastLayout)
+			.ToArray();
+		var map = new RunMap
+		{
+			IsArena = true,
+			Seed = random.Next(),
+			Sector = round,
+			LayoutId = layouts[random.Next(layouts.Length)],
+			LayoutSeed = random.Next()
+		};
+		var used = new HashSet<int>();
+		MapNode last = null;
+
+		for (int row = 0; row < RoundWaves.Length; row++)
+		{
+			MapNode node = map.GetOrAdd(row, 0);
+
+			node.Type = RoundWaves[row];
+
+			if (node.Type == NodeType.Boss)
+				node.EncounterId = bossId;
+			else
+				map.PickArenaFight(node, used, seen, random);
+
+			if (last != null)
+				Connect(last, node);
+
+			last = node;
+		}
+
+		return map;
+	}
+
+	// Never the same one twice in a round, and if possible a new one
+	private void PickArenaFight(MapNode node, HashSet<int> used, IReadOnlySet<int> seen, Random random)
+	{
+		int depth = GetDepth(node);
+		EncounterData[] likely = GetFights(node.Type, depth, random, true);
+		EncounterData[] all = GetPossible(node.Type, depth, true);
+
+		EncounterData[] options = new[]
+			{
+				likely.Where(data => !used.Contains(data.EncounterId) && !seen.Contains(data.EncounterId)),
+				likely.Where(data => !used.Contains(data.EncounterId)),
+				all.Where(data => !used.Contains(data.EncounterId)),
+				all
+			}
+			.Select(group => group.ToArray())
+			.First(group => group.Length > 0);
+
+		node.EncounterId = options[random.Next(options.Length)].EncounterId;
+		used.Add(node.EncounterId);
+	}
+
+	// =========================
 	// FIGHTS
 	// =========================
 
 	// How many stops pay double, and between which rows they are
 	private const int DangerStops = 2;
 	private const int FirstDangerRow = 2;
-	private const int LastDangerRow = 7;
+	private const int LastDangerRow = 9;
 
 	// How many rows back a fight can't have been
 	private const int FightMemory = 2;
@@ -300,20 +438,31 @@ public class RunMap
 		PickDangers(random);
 	}
 
-	// Late in the run mostly those that only happen there
-	public static EncounterData[] GetFights(NodeType type, int depth, Random random)
+	// In an arena only those that work in any place
+	private static EncounterData[] GetPossible(NodeType type, int depth, bool isArena)
 	{
-		EncounterData[] options = GameData.Encounters.Encounters
-			.Where(data => data.Type == type && data.FirstRow <= depth)
+		return GameData.Encounters.Encounters
+			.Where(data => data.Type == type && data.FirstRow <= depth && depth <= data.LastRow)
+			.Where(data => !isArena || (data.UsesLayouts && data.IsPlain))
 			.ToArray();
+	}
+
+	// Late in the run mostly those that only happen there
+	public static EncounterData[] GetFights(NodeType type, int depth, Random random, bool isArena = false)
+	{
+		EncounterData[] options = GetPossible(type, depth, isArena);
 		EncounterData[] hard = options
 			.Where(data => data.FirstRow >= FightPlanner.HardRow)
 			.ToArray();
 
-		return hard.Length > 0 && random.Next(100) < HardFightPercent ? hard : options;
+		// With only one or two of them the same fight would come again and again
+		int percent = Math.Min(HardFightPercent, PercentPerHardFight * hard.Length);
+
+		return random.Next(100) < percent ? hard : options;
 	}
 
 	private const int HardFightPercent = 60;
+	private const int PercentPerHardFight = 10;
 
 	// Never the only way to go on
 	private void PickDangers(Random random)
@@ -331,16 +480,28 @@ public class RunMap
 		random.Shuffle(options);
 
 		foreach (MapNode node in options.Take(DangerStops))
-		{
-			EncounterData fight = GameData.GetEncounter(node.EncounterId);
-			TwistKind[] kinds = Twists.Conditions
-				.Where(twist => twist.Fits(fight, GetDepth(node)))
-				.Select(twist => twist.Kind)
-				.ToArray();
+			PickCondition(node, random);
+	}
 
-			if (kinds.Length > 0)
-				node.Condition = kinds[random.Next(kinds.Length)];
-		}
+	private void PickCondition(MapNode node, Random random)
+	{
+		EncounterData fight = GameData.GetEncounter(node.EncounterId);
+		TwistKind[] kinds = Twists.Conditions
+			.Where(twist => twist.Fits(fight, GetDepth(node)) && FitsPlace(twist.Kind))
+			.Select(twist => twist.Kind)
+			.ToArray();
+
+		if (kinds.Length > 0)
+			node.Condition = kinds[random.Next(kinds.Length)];
+	}
+
+	// Those with enough big things to hide behind
+	public static readonly int[] RockyLayouts = { 0, 1, 4 };
+
+	// In a run the place is picked after the condition, so there everything fits
+	public bool FitsPlace(TwistKind condition)
+	{
+		return !IsArena || condition != TwistKind.SolarFlare || RockyLayouts.Contains(LayoutId);
 	}
 
 	// =========================
@@ -374,6 +535,9 @@ public class RunMap
 		{
 			["seed"] = Seed,
 			["sector"] = Sector,
+			["arena"] = IsArena,
+			["layout"] = LayoutId,
+			["layout_seed"] = LayoutSeed,
 			["nodes"] = nodes.ToArray(),
 			["types"] = types.ToArray(),
 			["fights"] = fights.ToArray(),
@@ -390,6 +554,15 @@ public class RunMap
 			Seed = data["seed"].AsInt32(),
 			Sector = data["sector"].AsInt32()
 		};
+
+		// Older saves are always runs
+		if (data.TryGetValue("arena", out var isArena))
+		{
+			map.IsArena = isArena.AsBool();
+			map.LayoutId = data["layout"].AsInt32();
+			map.LayoutSeed = data["layout_seed"].AsInt32();
+		}
+
 		int[] nodes = data["nodes"].AsInt32Array();
 		int[] types = data["types"].AsInt32Array();
 		int[] fights = data["fights"].AsInt32Array();

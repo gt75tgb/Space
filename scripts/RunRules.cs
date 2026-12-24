@@ -1,6 +1,6 @@
 // Everything that the difficulty and the NG+ level of a run change. Each level
 // keeps the rules of all levels before it. Everything else only asks this.
-public readonly record struct RunRules(Difficulty Difficulty, int Level)
+public readonly record struct RunRules(Difficulty Difficulty, int Level, RunMode Mode = RunMode.Run)
 {
 	public const int MaxLevel = 10;
 
@@ -21,7 +21,16 @@ public readonly record struct RunRules(Difficulty Difficulty, int Level)
 
 	private bool Has(int level) => Level >= level;
 
-	public float Threat => DifficultyRules.GetBudget(Difficulty) * (Has(1) ? 1.2f : 1f);
+	// Every wave of an arena is a hard one, whatever the difficulty is
+	private const float ArenaThreat = 1.35f;
+
+	private bool IsArena => Mode == RunMode.Arena;
+
+	public float Threat =>
+		DifficultyRules.GetBudget(Difficulty) * (Has(1) ? 1.2f : 1f) * (IsArena ? ArenaThreat : 1f);
+
+	// There is a prime enemy in every fight where one fits, from the first one on
+	public bool AlwaysHasPrime => IsArena;
 
 	public float EnemyStrength => Has(2) ? 1.15f : 1f;
 
@@ -43,9 +52,9 @@ public readonly record struct RunRules(Difficulty Difficulty, int Level)
 
 	public float EnemyDamage => Has(7) ? 1.15f : 1f;
 
-	// From which stop on enemies can be plated, charged or volatile, and how many
-	// stops earlier than normal rare ones come
-	public int FirstVariantRow => Has(8) ? 2 : RunMap.Rows;
+	// From which depth on enemies can be plated, charged or volatile, and how many
+	// steps of it earlier than normal rare ones come
+	public int FirstVariantRow => Has(8) ? 2 : Sectors.Steps;
 	public int RareRowsEarlier => Has(8) ? 9 : 0;
 
 	public float PriceFactor => Has(9) ? 1.2f : 1f;

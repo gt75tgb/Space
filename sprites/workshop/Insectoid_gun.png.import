@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://biyxidoti2dfy"
+path="res://.godot/imported/Insectoid_gun.png-a4dbb3a81ea35ff5c6d8408b03956da0.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Insectoid_gun.png"
+dest_files=["res://.godot/imported/Insectoid_gun.png-a4dbb3a81ea35ff5c6d8408b03956da0.image"]
+
+[params]
+

@@ -118,9 +118,13 @@ public class WingSet
 		if (!isFriend && target is not Enemy { IsObstacle: false })
 			return;
 
+		if (mountIndex >= 0)
+			ship.CallWing(mountIndex);
+
 		foreach (Wing wing in _wings.Values.Where(wing => wing.OwnerId == playerId).ToArray())
 		{
-			if (mountIndex < 0 || wing.MountIndex == mountIndex)
+			// An order for all is only for those that are outside
+			if (mountIndex < 0 ? wing.Order != WingOrder.Land : wing.MountIndex == mountIndex)
 				Give(wing, isFriend ? WingOrder.Defend : WingOrder.Attack, targetId);
 		}
 	}
@@ -131,11 +135,26 @@ public class WingSet
 		if (!_wings.TryGetValue(id, out Wing wing) || wing.OwnerId != ownerId)
 			_wings[id] = wing = new Wing(_run, id, ownerId, mountIndex);
 
-		bool isNewAttack = order == WingOrder.Attack && (wing.Order != order || wing.TargetId != targetId);
+		// Those that have shown it before were heard then, see ShowPlan
+		bool isNewAttack = order == WingOrder.Attack &&
+			(wing.Order != order || wing.TargetId != targetId) &&
+			(wing.Plan != order || wing.PlanTarget != targetId || wing.PlanLeft < -PlanEcho);
 
 		wing.ShowOrder(order, targetId);
 
 		if (isNewAttack && !wing.IsOwn && targetId == _run.OwnShip?.OwnerId)
+			FightSounds.PlayWarning(FightSound.WarnAim);
+	}
+
+	// An order this many seconds after its plan is the same one
+	private const double PlanEcho = 1.0;
+
+	// On every machine
+	public void ShowPlan(byte id, WingOrder plan, long targetId, double seconds)
+	{
+		Find(id)?.ShowPlan(plan, targetId, seconds);
+
+		if (plan == WingOrder.Attack && targetId == _run.OwnShip?.OwnerId)
 			FightSounds.PlayWarning(FightSound.WarnAim);
 	}
 

@@ -1,0 +1,44 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Station.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Station.png" id="2_picture"]
+
+[sub_resource type="CircleShape2D" id="Shape_size"]
+radius = 260.0
+
+[sub_resource type="CircleShape2D" id="Shape_ring"]
+radius = 188.0
+
+[sub_resource type="RectangleShape2D" id="Shape_docks"]
+size = Vector2(216, 596)
+
+[sub_resource type="RectangleShape2D" id="Shape_wings"]
+size = Vector2(604, 250)
+
+[node name="Station" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 8.0
+Tip = "Destroy the Trebuchets before it falls apart"
+MaxHull = 650.0
+MaxArmor = 150.0
+Speed = 0.0
+FireRange = 0.0
+WreckRadius = 420.0
+Counts = false
+Cost = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_size")
+disabled = true
+
+[node name="Ring" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_ring")
+
+[node name="Docks" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_docks")
+
+[node name="Wings" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_wings")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")

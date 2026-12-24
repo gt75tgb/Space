@@ -50,6 +50,6 @@ public class FriendSurprise : Surprise
 	public override void Finish()
 	{
 		if (_friend != null && !IsGone(_friend))
-			Run.GiveCredits(Thanks, $"The patrol ship thanks you with {Thanks} credits each");
+			Run.GiveCredits(Thanks, $"The patrol ship thanks you with {Run.DescribePay(Thanks)} each");
 	}
 }

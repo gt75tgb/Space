@@ -84,6 +84,8 @@ public class ArrivalPlanner
 
 		if (_encounter.Built is { Rooms.Count: > 0 })
 			PlaceInside(wave, units, arrivals);
+		else if (isStart && wave.Squad != null && _encounter.PickSquadPlace(wave) is { } place)
+			PlaceSquad(units, place, arrivals, false);
 		else switch (wave.Kind)
 		{
 			case ArrivalKind.AtPlace:
@@ -275,8 +277,8 @@ public class ArrivalPlanner
 		return IsFree(place, size, size + 120f, new List<Arrival>());
 	}
 
-	// Anywhere this far from the middle of the party
-	public Vector2? FindSpot(float size, float closest, float furthest)
+	// Anywhere this far from the middle of the party, and where it is allowed
+	public Vector2? FindSpot(float size, float closest, float furthest, Func<Vector2, bool> isAllowed = null)
 	{
 		Vector2 center = PartyCenter;
 
@@ -286,7 +288,7 @@ public class ArrivalPlanner
 				Vector2.FromAngle(_random.NextSingle() * Mathf.Tau) *
 				Mathf.Lerp(closest, furthest, _random.NextSingle());
 
-			if (IsFree(place, size, size + 260f, new List<Arrival>()))
+			if (isAllowed?.Invoke(place) != false && IsFree(place, size, size + 260f, new List<Arrival>()))
 				return place;
 		}
 
@@ -347,12 +349,16 @@ public class ArrivalPlanner
 		}
 	}
 
-	private static void PlaceInRow(
+	private void PlaceInRow(
 		PlannedWave wave,
 		List<PlannedMember> units,
 		List<Arrival> arrivals)
 	{
-		float rotation = Mathf.DegToRad(wave.FacingDegrees);
+		// All of the fight together, or guards would be on the other side than their leader
+		_isTurned ??= _run.IsArena && _encounter.Data.Type != NodeType.Boss && IsBetterTurned(wave.Position);
+
+		Vector2 middle = _isTurned.Value ? -wave.Position : wave.Position;
+		float rotation = Mathf.DegToRad(wave.FacingDegrees) + (_isTurned.Value ? Mathf.Pi : 0f);
 		Vector2 side = Vector2.Right.Rotated(rotation) * wave.Spacing;
 
 		for (int i = 0; i < units.Count; i++)
@@ -362,13 +368,23 @@ public class ArrivalPlanner
 				units[i].Variant,
 				wave.IsLeader,
 				wave.IsFixed,
-				wave.Position + side * (i - (units.Count - 1) / 2f),
+				middle + side * (i - (units.Count - 1) / 2f),
 				rotation,
 				false,
 				wave.Chain,
 				wave.Toughness
 			));
 		}
+	}
+
+	// In an arena the ships stay where the last wave has ended, and that can be right where
+	// somebody big always appears. Then that happens on the other side.
+	private bool? _isTurned;
+
+	private bool IsBetterTurned(Vector2 place)
+	{
+		float room = place.DistanceTo(GetClosestShip(place));
+		return room < StartRoom && (-place).DistanceTo(GetClosestShip(-place)) > room;
 	}
 
 	private void PlaceOnTwoSides(List<PlannedMember> units, List<Arrival> arrivals)
@@ -383,7 +399,7 @@ public class ArrivalPlanner
 		);
 		PlaceSquad(
 			units.Where((_, i) => i % 2 == 1).ToList(),
-			(-position, rotation + Mathf.Pi),
+			_encounter.MayArriveAt(-position) ? (-position, rotation + Mathf.Pi) : PickEdge(),
 			arrivals,
 			false
 		);
@@ -496,28 +512,52 @@ public class ArrivalPlanner
 
 		Vector2 size = _encounter.ArenaSize;
 		Vector2 half = size / 2f;
-		float along = (_random.NextSingle() - 0.5f) * 0.7f;
+		var edges = CreateEdges();
+		int[] good = GetGood();
 
-		var edges = new[]
+		// Somewhere else along the edges when none of these is any good
+		for (int i = 0; i < Attempts && good.Length == 0; i++)
 		{
-			(Position: new Vector2(along * size.X, -half.Y - EdgeDistance), Rotation: Mathf.Pi),
-			(Position: new Vector2(half.X + EdgeDistance, along * size.Y), Rotation: -Mathf.Pi / 2f),
-			(Position: new Vector2(along * size.X, half.Y + EdgeDistance), Rotation: 0f),
-			(Position: new Vector2(-half.X - EdgeDistance, along * size.Y), Rotation: Mathf.Pi / 2f)
-		};
+			edges = CreateEdges();
+			good = GetGood();
+		}
+
+		_lastEdge = good.Length > 0
+			? good[_random.Next(good.Length)]
+			: Enumerable.Range(0, edges.Length)
+				.Where(edge => edge != _lastEdge)
+				.OrderByDescending(edge => _encounter.MayArriveAt(edges[edge].Position))
+				.ThenByDescending(GetRoom)
+				.First();
+		return edges[_lastEdge];
+
+		(Vector2 Position, float Rotation)[] CreateEdges()
+		{
+			float along = (_random.NextSingle() - 0.5f) * 0.7f;
+
+			return new[]
+			{
+				(new Vector2(along * size.X, -half.Y - EdgeDistance), Mathf.Pi),
+				(new Vector2(half.X + EdgeDistance, along * size.Y), -Mathf.Pi / 2f),
+				(new Vector2(along * size.X, half.Y + EdgeDistance), 0f),
+				(new Vector2(-half.X - EdgeDistance, along * size.Y), Mathf.Pi / 2f)
+			};
+		}
+
+		int[] GetGood()
+		{
+			return Enumerable.Range(0, edges.Length)
+				.Where(edge =>
+					edge != _lastEdge &&
+					_encounter.MayArriveAt(edges[edge].Position) &&
+					GetRoom(edge) is > FarRoom and < MaxEdgeDistance)
+				.ToArray();
+		}
 
 		float GetRoom(int edge)
 		{
 			return edges[edge].Position.DistanceTo(GetClosestShip(edges[edge].Position));
 		}
-
-		int[] others = Enumerable.Range(0, edges.Length).Where(edge => edge != _lastEdge).ToArray();
-		int[] good = others
-			.Where(edge => GetRoom(edge) is > FarRoom and < MaxEdgeDistance)
-			.ToArray();
-
-		_lastEdge = good.Length > 0 ? good[_random.Next(good.Length)] : others.MaxBy(GetRoom);
-		return edges[_lastEdge];
 	}
 
 	// A room that isn't the last one and isn't close to a ship, if there is such a one

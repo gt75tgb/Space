@@ -35,6 +35,14 @@ public partial class GrowingBeam : Node2D
 	[Export]
 	public float PowerGrowth = 0f;
 
+	// Against bosses, as a part of the normal damage and power. Boss fights are so long that
+	// power decides the damage, so it has to take much less there to stay on.
+	[Export]
+	public float BossDamage = 1f;
+
+	[Export]
+	public float BossPower = 1f;
+
 	// How fast the weapon still turns at the end, as a part of its normal speed
 	[Export]
 	public float EndTurning = 0.1f;
@@ -85,9 +93,15 @@ public partial class GrowingBeam : Node2D
 	public float Strength { get; private set; }
 
 	public float Turning => Mathf.Lerp(1f, EndTurning, Strength);
-	public float PowerPart => Strength < 1f
+	public float PowerPart => (IsOnBoss ? BossPower : 1f) * (Strength < 1f
 		? Mathf.Lerp(StartPower, 1f, Strength)
-		: 1f + PowerGrowth * _strongFor;
+		: 1f + PowerGrowth * _strongFor);
+
+	// Host only. Bosses move and have many parts, so it stays cheap for a moment after it
+	// slips off one.
+	private const float BossMoment = 1.5f;
+	private float _bossLeft;
+	private bool IsOnBoss => _bossLeft > 0f;
 
 	// Seconds since it got as strong as it gets
 	private float _strongFor;
@@ -111,9 +125,13 @@ public partial class GrowingBeam : Node2D
 		// The first moment decides, so an ambush makes all of it stronger
 		_power = gun.DamageFactor;
 
+		// The mounts of enemies are often smaller, but the beam reaches just as far
+		GlobalScale = Vector2.One;
+
 		IsOn = true;
 		Strength = 0f;
 		_strongFor = 0f;
+		_bossLeft = 0f;
 		_length = 0f;
 		_pending = 0f;
 		_hitIn = HitInterval;
@@ -152,11 +170,14 @@ public partial class GrowingBeam : Node2D
 		float growTime = _gun.Upgrades.HasFlag(Upgrade.QuickStart) ? GrowTime / 2f : GrowTime;
 
 		_pending += Mathf.Lerp(StartDamage, Damage, Strength) * _power * Rate * (float)delta;
-		if (Strength >= 1f)
+
+		// Or it could never stay on for a whole boss
+		if (Strength >= 1f && !(IsOnBoss && BossPower < 1f))
 			_strongFor += (float)delta;
 
 		Strength = Mathf.Min(Strength + (float)delta / growTime, 1f);
 		_focusedFor += (float)delta;
+		_bossLeft -= (float)delta;
 		_hitIn -= (float)delta;
 
 		bool hits = _hitIn <= 0f;
@@ -231,6 +252,12 @@ public partial class GrowingBeam : Node2D
 
 		if (body == _focused && _gun.Upgrades.HasFlag(Upgrade.Focus))
 			damage *= 1f + FocusFactor * Mathf.Min(_focusedFor / FocusTime, 1f);
+
+		if (body is Enemy { IsBoss: true })
+		{
+			_bossLeft = BossMoment;
+			damage *= BossDamage;
+		}
 
 		target.TakeDamage(damage, _gun.Kind, new Attacker(_gun.OwnerId, _gun.ItemId));
 	}

@@ -48,6 +48,7 @@ public partial class ItemPopup : CanvasLayer
 		Node parent,
 		ShipData ship,
 		ShipData now,
+		bool hasLargeMount,
 		params PopupAction[] actions)
 	{
 		return Open(
@@ -60,7 +61,7 @@ public partial class ItemPopup : CanvasLayer
 				ship.Description,
 				Colors.White
 			),
-			ship.GetDetails(now),
+			ship.GetDetails(now, hasLargeMount),
 			actions
 		);
 	}

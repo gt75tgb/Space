@@ -22,6 +22,10 @@ public partial class WingCraft : Enemy
 	[Export]
 	public bool IsBomber = false;
 
+	// Fires a tiny copy of the Laser instead of tracers
+	[Export]
+	public bool HasLaser = false;
+
 	// To a ship, every time that it flies over one
 	[Export]
 	public float PassDamage = 20f;

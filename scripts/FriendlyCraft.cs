@@ -102,8 +102,13 @@ public partial class FriendlyCraft : Enemy
 
 		foreach (Ship ship in Run.Ships)
 		{
-			if (Charges(ship))
-				ship.Shield.Give(ShieldPerSecond * (float)delta);
+			if (!Charges(ship))
+				continue;
+
+			float got = ship.Shield.Give(ShieldPerSecond * (float)delta);
+
+			if (ship != Home)
+				Run.CreditShield(Home.OwnerId, got);
 		}
 	}
 

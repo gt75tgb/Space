@@ -13,12 +13,14 @@ public partial class Gunship : OrbitingEnemy
 	// Parts of the full shield
 	private const float RetreatBelow = 0.15f;
 	private const float ReturnAbove = 0.7f;
+	private const float BoldReturnAbove = 0.35f;
 
 	private const float RetreatDistance = 950f;
 	private const float RetreatSpeed = 1.35f;
 
 	// It doesn't hide forever when somebody follows it
 	private const double MaxRetreat = 12.0;
+	private const double BoldMaxRetreat = 5.0;
 
 	private double _turnIn = MaxTurnPause;
 	private double _retreatLeft;
@@ -49,7 +51,7 @@ public partial class Gunship : OrbitingEnemy
 	{
 		float charge = Shield.Current / Shield.Max;
 
-		if (charge > ReturnAbove)
+		if (charge > Mathf.Lerp(ReturnAbove, BoldReturnAbove, Boldness))
 		{
 			_retreatLeft = 0.0;
 			_canRetreat = true;
@@ -59,7 +61,7 @@ public partial class Gunship : OrbitingEnemy
 
 		if (charge < RetreatBelow && _canRetreat)
 		{
-			_retreatLeft = MaxRetreat;
+			_retreatLeft = Mathf.Lerp(MaxRetreat, BoldMaxRetreat, Boldness);
 			_canRetreat = false;
 		}
 	}

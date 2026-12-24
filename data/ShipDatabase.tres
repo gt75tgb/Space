@@ -32,6 +32,12 @@
 [ext_resource type="Texture2D" path="res://sprites/Reactor.png" id="reactor_icon"]
 [ext_resource type="PackedScene" path="res://reactor.tscn" id="reactor_ship"]
 [ext_resource type="PackedScene" path="res://reactor_preview.tscn" id="reactor_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Mothership.png" id="mothership_icon"]
+[ext_resource type="PackedScene" path="res://mothership.tscn" id="mothership_ship"]
+[ext_resource type="PackedScene" path="res://mothership_preview.tscn" id="mothership_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Dreadnought.png" id="dreadnought_icon"]
+[ext_resource type="PackedScene" path="res://dreadnought.tscn" id="dreadnought_ship"]
+[ext_resource type="PackedScene" path="res://dreadnought_preview.tscn" id="dreadnought_preview"]
 [ext_resource type="PackedScene" path="res://enemies/own_fighter.tscn" id="fighter"]
 
 [sub_resource type="Resource" id="Resource_xxk4a"]
@@ -76,6 +82,8 @@ script = ExtResource("1_86l1h")
 ShipId = 2
 ShipName = "Broadside"
 Mass = 1.05
+UnlockedBy = 2
+UnlockLevel = 7
 Description = "Turn its side to the enemy"
 MaxHull = 120
 MaxSpeed = 57.6
@@ -180,6 +188,8 @@ script = ExtResource("1_86l1h")
 ShipId = 7
 ShipName = "Wraith"
 Mass = 0.75
+UnlockedBy = 1
+UnlockLevel = 7
 Description = "Can hide, then hits hard"
 MaxHull = 80
 MaxSpeed = 90.0
@@ -235,6 +245,51 @@ ShipScene = ExtResource("reactor_ship")
 ShipScenePreview = ExtResource("reactor_preview")
 Price = 800
 
+[sub_resource type="Resource" id="Resource_mothership"]
+script = ExtResource("1_86l1h")
+ShipId = 10
+ShipName = "Mothership"
+Mass = 1.4
+FirstRow = 10
+Description = "Four hangars, two wings out"
+MaxHull = 140
+MaxSpeed = 48.0
+Acceleration = 9.0
+Braking = 11.0
+TurnForce = 0.28
+EngineId = 300
+MaxPower = 100.0
+PowerPerSecond = 6.0
+WingsOut = 2
+Icon = ExtResource("mothership_icon")
+ShipScene = ExtResource("mothership_ship")
+ShipScenePreview = ExtResource("mothership_preview")
+Price = 1500
+
+[sub_resource type="Resource" id="Resource_dreadnought"]
+script = ExtResource("1_86l1h")
+ShipId = 11
+ShipName = "Dreadnought"
+Mass = 1.5
+FirstRow = 10
+Description = "Two large guns to each side"
+MaxHull = 165
+MaxSpeed = 52.0
+Acceleration = 9.5
+Braking = 12.0
+TurnForce = 0.45
+EngineId = 300
+MaxPower = 130.0
+PowerPerSecond = 7.0
+UtilitySlots = 3
+StartingArmor = 30
+FiresTogether = true
+ComesWith = PackedInt32Array(21, 21)
+Icon = ExtResource("dreadnought_icon")
+ShipScene = ExtResource("dreadnought_ship")
+ShipScenePreview = ExtResource("dreadnought_preview")
+Price = 2000
+
 [resource]
 script = ExtResource("5_3unmt")
-Ships = Array[ExtResource("1_86l1h")]([SubResource("Resource_xxk4a"), SubResource("Resource_interceptor"), SubResource("Resource_broadside"), SubResource("Resource_nest"), SubResource("Resource_juggernaut"), SubResource("Resource_engineer"), SubResource("Resource_guardian"), SubResource("Resource_wraith"), SubResource("Resource_arsenal"), SubResource("Resource_reactor")])
+Ships = Array[ExtResource("1_86l1h")]([SubResource("Resource_xxk4a"), SubResource("Resource_interceptor"), SubResource("Resource_broadside"), SubResource("Resource_nest"), SubResource("Resource_juggernaut"), SubResource("Resource_engineer"), SubResource("Resource_guardian"), SubResource("Resource_wraith"), SubResource("Resource_arsenal"), SubResource("Resource_reactor"), SubResource("Resource_mothership"), SubResource("Resource_dreadnought")])

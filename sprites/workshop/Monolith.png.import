@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c0y7gx2m37lh0"
+path="res://.godot/imported/Monolith.png-380e1b14fc320341f03ba4f9ec0d8968.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Monolith.png"
+dest_files=["res://.godot/imported/Monolith.png-380e1b14fc320341f03ba4f9ec0d8968.image"]
+
+[params]
+

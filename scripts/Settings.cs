@@ -33,6 +33,13 @@ public static class Settings
 		set => Save("player", "last_address", value);
 	}
 
+	// The server for codes, empty for the normal one. See RelayClient.
+	public static string RelayServer
+	{
+		get => File.GetValue("player", "relay_server", "").AsString();
+		set => Save("player", "relay_server", value);
+	}
+
 	public static bool IsFullscreen
 	{
 		get => File.GetValue("screen", "fullscreen", false).AsBool();
@@ -58,6 +65,13 @@ public static class Settings
 	{
 		get => File.GetValue("screen", "aim_line", true).AsBool();
 		set => Save("screen", "aim_line", value);
+	}
+
+	// When big weapons fire and something big explodes
+	public static bool HasCameraShake
+	{
+		get => File.GetValue("screen", "camera_shake", true).AsBool();
+		set => Save("screen", "camera_shake", value);
 	}
 
 	// Less that leaks out of ships, and no stars that bend
@@ -114,6 +128,13 @@ public static class Settings
 	{
 		get => File.GetValue("help", "knows_controls", false).AsBool();
 		set => Save("help", "knows_controls", value);
+	}
+
+	// Whether they have used the cloak of the Wraith once
+	public static bool KnowsCloak
+	{
+		get => File.GetValue("help", "knows_cloak", false).AsBool();
+		set => Save("help", "knows_cloak", value);
 	}
 
 	private static void Save(string section, string key, Variant value)

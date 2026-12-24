@@ -8,6 +8,7 @@ public partial class UI : Control
 	private NetworkManager _networkManager;
 	private LineEdit _nameInput;
 	private LineEdit _addressInput;
+	private LineEdit _serverInput;
 	private Button _hostButton;
 	private Button _joinButton;
 	private Label _statusLabel;
@@ -32,6 +33,11 @@ public partial class UI : Control
 
 		_nameInput.Text = Settings.PlayerName;
 		_addressInput.Text = Settings.LastAddress;
+
+		_serverInput = GetNode<LineEdit>("ServerPanel/ServerInput");
+		_serverInput.Text = Settings.RelayServer;
+		_serverInput.PlaceholderText = RelayClient.Server == "" ? "Its address, or empty for none" : RelayClient.Server;
+		_serverInput.TextChanged += OnServerChanged;
 
 		_statusLabel.Text = _networkManager.LastMessage;
 
@@ -66,9 +72,37 @@ public partial class UI : Control
 		if (tailscaleRow.Visible)
 			GetNode<Control>("AddressPanel").Size += new Vector2(0f, 60f);
 
+		ShowGuide(local);
+		ShowPublicAddress();
+		_networkManager.FindPublicAddress();
+	}
+
+	private void OnServerChanged(string server)
+	{
+		Settings.RelayServer = server.Trim();
+		ShowGuide(NetworkManager.GetLocalAddresses().Find(address => !NetworkManager.IsTailscale(address)) ?? "");
+	}
+
+	private void ShowGuide(string local)
+	{
+		var guide = GetNode<Label>("GuidePanel/GuideLabel");
+
+		if (RelayClient.Server != "")
+		{
+			guide.Text =
+				"1. Press Host. The lobby shows a code such as K7QM4X.\n" +
+				"2. Send it to your friends. They type it here and press Join.\n" +
+				"3. If Windows asks about the firewall, allow the game.\n\n" +
+				"Nobody has to open a port.\n\n" +
+				"Same home: your address works, too.\n\n" +
+				"If the server for codes is down, friends can still join by IP address. " +
+				$"The host then has to open UDP port {NetworkManager.Port} in the router.";
+			return;
+		}
+
 		string thisPc = local == "" ? "this PC" : $"this PC ({local})";
 
-		GetNode<Label>("GuidePanel/GuideLabel").Text =
+		guide.Text =
 			$"1. Open UDP port {NetworkManager.Port} in your router " +
 			$"(port forwarding) to {thisPc}. The lobby has a button that tries this for you.\n" +
 			"2. If Windows asks about the firewall, allow the game.\n" +
@@ -76,9 +110,6 @@ public partial class UI : Control
 			"Same home: no port needed, use the other address.\n\n" +
 			"Can't open the port? Install Tailscale on every PC and use its address.\n\n" +
 			"Joining needs no open port.";
-
-		ShowPublicAddress();
-		_networkManager.FindPublicAddress();
 	}
 
 	private void ShowPublicAddress()
@@ -133,7 +164,7 @@ public partial class UI : Control
 
 		if (address == "")
 		{
-			_statusLabel.Text = "Type the host's IP address first.";
+			_statusLabel.Text = "Type the code or the IP address of the host first.";
 			return;
 		}
 

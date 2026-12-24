@@ -20,6 +20,18 @@ public partial class ShipData : Resource
 	[Export]
 	public bool IsStarter { get; set; }
 
+	// From where on markets and packages have it, on the same scale as items. See Sectors.Steps.
+	[Export]
+	public int FirstRow { get; set; }
+
+	// Markets and packages only have it when the host has reached that level in that
+	// faction, see FactionLevels
+	[Export]
+	public Faction UnlockedBy { get; set; }
+
+	[Export]
+	public int UnlockLevel { get; set; }
+
 	[Export]
 	public Texture2D Icon { get; set; }
 
@@ -123,6 +135,15 @@ public partial class ShipData : Resource
 	[Export]
 	public PackedScene FighterScene { get; set; }
 
+	// How many hangars can have their wing outside at once, see FlightDeck. The one that is
+	// built in doesn't count.
+	[Export]
+	public int WingsOut { get; set; } = 2;
+
+	// Items that a new one has on it, for ships that nothing of the old one may fit on
+	[Export]
+	public int[] ComesWith { get; set; } = System.Array.Empty<int>();
+
 	// What its own key does, empty when it has none
 	public string SpecialName => CanHide ? "silent running on/off" : "";
 
@@ -130,8 +151,9 @@ public partial class ShipData : Resource
 	[Export]
 	public int Price { get; set; }
 
-	// For its popup, next to the ship that the player has now
-	public IEnumerable<ItemStat> GetDetails(ShipData now)
+	// For its popup, next to the ship that the player has now. With an opened large mount
+	// both have theirs.
+	public IEnumerable<ItemStat> GetDetails(ShipData now, bool hasLargeMount)
 	{
 		string Compare(string number) => $"Your {now.ShipName} has {number}";
 
@@ -141,7 +163,7 @@ public partial class ShipData : Resource
 			$"{MaxSpeed:0} speed, {TurnSpeed:0}°/s",
 			Compare($"{now.MaxSpeed:0} and {now.TurnSpeed:0}°/s")
 		);
-		yield return new ItemStat("Weapons", DescribeGuns(), Compare(now.DescribeGuns()));
+		yield return new ItemStat("Weapons", DescribeGuns(hasLargeMount), Compare(now.DescribeGuns(hasLargeMount)));
 		yield return new ItemStat("Utility slots", $"{UtilitySlots}", Compare($"{now.UtilitySlots}"));
 		yield return new ItemStat(
 			"Power",
@@ -158,9 +180,9 @@ public partial class ShipData : Resource
 	}
 
 	// For example "2 M, 6 S, 1 H"
-	public string DescribeGuns()
+	public string DescribeGuns(bool hasLargeMount)
 	{
-		return string.Join(", ", GameData.GetMounts(ShipId).Values
+		return string.Join(", ", RunState.GetMounts(ShipId, hasLargeMount).Values
 			.Where(type => type is SlotType.Small or SlotType.Medium or SlotType.Large or SlotType.Hangar)
 			.GroupBy(type => type)
 			.OrderBy(group => group.Key == SlotType.Hangar)
@@ -173,10 +195,21 @@ public partial class ShipData : Resource
 		var parts = new List<string>();
 
 		if (FiresTogether)
-			parts.Add("Medium weapons fire together, each to its own side");
+			parts.Add("Big weapons fire together, each to its own side");
 
 		if (Fighters > 0)
 			parts.Add($"A wing of {Fighters} fighters that needs no mount and no spare craft");
+
+		int hangars = GameData.GetMounts(ShipId).Values.Count(type => type == SlotType.Hangar);
+
+		if (hangars > WingsOut)
+		{
+			parts.Add($"Only {WingsOut} of its {hangars} wings can be out at once");
+			parts.Add("An order for one that is inside calls it, and another lands");
+		}
+
+		foreach (var items in ComesWith.GroupBy(itemId => itemId))
+			parts.Add($"Comes with {items.Count()} × {GameData.GetItem(items.Key).ItemName}");
 
 		if (ProjectorCharge > 0f)
 			parts.Add("A directed shield that is always up, also for who is behind it");
@@ -195,6 +228,7 @@ public partial class ShipData : Resource
 		else if (AmmoUse > 1f)
 			parts.Add($"Shots take {AmmoUse:0.#} times the ammo");
 
-		return string.Join(". ", parts);
+		// The popup doesn't break lines by itself
+		return string.Join(".\n", parts);
 	}
 }

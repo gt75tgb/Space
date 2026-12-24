@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/RingPart.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Capital_generator.png" id="2_picture"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 72.0
+
+[node name="RingGenerator" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 3.0
+CraftPerSecond = 0.0
+Tip = "Destroy it first. A section is lost with its last part"
+MaxHull = 130.0
+Speed = 0.0
+Stage = 1
+WreckRadius = 220.0
+Counts = false
+Cost = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")

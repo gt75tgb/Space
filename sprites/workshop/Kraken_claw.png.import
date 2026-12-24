@@ -2,9 +2,13 @@
 
 importer="image"
 type="Image"
+uid="uid://bymu6yn1oe3sr"
+path="res://.godot/imported/Kraken_claw.png-51e7422ee0392295a9ea81973ca4c759.image"
 
 [deps]
 
 source_file="res://sprites/workshop/Kraken_claw.png"
+dest_files=["res://.godot/imported/Kraken_claw.png-51e7422ee0392295a9ea81973ca4c759.image"]
 
 [params]
+

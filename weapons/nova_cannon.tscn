@@ -1,0 +1,33 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://sprites/Nova_cannon.png" id="1_sprite"]
+[ext_resource type="Script" path="res://scripts/ChargeGun.cs" id="2_gun"]
+[ext_resource type="PackedScene" path="res://weapons/nova_ball.tscn" id="3_shot"]
+[ext_resource type="Texture2D" path="res://sprites/Nova_ammo.png" id="4_ball"]
+[ext_resource type="Script" path="res://scripts/Crackle.cs" id="5_crackle"]
+[ext_resource type="AudioStream" path="res://audio/fight/gun_nova.wav" id="fire_sound"]
+[ext_resource type="AudioStream" path="res://audio/fight/gun_plasma_caster.wav" id="weak_sound"]
+[ext_resource type="AudioStream" path="res://audio/fight/beam_nova.wav" id="charge_sound"]
+
+[node name="NovaCannon" type="Sprite2D"]
+texture = ExtResource("1_sprite")
+offset = Vector2(0, -15.5)
+script = ExtResource("2_gun")
+ChargeSound = ExtResource("charge_sound")
+WeakSound = ExtResource("weak_sound")
+BulletScene = ExtResource("3_shot")
+FireRate = 0.2
+SlotType = 1
+FireSound = ExtResource("fire_sound")
+
+[node name="Muzzle" type="Node2D" parent="."]
+position = Vector2(0, -34)
+
+[node name="Ball" type="Sprite2D" parent="Muzzle"]
+visible = false
+modulate = Color(1.1, 2.4, 1.3, 1)
+z_index = 1
+texture = ExtResource("4_ball")
+
+[node name="Crackle" type="Node2D" parent="Muzzle/Ball"]
+script = ExtResource("5_crackle")

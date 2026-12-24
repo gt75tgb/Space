@@ -88,7 +88,7 @@ public partial class Phantom : OrbitingEnemy
 		if (_strikeLeft > 0.0)
 			return;
 
-		_pauseLeft = GD.RandRange(MinPause, MaxPause);
+		_pauseLeft = GD.RandRange(MinPause, MaxPause) * PauseFactor;
 
 		// Away from the ship, to the side where it already is
 		Vector2 away = (GlobalPosition - Target.GlobalPosition).Normalized();

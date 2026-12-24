@@ -2,9 +2,13 @@
 
 importer="image"
 type="Image"
+uid="uid://mspygp5c0rev"
+path="res://.godot/imported/Flagship_deck_lost.png-a1dffdb8b16b1298d809b0b551162727.image"
 
 [deps]
 
 source_file="res://sprites/workshop/Flagship_deck_lost.png"
+dest_files=["res://.godot/imported/Flagship_deck_lost.png-a1dffdb8b16b1298d809b0b551162727.image"]
 
 [params]
+

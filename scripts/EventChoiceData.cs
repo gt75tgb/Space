@@ -44,6 +44,10 @@ public partial class EventChoiceData : Resource
 	[Export]
 	public int FightId { get; set; } = -1;
 
+	// How much of the normal threat comes in that fight, 1.2 is 20% more enemies
+	[Export]
+	public float FightThreat { get; set; } = 1f;
+
 	// From 0 to 1. How often this goes wrong, and what happens then instead.
 	// Players can see how likely that is.
 	[Export]

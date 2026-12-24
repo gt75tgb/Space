@@ -15,7 +15,8 @@ public partial class GuardTurret : CruiserPart
 	private const float SpriteTurn = 9f;
 
 	// Above 1, so that it glows
-	private static readonly Color BeamColor = new(0.6f, 1.4f, 2.6f);
+	[Export]
+	public Color BeamColor = new(0.6f, 1.4f, 2.6f);
 
 	private Sprite2D _sprite;
 	private double _shotIn;

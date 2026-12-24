@@ -133,7 +133,7 @@ public class WormholeSurprise : Surprise
 			return;
 
 		_isOver = true;
-		Run.GiveCredits(Bounty, $"It is destroyed. {Bounty} credits for everyone");
+		Run.GiveCredits(Bounty, $"It is destroyed. {Run.DescribePay(Bounty)} for everyone");
 	}
 
 	private void ComeOut()

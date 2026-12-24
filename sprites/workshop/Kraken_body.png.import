@@ -2,9 +2,13 @@
 
 importer="image"
 type="Image"
+uid="uid://dv1axna5jcw1w"
+path="res://.godot/imported/Kraken_body.png-389a6cab974f469864a9a815cbdf1303.image"
 
 [deps]
 
 source_file="res://sprites/workshop/Kraken_body.png"
+dest_files=["res://.godot/imported/Kraken_body.png-389a6cab974f469864a9a815cbdf1303.image"]
 
 [params]
+

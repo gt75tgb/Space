@@ -12,6 +12,9 @@ public partial class ShieldBarrier : AnimatableBody2D, IDamageable
 		Attacker attacker = default,
 		bool ignoresShields = false)
 	{
+		float before = Projector.Charge;
+
 		Projector.Charge = Mathf.Max(Projector.Charge - damage, 0f);
+		Projector.GetParent<Ship>().Run.CreditBlocked(Projector.OwnerId, before - Projector.Charge);
 	}
 }

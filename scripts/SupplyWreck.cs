@@ -35,6 +35,6 @@ public partial class SupplyWreck : Enemy
 
 		Run.ResupplyAll(AmmoPercent);
 		Run.Flash(Position, 130f, CollectColor, BlastKind.Collect);
-		Run.GiveCredits(Credits, $"Got it: {Credits} credits and {AmmoPercent:0}% ammo for everyone");
+		Run.GiveCredits(Credits, $"Got it: {Run.DescribePay(Credits)} and {AmmoPercent:0}% ammo for everyone");
 	}
 }

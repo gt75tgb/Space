@@ -423,6 +423,10 @@ public partial class FightSounds : Node
 
 			float distance = enemy.GlobalPosition.DistanceTo(ship.GlobalPosition);
 
+			// Stays where it is, so it is only dangerous for those next to it
+			if (enemy is TrebuchetBomb bomb && distance > bomb.ExplosionRadius * 1.5f)
+				continue;
+
 			if (enemy is Torpedo)
 			{
 				if (_torpedoIn <= 0.0 && distance < TorpedoDistance)

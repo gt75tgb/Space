@@ -2,5 +2,11 @@
 public enum WingOrder
 {
 	Defend,
-	Attack
+	Attack,
+
+	// Only enemies: all craft of the player that the target is
+	Hunt,
+
+	// Only players: back into the hangar, and stay there. See FlightDeck.
+	Land
 }

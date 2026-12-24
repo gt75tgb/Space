@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bi60uaul4tbw5"
+path="res://.godot/imported/Insectoid_laser.png-7085d06c1423b6fc98eae8a4c26e1f6b.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Insectoid_laser.png"
+dest_files=["res://.godot/imported/Insectoid_laser.png-7085d06c1423b6fc98eae8a4c26e1f6b.image"]
+
+[params]
+

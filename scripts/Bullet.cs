@@ -13,6 +13,11 @@ public partial class Bullet : Area2D, IShot
 	[Export]
 	public float MaxSpeed = 700.0f;
 
+	// Speed that a rocket gains every second, without an end: MaxSpeed doesn't count
+	// then. 0 for the normal ones, which gain their first speed again every second.
+	[Export]
+	public float Acceleration = 0.0f;
+
 	[Export]
 	public float Damage { get; set; } = 10.0f;
 
@@ -87,6 +92,9 @@ public partial class Bullet : Area2D, IShot
 			if (!IsRocket)
 				return Speed * Lifetime;
 
+			if (Acceleration > 0f)
+				return Speed * Lifetime + Acceleration * Lifetime * Lifetime / 2f;
+
 			// Gains its speed every second until it can't go faster
 			float seconds = Mathf.Min((MaxSpeed - Speed) / Speed, Lifetime);
 
@@ -107,12 +115,18 @@ public partial class Bullet : Area2D, IShot
 	private const float ReflectedLifetime = 1.2f;
 	private static readonly Color ReflectedColor = new(0.6f, 1.2f, 1.5f);
 
+	// Where one starts that never stops getting faster, with a fast start
+	private const float EndlessStart = 650f;
+
 	private Vector2 _firedFrom;
 	private float _currentSpeed;
 
 	// Only counts for the next tick, see SlowField
 	private float _slowFactor = 1f;
 	private bool _hasHit;
+
+	// Only its trail is left
+	protected bool HasHit => _hasHit;
 
 	// A shot that flies on touches the shield first and then what is inside,
 	// but that is only one hit
@@ -121,7 +135,8 @@ public partial class Bullet : Area2D, IShot
 
 	public override void _Ready()
 	{
-		_currentSpeed = IsRocket && Upgrades.HasFlag(Upgrade.FastStart) ? MaxSpeed : Speed;
+		_currentSpeed = !IsRocket || !Upgrades.HasFlag(Upgrade.FastStart) ? Speed
+			: Acceleration > 0f ? EndlessStart : MaxSpeed;
 		_firedFrom = GlobalPosition;
 		BodyEntered += OnBodyEntered;
 
@@ -147,7 +162,11 @@ public partial class Bullet : Area2D, IShot
 
 		Steer(dt);
 
-		if (IsRocket)
+		if (Acceleration > 0f)
+		{
+			_currentSpeed += Acceleration * dt;
+		}
+		else if (IsRocket)
 		{
 			_currentSpeed += Speed * dt;
 			_currentSpeed = Mathf.Min(_currentSpeed, MaxSpeed);
@@ -157,13 +176,43 @@ public partial class Bullet : Area2D, IShot
 			_currentSpeed = Speed;
 		}
 
-		GlobalPosition +=
+		Vector2 step =
 			Vector2.Right.Rotated(GlobalRotation)
 			* _currentSpeed
 			* _slowFactor
 			* dt;
 
 		_slowFactor = 1f;
+
+		if (Acceleration <= 0f || !HitsOnTheWay(step))
+			GlobalPosition += step;
+	}
+
+
+	// So fast that it could jump over something thin, so it looks at the whole way. True
+	// when it has hit something there and stays.
+	private bool HitsOnTheWay(Vector2 step)
+	{
+		var ray = PhysicsRayQueryParameters2D.Create(GlobalPosition, GlobalPosition + step, CollisionMask);
+		ray.HitFromInside = false;
+
+		var hit = GetWorld2D().DirectSpaceState.IntersectRay(ray);
+
+		if (hit.Count == 0 || hit["collider"].AsGodotObject() is not Node2D body || _touched.Contains(ShieldBubble.GetBody(body)))
+			return false;
+
+		float rotation = GlobalRotation;
+		Vector2 before = GlobalPosition;
+
+		GlobalPosition = hit["position"].AsVector2();
+		OnBodyEntered(body);
+
+		// It has exploded, or a mirror has sent it back
+		if (_hasHit || !Mathf.IsEqualApprox(rotation, GlobalRotation))
+			return true;
+
+		GlobalPosition = before;
+		return false;
 	}
 
 

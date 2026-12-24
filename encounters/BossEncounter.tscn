@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://encounters/CombatEncounter.tscn" id="1_combatencounter"]
+
+[node name="BossEncounter" instance=ExtResource("1_combatencounter")]
+StartZoomOut = 1.3

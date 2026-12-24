@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/GrowingBeam.cs" id="1_beam"]
+
+[node name="InsectoidLanceBeam" type="Node2D"]
+z_index = 1
+script = ExtResource("1_beam")
+Range = 1500.0
+GrowTime = 1.6
+StartDamage = 2.0
+Damage = 20.0
+StartWidth = 2.0
+Width = 14.0
+EndTurning = 1.0

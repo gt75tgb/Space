@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
@@ -15,8 +17,11 @@ public partial class RunCompleteScreen : Control
 		GetNode<Label>("TitleLabel").Text = _run.State.IsWon ? "Run complete!" : "Run over";
 		GetNode<Label>("DetailLabel").Text = _run.State.IsWon
 			? $"{GameData.GetEncounter(_run.State.EncounterId).EncounterName} is destroyed, " +
-				$"after {_run.State.Depth + 1} stops"
-			: $"The party was destroyed at {Sectors.DescribeStop(_run.State.Depth)}, in {Sectors.GetName(_run.State.Sector).ToLower()}";
+				$"after {_run.State.Stop + 1} stops"
+			: $"The party was destroyed at {Sectors.DescribeStop(_run.State.Stop)}, in {Sectors.GetName(_run.State.Sector).ToLower()}";
+
+		if (_run.State.IsArena)
+			ShowArena();
 
 		GetNode<Label>("DetailLabel").Text += $"\n{_run.State.Rules.Name}";
 
@@ -36,27 +41,101 @@ public partial class RunCompleteScreen : Control
 		_lobby.LobbyUpdated -= Refresh;
 	}
 
+	private void ShowArena()
+	{
+		RunState state = _run.State;
+		int beaten = state.BeatenWaves;
+		string waves = beaten == 1 ? "1 wave" : $"{beaten} waves";
+		string best = _run.HasNewBest
+			? "a new record"
+			: $"your best is {Progress.GetBestWave(state.Difficulty)}";
+
+		GetNode<Label>("TitleLabel").Text = state.IsWon ? "Arena won!" : "The arena is over";
+		GetNode<Label>("DetailLabel").Text = $"{waves} beaten, {best}";
+	}
+
 	private void ShowTable()
 	{
 		var players = _run.State.Players;
+		Dictionary<long, string> titles = PickTitles(players);
 
 		AddCell("", UiStyle.Quiet);
-		AddCell("Damage dealt", UiStyle.Quiet);
-		AddCell("Enemies destroyed", UiStyle.Quiet);
+
+		foreach (Award award in Awards)
+			AddCell(award.Column, UiStyle.Quiet);
+
 		AddCell("Ship", UiStyle.Quiet);
 
 		foreach (var pair in players.OrderByDescending(pair => pair.Value.DamageDealt))
 		{
 			RunState.PlayerState player = pair.Value;
 
-			AddCell(player.Name, UiStyle.GetPlayerColor(players.Keys, pair.Key));
-			AddCell($"{player.DamageDealt:0}", Colors.White);
-			AddCell(player.EnemiesDestroyed.ToString(), Colors.White);
+			AddName(player.Name, UiStyle.GetPlayerColor(players.Keys, pair.Key), titles.GetValueOrDefault(pair.Key));
+
+			foreach (Award award in Awards)
+			{
+				float value = award.Get(player);
+
+				// The best one stands out, as long as there is somebody to be better than
+				bool isBest = players.Count > 1 && value >= 1f && value >= players.Values.Max(award.Get);
+				AddCell($"{value:0}", isBest ? UiStyle.Good : Colors.White);
+			}
+
 			AddCell(
 				player.HasShip ? $"{player.Hull} of {player.MaxHull} hull" : "Destroyed",
 				player.HasShip ? UiStyle.Good : UiStyle.Bad
 			);
 		}
+	}
+
+	// What is counted, and what the best one in the party is called
+	private readonly record struct Award(string Column, string Title, Func<RunState.PlayerState, float> Get);
+
+	private static readonly Award[] Awards =
+	{
+		new("Damage", "Heaviest hitter", player => player.DamageDealt),
+		new("Destroyed", "Hunter", player => player.EnemiesDestroyed),
+		new("Shot down", "Point defense", player => player.ShotDown),
+		new("Blocked", "Shield bearer", player => player.DamageBlocked),
+		new("Shields given", "Lifeline", player => player.ShieldGiven)
+	};
+
+	// One title for everybody who has earned any. The rare ones are given away first, and
+	// nobody gets a second one before the others had a chance.
+	private static Dictionary<long, string> PickTitles(IReadOnlyDictionary<long, RunState.PlayerState> players)
+	{
+		var titles = new Dictionary<long, string>();
+
+		if (players.Count < 2)
+			return titles;
+
+		foreach (Award award in Awards.Reverse())
+		{
+			var best = players.MaxBy(pair => award.Get(pair.Value));
+
+			if (award.Get(best.Value) >= 1f)
+				titles.TryAdd(best.Key, award.Title);
+		}
+
+		return titles;
+	}
+
+	private void AddName(string name, Color color, string title)
+	{
+		var box = new VBoxContainer();
+
+		box.AddThemeConstantOverride("separation", -4);
+		box.AddChild(new Label { Text = name, Modulate = color });
+
+		if (title != null)
+		{
+			var label = new Label { Text = title, Modulate = UiStyle.Quiet };
+
+			label.AddThemeFontSizeOverride("font_size", 12);
+			box.AddChild(label);
+		}
+
+		GetNode<GridContainer>("Center/Panel/Table").AddChild(box);
 	}
 
 	private void AddCell(string text, Color color)

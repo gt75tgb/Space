@@ -38,6 +38,11 @@ public partial class Aegis : Enemy
 			Run.Encounter.KeepInside(Target.GlobalPosition + away * distance),
 			delta
 		);
+		Turn(delta);
+	}
+
+	protected virtual void Turn(double delta)
+	{
 		Rotation += 0.15f * (float)delta;
 	}
 }

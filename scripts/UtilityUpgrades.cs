@@ -31,7 +31,8 @@ public static class UtilityUpgrades
 		string Text,
 		float Strength = 0f,
 		float Duration = 0f,
-		float Radius = 0f);
+		float Radius = 0f,
+		float Cooldown = 0f);
 
 	private static readonly Dictionary<UtilityKind, (Info First, Info Second)> All = new()
 	{
@@ -92,6 +93,9 @@ public static class UtilityUpgrades
 		[UtilityKind.FastCharger] = (
 			new("Longer", "Charges longer", Duration: 8f),
 			new("Kick start", "Also gives 40 power at once")),
+		[UtilityKind.Countermeasures] = (
+			new("Full racks", "Fires 4 more missiles", Strength: 16f),
+			new("Shock heads", "Stuns small enemies for 2 s, and ready sooner", Cooldown: 24f)),
 		[UtilityKind.EmergencyBulkheads] = (
 			new("Full shield", "Your shield is also full when they save you"),
 			new("Last stand", "All your weapons fire twice as fast for 6 seconds after it"))
@@ -110,7 +114,7 @@ public static class UtilityUpgrades
 			info.Strength > 0f ? info.Strength : data.Strength,
 			info.Duration > 0f ? info.Duration : data.Duration,
 			info.Radius > 0f ? info.Radius : data.Radius,
-			data.Cooldown
+			info.Cooldown > 0f ? info.Cooldown : data.Cooldown
 		);
 	}
 
@@ -125,7 +129,7 @@ public static class UtilityUpgrades
 			changes.Add($"+{RunState.PlatingPart * 100f:0}% → +{RunState.ThickPlatingPart * 100f:0}% of your hull");
 
 		if (then.Strength != now.Strength)
-			changes.Add($"{now.Strength:0.#} → {then.Strength:0.#}{(data.Kind == UtilityKind.SupplyDrone ? "% ammo" : "")}");
+			changes.Add($"{now.Strength:0.#} → {then.Strength:0.#}{GetUnit(data.Kind)}");
 
 		if (then.Duration != now.Duration)
 			changes.Add($"{now.Duration:0.#} s → {then.Duration:0.#} s");
@@ -133,6 +137,17 @@ public static class UtilityUpgrades
 		if (then.Radius != now.Radius)
 			changes.Add($"{now.Radius:0} px → {then.Radius:0} px");
 
+		if (then.Cooldown != now.Cooldown)
+			changes.Add($"{now.Cooldown:0.#} s → {then.Cooldown:0.#} s cooldown");
+
 		return string.Join("\n", changes);
 	}
+
+	// Behind its strength
+	private static string GetUnit(UtilityKind kind) => kind switch
+	{
+		UtilityKind.SupplyDrone => "% ammo",
+		UtilityKind.Countermeasures => " missiles",
+		_ => ""
+	};
 }

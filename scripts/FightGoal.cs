@@ -37,7 +37,7 @@ public class FightGoal
 			BonusGoal.Fast => $"Win within {FastSeconds:0} seconds",
 			BonusGoal.AllFreighters => "No freighter escapes",
 			BonusGoal.AllCrates => "Get every crate",
-			BonusGoal.HealthyShip => $"The ship keeps {HealthyPercent:0}% of its hull",
+			BonusGoal.HealthyShip => $"What you protect keeps {HealthyPercent:0}% of its hull",
 			_ => ""
 		};
 	}

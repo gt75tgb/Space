@@ -4,8 +4,8 @@ using System.Linq;
 using Godot;
 
 // Builds a fight: the waves that belong to it, and squads that the threat
-// budget pays for. The budget grows with the party, the map row and the
-// difficulty. Rows are counted over all sectors. More players get more and other enemies instead of tougher ones.
+// budget pays for. The budget grows with the party, the depth and the
+// difficulty. Rows are steps of the depth, see Sectors. More players get more and other enemies instead of tougher ones.
 public class FightPlanner
 {
 	private const float BudgetPerExtraPlayer = 0.85f;
@@ -14,16 +14,31 @@ public class FightPlanner
 	// are many of them. Bosses have their own numbers.
 	private const float MoreShips = 2.2f;
 
-	// How much more there is with every stop. A new sector starts this many stops
-	// easier than the last one has ended.
-	private const float BudgetPerRow = 0.05f;
-	private const int EasierStart = 3;
+	// How much more there is with every step of the depth. A new sector starts this many
+	// steps easier than the last one has ended.
+	private const float BudgetPerRow = 0.065f;
+	private const int EasierStart = 2;
 
-	// From here on fights that only happen late are picked more often
+	// All rows below are steps of the depth. From here on fights that only happen late are picked more often
 	public const int HardRow = 12;
 	private const double VariantChance = 0.35;
 
-	// From which stop on there can be prime enemies, and how often a fight has one.
+	// What the chances below grow to at the end of a run, see Sectors.GetAggression. The
+	// threat pays for all of it, so there are fewer enemies then, but stronger ones.
+	private const double LateVariantChance = 0.5;
+	private const double LatePrimeChance = 0.75;
+	private const double LateElitePrimeChance = 0.9;
+	private const double LateStrongChance = 0.95;
+
+	// How much more often an enemy is picked for what it costs. With 1, one that costs
+	// twice as much also comes twice as often.
+	private const float LateTasteForStrong = 1.7f;
+
+	// From here on there can be a second prime enemy with any number of players,
+	// and one more rare squad
+	private const int LateRow = 2 * Sectors.Steps;
+
+	// From where on there can be prime enemies, and how often a fight has one.
 	// With many players there is a chance for a second one.
 	private const int PrimeRow = 5;
 	private const double PrimeChance = 0.3;
@@ -35,6 +50,9 @@ public class FightPlanner
 	private const float ThreatForFour = 26f;
 
 	private const int PlayersForTwoRare = 3;
+
+	// Enemies that cost this much are rare
+	private const int RareCost = 7;
 
 	// What the cheapest squads cost
 	private const float MinSquadCost = 3f;
@@ -63,9 +81,11 @@ public class FightPlanner
 	private readonly EncounterData _data;
 	private readonly int _players;
 	private readonly int _row;
+	private readonly float _hardness;
 	private readonly Vector2 _arenaSize;
 	private readonly bool _hasRocks;
 	private readonly RunRules _rules;
+	private readonly float _aggression;
 	private readonly Random _random = new();
 	private readonly List<PlannedWave> _waves = new();
 
@@ -83,6 +103,7 @@ public class FightPlanner
 		EncounterData data,
 		int players,
 		int row,
+		float hardness,
 		RunRules rules,
 		Vector2 arenaSize,
 		bool hasRocks,
@@ -96,18 +117,21 @@ public class FightPlanner
 		_data = data;
 		_players = players;
 		_row = row;
+		_hardness = hardness;
+		_aggression = Sectors.GetAggression(hardness);
 		_arenaSize = arenaSize;
 		_hasRocks = hasRocks;
 	}
 
 	// The waves in the order in which they come. Has rocks is whether there is
 	// something to hide behind. Part is how much of the threat is left for them,
-	// because a twist can take some of it. Can reinforce is false when something else
+	// because a twist can take some of it. Hardness is the row without steps. Can reinforce is false when something else
 	// already comes in the middle of the fight.
 	public static List<PlannedWave> Plan(
 		EncounterData data,
 		int players,
 		int row,
+		float hardness,
 		RunRules rules,
 		float part,
 		Vector2 arenaSize,
@@ -116,11 +140,12 @@ public class FightPlanner
 		int mostAtStart)
 	{
 		var planner = new FightPlanner(
-			data, players, row, rules, arenaSize, hasRocks, canReinforce, mostAtStart);
+			data, players, row, hardness, rules, arenaSize, hasRocks, canReinforce, mostAtStart);
 
 		planner.AddWaves();
 		planner.SpendBudget(rules.Threat * part);
 		planner.LimitDrones();
+		planner.UseHeavies();
 		planner.LimitStart();
 		return planner.PutInOrder();
 	}
@@ -218,16 +243,18 @@ public class FightPlanner
 	// THE BUDGET
 	// =========================
 
-	private static float GetRowFactor(int row)
+	// Later rounds of an arena have tougher enemies instead of more, see Sectors
+	private static float GetRowFactor(float hardness)
 	{
-		return 1f + BudgetPerRow * (row - EasierStart * Sectors.Get(row));
+		hardness = Mathf.Min(hardness, Sectors.Depth - 1);
+		return 1f + BudgetPerRow * (hardness - EasierStart * Sectors.Get((int)hardness));
 	}
 
 	private void SpendBudget(float difficulty)
 	{
 		// Fights that only happen later are already made for those rows
 		float budget =
-			_data.Threat * difficulty * GetRowFactor(_row) / GetRowFactor(_data.FirstRow);
+			_data.Threat * difficulty * GetRowFactor(_hardness) / GetRowFactor(_data.FirstRow);
 
 		if (_data.Type != NodeType.Boss)
 			budget *= MoreShips;
@@ -254,6 +281,9 @@ public class FightPlanner
 
 			// Before the variants, so that there is threat left for it
 			if (player == 1 || player == PlayersForTwoPrimes)
+				left = AddPrime(player, left);
+
+			if (player == 1 && _row >= LateRow)
 				left = AddPrime(player, left);
 
 			if (player == 1 && _row >= _rules.FirstVariantRow)
@@ -343,7 +373,7 @@ public class FightPlanner
 
 			// Even the easiest fight needs somebody to fight against
 			if (squad == null && _waves.Count == 0)
-				squad = _data.Squads.Where(other => other.IsUnlocked(_row)).MinBy(GetCost);
+				squad = _data.Squads.Where(other => other.IsUnlocked(_row) && other.StillComes(_row)).MinBy(GetCost);
 
 			if (squad == null)
 				continue;
@@ -357,7 +387,10 @@ public class FightPlanner
 	private int GetCost(SquadData squad) => squad.GetCost(GetRow(squad));
 
 	// Rare ones can come earlier than normal
-	private int GetRow(SquadData squad) => squad.IsRare ? _row + _rules.RareRowsEarlier : _row;
+	private int GetRow(SquadData squad)
+	{
+		return squad.IsRare && !squad.NeverEarly ? _row + _rules.RareRowsEarlier : _row;
+	}
 
 	// Null when none is cheap enough. Not the same one twice in a row if there
 	// is a choice.
@@ -368,12 +401,33 @@ public class FightPlanner
 		if (options.Length > 1)
 			options = options.Where(squad => squad != _lastSquad).ToArray();
 
-		return options.Length > 0 ? options[_random.Next(options.Length)] : null;
+		return options.Length > 0 ? PickStrong(options, GetCost) : null;
 	}
+
+	// Any of them at the start of a run, and later more and more often a strong one
+	private T PickStrong<T>(T[] options, Func<T, int> getCost)
+	{
+		float taste = LateTasteForStrong * _aggression;
+		float[] weights = options.Select(option => Mathf.Pow(Mathf.Max(getCost(option), 1), taste)).ToArray();
+		float left = _random.NextSingle() * weights.Sum();
+
+		for (int i = 0; i < options.Length; i++)
+		{
+			left -= weights[i];
+
+			if (left < 0f)
+				return options[i];
+		}
+
+		return options[^1];
+	}
+
+	private double Late(double early, double late) => Mathf.Lerp(early, late, _aggression);
 
 	private bool CanAdd(SquadData squad, float most)
 	{
 		return squad.IsUnlocked(GetRow(squad)) &&
+			squad.StillComes(_row) &&
 			GetCost(squad) <= most &&
 			(!squad.IsRare || HasRoomForRare) &&
 			(HasRoomForDisruptor ||
@@ -381,7 +435,7 @@ public class FightPlanner
 	}
 
 	private bool HasRoomForRare =>
-		Squads.Count(wave => wave.Squad.IsRare) < (_players >= PlayersForTwoRare ? 2 : 1);
+		Squads.Count(wave => wave.Squad.IsRare) < (_players >= PlayersForTwoRare ? 2 : 1) + (_row >= LateRow ? 1 : 0);
 
 	private static bool IsDisruptor(PackedScene enemy)
 	{
@@ -431,7 +485,7 @@ public class FightPlanner
 			if (member.Variant != EnemyVariant.None)
 				continue;
 
-			if (member.Count > left || _random.NextDouble() > VariantChance)
+			if (member.Count > left || _random.NextDouble() > Late(VariantChance, LateVariantChance))
 				continue;
 
 			member.Variant = (EnemyVariant)_random.Next(1, 4);
@@ -445,9 +499,11 @@ public class FightPlanner
 	// of its kind, so there are fewer of the others.
 	private float AddPrime(int player, float left)
 	{
-		double chance = _data.Type == NodeType.Elite ? ElitePrimeChance : PrimeChance;
+		double chance = _data.Type == NodeType.Elite
+			? Late(ElitePrimeChance, LateElitePrimeChance)
+			: Late(PrimeChance, LatePrimeChance);
 
-		if (_row < PrimeRow || _random.NextDouble() >= chance)
+		if (!_rules.AlwaysHasPrime && (_row < PrimeRow || _random.NextDouble() >= chance))
 			return left;
 
 		var options = Squads
@@ -529,7 +585,7 @@ public class FightPlanner
 				.Where(option => !GameData.GetEnemy(option.Member.Enemy).IsDrone)
 				.ToArray();
 
-			if (strong.Length > 0 && _random.NextDouble() < StrongChance)
+			if (strong.Length > 0 && _random.NextDouble() < Late(StrongChance, LateStrongChance))
 				options = strong;
 
 			// The reinforcements only get their share, and what the others have no room for
@@ -540,7 +596,7 @@ public class FightPlanner
 			if (wanted.Length > 0)
 				options = wanted;
 
-			var picked = options[_random.Next(options.Length)];
+			var picked = PickStrong(options, option => GameData.GetEnemy(option.Member.Enemy).Cost);
 
 			Grow(picked.Wave, picked.Member, player);
 			left -= GameData.GetEnemy(picked.Member.Enemy).Cost;
@@ -618,6 +674,108 @@ public class FightPlanner
 
 		_waves.RemoveAll(wave => wave.Members.Count == 0);
 		AddMembers(1, left);
+	}
+
+	// =========================
+	// STRONGER INSTEAD OF MORE
+	// =========================
+
+	// Threat that the last trade has left over
+	private int _change;
+
+	// Everything before the last wave has to fit into the arena, even if nobody
+	// destroys anything. See EncounterData.Heavies.
+	private void UseHeavies()
+	{
+		if (_data.Heavies.Count == 0 || _groups < 2)
+			return;
+
+		int most = _mostAtStart * _groups / (_groups - 1);
+
+		while (Squads.Sum(CountEnemies) > most && TradeForHeavy())
+		{
+		}
+
+		foreach (PlannedWave wave in Squads)
+			wave.IsHeavy = wave.Members.Where(IsHeavy).Sum(member => member.Cost) * 2 > wave.Cost;
+	}
+
+	private bool IsHeavy(PlannedMember member) => _data.Heavies.Contains(member.Enemy);
+
+	private static bool IsRare(PackedScene enemy) => GameData.GetEnemy(enemy).Cost >= RareCost;
+
+	// False when nothing is left to trade
+	private bool TradeForHeavy()
+	{
+		// Only what was paid for by the same player, because it goes away with them
+		var groups = Squads
+			.SelectMany(wave => wave.Members, (wave, member) => (Wave: wave, Member: member))
+			.Where(pair => pair.Member.Variant == EnemyVariant.None && !IsHeavy(pair.Member))
+			.GroupBy(pair => (pair.Wave, pair.Member.MinPlayers), pair => pair.Member)
+			.OrderByDescending(group => group.Sum(member => member.Count));
+
+		foreach (var group in groups)
+		{
+			PackedScene[] heavies = _data.Heavies
+				.Where(enemy =>
+					GameData.GetEnemy(enemy).FirstRow <= _row &&
+					(!IsRare(enemy) || HasRoomForRareHeavy))
+				.ToArray();
+
+			_random.Shuffle(heavies);
+
+			foreach (PackedScene heavy in heavies)
+			{
+				if (Trade(group.Key.Wave, group.OrderBy(GetSingleCost).ToArray(), heavy, group.Key.MinPlayers))
+					return true;
+			}
+		}
+
+		return false;
+	}
+
+	private bool HasRoomForRareHeavy =>
+		Squads.SelectMany(wave => wave.Members)
+			.Where(member => IsRare(member.Enemy))
+			.Sum(member => member.Count) < (_players >= PlayersForTwoRare ? 2 : 1);
+
+	private static int GetSingleCost(PlannedMember member) => GameData.GetEnemy(member.Enemy).Cost;
+
+	// Takes away the cheapest ones until they have paid for it. Only when there are
+	// fewer enemies afterwards.
+	private bool Trade(PlannedWave wave, PlannedMember[] small, PackedScene heavy, int player)
+	{
+		int cost = GameData.GetEnemy(heavy).Cost;
+		int paid = _change;
+		var taken = new List<PlannedMember>();
+
+		foreach (PlannedMember member in small.SelectMany(member => Enumerable.Repeat(member, member.Count)))
+		{
+			if (paid >= cost)
+				break;
+
+			taken.Add(member);
+			paid += GetSingleCost(member);
+		}
+
+		if (paid < cost || taken.Count < 2)
+			return false;
+
+		foreach (PlannedMember member in taken)
+			member.Count--;
+
+		wave.Members.RemoveAll(member => member.Count == 0);
+		_change = paid - cost;
+
+		PlannedMember same = wave.Members.Find(member =>
+			member.Enemy == heavy && member.MinPlayers == player && member.Variant == EnemyVariant.None);
+
+		if (same != null)
+			same.Count++;
+		else
+			wave.Members.Add(new PlannedMember { Enemy = heavy, Count = 1, MinPlayers = player });
+
+		return true;
 	}
 
 	// =========================

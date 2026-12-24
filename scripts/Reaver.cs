@@ -12,7 +12,7 @@ public partial class Reaver : ReaverShip
 	private const double MediumRound = 7.5;
 	private const double MediumTime = 2.5;
 
-	private const double LargePause = 6.5;
+	private const double LargePause = 5.5;
 	private const double AimTime = 1.8;
 
 	// It can fire this long after the line is gone

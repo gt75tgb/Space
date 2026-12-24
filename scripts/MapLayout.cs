@@ -7,11 +7,11 @@ using Godot;
 // everybody sees the same.
 public class MapLayout
 {
-	private static readonly Vector2 FirstNode = new(92f, 116f);
-	private static readonly Vector2 Spacing = new(107f, 86f);
+	private static readonly Vector2 FirstNode = new(64f, 116f);
+	private static readonly Vector2 Spacing = new(93f, 86f);
 
 	// How far a stop can be from its place on the grid
-	private static readonly Vector2 Noise = new(24f, 25f);
+	private static readonly Vector2 Noise = new(12f, 25f);
 
 	// The room that a stop and its name need
 	private static readonly Vector2 Room = new(92f, 66f);

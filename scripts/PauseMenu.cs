@@ -9,6 +9,7 @@ public partial class PauseMenu : CanvasLayer
 	public bool IsOpen => Visible;
 
 	private NetworkManager _network;
+	private Label _codeLabel;
 	private Button _leaveButton;
 	private Button _quitButton;
 
@@ -56,6 +57,11 @@ public partial class PauseMenu : CanvasLayer
 		title.AddThemeFontSizeOverride("font_size", 24);
 		list.AddChild(title);
 
+		// Whoever lost the connection may need it again
+		_codeLabel = new Label { HorizontalAlignment = HorizontalAlignment.Center };
+		list.AddChild(_codeLabel);
+		_network.CodeChanged += Refresh;
+
 		AddButton(list, "Back to the game").Pressed += Close;
 
 		AddButton(list, "Options").Pressed += () => OptionsMenu.Open(this);
@@ -102,6 +108,8 @@ public partial class PauseMenu : CanvasLayer
 
 	private void Refresh()
 	{
+		_codeLabel.Visible = _network.IsInGame && _network.Code != "";
+		_codeLabel.Text = $"Code of this party: {_network.Code}";
 		_leaveButton.Visible = _network.IsInGame;
 
 		string leave = Multiplayer.IsServer() ? "Leave (ends the game for everyone)" : "Leave the game";

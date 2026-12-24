@@ -22,7 +22,8 @@ public enum UtilityKind
 	SentryTurret,
 	SupplyDrone,
 	EmergencyBulkheads,
-	FastCharger
+	FastCharger,
+	Countermeasures
 }
 
 [GlobalClass]
@@ -36,6 +37,9 @@ public partial class UtilityData : ItemData
 		UtilityKind.ArmorPlating or
 		UtilityKind.ReserveBattery or
 		UtilityKind.EmergencyBulkheads;
+
+	// Used up for the rest of the fight, so it has no cooldown
+	public bool IsOncePerFight => Kind == UtilityKind.RepairKit;
 
 	// Takes all of the power that the ship has
 	public bool UsesAllPower => Kind == UtilityKind.PowerWave;
@@ -66,7 +70,9 @@ public partial class UtilityData : ItemData
 			? "all your power"
 			: PowerCost > 0f ? $"{PowerCost:0} power" : "no power";
 
-		return $"Every {Cooldown:0} s  ·  {cost}";
+		float cooldown = UtilityUpgrades.GetNumbers(this, GameData.GetUtilityOption(itemId)).Cooldown;
+
+		return IsOncePerFight ? $"Once a fight  ·  {cost}" : $"Every {cooldown:0} s  ·  {cost}";
 	}
 
 	public override Color CategoryColor => UiStyle.Power;
@@ -85,7 +91,8 @@ public partial class UtilityData : ItemData
 
 	// Top speed with an afterburner, the hull that a repair kit fixes, how much
 	// a directed shield stops, the damage of a wave for each point of shield or
-	// power, how much faster guns fire, or the power of a battery
+	// power, how much faster guns fire, the power of a battery, or how many missiles
+	// the countermeasures fire
 	[Export]
 	public float Strength { get; set; }
 
@@ -119,6 +126,12 @@ public partial class UtilityData : ItemData
 		if (numbers.Strength > 0f)
 			yield return DescribeStrength(numbers.Strength);
 
+		if (Kind == UtilityKind.Countermeasures)
+		{
+			yield return new ItemStat("Missiles, craft", "destroyed", "with a single hit. Missiles come first, then craft");
+			yield return new ItemStat("Small enemies", $"{CounterMissile.SmallDamage:0} damage", "for each hit, about 3 destroy a drone. They come last");
+		}
+
 		if (Kind == UtilityKind.ArmorPlating)
 		{
 			float part = option == UtilityOption.First ? RunState.ThickPlatingPart : RunState.PlatingPart;
@@ -139,7 +152,9 @@ public partial class UtilityData : ItemData
 			yield break;
 		}
 
-		yield return new ItemStat("Cooldown", $"{Cooldown:0.#} s", "until you can use it again");
+		yield return IsOncePerFight
+			? new ItemStat("Works", "once a fight", "only when your hull is damaged")
+			: new ItemStat("Cooldown", $"{numbers.Cooldown:0.#} s", "until you can use it again");
 		yield return new ItemStat(
 			"Power",
 			UsesAllPower ? "all of it" : PowerCost > 0f ? $"{PowerCost:0}" : "none",
@@ -169,6 +184,7 @@ public partial class UtilityData : ItemData
 		UtilityKind.EmergencyBulkheads => new ItemStat("Saves you", "with 50% hull", $"and nothing can hurt you for {strength:0.#} s"),
 		UtilityKind.ReserveBattery => new ItemStat("Power", $"+{strength:0}", "to what your ship can hold"),
 		UtilityKind.FastCharger => new ItemStat("Charges", $"+{strength:0} per second", "on top of what your reactor makes"),
+		UtilityKind.Countermeasures => new ItemStat("Fires", $"{strength:0} missiles", "in all directions, and each finds a target by itself"),
 		_ => new ItemStat("Strength", $"{strength:0.#}", "")
 	};
 }

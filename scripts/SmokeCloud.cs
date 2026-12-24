@@ -8,6 +8,7 @@ public partial class SmokeCloud : Node2D
 
 	public float Radius { get; set; } = 330f;
 	public double TimeLeft { get; set; } = 8.0;
+	public Color Color { get; set; } = Colors.White;
 
 	// Host only, with its option: small enemies in it can't fire
 	public Run ChokesEnemiesOf { get; set; }
@@ -25,6 +26,7 @@ public partial class SmokeCloud : Node2D
 		_smoke = Effects.Load("res://weapons/effects/smoke_cloud.tscn")
 			.Instantiate<CpuParticles2D>();
 		_smoke.EmissionSphereRadius = Radius * 0.75f;
+		_smoke.Modulate = Color;
 		AddChild(_smoke);
 	}
 

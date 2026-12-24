@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c0fv4w2qta1dm"
+path="res://.godot/imported/Barb.png-51bd1f13d836fb26259d55ded196288f.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Barb.png"
+dest_files=["res://.godot/imported/Barb.png-51bd1f13d836fb26259d55ded196288f.image"]
+
+[params]
+

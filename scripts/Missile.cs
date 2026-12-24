@@ -116,14 +116,18 @@ public partial class Missile : Enemy
 		Fly(Vector2.Up.Rotated(Rotation + weave) * Pace, delta);
 
 		if (Lifetime <= 0.0 || GetSlideCollisionCount() > 0)
-		{
-			Run.DetonateEnemy(
-				this,
-				ExplosionRadius,
-				Damage,
-				Layers.HitByBlasts,
-				IgnoresShields
-			);
-		}
+			Finish();
+	}
+
+	// Host only, when it has hit something or has flown for too long
+	protected virtual void Finish()
+	{
+		Run.DetonateEnemy(
+			this,
+			ExplosionRadius,
+			Damage,
+			Layers.HitByBlasts,
+			IgnoresShields
+		);
 	}
 }

@@ -21,7 +21,7 @@ public partial class WreckFieldLayout : BuiltLayout
 	[Export]
 	public Godot.Collections.Array<Texture2D> Chunks { get; set; } = new();
 
-	private static readonly Vector2I[] Sizes = { new(28, 22), new(32, 28), new(36, 30), new(40, 36) };
+	private static readonly Vector2I[] Sizes = { new(32, 32), new(36, 42), new(40, 43), new(44, 52) };
 	private static readonly int[] PathCounts = { 2, 3, 3, 4 };
 	private static readonly int[] PodCounts = { 3, 4, 5, 6 };
 
@@ -41,10 +41,13 @@ public partial class WreckFieldLayout : BuiltLayout
 	private const float BlockHalf = Cell;
 	private const float BlockWall = Cell;
 
-	// Half the width of a path, before the noise
+	// Half the width of a path, before the noise. Most of it is wide, and a bend now
+	// and then is narrow.
 	private const float Narrowest = MinWidth / 2f + Ragged;
-	private float Widening => Players <= 2 ? 40f : 70f;
-	private float Widest => Narrowest + Widening;
+	private const float Wide = 540f;
+	private const float NarrowChance = 0.2f;
+	private float Widening => Players <= 2 ? 80f : 110f;
+	private float Widest => Wide + Widening;
 
 	// A stretch of open space: a line with a radius at each end. Owner is the path it
 	// belongs to. Those that are shared lead out of the start area, where the paths
@@ -171,7 +174,7 @@ public partial class WreckFieldLayout : BuiltLayout
 	{
 		Vector2 exit = StartCenter + new Vector2(300f, 0f);
 		var at = new Vector2(exit.X + Mathf.Max(480f, Math.Abs(lane - exit.Y) * 0.8f), lane);
-		float radius = PickRadius();
+		float radius = PickRadius(Narrowest);
 		float heading = (Random.NextSingle() - 0.5f) * 0.6f;
 		float end = Width - Margin;
 		var bends = new List<Vector2> { at };
@@ -189,22 +192,32 @@ public partial class WreckFieldLayout : BuiltLayout
 				float turn = (Random.NextSingle() - 0.5f) * (1.2f + attempt * 0.1f);
 				float pull = Mathf.Clamp((lane - at.Y) / 800f, -0.7f, 0.7f);
 				float wanted = Mathf.Clamp(heading + turn + pull, -1.1f, 1.1f);
-				Vector2 next = at + Vector2.FromAngle(wanted) * (260f + Random.NextSingle() * 260f);
-				var stretch = new Stretch(at, Limit(next, end), radius, PickRadius(), path);
+				float nextRadius = PickRadius(radius);
+
+				// Far from the wide bends on both sides, or those would cover it
+				float length = Mathf.Min(radius, nextRadius) < Wide ? 760f : 340f;
+				Vector2 next = at + Vector2.FromAngle(wanted) * (length + Random.NextSingle() * 280f);
+				var stretch = new Stretch(at, Limit(next, end), radius, nextRadius, path);
 
 				if (IsFree(stretch))
 					chosen = stretch;
 			}
 
 			// Hemmed in: a short step in whichever direction is free, the closer to
-			// its lane the better
-			for (int k = 0; k < 9; k++)
+			// its lane the better. Only narrow when it doesn't fit otherwise.
+			foreach (float width in new[] { Wide, (Wide + Narrowest) / 2f, Narrowest })
 			{
-				Vector2 next = Limit(at + Vector2.FromAngle(-1.1f + k * 2.2f / 8f) * 220f, end);
-				var stretch = new Stretch(at, next, radius, Narrowest, path);
+				if (chosen != null)
+					break;
 
-				if (IsFree(stretch) && (chosen == null || Math.Abs(next.Y - lane) < Math.Abs(chosen.Value.To.Y - lane)))
-					chosen = stretch;
+				for (int k = 0; k < 9; k++)
+				{
+					Vector2 next = Limit(at + Vector2.FromAngle(-1.1f + k * 2.2f / 8f) * 220f, end);
+					var stretch = new Stretch(at, next, radius, width, path);
+
+					if (IsFree(stretch) && (chosen == null || Math.Abs(next.Y - lane) < Math.Abs(chosen.Value.To.Y - lane)))
+						chosen = stretch;
+				}
 			}
 
 			// Nowhere: it ends where it meets the closest other path
@@ -234,7 +247,14 @@ public partial class WreckFieldLayout : BuiltLayout
 	private Vector2 Limit(Vector2 point, float end) =>
 		new(Mathf.Min(point.X, end), Mathf.Clamp(point.Y, Margin, Height - Margin));
 
-	private float PickRadius() => Narrowest + Random.NextSingle() * Widening;
+	// Never two narrow ones in a row, so that those places stay short
+	private float PickRadius(float before)
+	{
+		if (before >= Wide && Random.NextSingle() < NarrowChance)
+			return Narrowest;
+
+		return Wide + Random.NextSingle() * Widening;
+	}
 
 	// A short way to the side of a bend, which ends in a pocket where a pod can wait
 	private void CarveSideWay(List<Vector2> path, int bend, int owner)

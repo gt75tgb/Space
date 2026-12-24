@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/RingPart.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Capital_turret.png" id="2_picture"]
+[ext_resource type="PackedScene" path="res://enemies/capital_gun.tscn" id="gun"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 66.0
+
+[node name="RingTurret" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 3.0
+CraftPerSecond = 0.5
+Tip = "Has a shield while the generator of its section is there"
+MaxHull = 45.0
+MaxArmor = 25.0
+MaxShield = 30.0
+Speed = 0.0
+FireRange = 1000.0
+FireRateFactor = 0.7
+ShotSpeed = 260.0
+Stage = 1
+WreckRadius = 170.0
+Counts = false
+Cost = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(0, 0)
+script = ExtResource("mount")
+RotationSpeed = 0.5
+
+[node name="Gun" parent="Mount1" instance=ExtResource("gun")]

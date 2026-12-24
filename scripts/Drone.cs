@@ -162,6 +162,6 @@ public partial class Drone : Enemy
 		SpeedFactor = 1f;
 		_diveWay = null;
 		_angle = null;
-		_diveIn = GD.RandRange(MinDivePause, MaxDivePause);
+		_diveIn = GD.RandRange(MinDivePause, MaxDivePause) * PauseFactor;
 	}
 }

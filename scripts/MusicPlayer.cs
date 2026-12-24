@@ -157,6 +157,9 @@ public partial class MusicPlayer : Node
 					NodeType.Boss => Mood.Boss,
 					NodeType.Elite => Mood.Elite,
 					null => _mood,
+
+					// The party has won the arena already, so now it is only about how far it gets
+					_ when _run.State?.HasWonArena == true => Mood.Boss,
 					_ => Mood.Fight
 				};
 

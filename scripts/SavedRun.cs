@@ -3,20 +3,25 @@ using System.Linq;
 using Godot;
 
 // The run that the host can continue later. Saved every time the party is
-// back on the map, and gone when the run ends.
+// back on the map, or picks packages in an arena, and gone when the run ends.
 public static class SavedRun
 {
-	private const string Path = "user://run.save";
+	// Both can wait at the same time
+	private static string GetPath(RunMode mode) => mode == RunMode.Arena ? "user://arena.save" : "user://run.save";
 
 	// Raise this when old saves can't be read any more
-	private const int Format = 7;
+	private const int Format = 10;
 
-	// Before the factions. What it doesn't have is filled in when it is read.
+	// Arenas from before this had a map with markets
+	private const int OldestArenaFormat = 10;
+
+	// 6 is from before the factions, 7 from before a sector could have two bosses, and 8 from
+	// before there were arenas. What they don't have is filled in when they are read.
 	private const int OldestFormat = 6;
 
 	public static void Save(RunState state)
 	{
-		using FileAccess file = FileAccess.Open(Path, FileAccess.ModeFlags.Write);
+		using FileAccess file = FileAccess.Open(GetPath(state.Mode), FileAccess.ModeFlags.Write);
 
 		if (file == null)
 		{
@@ -32,17 +37,20 @@ public static class SavedRun
 	}
 
 	// Null when there is nothing that can be continued.
-	public static RunState Load()
+	public static RunState Load(RunMode mode)
 	{
-		if (!FileAccess.FileExists(Path))
+		if (!FileAccess.FileExists(GetPath(mode)))
 			return null;
 
 		try
 		{
-			using FileAccess file = FileAccess.Open(Path, FileAccess.ModeFlags.Read);
+			using FileAccess file = FileAccess.Open(GetPath(mode), FileAccess.ModeFlags.Read);
 			var data = file.GetVar().AsGodotDictionary();
 
-			if (data["format"].AsInt32() is < OldestFormat or > Format)
+			int oldest = mode == RunMode.Arena ? OldestArenaFormat : OldestFormat;
+			int format = data["format"].AsInt32();
+
+			if (format < oldest || format > Format)
 				return null;
 
 			return RunState.FromDictionary(data["state"].AsGodotDictionary());
@@ -55,17 +63,21 @@ public static class SavedRun
 		}
 	}
 
-	public static void Delete()
+	public static void Delete(RunMode mode)
 	{
-		if (FileAccess.FileExists(Path))
-			DirAccess.RemoveAbsolute(Path);
+		if (FileAccess.FileExists(GetPath(mode)))
+			DirAccess.RemoveAbsolute(GetPath(mode));
 	}
 
-	// For example "stop 4 of 30, Anna and Ben"
+	// For example "stop 4 of 36, Hard, Anna, Ben". In an arena the wave that comes next.
 	public static string Describe(RunState state)
 	{
 		string names = string.Join(", ", state.Players.Values.Select(player => player.Name));
 
-		return $"{Sectors.DescribeStop(state.Depth)}, {state.Rules.Name}, {names}";
+		string where = state.IsArena
+			? $"wave {state.BeatenWaves + 1}"
+			: Sectors.DescribeStop(state.Stop);
+
+		return $"{where}, {state.Rules.Name}, {names}";
 	}
 }

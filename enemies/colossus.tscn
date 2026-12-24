@@ -1,0 +1,114 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Colossus.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Colossus.png" id="2_picture"]
+[ext_resource type="PackedScene" path="res://enemies/docked_shard.tscn" id="docked_shard"]
+[ext_resource type="PackedScene" path="res://enemies/lithoid_turret.tscn" id="lithoid_turret"]
+[ext_resource type="PackedScene" path="res://enemies/lithoid_guard.tscn" id="lithoid_guard"]
+[ext_resource type="PackedScene" path="res://enemies/spike.tscn" id="spike"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/lithoid_rail.tscn" id="lithoid_rail"]
+[ext_resource type="PackedScene" path="res://enemies/lithoid_gun.tscn" id="lithoid_gun"]
+[ext_resource type="Script" path="res://scripts/RailCycle.cs" id="rail"]
+
+[sub_resource type="RectangleShape2D" id="Shape_collisionshape2d"]
+size = Vector2(150, 500)
+
+[sub_resource type="RectangleShape2D" id="Shape_middle"]
+size = Vector2(196, 86)
+
+[sub_resource type="RectangleShape2D" id="Shape_stern"]
+size = Vector2(216, 120)
+
+[node name="Colossus" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 2.4
+CraftPerSecond = 0.0
+Tip = "Never stay on its line. The cannons on its sides can be destroyed"
+MaxHull = 560.0
+MaxArmor = 340.0
+Speed = 40.0
+Acceleration = 55.0
+TurnSpeed = 0.34
+FireRange = 1250.0
+WreckRadius = 360.0
+OrbitDistance = 640.0
+IsLeader = true
+Fighters = 5
+BuildTime = 10.0
+HangarSide = 60.0
+LaunchInterval = 13.0
+LaunchCount = 1
+Cost = 8
+Role = 4
+FirstRow = 10
+LastRow = 19
+FighterScene = ExtResource("docked_shard")
+Turret = ExtResource("lithoid_turret")
+GuardTurret = ExtResource("lithoid_guard")
+TurretPlaces = PackedVector2Array(-66, -42, 68, -46, 72, 104, -74, 108)
+GuardPlaces = PackedVector2Array(-50, -170, 50, -172)
+Launches = ExtResource("spike")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_collisionshape2d")
+
+[node name="Middle" type="CollisionShape2D" parent="."]
+position = Vector2(0, -46)
+shape = SubResource("Shape_middle")
+
+[node name="Stern" type="CollisionShape2D" parent="."]
+position = Vector2(0, 108)
+shape = SubResource("Shape_stern")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.74, 0.74)
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(0, -106)
+script = ExtResource("mount")
+RotationSpeed = 0.3
+SlotType = 2
+ArcHalf = 0.5
+
+[node name="Gun" parent="Mount1" instance=ExtResource("lithoid_rail")]
+
+[node name="Mount2" type="Node2D" parent="."]
+position = Vector2(-34, -38)
+script = ExtResource("mount")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount2" instance=ExtResource("lithoid_gun")]
+FireRate = 0.3
+
+[node name="Mount3" type="Node2D" parent="."]
+position = Vector2(34, -40)
+script = ExtResource("mount")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount3" instance=ExtResource("lithoid_gun")]
+FireRate = 0.3
+
+[node name="Mount4" type="Node2D" parent="."]
+position = Vector2(-34, 130)
+script = ExtResource("mount")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount4" instance=ExtResource("lithoid_gun")]
+FireRate = 0.3
+
+[node name="Mount5" type="Node2D" parent="."]
+position = Vector2(34, 130)
+script = ExtResource("mount")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount5" instance=ExtResource("lithoid_gun")]
+FireRate = 0.3
+
+[node name="Rail" type="Node2D" parent="."]
+script = ExtResource("rail")
+AimTime = 2.4
+LockTime = 0.7
+RestTime = 8.0
+Shots = 3

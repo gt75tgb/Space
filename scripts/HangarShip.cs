@@ -11,6 +11,10 @@ public partial class HangarShip : OrbitingEnemy
 	[Export]
 	public int Bombers = 0;
 
+	// Normal ones without this
+	[Export]
+	public PackedScene FighterScene;
+
 	// Seconds until a lost craft is replaced
 	[Export]
 	public double BuildTime = 8.0;
@@ -25,6 +29,9 @@ public partial class HangarShip : OrbitingEnemy
 
 	private readonly List<HangarBay> _bays = new();
 
+	// How much faster than normal it builds right now
+	protected float BuildPace { get; set; } = 1f;
+
 	protected override void Arrive()
 	{
 		base.Arrive();
@@ -33,15 +40,15 @@ public partial class HangarShip : OrbitingEnemy
 		int more = IsLeader ? Run.PlayerCount - 1 : 0;
 
 		if (Fighters > 0)
-			AddBay("res://enemies/enemy_fighter.tscn", Fighters + more).Wing.OnlyDefends = Escorts;
+			AddBay(FighterScene ?? Effects.Load("res://enemies/enemy_fighter.tscn"), Fighters + more).Wing.OnlyDefends = Escorts;
 
 		if (Bombers > 0)
-			AddBay("res://enemies/enemy_bomber.tscn", Bombers + more).Wing.OnlyAttacks = true;
+			AddBay(Effects.Load("res://enemies/enemy_bomber.tscn"), Bombers + more).Wing.OnlyAttacks = true;
 	}
 
-	private HangarBay AddBay(string scene, int size)
+	private HangarBay AddBay(PackedScene scene, int size)
 	{
-		var bay = new HangarBay(Run, this, 0, _bays.Count, Effects.Load(scene), size, BuildTime)
+		var bay = new HangarBay(Run, this, 0, _bays.Count, scene, size, BuildTime)
 		{
 			Exit = new Vector2(_bays.Count == 0 ? -HangarSide : HangarSide, 0f)
 		};
@@ -55,6 +62,6 @@ public partial class HangarShip : OrbitingEnemy
 		base.Move(delta);
 
 		foreach (HangarBay bay in _bays)
-			bay.Tick(delta);
+			bay.Tick(delta * BuildPace);
 	}
 }

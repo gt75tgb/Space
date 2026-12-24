@@ -65,6 +65,6 @@ public partial class MonitorShip : Enemy
 		Run.FireGun(Id, Mounts, 0);
 
 		_shellsLeft--;
-		_fireIn = _shellsLeft > 0 ? ShellPause : SalvoPause;
+		_fireIn = _shellsLeft > 0 ? ShellPause : SalvoPause * PauseFactor;
 	}
 }

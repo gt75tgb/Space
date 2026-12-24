@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/WingCraft.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Barb.png" id="2_picture"]
+
+[sub_resource type="CircleShape2D" id="Shape_collisionshape2d"]
+radius = 13.0
+
+[node name="Barb" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.07
+CraftPerSecond = 0.0
+HasLaser = true
+PassDamage = 5.0
+CraftDamage = 4.0
+MaxHull = 9.0
+Speed = 315.0
+Acceleration = 112.0
+TurnSpeed = 4.6
+WreckRadius = 30.0
+Tip = "Tiny, but each one has a laser. They come back"
+Cost = 2
+Role = 0
+FirstRow = 20
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_collisionshape2d")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.68, 0.68)
+texture = ExtResource("2_picture")

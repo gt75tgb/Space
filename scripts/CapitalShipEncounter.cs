@@ -50,15 +50,11 @@ public partial class CapitalShipEncounter : CombatEncounter
 	private const int WingSize = 5;
 	private const int MostCraft = 8;
 
-	// What everyone gets between two phases, because strong weapons only have a
-	// few shots and the fight is long
-	private const float SupplyAmmo = 0.25f;
-	private const float SupplyHull = 25f;
+	// How long the text about the supplies between two phases stays
 	private const ulong SupplyTextTime = 6000;
 
 	// Above 1, so that they glow
 	private static readonly Color ReturnColor = new(0.5f, 1.2f, 2.2f);
-	private static readonly Color SupplyColor = new(0.6f, 1.8f, 0.8f);
 	private static readonly Color BlastColor = new(2.4f, 1f, 0.3f);
 	private static readonly Color WardenColor = new(2.6f, 0.5f, 0.35f);
 
@@ -237,23 +233,7 @@ public partial class CapitalShipEncounter : CombatEncounter
 			Run.Flash(place, (float)GD.RandRange(150.0, 320.0), BlastColor);
 		}
 
-		foreach (Ship ship in Run.Ships)
-			Supply(ship);
-	}
-
-	private void Supply(Ship ship)
-	{
-		ship.Repair(SupplyHull);
-		Run.Flash(ship.Position, 130f, SupplyColor, BlastKind.Collect);
-
-		foreach (GunMountScript mount in ship.Mounts)
-		{
-			if (mount.Gun is not { MaxAmmo: > 0 } gun)
-				continue;
-
-			int more = Mathf.CeilToInt(gun.MaxAmmo * SupplyAmmo);
-			gun.Ammo = Mathf.Min(gun.Ammo + more, gun.MaxAmmo);
-		}
+		SupplyAll();
 	}
 
 	private void TickReturn(double delta)

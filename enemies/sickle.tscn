@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Sickle.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Sickle.png" id="2_picture"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/insectoid_laser.tscn" id="insectoid_laser"]
+[ext_resource type="PackedScene" path="res://enemies/insectoid_gun.tscn" id="insectoid_gun"]
+[ext_resource type="Script" path="res://scripts/LaserCycle.cs" id="lasers"]
+
+[sub_resource type="ConvexPolygonShape2D" id="Shape_collisionshape2d"]
+points = PackedVector2Array(7, -65, 43, -23, 40, 20, 19, 64, -18, 61, -42, 20, -42, -4, -29, -28)
+
+[node name="Sickle" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.5
+Tip = "Its beam gets stronger the longer it burns"
+MaxHull = 95.0
+MaxArmor = 45.0
+Speed = 92.0
+Acceleration = 95.0
+TurnSpeed = 1.1
+FireRange = 700.0
+PersonalSpace = 50.0
+WreckRadius = 140.0
+OrbitDistance = 480.0
+CloseDistance = 310.0
+Cost = 6
+Role = 1
+FirstRow = 20
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_collisionshape2d")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+scale = Vector2(0.75, 0.75)
+position = Vector2(-3, 20)
+script = ExtResource("mount")
+RotationSpeed = 1.1
+SlotType = 1
+
+[node name="Gun" parent="Mount1" instance=ExtResource("insectoid_laser")]
+
+[node name="Mount2" type="Node2D" parent="."]
+scale = Vector2(0.75, 0.75)
+position = Vector2(-31, 21)
+script = ExtResource("mount")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount2" instance=ExtResource("insectoid_gun")]
+
+[node name="Mount3" type="Node2D" parent="."]
+scale = Vector2(0.75, 0.75)
+position = Vector2(33, 14)
+script = ExtResource("mount")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount3" instance=ExtResource("insectoid_gun")]
+
+[node name="Lasers" type="Node2D" parent="."]
+script = ExtResource("lasers")
+WarnTime = 0.6
+BurnTime = 4.0
+RestTime = 5.0

@@ -399,6 +399,12 @@ def gun_torpedo():
     return 0.76, room(mix(clank(0.5, 0.55, 0.07), thump(58, 0.5, 0.16, 1.2), (0.12, rush(1.3, 140, 800, 0.3, 34, 2.4))), 0.35, 0.5)
 
 
+def gun_proton():
+    # The launch, and a whine that keeps climbing like the torpedo does
+    whine = swell(tone(170, 1.5, 0.9, 0.05, "triangle", 1.3, 0.5), 0.55)
+    return 0.70, room(mix(clank(0.35, 0.7, 0.05), thump(82, 0.4, 0.12, 1.1), (0.08, rush(1.4, 260, 2100, 0.6, 38, 1.6)), (0.08, lowpass(whine, 1800))), 0.3, 0.45)
+
+
 def gun_sun():
     roar = scale(swell(lowpass(noise(1.3, seed=35), lambda t: 160 + 520 * math.sin(math.pi * t)), 0.25), 2.6)
     return 0.80, room(drive(mix(roar, swell(tone(55, 1.3, bend=0.4), 0.2), thump(48, 0.6, 0.2, 1.2)), 1.3), 0.4, 0.6)
@@ -445,6 +451,11 @@ def gun_rift_battery():
     return 0.68, room(mix(thump(66, 0.5, 0.15, 1.1, -0.8), (0.01, rush(0.9, 350, 1300, 0.2, 143, 1.3)), tone(220, 0.5, 0.14, bend=-1.4, level=0.3)), 0.4, 0.5)
 
 
+def gun_nova():
+    crackle = wobble(highpass(noise(0.8, 0.22, 0.001, seed=151), 1600), 27, 0.9)
+    return 0.76, room(drive(mix(thump(54, 0.7, 0.2, 1.3, -0.7), scale(crackle, 0.55), (0.01, rush(0.8, 300, 1100, 0.18, 152, 1.2)), tone(180, 0.6, 0.18, bend=-1.2, level=0.4)), 1.3), 0.4, 0.6)
+
+
 def gun_drone_bay():
     return 0.60, room(mix(clank(0.45, 0.6, 0.06), (0.10, rush(0.6, 250, 1500, 0.2, 114, 1.1)), (0.12, tone(150, 0.5, 0.18, 0.02, "triangle", 1.0, 0.6))), 0.3, 0.4)
 
@@ -488,6 +499,12 @@ def beam_laser():
     # A buzzing hum that pulses 6 times a second, which fits 2 s a whole number of times
     hum = loop([("triangle", 147, 0.40), ("saw", 220, 0.16), ("sine", 221.5, 0.25), ("sine", 441, 0.12), ("noise", 3000, 0.35)])
     return 0.30, around(wobble(hum, 6, 0.25), 2600)
+
+
+def beam_nova():
+    # The weapon makes it higher and louder while the ball grows
+    hum = loop([("saw", 98, 0.30), ("saw", 98.5, 0.30), ("triangle", 196, 0.30), ("sine", 294, 0.15), ("noise", 1800, 0.5)])
+    return 0.32, around(wobble(hum, 8, 0.3), 1900)
 
 
 def beam_painter():
@@ -732,6 +749,12 @@ def use_supply_drone():
 def use_fast_charger():
     # Something winds up, and then it hums
     return 0.52, room(mix(swell(tone(110, 0.9, shape="triangle", bend=2.0, level=0.7), 0.8), (0.55, bell(523, 0.6, 0.18, 0.5)), (0.68, bell(784, 0.6, 0.2, 0.4))), 0.3, 0.35)
+
+
+def use_countermeasures():
+    # A quick row of small launches, one after the other
+    launches = [(i * 0.035, scale(rush(0.45, 700, 3400 + 150 * i, 0.08, 150 + i, 1.6), 0.55)) for i in range(8)]
+    return 0.56, room(mix(thump(95, 0.22, 0.06, 0.8), *launches), 0.3, 0.35)
 
 
 def boss_phase():

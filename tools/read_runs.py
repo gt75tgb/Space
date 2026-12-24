@@ -6,6 +6,7 @@ The host of every run writes one file, see scripts/RunLog.cs.
     python tools/read_runs.py folder            files that somebody else has sent
     python tools/read_runs.py --version 0.8.3   only runs with this version
     python tools/read_runs.py --players 2       only fights that two players started
+    python tools/read_runs.py --mode arena      arenas, which are left out otherwise
 """
 
 import argparse
@@ -25,7 +26,7 @@ def default_folder():
     return Path(os.environ.get("APPDATA", "")) / "Godot" / "app_userdata" / "Space" / "runs"
 
 
-def read(folder, version):
+def read(folder, version, mode):
     runs = []
 
     for path in sorted(folder.glob("*.json")):
@@ -37,7 +38,8 @@ def read(folder, version):
 
         if not isinstance(run, dict) or run.get("Format") != FORMAT:
             print(f"Left out {path.name}: it has another format")
-        elif version is None or run["Version"] == version:
+        # Older files don't say it, because there were only runs
+        elif version in (None, run["Version"]) and (run.get("Mode") or "Run").lower() == mode:
             runs.append(run)
 
     return runs
@@ -100,9 +102,15 @@ def fight_row(name, fights):
 FIGHT_COLUMNS = ["", "Fights", "Won", "Length", "Hull lost", "Of its hull", "By collisions", "Ships lost"]
 
 
-def show_fights(fights):
+# Older files don't have it, and ten stops in every sector
+def get_sector(fight):
+    return fight.get("Sector") or (fight["Stop"] - 1) // 10 + 1
+
+
+def show_fights(fights, mode):
     groups = [
-        ("Fights by sector", lambda fight: f"Sector {(fight['Stop'] - 1) // 10 + 1}"),
+        ("Fights by wave", lambda fight: f"Wave {fight['Wave']:2}") if mode == "arena"
+        else ("Fights by sector", lambda fight: f"Sector {get_sector(fight)}"),
         ("Fights by players", lambda fight: "1 player" if len(fight["Players"]) == 1 else f"{len(fight['Players'])} players"),
         ("Fights by ship", None),
         ("Fights by name", lambda fight: fight["Name"]),
@@ -191,15 +199,16 @@ def main():
     parser.add_argument("folder", nargs="?", type=Path, default=default_folder())
     parser.add_argument("--version", help="only runs with this version of the game")
     parser.add_argument("--players", type=int, help="only fights that so many players started")
+    parser.add_argument("--mode", choices=["run", "arena"], default="run", help="normal runs or arenas")
     options = parser.parse_args()
 
     # Names of players can have any letters
     sys.stdout.reconfigure(encoding="utf-8")
 
-    runs = read(options.folder, options.version)
+    runs = read(options.folder, options.version, options.mode)
 
     if not runs:
-        print(f"No runs in {options.folder}")
+        print(f"No {options.mode}s in {options.folder}")
         return
 
     fights = [
@@ -208,7 +217,7 @@ def main():
     ]
 
     show_runs(runs)
-    show_fights(fights)
+    show_fights(fights, options.mode)
     show_weapons(fights)
     show_upgrades(runs)
 

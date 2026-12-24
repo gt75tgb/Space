@@ -155,7 +155,7 @@ public partial class Dart : Enemy
 			return;
 
 		_burnLeft = 0.0;
-		_diveIn = GD.RandRange(MinPause, MaxPause);
+		_diveIn = GD.RandRange(MinPause, MaxPause) * PauseFactor;
 		CollisionMask = Layers.Obstacles;
 	}
 

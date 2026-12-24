@@ -52,7 +52,7 @@ public class VeteranSurprise : Surprise
 
 		_place = place;
 		_jumpIn = JumpTime;
-		Run.Say($"{_name} is here. {Bounty} credits for everyone who flies with you", true);
+		Run.Say($"{_name} is here. {Run.DescribePay(Bounty)} for everyone who flies with you", true);
 	}
 
 	protected override void Go(double delta)
@@ -70,7 +70,7 @@ public class VeteranSurprise : Surprise
 			return;
 
 		_isOver = true;
-		Run.GiveCredits(Bounty, $"{_name} is destroyed. {Bounty} credits for everyone");
+		Run.GiveCredits(Bounty, $"{_name} is destroyed. {Run.DescribePay(Bounty)} for everyone");
 	}
 
 	private void Jump(double delta)

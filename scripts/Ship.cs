@@ -148,6 +148,9 @@ public partial class Ship : RigidBody2D, IDamageable
 	// Host only, null without a hangar that is built in
 	private HangarBay _ownHangar;
 
+	// Host only, for the hangars on its mounts
+	private FlightDeck _flightDeck;
+
 	private double _overchargeLeft;
 	private float _overchargeFactor = 1f;
 
@@ -235,11 +238,13 @@ public partial class Ship : RigidBody2D, IDamageable
 			(data.PowerPerSecond * Engine.Power * Reactor.Recharge + generators * GeneratorPower) * Run.Unlocks.Power
 		);
 
-		_maxSpeed = data.MaxSpeed * Engine.Speed * _engineFactor;
-		_acceleration = data.Acceleration * Engine.Acceleration * _engineFactor;
-		_reverse = data.Acceleration * Engine.Reverse * _engineFactor;
+		float flying = _engineFactor * Run.Unlocks.Flying;
+
+		_maxSpeed = data.MaxSpeed * Engine.Speed * flying;
+		_acceleration = data.Acceleration * Engine.Acceleration * flying;
+		_reverse = data.Acceleration * Engine.Reverse * flying;
 		_braking = data.Braking * Engine.Braking * _engineFactor;
-		_turnForce = data.TurnForce * Engine.Turning * _engineFactor;
+		_turnForce = data.TurnForce * Engine.Turning * flying;
 
 		_speedLimit = _maxSpeed;
 		_nameDistance = GetBodySize().Y / 2f + 37f;
@@ -409,12 +414,17 @@ public partial class Ship : RigidBody2D, IDamageable
 			damage *= DugInDamage;
 
 		if (attacker.PlayerId == 0)
-			damage *= Run.Rules.EnemyDamage * Sectors.GetDamage(Run.Depth);
+			damage *= Run.EnemyDamage;
 
 		if (!ignoresShields)
 		{
 			if (IsInstanceValid(Link) && Link.IsActive)
-				damage = Link.From.AbsorbWithShield(damage, kind);
+			{
+				float left = Link.From.AbsorbWithShield(damage, kind);
+
+				Run.CreditBlocked(Link.From.OwnerId, damage - left);
+				damage = left;
+			}
 
 			damage = AbsorbWithShield(damage, kind);
 		}
@@ -463,7 +473,20 @@ public partial class Ship : RigidBody2D, IDamageable
 		ShieldMode = Shield.GetWanted(delta, speed) > most
 			? ShieldMode.NoPower
 			: ShieldMode.Charging;
-		Power.Use(Shield.Recharge(delta, speed, most) * cost);
+
+		float got = Shield.Recharge(delta, speed, most);
+
+		Power.Use(got * cost);
+
+		// Only the part that is there because of the chargers of the others
+		if (got <= 0f)
+			return;
+
+		foreach (Ship other in Run.Ships)
+		{
+			if (other != this && other.Chargers.Sum(charger => charger.GetBoost(this)) is > 0f and var part)
+				Run.CreditShield(other.OwnerId, got * part * Run.Unlocks.ShieldRecharge / boost);
+		}
 	}
 
 	// Called on every machine. Guns fire faster, and the shield is gone after.
@@ -659,13 +682,14 @@ public partial class Ship : RigidBody2D, IDamageable
 		HandleThrust(delta);
 		HandleBoost(delta);
 		ClampMaxSpeed();
+		HandleDrag(delta);
 		HandleGuns(delta);
 
 		for (int i = 0; i < Utilities.Length; i++)
 		{
 			bool isPressed = (_input.Utilities & (1 << i)) != 0;
 
-			if (isPressed && Utilities[i] is { CooldownLeft: <= 0.0 })
+			if (isPressed && Utilities[i] is { IsReady: true })
 				UtilityUsed?.Invoke(i);
 		}
 
@@ -722,7 +746,7 @@ public partial class Ship : RigidBody2D, IDamageable
 
 		foreach (var bump in _bumps)
 		{
-			if (IsInstanceValid(bump.Body))
+			if (IsInstanceValid(bump.Body) && _draggedFor <= 0.0)
 				Bumped?.Invoke(bump.Body, bump.Point, bump.Speed);
 		}
 
@@ -755,12 +779,12 @@ public partial class Ship : RigidBody2D, IDamageable
 			_ownHangar.Tick(delta);
 		}
 
-		for (int i = 0; i < Mounts.Count; i++)
-		{
-			if (Mounts[i].Gun is Hangar hangar)
-				hangar.TickWing(this, i, delta);
-		}
+		_flightDeck ??= new FlightDeck(this);
+		_flightDeck.Tick(delta);
 	}
+
+	// Host only. Its hangar gets an order, so its wing has to be outside.
+	public void CallWing(int mountIndex) => _flightDeck?.Call(mountIndex);
 
 	private void HandleBoost(double delta)
 	{
@@ -809,6 +833,31 @@ public partial class Ship : RigidBody2D, IDamageable
 	public void LoseGrip(double seconds)
 	{
 		_slidesFor = Math.Max(_slidesFor, seconds);
+	}
+
+	// How long a ship that was pulled along doesn't get hurt by what it is pulled into
+	private const double DragSafety = 0.4;
+
+	private Vector2? _dragged;
+	private double _draggedFor;
+
+	// Host only. Something holds it and pulls it along, however fast its engine is. That
+	// only counts for one tick, so whoever does it calls this in every one.
+	public void BeDragged(Vector2 velocity)
+	{
+		_dragged = velocity;
+		_draggedFor = DragSafety;
+		LoseGrip(DragSafety);
+	}
+
+	private void HandleDrag(double delta)
+	{
+		_draggedFor -= delta;
+
+		if (_dragged is Vector2 velocity)
+			LinearVelocity = velocity;
+
+		_dragged = null;
 	}
 
 	// Takes away speed to the side, so that a ship flies where it points. A part of it
@@ -906,13 +955,18 @@ public partial class Ship : RigidBody2D, IDamageable
 			if (gun == null)
 				continue;
 
+			bool isFree = _overchargeLeft > 0.0 && _firesFree;
+			float taken = gun.TakePower(delta);
+
 			gun.ReloadWhenEmpty(delta);
-			Power.Use(gun.TakePower(delta));
+
+			if (!isFree)
+				Power.Use(taken);
 
 			if (IsSilent || IsBlocked(Mounts[i]))
 			{
-				// For a loaded salvo that would be the same as letting go
-				if (gun is SalvoGun)
+				// For a loaded salvo or a ball that would be the same as letting go
+				if (gun is SalvoGun or ChargeGun)
 					continue;
 
 				wantsToFire = false;
@@ -920,7 +974,6 @@ public partial class Ship : RigidBody2D, IDamageable
 
 			gun.SeeTrigger(wantsToFire);
 
-			bool isFree = _overchargeLeft > 0.0 && _firesFree;
 			bool fires = wantsToFire && (isFree || (gun.HasAmmo && Power.Has(gun.NeededPower)));
 
 			float speed =

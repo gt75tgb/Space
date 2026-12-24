@@ -63,7 +63,7 @@ public partial class WingMarks : Node2D
 				);
 			}
 
-			if (wing.IsOwn && wing.OrderAge < ShownTime)
+			if (wing.IsOwn && wing.Order != WingOrder.Land && wing.OrderAge < ShownTime)
 				DrawOrder(wing, center, color, scale);
 		}
 	}
@@ -80,12 +80,12 @@ public partial class WingMarks : Node2D
 		color = new Color(color, 0.8f * strength);
 
 		if (wing.Order == WingOrder.Attack)
-			DrawSwords(place, 26f * scale, color, 3f * scale);
+			DrawSwords(this, place, 26f * scale, color, 3f * scale);
 		else
-			DrawShield(place, 24f * scale, color, 3f * scale);
+			DrawShield(this, place, 24f * scale, color, 3f * scale);
 	}
 
-	private void DrawSwords(Vector2 place, float size, Color color, float width)
+	public static void DrawSwords(CanvasItem canvas, Vector2 place, float size, Color color, float width)
 	{
 		foreach (float side in new[] { -1f, 1f })
 		{
@@ -94,14 +94,14 @@ public partial class WingMarks : Node2D
 			Vector2 guard = place + new Vector2(-side * size, size) * 0.5f;
 			Vector2 across = new Vector2(side, 1f).Normalized() * size * 0.32f;
 
-			DrawLine(tip, end, color, width);
-			DrawLine(guard - across, guard + across, color, width);
+			canvas.DrawLine(tip, end, color, width);
+			canvas.DrawLine(guard - across, guard + across, color, width);
 		}
 	}
 
-	private void DrawShield(Vector2 place, float size, Color color, float width)
+	public static void DrawShield(CanvasItem canvas, Vector2 place, float size, Color color, float width)
 	{
-		DrawPolyline(
+		canvas.DrawPolyline(
 			new[]
 			{
 				place + new Vector2(0f, -size),

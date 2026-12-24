@@ -38,7 +38,7 @@ public partial class Corsair : ReaverShip
 		if (_raidIn <= 0.0)
 		{
 			_raidLeft = RaidTime;
-			_raidIn = RaidTime + RaidPause;
+			_raidIn = RaidTime + RaidPause * PauseFactor;
 			Side = -Side;
 		}
 

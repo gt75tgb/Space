@@ -291,7 +291,7 @@ public partial class RewardScreen : Control
 					"Reward_mount",
 					"Large weapon mount",
 					"For railguns, torpedoes and other big guns",
-					""
+					"On all your ships in this run"
 				);
 
 			case RewardKind.Repair:

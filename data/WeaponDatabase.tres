@@ -113,6 +113,12 @@
 [ext_resource type="Texture2D" path="res://sprites/Rift_battery.png" id="36_icon"]
 [ext_resource type="PackedScene" path="res://weapons/rift_battery.tscn" id="36_gun"]
 [ext_resource type="PackedScene" path="res://weapons/rift_battery_preview.tscn" id="36_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Nova_cannon.png" id="37_icon"]
+[ext_resource type="PackedScene" path="res://weapons/nova_cannon.tscn" id="37_gun"]
+[ext_resource type="PackedScene" path="res://weapons/nova_cannon_preview.tscn" id="37_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Proton_launcher.png" id="38_icon"]
+[ext_resource type="PackedScene" path="res://weapons/proton_launcher.tscn" id="38_gun"]
+[ext_resource type="PackedScene" path="res://weapons/proton_launcher_preview.tscn" id="38_preview"]
 
 [sub_resource type="Resource" id="Resource_2nwxu"]
 script = ExtResource("1_eg8wa")
@@ -234,6 +240,8 @@ Kind = 2
 MaxAmmo = 52
 FirstRow = 9
 FiringType = 1
+UnlockedBy = 2
+UnlockLevel = 3
 ItemName = "Flak gun"
 Rarity = 2
 Description = "Shells with a wide blast"
@@ -489,6 +497,7 @@ PowerCost = 25.0
 FirstRow = 9
 FiringType = 4
 ItemName = "Storm array"
+Rarity = 2
 Description = "Lightning into six enemies nearby"
 Price = 1900
 Icon = ExtResource("22_icon")
@@ -533,8 +542,7 @@ ItemId = 26
 Kind = 2
 MaxAmmo = 30
 FirstRow = 9
-UnlockedBy = 2
-UnlockLevel = 3
+CanBeFound = false
 ItemName = "Harpoon"
 Description = "Pulls small enemies toward you"
 Price = 600
@@ -729,6 +737,40 @@ PreviewScene = ExtResource("36_preview")
 SlotType = 2
 metadata/_custom_type_script = "uid://3f3lprtg0v2d"
 
+[sub_resource type="Resource" id="Resource_nova_cannon"]
+script = ExtResource("1_eg8wa")
+ItemId = 37
+Kind = 3
+PowerCost = 55.0
+FirstRow = 5
+FiringType = 1
+ItemName = "Nova cannon"
+Rarity = 1
+Description = "Hold to grow it, let go to fire"
+Price = 850
+Icon = ExtResource("37_icon")
+WeaponScene = ExtResource("37_gun")
+PreviewScene = ExtResource("37_preview")
+SlotType = 1
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_proton_torpedo"]
+script = ExtResource("1_eg8wa")
+ItemId = 38
+Kind = 3
+MaxAmmo = 5
+FirstRow = 9
+FiringType = 2
+ItemName = "Proton torpedo"
+Rarity = 2
+Description = "Gets faster, ignores shields"
+Price = 1000
+Icon = ExtResource("38_icon")
+WeaponScene = ExtResource("38_gun")
+PreviewScene = ExtResource("38_preview")
+SlotType = 1
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
 [resource]
 script = ExtResource("8_3hwb0")
-Weapons = Array[ExtResource("1_eg8wa")]([SubResource("Resource_2nwxu"), SubResource("Resource_8ly5n"), SubResource("Resource_plasma_caster"), SubResource("Resource_scatter_cannon"), SubResource("Resource_gatling_gun"), SubResource("Resource_arc_emitter"), SubResource("Resource_cryo_projector"), SubResource("Resource_flak_gun"), SubResource("Resource_pulse_blaster"), SubResource("Resource_point_defense_turret"), SubResource("Resource_shield_charger"), SubResource("Resource_railgun"), SubResource("Resource_beam_lance"), SubResource("Resource_torpedo_tube"), SubResource("Resource_rocket_launcher"), SubResource("Resource_swarm_launcher"), SubResource("Resource_light_flak_cannon"), SubResource("Resource_needle_gun"), SubResource("Resource_ion_blaster"), SubResource("Resource_plasma_mortar"), SubResource("Resource_sun_cannon"), SubResource("Resource_main_battery"), SubResource("Resource_storm_array"), SubResource("Resource_salvo_cannon"), SubResource("Resource_mine_launcher"), SubResource("Resource_harpoon"), SubResource("Resource_plasma_spitter"), SubResource("Resource_micro_missile_rack"), SubResource("Resource_static_coil"), SubResource("Resource_target_painter"), SubResource("Resource_fighter_hangar"), SubResource("Resource_bomber_hangar"), SubResource("Resource_fighter_deck"), SubResource("Resource_bomber_deck"), SubResource("Resource_burst_emitter"), SubResource("Resource_rift_launcher"), SubResource("Resource_rift_battery")])
+Weapons = Array[ExtResource("1_eg8wa")]([SubResource("Resource_2nwxu"), SubResource("Resource_8ly5n"), SubResource("Resource_plasma_caster"), SubResource("Resource_scatter_cannon"), SubResource("Resource_gatling_gun"), SubResource("Resource_arc_emitter"), SubResource("Resource_cryo_projector"), SubResource("Resource_flak_gun"), SubResource("Resource_pulse_blaster"), SubResource("Resource_point_defense_turret"), SubResource("Resource_shield_charger"), SubResource("Resource_railgun"), SubResource("Resource_beam_lance"), SubResource("Resource_torpedo_tube"), SubResource("Resource_rocket_launcher"), SubResource("Resource_swarm_launcher"), SubResource("Resource_light_flak_cannon"), SubResource("Resource_needle_gun"), SubResource("Resource_ion_blaster"), SubResource("Resource_plasma_mortar"), SubResource("Resource_sun_cannon"), SubResource("Resource_main_battery"), SubResource("Resource_storm_array"), SubResource("Resource_salvo_cannon"), SubResource("Resource_mine_launcher"), SubResource("Resource_harpoon"), SubResource("Resource_plasma_spitter"), SubResource("Resource_micro_missile_rack"), SubResource("Resource_static_coil"), SubResource("Resource_target_painter"), SubResource("Resource_fighter_hangar"), SubResource("Resource_bomber_hangar"), SubResource("Resource_fighter_deck"), SubResource("Resource_bomber_deck"), SubResource("Resource_burst_emitter"), SubResource("Resource_rift_launcher"), SubResource("Resource_rift_battery"), SubResource("Resource_nova_cannon"), SubResource("Resource_proton_torpedo")])

@@ -2,9 +2,13 @@
 
 importer="image"
 type="Image"
+uid="uid://c1mh610477rax"
+path="res://.godot/imported/Kraken_arm.png-114c7d69b3a14650ccb1bfbf301b18f8.image"
 
 [deps]
 
 source_file="res://sprites/workshop/Kraken_arm.png"
+dest_files=["res://.godot/imported/Kraken_arm.png-114c7d69b3a14650ccb1bfbf301b18f8.image"]
 
 [params]
+

@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/GrowingBeamGun.cs" id="2_gun"]
+[ext_resource type="PackedScene" path="res://enemies/insectoid_lance_beam.tscn" id="3_shot"]
+[ext_resource type="AudioStream" path="res://audio/fight/beam_lance.wav" id="fire_sound"]
+
+[node name="InsectoidLance" type="Node2D"]
+script = ExtResource("2_gun")
+BulletScene = ExtResource("3_shot")
+FireRate = 10.0
+SlotType = 2
+FireSound = ExtResource("fire_sound")
+
+[node name="Muzzle" type="Node2D" parent="."]
+position = Vector2(0, -165)

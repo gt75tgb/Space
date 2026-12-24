@@ -40,6 +40,20 @@ public partial class Gun : Node2D
 	// What kind of shot it has doesn't change, so it only looks once
 	private (bool HasLine, bool LandsAtMouse, bool HasCircle) _aim;
 
+	// How far a big gun jumps back with every shot, in pixels, and how much of that the
+	// camera of its owner feels. Only the picture moves, never the end of the barrel.
+	private const float LargeKick = 7f;
+	private const float MediumKick = 4f;
+	private const float KickReturn = 9f;
+	private const float MediumFeel = 0.5f;
+
+	// Medium guns that fire faster than this don't have one
+	private const float FastestKick = 1.5f;
+
+	private float _kickSize;
+	private float _kick;
+	private Vector2 _restOffset;
+
 	private void LookAtShot()
 	{
 		Node shot = BulletScene.Instantiate();
@@ -49,10 +63,39 @@ public partial class Gun : Node2D
 			shot is MortarShell,
 			shot is ArcBolt or StormBurst
 		);
+		_kickSize = shot is not (Bullet or MortarShell) || IsSmall ? 0f
+			: SlotType == SlotType.Large ? LargeKick
+			: FireRate <= FastestKick ? MediumKick : 0f;
+		_restOffset = Get("offset").AsVector2();
 		shot.Free();
 	}
 
-	// What its shots are good against. Enemy guns keep the normal kind.
+	private void KickBack(float rotation)
+	{
+		if (_kickSize <= 0f)
+			return;
+
+		_kick = 1f;
+
+		if (OwnerId == Multiplayer.GetUniqueId())
+			CameraShake.Kick(-Vector2.FromAngle(rotation) * _kickSize * (SlotType == SlotType.Large ? 1f : MediumFeel));
+	}
+
+	private void ReturnFromKick(double delta)
+	{
+		if (_kick <= 0f)
+			return;
+
+		_kick *= Mathf.Exp(-KickReturn * (float)delta);
+
+		if (_kick < 0.02f)
+			_kick = 0f;
+
+		Set("offset", _restOffset + Vector2.Down * _kickSize * _kick);
+	}
+
+	// What its shots are good against. Most enemy guns keep the normal kind.
+	[Export]
 	public DamageKind Kind = DamageKind.Normal;
 
 	// The player it belongs to, 0 for enemies
@@ -146,6 +189,7 @@ public partial class Gun : Node2D
 	public override void _Process(double delta)
 	{
 		CooldownLeft -= delta;
+		ReturnFromKick(delta);
 	}
 
 	// What clients have to know about it, all the time
@@ -226,6 +270,7 @@ public partial class Gun : Node2D
 	{
 		CooldownLeft = 1.0 / FireRate;
 		FightSounds.PlayShot(FireSound, position, OwnerId);
+		KickBack(rotation);
 
 		int count = WeaponUpgrades.CountShells(this);
 		float spread = Mathf.DegToRad(SpreadDegrees > 0f || count < 2 ? SpreadDegrees : ShellSpread);
@@ -262,6 +307,8 @@ public partial class Gun : Node2D
 				fused.Lifetime = Mathf.Min(fused.Lifetime, distance / fused.Speed);
 			else if (bullet is SwarmMissile missile)
 				missile.Index = i;
+			else if (bullet is ChargedBall ball)
+				ball.Energy = distance;
 
 			if (bullet is Bullet far)
 			{

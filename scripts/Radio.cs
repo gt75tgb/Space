@@ -30,7 +30,20 @@ public static class Radio
 		["Assault"] = "Assault gunships. Get to their sides",
 		["Flares"] = "Swarm frigates. Stay out of their fans",
 		["Tether"] = "Two ships with a beam between them. Destroy one",
-		["Battle carrier"] = "A battle carrier. Its turrets stop missiles"
+		["Battle carrier"] = "A battle carrier. Its turrets stop missiles",
+		["Bandits"] = "Bandits. Their beams get stronger",
+		["Shards"] = "Shards, a swarm of splinters",
+		["Flints"] = "Flints. They come in fast runs",
+		["Basalts"] = "A Basalt. Watch out for its Spikes",
+		["Obelisks"] = "Obelisks. Leave their line when it turns bright",
+		["Monoliths"] = "Monoliths. Get behind their wall",
+		["Geode"] = "A Geode, full of Shards",
+		["Barbs"] = "Barbs. Small, but each one has a laser",
+		["Sickles"] = "Sickles. Get out of their beams",
+		["Pincers"] = "A Pincer. One of its two lasers is always ready",
+		["Spindles"] = "Spindles. Leave the red line, or hide",
+		["Husk"] = "A Husk. Fly into its shield, or break it",
+		["Harrow"] = "A Harrow, full of Barbs"
 	};
 
 	private static readonly string[] Directions =
@@ -47,7 +60,9 @@ public static class Radio
 
 	public static string Describe(PlannedWave wave, IReadOnlyCollection<Arrival> arrivals, Vector2 party)
 	{
-		string who = Squads.GetValueOrDefault(wave.Squad.SquadName, wave.Squad.SquadName);
+		string who = wave.IsHeavy
+			? "Heavy ships"
+			: Squads.GetValueOrDefault(wave.Squad.SquadName, wave.Squad.SquadName);
 
 		string where = wave.Kind switch
 		{

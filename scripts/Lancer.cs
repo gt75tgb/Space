@@ -74,7 +74,7 @@ public partial class Lancer : Enemy
 		if (_aimLeft > 0.0)
 			return;
 
-		_reloadLeft = ReloadTime;
+		_reloadLeft = ReloadTime * PauseFactor;
 
 		for (int i = 0; i < Mounts.Count; i++)
 			Run.FireGun(Id, Mounts, i);

@@ -22,9 +22,13 @@ public partial class EncounterData : Resource
 	[Export]
 	public NodeType Type { get; set; }
 
-	// Not used on map rows before this one. Rows are counted from 0.
+	// Not used before this depth, from 0 to 29, see RunMap.GetDepth
 	[Export]
 	public int FirstRow { get; set; }
+
+	// And not after this one, for fights that belong to one sector
+	[Export]
+	public int LastRow { get; set; } = int.MaxValue;
 
 	// CombatEncounter.tscn or a scene that inherits it
 	[Export]
@@ -96,6 +100,12 @@ public partial class EncounterData : Resource
 	// for any way
 	[Export]
 	public ArrivalKind FirstArrival { get; set; }
+
+	// For fights that are too short to wait until there is room: when more enemies
+	// are planned than fit, some of these come instead of many small ones, for the
+	// same threat. Empty for all other fights.
+	[Export]
+	public Godot.Collections.Array<PackedScene> Heavies { get; set; } = new();
 
 	// What belongs to the fight itself, such as leaders and freighters
 	[Export]

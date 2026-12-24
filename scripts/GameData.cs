@@ -37,6 +37,7 @@ public static class GameData
 		float Size,
 		int Cost,
 		int FirstRow,
+		int LastRow,
 		EnemyRole Role,
 		bool Counts,
 		bool IsDrone,
@@ -67,6 +68,9 @@ public static class GameData
 		// Of growing beams whose power keeps growing at full strength: by this part of
 		// the power at the end, every second
 		float PowerGrowth = 0f,
+
+		// Of a ball that grows until the button is let go: seconds until it is full
+		float ChargeTime = 0f,
 
 		// Makes a target weaker instead of hurting it
 		bool Marks = false,
@@ -143,6 +147,7 @@ public static class GameData
 			GetBodySize(enemy),
 			enemy.Cost,
 			enemy.FirstRow,
+			enemy.LastRow,
 			enemy.Role,
 			enemy.Counts,
 			enemy is Drone,
@@ -333,6 +338,16 @@ public static class GameData
 				PerShot = stats.Damage / gun.FireRate,
 				Interval = 1f / gun.FireRate,
 				Bullets = WeaponUpgrades.CountShells(gun)
+			};
+		}
+
+		// The other numbers are those of a full ball
+		if (gun is ChargeGun charge)
+		{
+			stats = stats with
+			{
+				ChargeTime = charge.ChargeTime,
+				StartDamage = stats.PerShot * ChargedBall.LeastDamage * gun.DamageFactor
 			};
 		}
 

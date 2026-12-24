@@ -2,9 +2,13 @@
 
 importer="image"
 type="Image"
+uid="uid://jeaiy2hcpni"
+path="res://.godot/imported/Ring_eye.png-9c6d84683b550d2d247fef58fdbe78da.image"
 
 [deps]
 
 source_file="res://sprites/workshop/Ring_eye.png"
+dest_files=["res://.godot/imported/Ring_eye.png-9c6d84683b550d2d247fef58fdbe78da.image"]
 
 [params]
+

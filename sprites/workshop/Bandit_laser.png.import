@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://cb7aud1kmslhf"
+path="res://.godot/imported/Bandit_laser.png-36d053723a741d29cd9aa46397a23ae0.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Bandit_laser.png"
+dest_files=["res://.godot/imported/Bandit_laser.png-36d053723a741d29cd9aa46397a23ae0.image"]
+
+[params]
+

@@ -90,6 +90,10 @@ public partial class Explosion : Node2D
 		Scale = Vector2.One * Radius / SceneRadius;
 		GetNode<Node2D>("Glow").Modulate = Color;
 		LightUp();
+
+		if (Blast == BlastKind.Explosion)
+			CameraShake.AddBlast(GlobalPosition, Radius);
+
 		FightSounds.PlayBlast(Blast, Radius, GlobalPosition, Volume);
 	}
 

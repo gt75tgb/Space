@@ -73,7 +73,7 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	private const double SalvoInterval = 0.5;
 
 	// What it takes from the threat budget of a fight, what it is there for,
-	// and the first map row where it can be in a squad
+	// and the first depth where it can be in a squad, see RunMap.GetDepth
 	[Export]
 	public int Cost = 1;
 
@@ -82,6 +82,10 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 
 	[Export]
 	public int FirstRow = 0;
+
+	// And the last one, for those that only live in one sector
+	[Export]
+	public int LastRow = int.MaxValue;
 
 	// Leaders always get tougher with more players. This makes others do it
 	// too, when there can't be more of them instead.
@@ -171,9 +175,28 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	[Export]
 	public bool RestsWhileProtected = false;
 
+	// How much closer the bold ones circle at the end of a run, and how much of their
+	// pauses between two attacks is gone then
+	private const float LateCloser = 0.2f;
+	private const float LateHurry = 0.25f;
+
+	// From 0 to 1, see Sectors.GetAggression. Always 0 for leaders, bosses and whatever
+	// doesn't fight as a normal ship.
+	protected float Boldness { get; private set; }
+
+	// What is left of a normal distance, and of a normal pause between two attacks
+	protected float CloserFactor => 1f - LateCloser * Boldness;
+	public float PauseFactor => 1f - LateHurry * Boldness;
+
 	// Size of the explosion when it is destroyed
 	[Export]
 	public float WreckRadius = 70f;
+
+	// Big ships don't just disappear, see DyingShip. Not the parts of a boss.
+	private const float BreaksFrom = 90f;
+
+	public virtual bool BreaksApart =>
+		Size >= BreaksFrom && (Speed > 0f || IsLeader) && !IsObstacle && !IsFriendly && (Stage == 0 || IsLeader);
 
 	public long Id { get; private set; }
 
@@ -211,10 +234,16 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	// In scene order, so the index means the same on every machine
 	public List<GunMountScript> Mounts { get; } = new();
 
+	// When its lasers burn, null without a node called Lasers in its scene
+	protected LaserCycle Lasers { get; private set; }
+
 	// About how far the body reaches from its middle
 	public float Size { get; private set; }
 
 	protected Run Run { get; private set; }
+
+	// See Run.IsBoss
+	public bool IsBoss => Run?.IsBoss(this) == true;
 
 	// Part of the arena instead of an opponent
 	public virtual bool IsObstacle => false;
@@ -224,6 +253,9 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 
 	// Whether other enemies attack it
 	public virtual bool IsTarget => false;
+
+	// Something big that never moves, so all others fly around it instead of over it
+	public virtual bool IsInTheWay => false;
 
 	// Whether a shot from there that flies for this long would come back. Small guns
 	// wait then, because nobody can stop them from firing.
@@ -275,6 +307,7 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 
 	// Hides by itself, and leaves a faint wake
 	public virtual bool IsCloaked => false;
+	public virtual bool LeavesWake => IsCloaked;
 
 	// =========================
 	// CLOUDS
@@ -335,7 +368,7 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	}
 
 	// Whether it shows what it is going to do by itself, instead of with a lane
-	public virtual bool DrawsOwnWarning => false;
+	public virtual bool DrawsOwnWarning => Lasers != null;
 
 	// Whether something at the edge of the screen points at it
 	public virtual bool HasArrow => Counts || IsFriendly;
@@ -428,6 +461,11 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 		IsLeader |= isLeader;
 		_simulated = simulated;
 
+		if (TakesTurns && !IsObstacle && !IsFriendly && Speed > 0f)
+			Boldness = Sectors.GetAggression(run.Hardness);
+
+		LaunchInterval *= PauseFactor;
+
 		if (variant == EnemyVariant.Plated)
 			MaxArmor += MaxHull * PlatedPart;
 		else if (variant == EnemyVariant.Charged)
@@ -476,6 +514,8 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 			if (node is GunMountScript mount)
 				Mounts.Add(mount);
 		}
+
+		Lasers = GetNodeOrNull<LaserCycle>("Lasers");
 	}
 
 	public override void _Ready()
@@ -489,6 +529,8 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 			if (IsPrime)
 				mount.Gun.DamageFactor *= PrimeDamage;
 		}
+
+		Lasers?.Setup(this, Mounts);
 
 		// Before the outline, which has a look of its own
 		if (IsPrime)
@@ -614,6 +656,9 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 			Wait(refuge, delta);
 		else
 			Move(delta);
+
+		if (Lasers != null && Lasers.Tick(delta, CanStartLasers))
+			Warn(Lasers.WarnTime);
 
 		if (Target == null || !IsAlive || !Run.Encounter.CanSee(this, Target))
 			return;
@@ -893,10 +938,10 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 
 		Vector2 direction = velocity.Normalized();
 
-		foreach (Ship ship in Run.Ships)
+		foreach (var (place, radius) in GetBigOnes(PassTime))
 		{
-			Vector2 way = ship.GlobalPosition + ship.LinearVelocity * PassTime - GlobalPosition;
-			float room = ship.Radius + Size + PassRoom;
+			Vector2 way = place - GlobalPosition;
+			float room = radius + Size + PassRoom;
 			float length = way.Length();
 			float ahead = way.Dot(direction);
 
@@ -919,6 +964,19 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 		}
 
 		return direction * velocity.Length();
+	}
+
+	// Ships where they will be in some seconds, and what stands in the way
+	private IEnumerable<(Vector2 Position, float Radius)> GetBigOnes(float seconds)
+	{
+		foreach (Ship ship in Run.Ships)
+			yield return (ship.GlobalPosition + ship.LinearVelocity * seconds, ship.Radius);
+
+		foreach (Enemy other in Run.Enemies)
+		{
+			if (other.IsInTheWay && other != this && other.IsAlive)
+				yield return (other.GlobalPosition, other.Size);
+		}
 	}
 
 	protected void Fly(Vector2 velocity, double delta)
@@ -1004,8 +1062,8 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 
 		if (AvoidsShips)
 		{
-			foreach (Ship ship in Run.Ships)
-				push += GetPush(GlobalPosition - ship.GlobalPosition, Size + ship.Radius + ShipRoom);
+			foreach (var (place, radius) in GetBigOnes(0f))
+				push += GetPush(GlobalPosition - place, Size + radius + ShipRoom);
 		}
 
 		foreach (Enemy other in Run.Enemies)
@@ -1047,6 +1105,16 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	// The same for a single gun, when they don't all fire together
 	protected virtual bool MayFire(int mount) => true;
 
+	// Host only, asked when its lasers have rested. Asking the director takes the turn.
+	protected virtual bool CanStartLasers()
+	{
+		return Target != null &&
+			!IsQuiet &&
+			TargetDistance < FireRange &&
+			Run.Encounter.CanSee(this, Target) &&
+			Run.Encounter.Director.MayAttack(this);
+	}
+
 	// Host only, called when something hurts it
 	protected virtual void OnHit()
 	{
@@ -1062,6 +1130,7 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	public void ShowWarning(double seconds)
 	{
 		WarningLeft = seconds;
+		Lasers?.OnWarned();
 	}
 
 	private void FireGuns(double delta)
@@ -1083,8 +1152,11 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 			bool isAimed =
 				Mathf.Abs(Mathf.AngleDifference(mount.GlobalRotation, wanted)) < AimTolerance;
 
-			// Asked last, because asking takes the turn
-			bool fires = wantsToFire && isAimed && MayFire(i) && Run.Encounter.Director.MayAttack(this);
+			// Asked last, because asking takes the turn. A laser has already asked, and
+			// once it is on it stays on, also when the ship has flown out of it.
+			bool fires = Lasers != null && mount.Gun is GrowingBeamGun
+				? Lasers.IsBurning(mount) && !IsQuiet
+				: wantsToFire && isAimed && MayFire(i) && Run.Encounter.Director.MayAttack(this);
 
 			if (mount.Gun.TryFire(fires, delta))
 				Run.FireGun(Id, Mounts, i);
@@ -1134,8 +1206,10 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	// Host only. It does nothing at all for a while.
 	public virtual void Stun(double seconds)
 	{
-		_stunnedFor = seconds;
+		// A short one never ends a long one
+		_stunnedFor = Mathf.Max(_stunnedFor, seconds);
 		Velocity = Vector2.Zero;
+		Lasers?.Break();
 	}
 
 	public void TakeDamage(

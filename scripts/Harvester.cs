@@ -7,7 +7,7 @@ using Godot;
 public partial class Harvester : Enemy
 {
 	private const double BeamTime = 4.5;
-	private const double BeamPause = 5.0;
+	private const double BeamPause = 4.0;
 	private const double ChokeTime = 5.0;
 
 	private const float BeamReach = 1000f;
@@ -21,7 +21,7 @@ public partial class Harvester : Enemy
 
 	// How close to its mouth something is eaten
 	private const float BiteRoom = 45f;
-	private const float ShipBite = 14f;
+	private const float ShipBite = 22f;
 	private const double BitePause = 2.5;
 
 	private const float ArmorPerRock = 45f;

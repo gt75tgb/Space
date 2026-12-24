@@ -118,6 +118,7 @@ public partial class Run : Node2D
 	private OwnStatus _ownStatus;
 	private BossBars _bossBars;
 	private HurtOverlay _hurtOverlay;
+	private HoverInfo _hoverInfo;
 	private Control _arrows;
 	private PartyHulls _partyHulls;
 	private Label _creditsLabel;
@@ -230,6 +231,12 @@ public partial class Run : Node2D
 	public void SendWingOrder(Wing wing, WingOrder order, long targetId)
 	{
 		_runManager.SendWingOrder(wing.Id, wing.OwnerId, wing.MountIndex, (int)order, targetId);
+	}
+
+	// Host only
+	public void SendWingPlan(Wing wing, WingOrder plan, long targetId, double seconds)
+	{
+		_runManager.SendWingPlan(wing.Id, (int)plan, targetId, seconds);
 	}
 
 	// How far next to somebody a click still means them
@@ -412,8 +419,9 @@ public partial class Run : Node2D
 	// who has left or who came without a ship.
 	public int PlayerCount => _runManager.State.FighterCount;
 
-	// How far the party is over all sectors, counted from 0
+	// How far the party is over all sectors, see RunMap
 	public int Depth => _runManager.State.Depth;
+	public float Hardness => _runManager.State.Hardness;
 
 	// The same on every machine, and another one in every fight
 	public int FightSeed => _runManager.State.LayoutSeed;
@@ -443,6 +451,58 @@ public partial class Run : Node2D
 	}
 
 	public RunRules Rules => _runManager.State.Rules;
+
+	// Only right on the host, see RunState
+	public float EventThreat => _runManager.State.EventThreat;
+	public bool IsArena => _runManager.State.IsArena;
+
+	// See RunMap and RunState. Only in an arena.
+	public IEnumerable<WaveData> FixedWaves => _runManager.State.Map.FixedWaves;
+	public Vector2[] KeptPlaces => _runManager.State.KeptPlaces;
+
+	// Between two waves of an arena: the last one is still on the screen, but nothing moves
+	private bool _isFrozen;
+
+	// Host only: the rocks and gas clouds that are left of a place, and the seed of that place
+	private (int Seed, List<(PackedScene Scene, Vector2 Position, float Rotation)> Things)? _kept;
+
+	// Host only, when a wave is over
+	public void KeepObstacles()
+	{
+		_kept = (_runManager.State.LayoutSeed, _enemies.Values
+			.Where(enemy => enemy.IsAlive && !enemy.IsQueuedForDeletion() && Encounter.IsFromLayout(enemy))
+			.Select(enemy => (Effects.Load(enemy.SceneFilePath), enemy.Position, enemy.Rotation))
+			.ToList());
+	}
+
+	// Host only. False in a new place, where all of them are still there.
+	public bool TrySpawnKept()
+	{
+		if (!IsArena || _kept is not { } kept || kept.Seed != _runManager.State.LayoutSeed)
+			return false;
+
+		foreach (var (scene, position, rotation) in kept.Things)
+			SpawnEnemy(scene, position, rotation);
+
+		return true;
+	}
+
+	// Host only. Where everybody goes on in the next wave, also those who have lost their ship.
+	public void SavePlaces(Dictionary<long, (Vector2 Position, float Rotation)> places)
+	{
+		places.Clear();
+
+		foreach (var (id, ship) in _ships)
+			places[id] = (ship.Position, ship.Rotation);
+
+		foreach (long id in _runManager.State.Players.Keys.Where(id => !places.ContainsKey(id)))
+			places[id] = (Encounter.FindReturnPlace(places.Values.Select(place => place.Position).ToArray()), 0f);
+	}
+
+	// What pays credits in a run repairs this much hull instead, because an arena has no shops
+	private const int CreditsPerHull = 10;
+
+	public string DescribePay(int credits) => IsArena ? $"{credits / CreditsPerHull} hull" : $"{credits} credits";
 	public FactionLevels Unlocks => _runManager.State.Unlocks;
 	public bool KnowsBoss => _runManager.State.KnowsBoss;
 	public DamageKind NemesisKind => _runManager.State.NemesisKind;
@@ -496,6 +556,16 @@ public partial class Run : Node2D
 
 				break;
 
+			case TwistView.Ink:
+				_projectiles.AddChild(new SmokeCloud
+				{
+					Position = place,
+					Radius = size,
+					TimeLeft = seconds,
+					Color = InkColor
+				});
+				break;
+
 			case TwistView.GoalLost:
 				Encounter?.Goal.ShowLost();
 				break;
@@ -510,7 +580,15 @@ public partial class Run : Node2D
 	public void GiveCredits(int credits, string text)
 	{
 		Say(text, false);
-		_runManager.GiveCredits(credits);
+
+		if (!IsArena)
+		{
+			_runManager.GiveCredits(credits);
+			return;
+		}
+
+		foreach (Ship ship in _ships.Values)
+			ship.Repair(credits / CreditsPerHull);
 	}
 
 	// Host only. Part is in percent of what each gun can hold.
@@ -554,7 +632,8 @@ public partial class Run : Node2D
 		_bossBars = GetNode<BossBars>("HUD/Top/BossBars");
 		_hurtOverlay = GetNode<HurtOverlay>("HUD/HurtOverlay");
 		_arrows = GetNode<Control>("HUD/EnemyArrows");
-		GetNode("HUD").AddChild(new HoverInfo(this));
+		_hoverInfo = new HoverInfo(this);
+		GetNode("HUD").AddChild(_hoverInfo);
 		_partyHulls = GetNode<PartyHulls>("HUD/PartyHulls");
 		_creditsLabel = GetNode<Label>("HUD/CreditsLabel");
 
@@ -599,7 +678,12 @@ public partial class Run : Node2D
 	// uses to match messages never change.
 	public void ShowPhase(RunManager.Phase phase)
 	{
-		ClearContent();
+		// Somebody who has just come back has no wave on the screen
+		if (phase == RunManager.Phase.Reward && IsArena && Encounter != null)
+			Freeze();
+		else
+			ClearContent();
+
 		Backdrop.Tint = Sectors.GetColor(_runManager.State.Sector);
 
 		switch (phase)
@@ -621,7 +705,11 @@ public partial class Run : Node2D
 				break;
 
 			case RunManager.Phase.Reward:
-				OpenScreen("res://RewardScreen.tscn");
+				if (IsArena)
+					_screens.AddChild(new PackageScreen());
+				else
+					OpenScreen("res://RewardScreen.tscn");
+
 				break;
 
 			case RunManager.Phase.Complete:
@@ -631,8 +719,36 @@ public partial class Run : Node2D
 		}
 	}
 
+	// Only the camera and what is in the fight. The screen above it still works.
+	private void SetFrozen(bool isFrozen)
+	{
+		_isFrozen = isFrozen;
+
+		foreach (Node2D part in GetChildren().OfType<Node2D>())
+			part.ProcessMode = isFrozen ? ProcessModeEnum.Disabled : ProcessModeEnum.Inherit;
+	}
+
+	private void Freeze()
+	{
+		SetFrozen(true);
+		SetFightHud(false);
+		_backdrop.Visible = false;
+		_statusLabel.Text = "";
+		_radio.Clear();
+		_sounds.Stop();
+
+		var dim = new ColorRect { Color = FrozenColor };
+
+		dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+		_screens.AddChild(dim);
+	}
+
+	private static readonly Color FrozenColor = new(0.01f, 0.02f, 0.05f, 0.82f);
+
 	private void ClearContent()
 	{
+		SetFrozen(false);
+
 		// Removed right away, because the next one may use the same name. Not
 		// freed yet, because a button on it may still be handling its click.
 		foreach (Node parent in new Node[] { _content, _screens, _projectiles })
@@ -664,6 +780,8 @@ public partial class Run : Node2D
 		_interferenceLeft = 0.0;
 		ViewCenter = Vector2.Zero;
 		_camera.Position = Vector2.Zero;
+		_camera.Offset = Vector2.Zero;
+		CameraShake.Stop();
 		SetCameraLimits(Vector2.One * NoCameraLimit);
 		_statusLabel.Text = "";
 		SetFightHud(false);
@@ -678,6 +796,8 @@ public partial class Run : Node2D
 		_arrows.Visible = visible;
 		_partyHulls.Visible = visible;
 		_guide.Visible = visible;
+		_hoverInfo.Visible = visible;
+		_creditsLabel.Visible = _runManager.State?.IsArena != true;
 		_countdownLabel.Visible = false;
 
 		// Don't start the next fight with red edges
@@ -737,8 +857,15 @@ public partial class Run : Node2D
 		// The ship can be another one than in the last fight
 		ShowHelp();
 
+		bool canHide = _runManager.State.Players.GetValueOrDefault(Multiplayer.GetUniqueId()) is { } own &&
+			GameData.GetShip(own.ShipId).CanHide;
+
 		if (!Settings.KnowsControls)
 			_guide.Begin();
+		else if (canHide && !Settings.KnowsCloak)
+			_guide.BeginCloak();
+		else
+			_guide.Stop();
 
 		// Until the host says that everyone is here
 		FightTime = 0.0;
@@ -753,6 +880,7 @@ public partial class Run : Node2D
 		FirstPlaces = preview.Places;
 		_intro.ShowEnemies(preview.Enemies, preview.Counts, preview.Primes, Encounter.IsTargetKind);
 		_intro.ShowRules(Condition, Goal);
+		_intro.ShowWave(IsArena ? _runManager.State.Wave : 0);
 		_intro.Visible = true;
 
 		// There is only room for one of them
@@ -861,7 +989,8 @@ public partial class Run : Node2D
 				["mounts"] = player.Equipped.Keys.ToArray(),
 				["items"] = player.Equipped.Values.ToArray(),
 				["fire_rate"] = 1f + player.FireRateBonus / 100f,
-				["position"] = Encounter.GetStartPoint(index)
+				["position"] = Encounter.GetStartPoint(index),
+				["rotation"] = _runManager.State.GetKeptRotation(pair.Key)
 			});
 
 			index++;
@@ -880,6 +1009,7 @@ public partial class Run : Node2D
 		ship.Run = this;
 		ship.PlayerColor = UiStyle.GetPlayerColor(_runManager.State.Players.Keys, ownerId);
 		ship.Position = data["position"].AsVector2();
+		ship.Rotation = data["rotation"].AsSingle();
 		ship.Setup(
 			data["name"].AsString(),
 			Multiplayer.IsServer(),
@@ -913,9 +1043,9 @@ public partial class Run : Node2D
 			body = plate.Bulwark;
 
 		// Missiles and mines explode by themselves, the edge of the arena is
-		// only a line, and players can't hurt each other by ramming
+		// only a line, and players can't hurt each other or a station by ramming
 		if (speed <= SafeBumpSpeed ||
-			body is Ship or Missile or Mine ||
+			body is Ship or Missile or Mine or Station ||
 			body.IsInGroup(CombatEncounter.EdgeGroup))
 		{
 			return;
@@ -958,6 +1088,14 @@ public partial class Run : Node2D
 
 		switch (utility.Kind)
 		{
+			// It only works once, so it can't be wasted on a whole hull
+			case UtilityKind.RepairKit when GetHullShare(ownerId) >= 1f:
+				return;
+
+			// The missiles would only burn out
+			case UtilityKind.Countermeasures when !HasCounterTarget(ship, item.Numbers.Radius):
+				return;
+
 			case UtilityKind.Teleport:
 				if (FindTeleportTarget(ship, utility.Radius) is not Vector2 free)
 					return;
@@ -1193,6 +1331,10 @@ public partial class Run : Node2D
 				ship.FireAtWill(numbers.Duration, numbers.Strength, option);
 				break;
 
+			case UtilityKind.Countermeasures:
+				FireCounterMissiles(ship, position, item);
+				break;
+
 			case UtilityKind.Anchor:
 				ship.DropAnchor(numbers.Duration, numbers.Strength, option);
 				ShowExplosion(position, 150f, AnchorColor, BlastKind.Silent);
@@ -1241,7 +1383,10 @@ public partial class Run : Node2D
 					if (option == UtilityOption.Second)
 					{
 						receiver.Power.Give(SupplyPower);
-						receiver.Shield?.Give(SupplyShield);
+						float got = receiver.Shield?.Give(SupplyShield) ?? 0f;
+
+						if (receiver != ship)
+							CreditShield(ownerId, got);
 					}
 				}
 
@@ -1267,6 +1412,56 @@ public partial class Run : Node2D
 				break;
 		}
 	}
+
+	// Whether there is anything for the Countermeasures to do
+	public bool HasCounterTarget(Ship ship, float range)
+	{
+		return _enemies.Values.Any(enemy =>
+			enemy.Position.DistanceTo(ship.Position) < range && CounterMissile.CanHunt(enemy));
+	}
+
+	// In a circle around the ship. Every machine flies its own ones, so only the use of
+	// the item is sent.
+	private void FireCounterMissiles(Ship ship, Vector2 position, UtilitySlot item)
+	{
+		PackedScene scene = Effects.Load("res://weapons/counter_missile.tscn");
+		var school = new List<CounterMissile>();
+		int count = Mathf.RoundToInt(item.Numbers.Strength);
+
+		for (int i = 0; i < count; i++)
+		{
+			var missile = scene.Instantiate<CounterMissile>();
+
+			missile.Run = this;
+			missile.Index = i;
+			missile.School = school;
+			missile.SeekRange = item.Numbers.Radius;
+			missile.Stuns = item.Option == UtilityOption.Second;
+			missile.OwnerId = ship.OwnerId;
+			missile.ItemId = item.Data.ItemId;
+			missile.DealsDamage = Multiplayer.IsServer();
+			missile.CollisionMask = Layers.HitByPlayers & ~Layers.Gas;
+			missile.Rotation = Mathf.Tau * i / count;
+			missile.Position = position + Vector2.FromAngle(missile.Rotation) * ship.Radius * CounterStart;
+			school.Add(missile);
+		}
+
+		foreach (CounterMissile missile in school)
+			_projectiles.AddChild(missile);
+	}
+
+	// Runs on every machine, and only the host can stop it from moving
+	public void StunByHit(Enemy enemy, double seconds)
+	{
+		ClingingEffect.AddTo(enemy, Effects.Load("res://weapons/effects/shocked.tscn"), seconds);
+		enemy.Shock(seconds);
+
+		if (Multiplayer.IsServer())
+			enemy.Stun(seconds);
+	}
+
+	// Still above the hull, so that they don't start inside of a rock next to it
+	private const float CounterStart = 0.6f;
 
 	// What the options of utility items do, see UtilityUpgrades
 	private const float HeldBackPart = 2f / 3f;
@@ -1341,7 +1536,9 @@ public partial class Run : Node2D
 		// A copy, because missiles and mines are destroyed
 		foreach (Enemy enemy in _enemies.Values.ToArray())
 		{
+			// A bomb that hasn't come out of its hole yet is only a circle
 			if (!IsOpponent(enemy) ||
+				enemy is TrebuchetBomb { IsHere: false } ||
 				enemy.Position.DistanceTo(position) > item.Numbers.Radius + enemy.Size)
 			{
 				continue;
@@ -1370,7 +1567,10 @@ public partial class Run : Node2D
 		if (!_ships.TryGetValue(ownerId, out Ship ship))
 			return;
 
-		SaveAmmo(ownerId, ship);
+		// Between two waves everything is full again already
+		if (!_isFrozen)
+			SaveAmmo(ownerId, ship);
+
 		ship.Free();
 	}
 
@@ -1520,19 +1720,48 @@ public partial class Run : Node2D
 		if (enemy.IsObstacle || enemy.IsFriendly || Encounter == null)
 			return 1f;
 
-		bool isMain = isLeader || enemy.IsLeader || enemy.Stage > 0 || Encounter.IsTargetKind(enemy.SceneFilePath);
+		bool isMain = isLeader || IsMain(enemy);
 
 		return Encounter.Data.Type switch
 		{
 			NodeType.Elite when isMain => Rules.EliteStrength,
 			NodeType.Boss when isMain => Rules.BossStrength,
 			_ => Rules.EnemyStrength
-		} * Sectors.GetStrength(Depth);
+		} * (IsSpecialFight ? Sectors.GetStrength(Depth) : Sectors.GetNormalStrength(Hardness));
 	}
+
+	private bool IsMain(Enemy enemy)
+	{
+		return enemy.IsLeader || enemy.Stage > 0 || Encounter.IsTargetKind(enemy.SceneFilePath);
+	}
+
+	// A boss or one of its parts, but not the enemies that come with it
+	public bool IsBoss(Enemy enemy)
+	{
+		return Encounter?.Data.Type == NodeType.Boss &&
+			IsOpponent(enemy) &&
+			(IsMain(enemy) || enemy is CruiserPart or RingPart);
+	}
+
+	// Elites and bosses don't get harder with every stop, only with the sector
+	private bool IsSpecialFight => Encounter?.Data.Type is NodeType.Elite or NodeType.Boss;
+
+	// How much more than normal enemies hurt ships here
+	public float EnemyDamage =>
+		Rules.EnemyDamage * (IsSpecialFight ? Sectors.GetDamage(Depth) : Sectors.GetNormalDamage(Hardness));
 
 	// Host only, when its hull is gone
 	public void DestroyEnemy(Enemy enemy)
 	{
+		bool breaksApart = enemy.BreaksApart && _enemies.ContainsKey(enemy.Id);
+
+		// Before it is gone, because everybody makes the wreck out of what they still see
+		if (breaksApart)
+		{
+			_runManager.SendWreck(enemy.Id);
+			ShowWreck(enemy.Id);
+		}
+
 		if (!RemoveEnemy(enemy))
 			return;
 
@@ -1550,7 +1779,18 @@ public partial class Run : Node2D
 			return;
 		}
 
-		Flash(enemy.Position, enemy.WreckRadius, ExplosionColor);
+		// A wreck explodes a bit later, by itself
+		if (!breaksApart)
+			Flash(enemy.Position, enemy.WreckRadius, ExplosionColor);
+	}
+
+	public void ShowWreck(long enemyId)
+	{
+		if (!_enemies.TryGetValue(enemyId, out Enemy enemy))
+			return;
+
+		_projectiles.AddChild(DyingShip.Create(enemy));
+		enemy.Visible = false;
 	}
 
 	// Host only. Shows an explosion to everyone that doesn't hurt anything.
@@ -1589,6 +1829,7 @@ public partial class Run : Node2D
 	}
 
 	private static readonly Color CloudColor = new(0.5f, 2.2f, 0.9f);
+	private static readonly Color InkColor = new(0.3f, 0.62f, 0.5f);
 
 	// Host only. An explosion that comes from nothing that has to go away.
 	public void ExplodeAt(Vector2 position, float radius, float damage, uint layers)
@@ -1682,9 +1923,16 @@ public partial class Run : Node2D
 
 		if (enemy.Counts)
 			_runManager.State.AddKill(attacker.PlayerId);
+		else
+			_runManager.State.AddShotDown(attacker.PlayerId);
 
 		_runManager.Log?.AddKill(attacker, enemy.Counts);
 	}
+
+	// Host only, for the list at the end of the run: what a shield has stopped that isn't
+	// just that of the own ship, and the charge that a teammate got
+	public void CreditBlocked(long playerId, float damage) => _runManager.State.AddBlocked(playerId, damage);
+	public void CreditShield(long playerId, float amount) => _runManager.State.AddShieldGiven(playerId, amount);
 
 	private static bool IsOpponent(Enemy enemy)
 	{
@@ -1721,6 +1969,9 @@ public partial class Run : Node2D
 
 	public override void _PhysicsProcess(double delta)
 	{
+		if (_isFrozen)
+			return;
+
 		_tick++;
 		_interferenceLeft -= delta;
 
@@ -1771,6 +2022,9 @@ public partial class Run : Node2D
 
 	public override void _Process(double delta)
 	{
+		if (_isFrozen)
+			return;
+
 		if (!Multiplayer.IsServer())
 		{
 			_time += delta;
@@ -1827,6 +2081,7 @@ public partial class Run : Node2D
 		);
 
 		_camera.Zoom = Vector2.One * zoom;
+		_camera.Offset = CameraShake.Next(ViewCenter, delta) / zoom;
 
 		// From far away more than the whole arena can be on the screen. Then it
 		// is in the middle.
@@ -1892,7 +2147,7 @@ public partial class Run : Node2D
 		if (_hasResult)
 			return;
 
-		_statusLabel.Text = Encounter.GetStatus();
+		_statusLabel.Text = (IsArena ? $"Wave {_runManager.State.Wave}  ·  " : "") + Encounter.GetStatus();
 
 		if (Encounter.Hint != "")
 			_statusLabel.Text += $"\n{Encounter.Hint}";
@@ -1909,7 +2164,9 @@ public partial class Run : Node2D
 		if (!_runManager.State.Players[Multiplayer.GetUniqueId()].HasShip)
 		{
 			_statusLabel.Text +=
-				"\nYour ship was destroyed. If the others win, you can buy a new one right after.";
+				(IsArena
+					? "\nYour ship was destroyed. If the others win, it comes back with half of its hull."
+					: "\nYour ship was destroyed. If the others win, you can buy a new one right after.");
 		}
 	}
 
@@ -1934,6 +2191,9 @@ public partial class Run : Node2D
 
 	public override void _UnhandledInput(InputEvent @event)
 	{
+		if (_isFrozen)
+			return;
+
 		if (@event.IsActionPressed("thrust_forward") && !_menu.IsOpen)
 			_cruise.Press(1);
 		else if (@event.IsActionPressed("thrust_reverse") && !_menu.IsOpen)

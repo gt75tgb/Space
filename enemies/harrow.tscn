@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Harrow.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Harrow.png" id="2_picture"]
+[ext_resource type="PackedScene" path="res://enemies/docked_barb.tscn" id="docked_barb"]
+[ext_resource type="PackedScene" path="res://enemies/insectoid_turret.tscn" id="insectoid_turret"]
+[ext_resource type="PackedScene" path="res://enemies/insectoid_guard.tscn" id="insectoid_guard"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/insectoid_gun.tscn" id="insectoid_gun"]
+
+[sub_resource type="RectangleShape2D" id="Shape_collisionshape2d"]
+size = Vector2(66, 326)
+
+[sub_resource type="RectangleShape2D" id="Shape_frontleft"]
+size = Vector2(60, 150)
+
+[sub_resource type="RectangleShape2D" id="Shape_frontright"]
+size = Vector2(60, 150)
+
+[sub_resource type="RectangleShape2D" id="Shape_rearleft"]
+size = Vector2(60, 140)
+
+[sub_resource type="RectangleShape2D" id="Shape_rearright"]
+size = Vector2(60, 140)
+
+[node name="Harrow" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 1.4
+CraftPerSecond = 0.0
+Tip = "Its Barbs never end. Break the lasers on its arms, then the hull"
+MaxHull = 290.0
+MaxArmor = 140.0
+Speed = 45.0
+Acceleration = 90.0
+TurnSpeed = 0.32
+FireRange = 850.0
+PersonalSpace = 60.0
+WreckRadius = 300.0
+OrbitDistance = 680.0
+GrowsWithParty = true
+Fighters = 8
+BuildTime = 7.0
+HangarSide = 78.0
+Cost = 13
+Role = 4
+FirstRow = 20
+FighterScene = ExtResource("docked_barb")
+Turret = ExtResource("insectoid_turret")
+GuardTurret = ExtResource("insectoid_guard")
+TurretPlaces = PackedVector2Array(-55, -25, 55, -25)
+GuardPlaces = PackedVector2Array(87, 62, -87, 62)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_collisionshape2d")
+
+[node name="FrontLeft" type="CollisionShape2D" parent="."]
+position = Vector2(-70, -84)
+shape = SubResource("Shape_frontleft")
+
+[node name="FrontRight" type="CollisionShape2D" parent="."]
+position = Vector2(70, -84)
+shape = SubResource("Shape_frontright")
+
+[node name="RearLeft" type="CollisionShape2D" parent="."]
+position = Vector2(-92, 22)
+shape = SubResource("Shape_rearleft")
+
+[node name="RearRight" type="CollisionShape2D" parent="."]
+position = Vector2(92, 22)
+shape = SubResource("Shape_rearright")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+scale = Vector2(0.8, 0.8)
+position = Vector2(-13, -62)
+script = ExtResource("mount")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount1" instance=ExtResource("insectoid_gun")]
+
+[node name="Mount2" type="Node2D" parent="."]
+scale = Vector2(0.8, 0.8)
+position = Vector2(13, -62)
+script = ExtResource("mount")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount2" instance=ExtResource("insectoid_gun")]

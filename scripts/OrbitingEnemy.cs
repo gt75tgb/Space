@@ -37,7 +37,7 @@ public partial class OrbitingEnemy : Enemy
 	protected void Circle(float distance, double delta)
 	{
 		// The lane depends on the ID, and the middle one is the normal distance
-		distance *= 1f + (Mathf.PosMod(Id, Lanes) - Lanes / 2) * LaneGap;
+		distance *= CloserFactor * (1f + (Mathf.PosMod(Id, Lanes) - Lanes / 2) * LaneGap);
 
 		Vector2 center = Target.GlobalPosition;
 		float angle = center.AngleToPoint(GlobalPosition);

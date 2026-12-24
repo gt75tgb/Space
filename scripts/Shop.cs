@@ -69,7 +69,7 @@ public partial class Shop : Control
 		shipButton.MouseFilter = LobbyManager.CanChooseShip
 			? MouseFilterEnum.Stop
 			: MouseFilterEnum.Ignore;
-		GetNode<Label>("ShipLabel").Text = $"{ship.MaxHull} hull. {ship.Description}";
+		GetNode<Label>("ShipLabel").Text = $"{ship.MaxHull + _lobby.Unlocks.ExtraHull} hull. {ship.Description}";
 
 		_lobby.LobbyUpdated += UpdatePartyLabel;
 		UpdatePartyLabel();

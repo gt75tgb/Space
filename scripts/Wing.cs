@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
@@ -39,6 +40,11 @@ public class Wing
 	// Ships up to this size are small enough to defend against
 	private const float SmallShip = 62f;
 
+	// A bit more than the smallest circle that a craft can fly at that pace, or it could
+	// fly around the hangar forever
+	private const float LandReach = 48f;
+	private const float LandPace = 0.55f;
+
 	private const double ThinkInterval = 0.25;
 	private const double DecideInterval = 1.0;
 
@@ -63,7 +69,7 @@ public class Wing
 	public double OrderAge { get; private set; } = 100.0;
 
 	private readonly Run _run;
-	private readonly List<(double Time, Node2D Target, float Damage)> _hits = new();
+	private readonly List<(double Time, Node2D Target, float Damage, DamageKind Kind)> _hits = new();
 
 	private double _time = GD.Randf() * 10.0;
 	private double _thinkIn;
@@ -82,9 +88,28 @@ public class Wing
 	// Host only. The hangar, see Attacker
 	public int ItemId { get; init; }
 
+	// Host only: where its craft fly into the hangar, and what happens then
+	public Func<Vector2> LandsAt { get; set; }
+	public Action<WingCraft> Landed { get; set; }
+
 	// Host only, for enemies: never attacks, or always does
 	public bool OnlyDefends { get; set; }
 	public bool OnlyAttacks { get; set; }
+
+	// Host only, for enemies: its ship gives the orders, for as long as the hangar is there
+	public bool TakesOrders { get; set; }
+
+	// What it is going to do in a moment, for a ship that shows it before. On every machine.
+	public WingOrder Plan { get; private set; }
+	public long PlanTarget { get; private set; }
+	public double PlanLeft { get; private set; }
+
+	public void ShowPlan(WingOrder plan, long targetId, double seconds)
+	{
+		Plan = plan;
+		PlanTarget = targetId;
+		PlanLeft = seconds;
+	}
 
 	public Wing(Run run, byte id, long ownerId, int mountIndex)
 	{
@@ -128,6 +153,7 @@ public class Wing
 	public void Tick(double delta)
 	{
 		OrderAge += delta;
+		PlanLeft -= delta;
 		Craft.RemoveAll(craft => !IsThere(craft));
 	}
 
@@ -165,7 +191,9 @@ public class Wing
 		if (IsOwn && Order == WingOrder.Attack && _run.FindBody(TargetId) is null or Enemy { IsUnseen: true })
 			_run.Wings.Give(this, WingOrder.Defend, OwnerId);
 
-		PickPrey();
+		// Nothing else matters on the way home
+		if (Order != WingOrder.Land)
+			PickPrey();
 	}
 
 	private bool IsHomeThere => GodotObject.IsInstanceValid(Home) && !Home.IsQueuedForDeletion();
@@ -186,6 +214,9 @@ public class Wing
 	private void Decide()
 	{
 		Enemy home = IsHomeThere ? Home as Enemy : null;
+
+		if (TakesOrders && home != null)
+			return;
 
 		if (OnlyDefends && home != null)
 		{
@@ -244,6 +275,9 @@ public class Wing
 	// Who it attacks or defends. A decoy is better than any ship.
 	private Node2D FindTarget()
 	{
+		if (Order == WingOrder.Hunt)
+			return FindQuarry();
+
 		Node2D body = _run.FindBody(TargetId);
 
 		if (IsOwn || Order != WingOrder.Attack || body == null)
@@ -256,6 +290,18 @@ public class Wing
 			.MinBy(other => other.GlobalPosition.DistanceSquaredTo(body.GlobalPosition));
 
 		return decoy ?? body;
+	}
+
+	// The closest craft of the player it hunts, null without any
+	private WingCraft FindQuarry()
+	{
+		Vector2 center = Center;
+
+		return _run.Wings.All
+			.Where(wing => wing.OwnerId == TargetId)
+			.SelectMany(wing => wing.Craft)
+			.Where(IsThere)
+			.MinBy(craft => craft.GlobalPosition.DistanceSquaredTo(center));
 	}
 
 	// =========================
@@ -375,6 +421,12 @@ public class Wing
 	// Called every tick for every one of them
 	public void Steer(WingCraft craft, double delta)
 	{
+		if (Order == WingOrder.Land && IsHomeThere)
+		{
+			FlyHome(craft, delta);
+			return;
+		}
+
 		if (IsWorthIt(craft.Prey))
 		{
 			if (IsFast(craft.Prey))
@@ -391,8 +443,23 @@ public class Wing
 
 		if (target != null && Order == WingOrder.Attack)
 			FlyOver(craft, target, delta);
+		else if (Order == WingOrder.Hunt && target is WingCraft quarry)
+			Chase(craft, quarry, delta);
 		else
 			Circle(craft, _lastPlace, GetSize(target), delta);
+	}
+
+	private void FlyHome(WingCraft craft, double delta)
+	{
+		Vector2 place = LandsAt();
+		float distance = craft.GlobalPosition.DistanceTo(place);
+
+		craft.Prey = null;
+
+		if (distance < LandReach)
+			Landed(craft);
+		else
+			craft.FlyTo(place, craft.Speed * Mathf.Clamp(distance / 260f, LandPace, 1.1f), delta);
 	}
 
 	private static float GetSize(Node2D body) => body switch
@@ -463,7 +530,7 @@ public class Wing
 		craft.LastVictim = target;
 		craft.Cooldown = PassTime * GD.RandRange(0.92, 1.08);
 		craft.ShowFire();
-		_hits.Add((craft.IsBomber ? 0.35 : 0.15, target, damage));
+		_hits.Add((craft.IsBomber ? 0.35 : 0.15, target, damage, GetKind(craft)));
 	}
 
 	// A V with the first one in front
@@ -500,7 +567,12 @@ public class Wing
 		if (GD.Randf() > (prey is Missile ? MissileHits : ChaseHits))
 			return;
 
-		_hits.Add((0.1, prey, craft.CraftDamage * (Upgrades.HasFlag(Upgrade.Dogfighters) ? 2f : 1f)));
+		_hits.Add((0.1, prey, craft.CraftDamage * (Upgrades.HasFlag(Upgrade.Dogfighters) ? 2f : 1f), GetKind(craft)));
+	}
+
+	private static DamageKind GetKind(WingCraft craft)
+	{
+		return craft.HasLaser ? DamageKind.Energy : DamageKind.Kinetic;
 	}
 
 	// Shots need a moment to get there
@@ -522,7 +594,7 @@ public class Wing
 				!hit.Target.IsQueuedForDeletion() &&
 				hit.Target is IDamageable target)
 			{
-				target.TakeDamage(hit.Damage, DamageKind.Kinetic, new Attacker(OwnerId, ItemId));
+				target.TakeDamage(hit.Damage, hit.Kind, new Attacker(OwnerId, ItemId));
 			}
 		}
 	}

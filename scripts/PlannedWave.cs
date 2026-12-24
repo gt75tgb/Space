@@ -43,6 +43,9 @@ public class PlannedWave
 	// The one time that more of them come in the middle of a fight
 	public bool IsReinforcement;
 
+	// Most of it are strong enemies that have taken the place of its small ones
+	public bool IsHeavy;
+
 	// Already in the arena when the party gets there
 	public bool IsThere => Time <= 0f && Kind != ArrivalKind.Hangar;
 

@@ -5,7 +5,13 @@ public enum RewardKind
 	Credits,
 	MaxHull,
 	LargeMount,
-	Upgrade
+	Upgrade,
+
+	// Only in the packages of an arena: points of armor, a ship, and an upgrade that is
+	// picked already. That one is the item ID times ten, plus which of its upgrades.
+	Armor,
+	Ship,
+	KnownUpgrade
 }
 
 // One of the things a player can pick. Value is the item ID, how much hull or

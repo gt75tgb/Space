@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Bandit.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Bandit.png" id="2_picture"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/bandit_laser.tscn" id="laser"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(88, 128)
+
+[node name="Bandit" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.4
+Tip = "Its beam gets stronger the longer it burns"
+MaxHull = 70.0
+MaxArmor = 30.0
+Speed = 85.0
+Acceleration = 90.0
+TurnSpeed = 1.0
+FireRange = 620.0
+PersonalSpace = 50.0
+WreckRadius = 130.0
+OrbitDistance = 430.0
+Cost = 5
+Role = 1
+FirstRow = 5
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("2_picture")
+
+[node name="Mount" type="Node2D" parent="."]
+scale = Vector2(0.8, 0.8)
+position = Vector2(0, 6.4)
+script = ExtResource("mount")
+RotationSpeed = 1.1
+SlotType = 1
+
+[node name="Laser" parent="Mount" instance=ExtResource("laser")]

@@ -19,9 +19,15 @@ import zlib
 from multiprocessing import Pool
 
 import make_boss
+import make_insectoids
+import make_lithoids
 import make_new_bosses
 import make_pictures
+import make_rescue
 from workshop_items import BASE, ITEMS, curve
+
+# These have more colors than all others, and keep them
+BIG = {**make_new_bosses.PICTURES, **make_rescue.PICTURES, **make_insectoids.PICTURES, **make_lithoids.PICTURES}
 
 SPRITES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sprites")
 OUT = os.path.join(SPRITES, "workshop")
@@ -146,8 +152,9 @@ class FineCanvas(NORMAL):
 
 
 def draw_fine(name, scale):
-    """None when the picture doesn't come from make_pictures.py or make_new_bosses.py."""
-    draw = make_pictures.PICTURES.get(name) or make_new_bosses.PICTURES.get(name)
+    """None when the picture doesn't come from make_pictures.py, make_new_bosses.py, make_rescue.py,
+    make_insectoids.py or make_lithoids.py."""
+    draw = make_pictures.PICTURES.get(name) or BIG.get(name)
     if draw is None:
         return None
     FineCanvas.scale = scale
@@ -266,14 +273,26 @@ def mix(a, b, part):
 # Nobody could read white letters in front of a boss that fills the screen
 BIG_PAPER = (176, 174, 168)
 
+# The walls of the Wreck field fill most of the screen, so they are drawn on dark paper. The
+# pieces along their edges are a bit lighter, so that it is clear where a wall begins.
+DARK_PAPER = {"Debris_tile": 0.3, "Debris_chunk1": 0.42, "Debris_chunk2": 0.42, "Debris_chunk3": 0.42}
+
 
 def trace(name, rows, width, height, colors, areas, scale):
     """Rows of numbers become a drawing. 0 is empty."""
     rng, long_side = random.Random(name), max(width, height) / scale
-    pencils = [None] + choose_pencils(colors, areas, name in make_new_bosses.PICTURES)
+    pencils = [None] + choose_pencils(colors, areas, name in BIG)
     if long_side > 1000:
         darker = [part / white for part, white in zip(BIG_PAPER, PAPER)]
         pencils[1:] = [(tuple(round(a * b) for a, b in zip(paper, darker)), *rest) for paper, *rest in pencils[1:]]
+
+    graphite = GRAPHITE
+    if name in DARK_PAPER:
+        def dim(color):
+            return tuple(round(part * DARK_PAPER[name]) for part in color)
+
+        pencils[1:] = [(dim(paper), dim(pencil), *rest) for paper, pencil, *rest in pencils[1:]]
+        graphite = dim(GRAPHITE)
 
     # How far a hand is off, how wide a line is and how far apart the strokes are
     off = min(0.28 + long_side * 0.0022, 1.1) * scale
@@ -321,7 +340,7 @@ def trace(name, rows, width, height, colors, areas, scale):
             inside = me or a or b or c or d
             paper, pencil, part, crosses = pencils[inside]
             if line:
-                color = GRAPHITE
+                color = graphite
             else:
                 color = paper
                 if part:
@@ -333,7 +352,7 @@ def trace(name, rows, width, height, colors, areas, scale):
                 # The second line is thinner and lighter
                 other = two[x]
                 if (x and two[x - 1] != other) or (two_up and two_up[x] != other):
-                    color = mix(color, GRAPHITE, 0.5)
+                    color = mix(color, graphite, 0.5)
             g = grain[(x * 7 + y * 131) % 997]
             key = (color, g)
             if key not in look:
@@ -358,7 +377,7 @@ def draw_picture(file):
                 counts[index] = counts.get(index, 0) + row.count(index)
         counts.pop(0, None)
         by_color = {look[index]: count for index, count in counts.items()}
-        groups, number = (merge_boss if name in make_new_bosses.PICTURES else merge)(by_color)
+        groups, number = (merge_boss if name in BIG else merge)(by_color)
         table = bytes(number[look[i]] if i in counts else 0 for i in range(len(look))) + bytes(256 - len(look))
         rows = [row.translate(table) for row in rows]
     else:

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://l2mveslm2rx0"
+path="res://.godot/imported/Dreadnought.png-7b36b02f9ac8082d190c6f989587bd28.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Dreadnought.png"
+dest_files=["res://.godot/imported/Dreadnought.png-7b36b02f9ac8082d190c6f989587bd28.image"]
+
+[params]
+

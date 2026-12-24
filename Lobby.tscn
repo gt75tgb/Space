@@ -110,29 +110,40 @@ offset_bottom = 34.0
 theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
 text = "Friends can join here"
 
+[node name="CodeLabel" type="Label" parent="UI/AddressPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 32.0
+offset_right = 304.0
+offset_bottom = 76.0
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
 [node name="AddressLabel" type="Label" parent="UI/AddressPanel"]
 layout_mode = 0
 offset_left = 16.0
-offset_top = 38.0
+offset_top = 76.0
 offset_right = 304.0
-offset_bottom = 112.0
-theme_override_font_sizes/font_size = 15
+offset_bottom = 127.0
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 12
 autowrap_mode = 2
 
 [node name="CopyButton" type="Button" parent="UI/AddressPanel"]
 layout_mode = 0
 offset_left = 16.0
-offset_top = 118.0
+offset_top = 129.0
 offset_right = 304.0
-offset_bottom = 154.0
+offset_bottom = 164.0
 text = "Copy address"
 
 [node name="OpenPortButton" type="Button" parent="UI/AddressPanel"]
 layout_mode = 0
 offset_left = 16.0
-offset_top = 162.0
+offset_top = 169.0
 offset_right = 304.0
-offset_bottom = 198.0
+offset_bottom = 204.0
 text = "Open router port (UPnP)"
 
 [node name="FactionPanel" type="Panel" parent="UI"]
@@ -142,6 +153,24 @@ offset_top = 308.0
 offset_right = 344.0
 offset_bottom = 622.0
 script = ExtResource("factions")
+
+[node name="ModeButton" type="OptionButton" parent="UI"]
+layout_mode = 0
+offset_left = 808.0
+offset_top = 20.0
+offset_right = 1128.0
+offset_bottom = 54.0
+tooltip_text = "What you play. The host decides."
+
+[node name="ModeLabel" type="Label" parent="UI"]
+layout_mode = 0
+offset_left = 808.0
+offset_top = 57.0
+offset_right = 1128.0
+offset_bottom = 79.0
+theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_override_font_sizes/font_size = 13
+horizontal_alignment = 1
 
 [node name="ShipPanel" type="Panel" parent="UI"]
 layout_mode = 0
@@ -273,6 +302,7 @@ text = "Leave"
 [connection signal="pressed" from="UI/StartButton" to="UI" method="OnStartButtonPressed"]
 [connection signal="pressed" from="UI/ResumeButton" to="UI" method="OnResumeButtonPressed"]
 [connection signal="item_selected" from="UI/DifficultyPanel/DifficultyButton" to="UI" method="OnDifficultySelected"]
+[connection signal="item_selected" from="UI/ModeButton" to="UI" method="OnModeSelected"]
 [connection signal="toggled" from="UI/ReadyToggle" to="UI" method="OnReadyToggled"]
 [connection signal="text_submitted" from="UI/NameInput" to="UI" method="OnNameSubmitted"]
 [connection signal="pressed" from="UI/AddressPanel/OpenPortButton" to="UI" method="OnOpenPortButtonPressed"]

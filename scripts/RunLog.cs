@@ -32,6 +32,9 @@ public class RunLog
 		public string Started { get; set; }
 		public string Difficulty { get; set; }
 		public int Level { get; set; }
+
+		// "Run" or "Arena". Older files don't have it and are runs.
+		public string Mode { get; set; }
 		public bool IsContinued { get; set; }
 
 		// "won", "lost" or "stopped". Null when the host has left before the end.
@@ -43,8 +46,14 @@ public class RunLog
 
 	private class FightEntry
 	{
-		// Counted from 1 over the whole run
+		// Counted from 1 over the whole run. In an arena the stop of a run that is as hard.
 		public int Stop { get; set; }
+
+		// Counted from 1. Older files don't have it, and ten stops in every sector.
+		public int Sector { get; set; }
+
+		// 0 outside of an arena
+		public int Wave { get; set; }
 		public string Name { get; set; }
 		public string Type { get; set; }
 		public string Condition { get; set; }
@@ -130,6 +139,7 @@ public class RunLog
 			Started = now.ToString("s"),
 			Difficulty = state.Difficulty.ToString(),
 			Level = state.Level,
+			Mode = state.Mode.ToString(),
 			IsContinued = isContinued
 		};
 	}
@@ -147,7 +157,9 @@ public class RunLog
 		_weapons.Clear();
 		_fight = new FightEntry
 		{
-			Stop = state.Depth + 1,
+			Stop = state.Stop + 1,
+			Sector = state.Sector + 1,
+			Wave = state.IsArena ? state.Wave : 0,
 			Name = data.EncounterName,
 			Type = data.Type.ToString(),
 			Condition = state.Condition.ToString()
@@ -302,7 +314,7 @@ public class RunLog
 
 		_run.Upgrades.Add(new UpgradeEntry
 		{
-			Stop = state.Depth + 1,
+			Stop = state.Stop + 1,
 			Player = state.Players[playerId].Name,
 			Source = source,
 			Item = item.ItemName,

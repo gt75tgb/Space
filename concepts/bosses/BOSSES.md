@@ -1,8 +1,8 @@
 # A second boss for every sector
 
-**Only a design. Nothing of it is in the game or tested.** Three alternatives for each sector, and one of each three is meant to be built. All numbers are first guesses for one player, before the sector and the party make enemies tougher.
+**1A, 2A and 3A are in the game now**, and which of the two bosses of a sector comes is picked by chance for every run. How they work there is in [ENEMIES.md](../../ENEMIES.md). The other six are only designs, and nothing of them is tested. All numbers are first guesses for one player, before the sector and the party make enemies tougher.
 
-Now every run has the same three bosses in the same order. With a second one in each sector there are eight different ends to three sectors, and nobody knows for sure what waits.
+Before, every run had the same three bosses in the same order. With a second one in each sector there are eight different ends to three sectors, and nobody knows for sure what waits.
 
 ## The nine in short
 
@@ -54,7 +54,7 @@ The one from the plan: three hulls next to each other, each with a hangar of its
 
 - At least one wing always attacks. Every third time all three do, and then nobody protects the Flagship.
 - **The hangars are parts** (160 hull, 60 armor). Without its hangar a wing makes one last run and flees. The others are replaced 25% faster for each one that is lost.
-- **The ship:** 900 hull, 240 armor, 200 shield, four small guns. Below half of its hull new orders come every 7 seconds.
+- **The ship:** 1,200 hull, 320 armor, 250 shield, four small guns. Below half of its hull new orders come every 7 seconds.
 
 **How to beat it:** look at the lines before you do anything. Whoever isn't attacked shoots at a hangar. Destroy the bombers first.
 
@@ -218,8 +218,8 @@ The gate that all of them came through. It doesn't fight itself, but it brings t
 
 ## To decide
 
-- [ ] Which one in each sector? Suggested: 1B, 2C and 3C
-- [ ] Is it by chance which of the two bosses comes, or always the one that the host didn't meet in the last run? Suggested: the second, so that nobody has to wait long for something new
+- [x] Which one in each sector? 1A, 2A and 3A
+- [x] Is it by chance which of the two bosses comes, or always the one that the host didn't meet in the last run? By chance, for every sector
 - [ ] Does the map show from the start which boss waits? Suggested: no, because then the event with the plans is worth more
 
 ## Pictures

@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Geode.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Geode.png" id="2_picture"]
+[ext_resource type="PackedScene" path="res://enemies/docked_shard.tscn" id="docked_shard"]
+[ext_resource type="PackedScene" path="res://enemies/lithoid_turret.tscn" id="lithoid_turret"]
+[ext_resource type="PackedScene" path="res://enemies/lithoid_guard.tscn" id="lithoid_guard"]
+[ext_resource type="PackedScene" path="res://enemies/spike.tscn" id="spike"]
+
+[sub_resource type="RectangleShape2D" id="Shape_collisionshape2d"]
+size = Vector2(130, 250)
+
+[sub_resource type="RectangleShape2D" id="Shape_left"]
+size = Vector2(52, 180)
+
+[sub_resource type="RectangleShape2D" id="Shape_right"]
+size = Vector2(52, 180)
+
+[node name="Geode" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 1.5
+CraftPerSecond = 0.0
+Tip = "Its Shards never end. Its cannons and point defences break first"
+MaxHull = 240.0
+MaxArmor = 170.0
+Speed = 43.0
+Acceleration = 90.0
+TurnSpeed = 0.3
+FireRange = 850.0
+PersonalSpace = 60.0
+WreckRadius = 280.0
+OrbitDistance = 700.0
+GrowsWithParty = true
+Fighters = 7
+BuildTime = 7.5
+HangarSide = 0.0
+LaunchInterval = 14.0
+Cost = 12
+Role = 4
+FirstRow = 10
+LastRow = 19
+FighterScene = ExtResource("docked_shard")
+Turret = ExtResource("lithoid_turret")
+GuardTurret = ExtResource("lithoid_guard")
+TurretPlaces = PackedVector2Array(-73, -48, 73, -46)
+GuardPlaces = PackedVector2Array(58, 58, -58, 60)
+Launches = ExtResource("spike")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 30)
+shape = SubResource("Shape_collisionshape2d")
+
+[node name="Left" type="CollisionShape2D" parent="."]
+position = Vector2(-74, -30)
+shape = SubResource("Shape_left")
+
+[node name="Right" type="CollisionShape2D" parent="."]
+position = Vector2(74, -30)
+shape = SubResource("Shape_right")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.74, 0.74)
+texture = ExtResource("2_picture")

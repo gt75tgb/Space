@@ -1,0 +1,143 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Maw.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Maw.png" id="2_picture"]
+[ext_resource type="PackedScene" path="res://enemies/docked_barb.tscn" id="docked_barb"]
+[ext_resource type="PackedScene" path="res://enemies/insectoid_turret.tscn" id="insectoid_turret"]
+[ext_resource type="PackedScene" path="res://enemies/insectoid_guard.tscn" id="insectoid_guard"]
+[ext_resource type="PackedScene" path="res://enemies/stinger.tscn" id="stinger"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/insectoid_lance.tscn" id="insectoid_lance"]
+[ext_resource type="PackedScene" path="res://enemies/insectoid_gun.tscn" id="insectoid_gun"]
+[ext_resource type="Script" path="res://scripts/LaserCycle.cs" id="lasers"]
+
+[sub_resource type="RectangleShape2D" id="Shape_collisionshape2d"]
+size = Vector2(104, 500)
+
+[sub_resource type="RectangleShape2D" id="Shape_outerleft"]
+size = Vector2(62, 330)
+
+[sub_resource type="RectangleShape2D" id="Shape_outerright"]
+size = Vector2(62, 330)
+
+[sub_resource type="RectangleShape2D" id="Shape_neckleft"]
+size = Vector2(96, 100)
+
+[sub_resource type="RectangleShape2D" id="Shape_neckright"]
+size = Vector2(96, 100)
+
+[sub_resource type="RectangleShape2D" id="Shape_innerleft"]
+size = Vector2(48, 190)
+
+[sub_resource type="RectangleShape2D" id="Shape_innerright"]
+size = Vector2(48, 190)
+
+[node name="Maw" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 2.4
+CraftPerSecond = 0.0
+Tip = "Never stay in front of it. The lasers on its arms can be destroyed"
+MaxHull = 880.0
+MaxArmor = 350.0
+MaxShield = 160.0
+Speed = 42.0
+Acceleration = 55.0
+TurnSpeed = 0.34
+FireRange = 1300.0
+WreckRadius = 380.0
+OrbitDistance = 640.0
+IsLeader = true
+Fighters = 6
+BuildTime = 9.0
+HangarSide = 80.0
+LaunchInterval = 13.0
+LaunchCount = 2
+Cost = 9
+Role = 4
+FirstRow = 20
+FighterScene = ExtResource("docked_barb")
+Turret = ExtResource("insectoid_turret")
+GuardTurret = ExtResource("insectoid_guard")
+TurretPlaces = PackedVector2Array(-159, 52, 159, 52, 103, 121, -103, 121)
+GuardPlaces = PackedVector2Array(-103, 42, 103, 42)
+Launches = ExtResource("stinger")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_collisionshape2d")
+
+[node name="OuterLeft" type="CollisionShape2D" parent="."]
+position = Vector2(-168, -80)
+shape = SubResource("Shape_outerleft")
+
+[node name="OuterRight" type="CollisionShape2D" parent="."]
+position = Vector2(168, -80)
+shape = SubResource("Shape_outerright")
+
+[node name="NeckLeft" type="CollisionShape2D" parent="."]
+position = Vector2(-104, 122)
+shape = SubResource("Shape_neckleft")
+
+[node name="NeckRight" type="CollisionShape2D" parent="."]
+position = Vector2(104, 122)
+shape = SubResource("Shape_neckright")
+
+[node name="InnerLeft" type="CollisionShape2D" parent="."]
+position = Vector2(-106, -40)
+shape = SubResource("Shape_innerleft")
+
+[node name="InnerRight" type="CollisionShape2D" parent="."]
+position = Vector2(106, -40)
+shape = SubResource("Shape_innerright")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.8, 0.8)
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(0, -71)
+script = ExtResource("mount")
+RotationSpeed = 0.3
+SlotType = 2
+ArcHalf = 1.0
+
+[node name="Gun" parent="Mount1" instance=ExtResource("insectoid_lance")]
+
+[node name="Mount2" type="Node2D" parent="."]
+position = Vector2(-26, 40)
+script = ExtResource("mount")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount2" instance=ExtResource("insectoid_gun")]
+FireRate = 0.4
+
+[node name="Mount3" type="Node2D" parent="."]
+position = Vector2(26, 40)
+script = ExtResource("mount")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount3" instance=ExtResource("insectoid_gun")]
+FireRate = 0.4
+
+[node name="Mount4" type="Node2D" parent="."]
+position = Vector2(-21, -60)
+script = ExtResource("mount")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount4" instance=ExtResource("insectoid_gun")]
+FireRate = 0.4
+
+[node name="Mount5" type="Node2D" parent="."]
+position = Vector2(21, -60)
+script = ExtResource("mount")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount5" instance=ExtResource("insectoid_gun")]
+FireRate = 0.4
+
+[node name="Lasers" type="Node2D" parent="."]
+script = ExtResource("lasers")
+WarnTime = 2.4
+BurnTime = 3.6
+RestTime = 8.0
+FirstRest = 4.0
+LineWidth = 5.0

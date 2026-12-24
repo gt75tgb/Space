@@ -16,6 +16,11 @@ public class UtilitySlot
 
 	public double CooldownLeft { get; private set; }
 
+	// For items that only work once a fight. Every fight has new slots.
+	public bool IsUsedUp { get; private set; }
+
+	public bool IsReady => !IsUsedUp && CooldownLeft <= 0.0;
+
 	// Shorter on some ships
 	private readonly float _cooldownFactor;
 
@@ -39,6 +44,12 @@ public class UtilitySlot
 
 	public void StartCooldown()
 	{
+		if (Data.IsOncePerFight)
+		{
+			IsUsedUp = true;
+			return;
+		}
+
 		if (Has(UtilityKind.Teleport, UtilityOption.First) && _secondLeft <= 0.0)
 		{
 			_secondLeft = SecondJumpTime;

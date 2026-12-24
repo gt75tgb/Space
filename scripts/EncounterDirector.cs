@@ -9,12 +9,13 @@ public class EncounterDirector
 	// How many attack at once, for one to four players
 	private static readonly int[] TurnsAtOnce = { 4, 8, 11, 14 };
 
-	// And how many more from the second sector on
-	private const int MoreTurnsLater = 1;
+	// How much more that is at the end of a run, see Sectors.GetAggression
+	private const float MoreTurnsLater = 0.4f;
 
 	// Seconds that a turn takes, and until the same enemy can have another
 	private const double TurnTime = 2.6;
 	private const double TurnPause = 1.0;
+	private const double LateTurnPause = 0.35;
 
 	// A decoy works on enemies this close
 	private const float DecoyRange = 1000f;
@@ -43,7 +44,7 @@ public class EncounterDirector
 	public void Tick(double delta)
 	{
 		foreach (Enemy enemy in CountDown(_turns, delta))
-			_pauses[enemy] = TurnPause;
+			_pauses[enemy] = Mathf.Lerp(TurnPause, LateTurnPause, Sectors.GetAggression(_run.Hardness));
 
 		CountDown(_pauses, delta);
 	}
@@ -78,8 +79,7 @@ public class EncounterDirector
 
 		int limit = TurnsAtOnce[Mathf.Clamp(_run.Ships.Count, 1, TurnsAtOnce.Length) - 1];
 
-		if (Sectors.Get(_run.Depth) > 0)
-			limit += MoreTurnsLater;
+		limit = Mathf.RoundToInt(limit * (1f + MoreTurnsLater * Sectors.GetAggression(_run.Hardness)));
 
 		if (_pauses.ContainsKey(enemy) || _turns.Count >= limit)
 			return false;
@@ -102,7 +102,7 @@ public class EncounterDirector
 
 		return _run.Ships
 			.Concat<Node2D>(_run.Enemies.Where(other => other.IsTarget && other.IsAlive))
-			.Where(target => !target.IsQueuedForDeletion())
+			.Where(target => !target.IsQueuedForDeletion() && _run.Encounter.MayTarget(enemy, target))
 			.MinBy(target => GetReluctance(enemy, target));
 	}
 

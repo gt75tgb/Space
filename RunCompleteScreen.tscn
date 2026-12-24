@@ -47,9 +47,9 @@ layout_mode = 2
 
 [node name="Table" type="GridContainer" parent="Center/Panel"]
 layout_mode = 2
-theme_override_constants/h_separation = 44
-theme_override_constants/v_separation = 12
-columns = 4
+theme_override_constants/h_separation = 26
+theme_override_constants/v_separation = 6
+columns = 7
 
 [node name="LobbyButton" type="Button" parent="."]
 layout_mode = 0

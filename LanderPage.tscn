@@ -76,7 +76,7 @@ offset_left = 426.0
 offset_top = 265.0
 offset_right = 726.0
 offset_bottom = 300.0
-placeholder_text = "Host's IP address (to join)"
+placeholder_text = "Code or IP address (to join)"
 alignment = 1
 
 [node name="LogbookButton" type="Button" parent="UI"]
@@ -247,6 +247,39 @@ offset_right = 338.0
 offset_bottom = 46.0
 disabled = true
 text = "Copy"
+
+[node name="ServerPanel" type="Panel" parent="UI"]
+layout_mode = 0
+offset_left = 758.0
+offset_top = 440.0
+offset_right = 1128.0
+offset_bottom = 546.0
+
+[node name="ServerTitle" type="Label" parent="UI/ServerPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 10.0
+offset_right = 354.0
+offset_bottom = 34.0
+theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+text = "Server for codes"
+
+[node name="ServerInput" type="LineEdit" parent="UI/ServerPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 38.0
+offset_right = 354.0
+offset_bottom = 72.0
+
+[node name="ServerHint" type="Label" parent="UI/ServerPanel"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 76.0
+offset_right = 354.0
+offset_bottom = 98.0
+theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_override_font_sizes/font_size = 13
+text = "Everybody in the party uses the same server"
 
 [connection signal="button_down" from="UI/HostButton" to="UI" method="OnHostButtonPressed"]
 [connection signal="button_down" from="UI/JoinButton" to="UI" method="OnJoinButtonPressed"]

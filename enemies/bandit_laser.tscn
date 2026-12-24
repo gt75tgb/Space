@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://sprites/Bandit_laser.png" id="1_picture"]
+[ext_resource type="Script" path="res://scripts/GrowingBeamGun.cs" id="2_gun"]
+[ext_resource type="PackedScene" path="res://enemies/bandit_beam.tscn" id="3_beam"]
+[ext_resource type="AudioStream" path="res://audio/fight/beam_laser.wav" id="fire_sound"]
+
+[node name="BanditLaser" type="Sprite2D"]
+texture = ExtResource("1_picture")
+offset = Vector2(0, -14.5)
+script = ExtResource("2_gun")
+BulletScene = ExtResource("3_beam")
+FireRate = 10.0
+SlotType = 1
+FireSound = ExtResource("fire_sound")
+
+[node name="Muzzle" type="Node2D" parent="."]
+position = Vector2(0, -34)

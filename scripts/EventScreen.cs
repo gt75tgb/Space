@@ -9,12 +9,25 @@ public partial class EventScreen : Control
 	private const float ChoiceWidth = 560f;
 	private const float ChoiceHeight = 58f;
 
-	// With more than this many they are smaller, so that all of them fit
+	// With more than this many they are smaller and wider, with everything in one line, so
+	// that all of them fit into this height
 	private const int NormalChoices = 4;
+	private const float SmallChoiceWidth = 760f;
 	private const float SmallChoiceHeight = 40f;
+	private const float ChoicesHeight = 275f;
 
 	private const float PictureSize = 120f;
 	private static readonly Vector2 PicturePlace = new(92f, 168f);
+
+	// Short texts start here. Longer ones begin further up and end above the choices,
+	// and the title moves with them.
+	private const float TextTop = 170f;
+	private const float TextBottom = 300f;
+	private const float TitleAbove = 58f;
+
+	// From this many lines on a text is easier to read from the left and a bit smaller
+	private const int LongText = 6;
+	private const int LongFontSize = 15;
 
 	private LobbyManager _lobby;
 	private RunManager _run;
@@ -75,6 +88,28 @@ public partial class EventScreen : Control
 			ShowResult();
 		else
 			ShowChoices(data);
+
+		MakeRoomForText();
+	}
+
+	private void MakeRoomForText()
+	{
+		_text.RemoveThemeFontSizeOverride("font_size");
+
+		bool isLong = _text.GetLineCount() >= LongText;
+
+		if (isLong)
+			_text.AddThemeFontSizeOverride("font_size", LongFontSize);
+
+		_text.HorizontalAlignment = isLong ? HorizontalAlignment.Left : HorizontalAlignment.Center;
+
+		float height = _text.GetMinimumSize().Y;
+		float top = Mathf.Min(TextTop, TextBottom - height);
+		Label title = GetNode<Label>("TitleLabel");
+
+		_text.Position = new Vector2(_text.Position.X, top);
+		_text.Size = new Vector2(_text.Size.X, height);
+		title.Position = new Vector2(title.Position.X, Mathf.Min(top - TitleAbove, 100f));
 	}
 
 	private void ShowChoices(EventData data)
@@ -89,8 +124,12 @@ public partial class EventScreen : Control
 			? "You decide for the party"
 			: "Click to suggest, the leader decides";
 
-		foreach (Node child in _choiceList.GetChildren())
+		// Hidden ones don't count for the width of the list, which they would until they are gone
+		foreach (Control child in _choiceList.GetChildren().Cast<Control>())
+		{
+			child.Hide();
 			child.QueueFree();
+		}
 
 		var buttons = new List<(EventChoiceData Choice, int Index, long PlayerId)>();
 		var choices = data.GetChoices(state.EventPage);
@@ -107,11 +146,21 @@ public partial class EventScreen : Control
 				buttons.Add((choices[i], i, id));
 		}
 
+		bool isSmall = buttons.Count > NormalChoices;
+		float gap = _choiceList.GetThemeConstant("separation");
+		float width = isSmall ? SmallChoiceWidth : ChoiceWidth;
+		float height = isSmall
+			? Mathf.Min(SmallChoiceHeight, (ChoicesHeight + gap) / buttons.Count - gap)
+			: ChoiceHeight;
+
+		_choiceList.Size = new Vector2(width, 0f);
+		_choiceList.Position = new Vector2((Size.X - width) / 2f, _choiceList.Position.Y);
+
 		foreach (var (choice, index, playerId) in buttons)
-			AddChoice(choice, index, playerId, buttons.Count > NormalChoices);
+			AddChoice(choice, index, playerId, isSmall, new Vector2(width, height));
 	}
 
-	private void AddChoice(EventChoiceData choice, int index, long playerId, bool isSmall)
+	private void AddChoice(EventChoiceData choice, int index, long playerId, bool isSmall, Vector2 size)
 	{
 		RunState state = _run.State;
 
@@ -138,14 +187,17 @@ public partial class EventScreen : Control
 		if (choice.FailChance > 0f)
 			text += $"  ({choice.FailChance * 100f:0}%: it goes wrong)";
 
+		string next = isSmall ? "   " : "\n";
+
 		if (problem != null)
-			text += $"\n{problem}";
+			text += $"{next}{(isSmall ? $"({problem})" : problem)}";
 		else if (suggestedBy != "")
-			text += $"\n▲ {suggestedBy}";
+			text += $"{next}▲ {suggestedBy}";
 
 		var button = new Button
 		{
-			CustomMinimumSize = new Vector2(ChoiceWidth, isSmall ? SmallChoiceHeight : ChoiceHeight),
+			CustomMinimumSize = size,
+			TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis,
 			Text = text,
 			Disabled = problem != null
 		};

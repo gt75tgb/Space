@@ -168,6 +168,7 @@ public partial class CombatEncounter : Node2D
 		Director = new EncounterDirector(run);
 		Paths = new PathFinder(run, this);
 		Goal = new FightGoal(run, this, run.Goal);
+		GetNodeOrNull<Starfield>("Starfield")?.ShowSector(run.Depth, layoutSeed);
 		Condition = FightCondition.Create(run.Condition);
 
 		if (Condition != null)
@@ -189,20 +190,80 @@ public partial class CombatEncounter : Node2D
 			return;
 		}
 
-		_startPoints = StartFormation.Create(
-			layoutSeed,
-			run.PlayerCount,
+		if (run.IsArena && data.Type != NodeType.Boss)
+		{
+			SetupSharedPlace(layoutSeed);
+			return;
+		}
+
+		_startPoints = PlaceParty(layoutSeed);
+
+		if (_layout == null)
+			return;
+
+		_layout.Setup(run, layoutSeed, data.Waves, ArenaSize, _startPoints);
+		AddChild(_layout);
+	}
+
+	// All waves of a round in an arena are in the same place. The obstacles only depend on the
+	// round, never on who is still there or which wave it is, or some would come and go.
+	private void SetupSharedPlace(int seed)
+	{
+		WaveData[] waves = Run.FixedWaves.ToArray();
+		Vector2[] formation = StartFormation.Create(
+			seed,
+			NetworkManager.MaxPlayers,
+			StartPlace,
+			StartSpread,
+			ArenaSize,
+			waves.SelectMany(wave => new[] { (wave.Position, StartRoom), (-wave.Position, StartRoom) }).ToArray()
+		);
+
+		// The ships go on from where they are
+		_startPoints = Run.KeptPlaces ?? formation;
+
+		if (_layout == null)
+			return;
+
+		_layout.Setup(Run, seed, waves, ArenaSize, formation, true);
+		AddChild(_layout);
+	}
+
+	// Host only. A rock or a gas cloud that can be destroyed, and that the next wave keeps.
+	public bool IsFromLayout(Enemy enemy) => _layout?.Spawns(enemy.SceneFilePath) == true;
+
+	// Host only. Next to the party, for somebody who gets their ship back. Others are the
+	// places that are taken as well.
+	public Vector2 FindReturnPlace(IReadOnlyCollection<Vector2> others)
+	{
+		for (int i = 0; i < ReturnAttempts; i++)
+		{
+			if (_arrivals.FindSpot(ReturnSize, ClosestReturn, FurthestReturn) is Vector2 place &&
+				others.All(other => other.DistanceTo(place) > ClosestReturn))
+			{
+				return place;
+			}
+		}
+
+		return _arrivals.FindFree(_arrivals.PartyCenter, ReturnSize);
+	}
+
+	private const int ReturnAttempts = 10;
+	private const float ReturnSize = 90f;
+	private const float ClosestReturn = 350f;
+	private const float FurthestReturn = 900f;
+
+	// The same on every machine
+	protected virtual Vector2[] PlaceParty(int seed)
+	{
+		return StartFormation.Create(
+			seed,
+			Run.PlayerCount,
 			StartPlace,
 			StartSpread,
 			ArenaSize,
 			GetTakenPlaces()
 		);
-
-		if (_layout == null)
-			return;
-
-		_layout.Setup(run, layoutSeed, data, ArenaSize, _startPoints);
-		AddChild(_layout);
 	}
 
 	// Null in open space
@@ -350,7 +411,7 @@ public partial class CombatEncounter : Node2D
 
 	// Whether the party should go for it now. Not while another target protects
 	// it, because that one has to go first.
-	public bool IsTarget(Enemy enemy)
+	public virtual bool IsTarget(Enemy enemy)
 	{
 		return IsTargetKind(enemy.SceneFilePath) &&
 			!Run.Enemies.Any(other =>
@@ -383,7 +444,9 @@ public partial class CombatEncounter : Node2D
 	// Breakable rocks and gas
 	public void SpawnObstacles()
 	{
-		_layout?.SpawnObstacles(Run);
+		// Those that are left from the wave before
+		if (!Run.TrySpawnKept())
+			_layout?.SpawnObstacles(Run);
 	}
 
 	// Those that are there from the start wait in a built arena until they see a ship
@@ -398,8 +461,9 @@ public partial class CombatEncounter : Node2D
 			Data,
 			Run.PlayerCount,
 			Run.Depth,
+			Run.Hardness,
 			Run.Rules,
-			1f - GetThreatShare(Run.Surprise) - GetThreatShare(Run.Condition),
+			(1f - GetThreatShare(Run.Surprise) - GetThreatShare(Run.Condition)) * Run.EventThreat,
 			ArenaSize,
 			_arrivals.HasRocks,
 			!BringsEnemies(Run.Surprise) && !BringsEnemies(Run.Condition),
@@ -467,6 +531,19 @@ public partial class CombatEncounter : Node2D
 	private const float ClosestThing = 450f;
 	private const float FurthestThing = 1300f;
 
+	// Whether enemies can come from this place at the edge
+	public virtual bool MayArriveAt(Vector2 place) => true;
+
+	// Where a squad appears that is already there when the fight starts, for a fight that
+	// decides that by itself. Null for the ways that the planner has picked.
+	public virtual (Vector2 Position, float Rotation)? PickSquadPlace(PlannedWave wave) => null;
+
+	// Host only. For fights where not everybody goes for everything.
+	public virtual bool MayTarget(Enemy enemy, Node2D target) => true;
+
+	// For a fight where something has to get through
+	protected virtual bool MayPlaceThing(Vector2 place) => true;
+
 	private void PlaceThings()
 	{
 		if (Data.Type == NodeType.Boss)
@@ -479,7 +556,7 @@ public partial class CombatEncounter : Node2D
 		{
 			string thing = Things[GD.Randi() % (uint)Things.Length];
 
-			if (thing == last || _arrivals.FindSpot(ThingSize, ClosestThing, FurthestThing) is not Vector2 place)
+			if (thing == last || _arrivals.FindSpot(ThingSize, ClosestThing, FurthestThing, MayPlaceThing) is not Vector2 place)
 				continue;
 
 			last = thing;
@@ -490,7 +567,7 @@ public partial class CombatEncounter : Node2D
 	// Host only. One more of those, for somebody who needs it.
 	public void PlaceThing(string thing)
 	{
-		if (_arrivals.FindSpot(ThingSize, ClosestThing, FurthestThing) is not Vector2 place)
+		if (_arrivals.FindSpot(ThingSize, ClosestThing, FurthestThing, MayPlaceThing) is not Vector2 place)
 			return;
 
 		Run.Flash(place, 90f, Run.JumpColor, BlastKind.Jump);
@@ -570,16 +647,18 @@ public partial class CombatEncounter : Node2D
 		LetStragglersFlee();
 	}
 
-	private bool IsTimeFor(PlannedWave wave)
+	protected virtual bool IsTimeFor(PlannedWave wave)
 	{
 		return _waveTime >= wave.Delay ||
 			(wave.ComesWhenClear && _clearTime >= Breather) ||
-			(wave.IsReinforcement && _waveTime >= EarliestReinforcement && ShareThere <= ReinforceBelow);
+			(wave.IsReinforcement && _waveTime >= EarliestReinforcement && ShareThere <= ReinforceShare);
 	}
 
-	// Reinforcements come when only this much of what was there is left, but never in
-	// the first seconds
+	// Reinforcements come when only this much of what was there is left, earlier at the
+	// end of a run, but never in the first seconds
 	private const float ReinforceBelow = 0.4f;
+	private const float LateReinforceBelow = 0.6f;
+	private float ReinforceShare => Mathf.Lerp(ReinforceBelow, LateReinforceBelow, Sectors.GetAggression(Run.Hardness));
 	private const double EarliestReinforcement = 15.0;
 
 	// How much is left of those who have already come
@@ -680,6 +759,9 @@ public partial class CombatEncounter : Node2D
 	{
 		Goal.Finish();
 		_surprise?.Finish();
+
+		foreach (RepairBuoy buoy in Run.Enemies.OfType<RepairBuoy>().ToArray())
+			buoy.GiveToClosest();
 	}
 
 	private void Send(PlannedWave wave)
@@ -781,6 +863,32 @@ public partial class CombatEncounter : Node2D
 	// What is left of the part of a boss that the party has read about
 	private const float BrokenPart = 0.15f;
 	private bool _hasBrokenPart;
+
+	// What everyone gets in the middle of a long boss fight, because strong weapons only
+	// have a few shots
+	protected const float SupplyAmmo = 0.25f;
+	protected const float SupplyHull = 25f;
+
+	private static readonly Color SupplyColor = new(0.6f, 1.8f, 0.8f);
+
+	// Host only
+	protected void SupplyAll()
+	{
+		foreach (Ship ship in Run.Ships)
+		{
+			ship.Repair(SupplyHull);
+			Run.Flash(ship.Position, 130f, SupplyColor, BlastKind.Collect);
+
+			foreach (GunMountScript mount in ship.Mounts)
+			{
+				if (mount.Gun is not { MaxAmmo: > 0 } gun)
+					continue;
+
+				int more = Mathf.CeilToInt(gun.MaxAmmo * SupplyAmmo);
+				gun.Ammo = Mathf.Min(gun.Ammo + more, gun.MaxAmmo);
+			}
+		}
+	}
 
 	// Only for enemies that come with a wave
 	protected virtual void OnEnemyArrived(Enemy enemy)

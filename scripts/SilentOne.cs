@@ -4,7 +4,7 @@ using Godot;
 // and for a moment whenever it is hit.
 public partial class SilentOne : Enemy
 {
-	private const double Pause = 8.5;
+	private const double Pause = 6.5;
 	private const double AimTime = 1.7;
 
 	// Seconds that it can still be seen after the torpedoes, and after a hit
@@ -86,10 +86,11 @@ public partial class SilentOne : Enemy
 
 	private void Launch()
 	{
-		Vector2 side = Vector2.Right.Rotated(Rotation) * 46f;
+		int count = 3 + (Run.PlayerCount - 1) / 2;
+		Vector2 side = Vector2.Right.Rotated(Rotation) * 60f;
 
-		for (int i = 0; i < 2 + (Run.PlayerCount - 1) / 2; i++)
-			Run.SpawnEnemy(Launches, Position + side * (i % 2 == 0 ? 1f : -1f) * (1 + i / 2), Rotation);
+		for (int i = 0; i < count; i++)
+			Run.SpawnEnemy(Launches, Position + side * (i - (count - 1) / 2f), Rotation);
 
 		_pauseLeft = Pause;
 		_side = GD.Randf() < 0.5f ? 1f : -1f;

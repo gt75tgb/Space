@@ -1,0 +1,69 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Obelisk.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Obelisk.png" id="2_picture"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/lithoid_rail.tscn" id="lithoid_rail"]
+[ext_resource type="PackedScene" path="res://enemies/lithoid_gun.tscn" id="lithoid_gun"]
+[ext_resource type="Script" path="res://scripts/RailCycle.cs" id="rail"]
+
+[sub_resource type="ConvexPolygonShape2D" id="Shape_collisionshape2d"]
+points = PackedVector2Array(6, -114, 24, -76, 32, 20, 24, 90, 6, 112, -6, 112, -24, 90, -32, 20, -24, -76, -6, -114)
+
+[node name="Obelisk" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.8
+Tip = "Leave its line when it turns bright. That is when it fires"
+MaxHull = 85.0
+MaxArmor = 60.0
+Speed = 48.0
+Acceleration = 80.0
+TurnSpeed = 0.55
+FireRange = 1300.0
+ShotSpeed = 400.0
+PersonalSpace = 80.0
+WreckRadius = 170.0
+StayDistance = 880.0
+Cost = 6
+Role = 2
+FirstRow = 10
+LastRow = 19
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_collisionshape2d")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+scale = Vector2(0.68, 0.68)
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(0, 48)
+script = ExtResource("mount")
+RotationSpeed = 0.3
+SlotType = 2
+ArcHalf = 0.5
+
+[node name="Gun" parent="Mount1" instance=ExtResource("lithoid_rail")]
+
+[node name="Mount2" type="Node2D" parent="."]
+scale = Vector2(0.68, 0.68)
+position = Vector2(-19, 38)
+script = ExtResource("mount")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount2" instance=ExtResource("lithoid_gun")]
+
+[node name="Mount3" type="Node2D" parent="."]
+scale = Vector2(0.68, 0.68)
+position = Vector2(19, 38)
+script = ExtResource("mount")
+RotationSpeed = 2.0
+
+[node name="Gun" parent="Mount3" instance=ExtResource("lithoid_gun")]
+
+[node name="Rail" type="Node2D" parent="."]
+script = ExtResource("rail")
+AimTime = 2.2
+LockTime = 0.7
+RestTime = 6.0
+Shots = 2

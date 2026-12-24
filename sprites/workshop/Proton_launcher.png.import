@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://lpuvrc7xgcw7"
+path="res://.godot/imported/Proton_launcher.png-327ac49a50dffba9b326744903ef00b2.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Proton_launcher.png"
+dest_files=["res://.godot/imported/Proton_launcher.png-327ac49a50dffba9b326744903ef00b2.image"]
+
+[params]
+

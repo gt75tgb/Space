@@ -65,5 +65,6 @@ public enum FightSound
 	UseSmokeScreen,
 	UseSentryTurret,
 	UseSupplyDrone,
-	UseFastCharger
+	UseFastCharger,
+	UseCountermeasures
 }

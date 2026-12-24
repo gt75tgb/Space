@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Spike.cs" id="1_missile"]
+[ext_resource type="Texture2D" path="res://sprites/Spike.png" id="2_enemymissile"]
+[ext_resource type="PackedScene" path="res://weapons/effects/missile_glow.tscn" id="glow"]
+[ext_resource type="Texture2D" path="res://weapons/effects/soft_dot.tres" id="dot"]
+[ext_resource type="Material" path="res://weapons/effects/additive.tres" id="add"]
+[ext_resource type="Gradient" path="res://weapons/effects/fire.tres" id="fire"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(13, 44)
+
+[node name="Spike" type="CharacterBody2D"]
+script = ExtResource("1_missile")
+Mass = 0.12
+MaxHull = 22.0
+Damage = 26.0
+Weave = 0.12
+StartPart = 0.35
+SpeedUpTime = 3.0
+Lifetime = 9.0
+Speed = 270.0
+Acceleration = 336.0
+TurnSpeed = 0.5
+Counts = false
+WreckRadius = 34.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="Exhaust" type="CPUParticles2D" parent="."]
+material = ExtResource("add")
+amount = 22
+texture = ExtResource("dot")
+lifetime = 0.35
+position = Vector2(0, 24)
+direction = Vector2(0, 1)
+spread = 10.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 30.0
+initial_velocity_max = 90.0
+scale_amount_min = 0.14
+scale_amount_max = 0.4
+color_ramp = ExtResource("fire")
+
+[node name="Glow" parent="." instance=ExtResource("glow")]
+position = Vector2(0, 24)
+Color = Color(1.0, 0.42, 0.25, 1)
+Radius = 180.0
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_enemymissile")

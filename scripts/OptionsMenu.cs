@@ -267,6 +267,12 @@ public partial class OptionsMenu : CanvasLayer
 		);
 		AddSwitch(
 			page,
+			"The screen shakes when something big fires or explodes",
+			Settings.HasCameraShake,
+			isOn => Settings.HasCameraShake = isOn
+		);
+		AddSwitch(
+			page,
 			"Fewer effects, for slow computers",
 			Settings.HasFewerEffects,
 			isOn => Settings.HasFewerEffects = isOn
