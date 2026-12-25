@@ -1494,6 +1494,16 @@ msgstr "{0} krediittiä kaupassa"
 msgid "Ships of the Accord"
 msgstr "Liiton aluksia"
 
+#: scripts/MountPicker.cs
+msgid "Click the place where it should go"
+msgstr "Klikkaa paikkaa, johon se laitetaan"
+
+msgid "What it replaces goes into your storage"
+msgstr "Se, minkä tämä korvaa, menee varastoosi"
+
+msgid "Where does it go?"
+msgstr "Minne se laitetaan?"
+
 #: scripts/MultiplayerPage.cs
 msgid "Its address, or empty for none"
 msgstr "Sen osoite, tai tyhjä"
@@ -2688,6 +2698,9 @@ msgstr "{0} kilpeä  ·  torjuu {1} + {2} % osumasta"
 msgid "{0}\nCharges {1} per second, full after {2} s\nTakes {3} power per second"
 msgstr "{0}\nLatautuu {1} sekunnissa, täynnä {2} s kuluttua\nVie {3} virtaa sekunnissa"
 
+msgid "{0}\nCharges {1} per second, full after {2} s\nTakes no power"
+msgstr "{0}\nLatautuu {1} sekunnissa, täynnä {2} s kuluttua\nEi vie virtaa"
+
 msgid "what it can stop before it breaks"
 msgstr "minkä verran se pysäyttää ennen kuin murtuu"
 
@@ -2714,6 +2727,9 @@ msgstr "tyhjästä täyteen: {0} s"
 
 msgid "of the {0} your ship makes, while charging"
 msgstr "kun aluksesi tuottaa {0}, latauksen aikana"
+
+msgid "charges without any, and can't be turned off"
+msgstr "latautuu ilman virtaa, eikä sitä voi kytkeä pois"
 
 msgid "Broken"
 msgstr "Murtuneena"
@@ -3568,9 +3584,6 @@ msgstr "{0} vahinkoa/s"
 msgid "{0} shots"
 msgstr "{0} laukausta"
 
-msgid "{0}+ power/s"
-msgstr "{0}+ virtaa/s"
-
 msgid "up to {0} power/s"
 msgstr "enintään {0} virtaa/s"
 
@@ -3741,12 +3754,6 @@ msgstr "kilpeen, panssariin ja runkoon"
 
 msgid "a quarter comes back after every fight"
 msgstr "neljännes palautuu joka taistelun jälkeen"
-
-msgid "{0} per second at full strength"
-msgstr "{0} sekunnissa täydellä teholla"
-
-msgid "and {0} more for every second after that. Your ship holds {1} without a better reactor"
-msgstr "ja {0} lisää joka sekunti sen jälkeen. Aluksesi varastoi {1} ilman parempaa reaktoria"
 
 msgid "up to {0} per second"
 msgstr "enintään {0} sekunnissa"
@@ -5491,6 +5498,12 @@ msgstr "Linnoituskilpi"
 
 msgid "The strongest one"
 msgstr "Kaikkein vahvin"
+
+msgid "Subspace shield"
+msgstr "Aliavaruuskilpi"
+
+msgid "Charges even without any power"
+msgstr "Latautuu myös ilman virtaa"
 
 msgid "Afterburner"
 msgstr "Jälkipoltin"

@@ -29,8 +29,8 @@ public partial class PackageScreen : Control
 	// What the cards were last built from
 	private string _shown;
 
-	// How much was in the storage before a package was picked here, -1 when none was
-	private int _storedBefore = -1;
+	// How much should be in the storage after the package that was picked here, -1 when none was
+	private int _storedAfter = -1;
 	private bool _isEndSure;
 
 	private RunState.PlayerState Player => _run.State.Players[Multiplayer.GetUniqueId()];
@@ -180,34 +180,71 @@ public partial class PackageScreen : Control
 			int index = i;
 			var card = new PackageCard(player.Packages[i], player);
 
-			card.Pressed += () => Pick(index);
+			card.Pressed += () => AskPlaces(index, new List<int>());
 			_cards.Add(card);
 			_list.AddChild(card);
 		}
 	}
 
-	private void Pick(int index)
+	// One question after the other for the items of a package. Nothing is taken before the
+	// last answer.
+	private void AskPlaces(int index, List<int> places)
 	{
-		if (_storedBefore >= 0)
+		RunState state = _run.State;
+		long id = Multiplayer.GetUniqueId();
+
+		if (_storedAfter >= 0 || index >= Player.Packages.Count)
 			return;
 
+		Package package = Player.Packages[index];
+
+		foreach (int itemId in RunState.GetItems(package).Skip(places.Count))
+		{
+			// With the items before it, and on the new ship when there is one
+			RunState.PlayerState player = state.PreviewPackage(id, index, places);
+
+			if (MountPicker.IsNeeded(player, itemId))
+			{
+				MountPicker.Open(
+					this,
+					player,
+					UiStyle.GetPlayerColor(state.Players.Keys, id),
+					itemId,
+					place => AskPlaces(index, places.Append(place).ToList())
+				);
+				return;
+			}
+
+			places.Add(0);
+		}
+
+		Pick(index, places);
+	}
+
+	private void Pick(int index, List<int> places)
+	{
+		// Another ship may have no room for something, and nobody was asked about that
+		bool hasShip = Player.Packages[index].Parts.Any(part => part.Kind == RewardKind.Ship);
+
 		Sounds.Play(Sound.Reward);
-		_storedBefore = Player.Storage.Count;
+		_storedAfter = hasShip
+			? Player.Storage.Count
+			: _run.State.PreviewPackage(Multiplayer.GetUniqueId(), index, places).Storage.Count;
 
 		for (int i = 0; i < _cards.Count; i++)
 			_cards[i].ShowPicked(i == index);
 
-		_run.PickPackage(index);
+		_run.PickPackage(index, places);
 	}
 
-	// The host has put everything on the ship. When something had no room, the player may want
-	// to swap it before the next wave.
+	// The host has put everything on the ship. When something had no room that the player
+	// wasn't asked about, they may want to swap it before the next wave.
 	private void FinishPick(RunState.PlayerState player)
 	{
 		if (_lobby.IsLocalReady || _goButton.Visible)
 			return;
 
-		if (_storedBefore >= 0 && player.Storage.Count <= _storedBefore)
+		if (_storedAfter >= 0 && player.Storage.Count <= _storedAfter)
 		{
 			// Not in the middle of the message that has brought this
 			Callable.From(GoOn).CallDeferred();
@@ -243,7 +280,7 @@ public partial class PackageScreen : Control
 		if (place.IsStored)
 		{
 			actions.Add(RunState.GetMounts(Player).Values.Contains(item.SlotType)
-				? new PopupAction("Put on the ship", () => _run.EquipStored(itemId), true, Sound.Equip)
+				? new PopupAction("Put on the ship", () => PutOnShip(itemId), true, Sound.Equip)
 				: new PopupAction("Doesn't fit your ship", null, false));
 		}
 		else if (!RunState.IsBuiltIn(itemId))
@@ -252,6 +289,24 @@ public partial class PackageScreen : Control
 		}
 
 		ItemPopup.Open(this, itemId, GameData.GetShip(Player.ShipId), actions.ToArray());
+	}
+
+	private void PutOnShip(int itemId)
+	{
+		if (!MountPicker.IsNeeded(Player, itemId))
+		{
+			_run.EquipStored(itemId);
+			return;
+		}
+
+		MountPicker.Open(
+			this,
+			Player,
+			UiStyle.GetPlayerColor(_run.State.Players.Keys, Multiplayer.GetUniqueId()),
+			itemId,
+			place => _run.EquipStoredAt(itemId, place),
+			false
+		);
 	}
 
 	// =========================

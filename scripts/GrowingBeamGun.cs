@@ -29,6 +29,9 @@ public partial class GrowingBeamGun : Gun
 	// From 0 to 1
 	public float Strength => _beam.Strength;
 
+	// The same, but goes on up to GrowingBeam.MostGrowth
+	public float FullStrength => _beam.Strength * _beam.Growth;
+
 	public override float TurnFactor => _beam.IsOn ? _beam.Turning : 1f;
 
 	// When it was empty, the button has to be let go first. Otherwise it would start again

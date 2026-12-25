@@ -125,6 +125,14 @@ public partial class FirstFightGuide : PanelContainer
 
 		Step step = _steps[_step];
 
+		// Nothing to turn off
+		if (step == ShieldStep && ship.ShieldItem is { NeedsPower: false })
+		{
+			GoOn();
+			Visible = false;
+			return;
+		}
+
 		_time += delta;
 		_label.Text = step.Text();
 		Size = GetCombinedMinimumSize();

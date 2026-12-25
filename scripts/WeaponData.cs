@@ -80,7 +80,6 @@ public partial class WeaponData : ItemData
 				: Words.T($"{stats.Damage:0} damage/s");
 		string supply = MaxAmmo > 0
 			? Words.T($"{GameData.GetMaxAmmo(itemId)} shots")
-			: stats.PowerGrowth > 0f ? Words.T($"{stats.PowerCost:0}+ power/s")
 			: stats.GrowTime > 0f ? Words.T($"up to {stats.PowerCost:0} power/s")
 			: stats.ChargeTime > 0f ? Words.T($"up to {stats.PowerCost:0} power")
 			: stats.PowerCost > 0f ? Words.T($"{stats.PowerCost:0.#} power") : "no ammo needed";
@@ -215,8 +214,6 @@ public partial class WeaponData : ItemData
 
 		if (MaxAmmo > 0)
 			yield return new ItemStat("Ammo", Words.T($"{GameData.GetAmmo(itemId)} of {GameData.GetMaxAmmo(itemId)}"), "a quarter comes back after every fight");
-		else if (stats.PowerGrowth > 0f)
-			yield return new ItemStat("Power", Words.T($"{stats.PowerCost:0} per second at full strength"), Words.T($"and {stats.PowerGrowth:0%} more for every second after that. Your ship holds {ship.MaxPower:0} without a better reactor"));
 		else if (stats.GrowTime > 0f)
 			yield return new ItemStat("Power", Words.T($"up to {stats.PowerCost:0} per second"), Words.T($"little at first. Your ship holds {ship.MaxPower:0} without a better reactor"));
 		else if (stats.ChargeTime > 0f)

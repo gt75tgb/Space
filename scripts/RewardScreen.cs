@@ -50,6 +50,8 @@ public partial class RewardScreen : Control
 
 	private RunState.PlayerState Player => _run.State.Players[Multiplayer.GetUniqueId()];
 
+	private Color PlayerColor => UiStyle.GetPlayerColor(_run.State.Players.Keys, Multiplayer.GetUniqueId());
+
 	public override void _Ready()
 	{
 		_lobby = GetNode<LobbyManager>("/root/LobbyManager");
@@ -169,6 +171,8 @@ public partial class RewardScreen : Control
 		{
 			if (reward.Kind == RewardKind.Upgrade)
 				UpgradePicker.Open(this, Player, reward.Value, choice => Pick(index, choice));
+			else if (reward.Kind == RewardKind.Item && MountPicker.IsNeeded(Player, reward.Value))
+				MountPicker.Open(this, Player, PlayerColor, reward.Value, choice => Pick(index, choice));
 			else
 				Pick(index);
 		};
@@ -184,7 +188,7 @@ public partial class RewardScreen : Control
 	{
 		_gear.ShowPlayer(
 			Player,
-			UiStyle.GetPlayerColor(_run.State.Players.Keys, Multiplayer.GetUniqueId()),
+			PlayerColor,
 			_run.State.Depth,
 			_run.State.Unlocks
 		);
@@ -299,6 +303,14 @@ public partial class RewardScreen : Control
 				ItemCard item = ItemCard.ForItem(size, reward.Value);
 
 				ItemComparison.ShowOn(item, player, reward.Value);
+
+				// The player says which one it replaces
+				if (MountPicker.IsNeeded(player, reward.Value) &&
+					RunState.FindFreeMount(player, GameData.GetItem(reward.Value)) == null)
+				{
+					item.SetPlace("replaces");
+				}
+
 				return item;
 
 			case RewardKind.Upgrade:

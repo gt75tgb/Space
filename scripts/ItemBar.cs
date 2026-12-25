@@ -360,7 +360,7 @@ public partial class ItemBar : HBoxContainer, ILooks
 			return Words.T($"{salvo.Loaded}/{salvo.MaxLoaded}");
 
 		if (gun is GrowingBeamGun { IsFiring: true } beam)
-			return $"{beam.Strength * 100f:0}%";
+			return $"{beam.FullStrength * 100f:0}%";
 
 		if (gun is ChargeGun { IsCharging: true } ball)
 			return $"{ball.Energy * 100f:0}%";

@@ -367,8 +367,26 @@ public partial class RunState
 		return package.Parts.Sum(part => GetWorth(player, part));
 	}
 
-	// False when the player has nothing like that to pick
-	public bool TryPickPackage(long playerId, int index)
+	// The items of a package, in the order in which they are handed out
+	public static int[] GetItems(Package package)
+	{
+		return package.Parts.Where(part => part.Kind == RewardKind.Item).Select(part => part.Value).ToArray();
+	}
+
+	// What a player would have with that package, once as many of its items as there are
+	// places have been handed out. Nothing really changes.
+	public PlayerState PreviewPackage(long playerId, int index, IReadOnlyList<int> places)
+	{
+		RunState copy = FromDictionary(ToDictionary());
+		PlayerState player = copy.Players[playerId];
+
+		copy.ApplyPackage(playerId, player, player.Packages[index], places, places.Count);
+		return player;
+	}
+
+	// False when the player has nothing like that to pick. Places say where its items go
+	// (ToMount, ToStorage), and those without one go where the host thinks.
+	public bool TryPickPackage(long playerId, int index, IReadOnlyList<int> places)
 	{
 		if (!Players.TryGetValue(playerId, out PlayerState player) ||
 			index < 0 ||
@@ -379,6 +397,18 @@ public partial class RunState
 
 		Package package = player.Packages[index];
 		player.Packages.Clear();
+		ApplyPackage(playerId, player, package, places, int.MaxValue);
+		return true;
+	}
+
+	private void ApplyPackage(
+		long playerId,
+		PlayerState player,
+		Package package,
+		IReadOnlyList<int> places,
+		int mostItems)
+	{
+		int items = 0;
 
 		// First what makes room for the rest
 		foreach (Reward part in package.Parts
@@ -387,7 +417,10 @@ public partial class RunState
 			switch (part.Kind)
 			{
 				case RewardKind.Item:
-					AddItem(player, part.Value);
+					if (items < mostItems)
+						AddItem(player, part.Value, places.ElementAtOrDefault(items));
+
+					items++;
 					break;
 
 				case RewardKind.KnownUpgrade:
@@ -415,8 +448,6 @@ public partial class RunState
 					break;
 			}
 		}
-
-		return true;
 	}
 
 	private static void ReadPackages(PlayerState player, Godot.Collections.Dictionary data)

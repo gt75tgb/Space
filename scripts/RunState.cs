@@ -1342,8 +1342,13 @@ public partial class RunState
 		});
 	}
 
+	// Where an item from a reward goes. It is sent as the choice, and 0 leaves it to the host.
+	public const int ToStorage = -1;
+
+	public static int ToMount(int mountId) => mountId + 1;
+
 	// False when the player has nothing like that to pick. Choice is which of the two
-	// upgrades, 0 or 1.
+	// upgrades, 0 or 1, and for items where they go.
 	public bool TryPickReward(long playerId, int index, int choice)
 	{
 		if (!Players.TryGetValue(playerId, out PlayerState player) ||
@@ -1359,7 +1364,7 @@ public partial class RunState
 		switch (reward.Kind)
 		{
 			case RewardKind.Item:
-				AddItem(player, reward.Value);
+				AddItem(player, reward.Value, choice);
 				break;
 
 			case RewardKind.Repair:
@@ -2151,16 +2156,21 @@ public partial class RunState
 	private bool IsAvailable(ShipData ship) => Unlocks.Has(ship) && ship.FirstRow <= Depth;
 
 	// Goes on the ship when there is a free mount. With only one mount of that
-	// kind it replaces what is there, otherwise it goes into the storage.
-	private static void AddItem(PlayerState player, int itemId)
+	// kind it replaces what is there, otherwise it goes into the storage. Unless the player
+	// has said where they want it (ToMount, ToStorage).
+	private static void AddItem(PlayerState player, int itemId, int choice = 0)
 	{
 		itemId = WithUpgrades(player, itemId);
 
 		ItemData item = GameData.GetItem(itemId);
 
-		if (FindFreeMount(player, item) != null || FindReplaced(player, item) != null)
+		int? mountId = GetFittingMounts(player, item).Contains(choice - 1)
+			? choice - 1
+			: FindFreeMount(player, item) ?? FindReplaced(player, item);
+
+		if (mountId != null && choice != ToStorage)
 		{
-			Equip(player, itemId);
+			Equip(player, itemId, mountId);
 
 			// New plating comes with its armor. Not when it is equipped again,
 			// or taking it off and on would be free armor.
@@ -2215,12 +2225,12 @@ public partial class RunState
 			: null;
 	}
 
-	// Takes the first free mount, or the first one that fits. What was there
-	// goes into the storage.
-	private static void Equip(PlayerState player, int itemId)
+	// Without a mount it takes the first free one, or the first one that fits. What was
+	// there goes into the storage.
+	private static void Equip(PlayerState player, int itemId, int? wanted = null)
 	{
 		ItemData item = GameData.GetItem(itemId);
-		int mountId = FindFreeMount(player, item) ?? GetFittingMounts(player, item)[0];
+		int mountId = wanted ?? FindFreeMount(player, item) ?? GetFittingMounts(player, item)[0];
 
 		if (player.Equipped.TryGetValue(mountId, out int oldItemId) && !IsBuiltIn(oldItemId))
 			player.Storage.Add(oldItemId);
@@ -2256,8 +2266,9 @@ public partial class RunState
 		return true;
 	}
 
-	// False when the item isn't in the storage or doesn't fit.
-	public bool TryEquip(long playerId, int itemId)
+	// False when the item isn't in the storage or doesn't fit. Place is ToMount, or 0 when
+	// the player hasn't said where.
+	public bool TryEquip(long playerId, int itemId, int place = 0)
 	{
 		if (!Players.TryGetValue(playerId, out PlayerState player) ||
 			!player.Storage.Contains(itemId) ||
@@ -2267,7 +2278,11 @@ public partial class RunState
 		}
 
 		player.Storage.Remove(itemId);
-		Equip(player, itemId);
+		Equip(
+			player,
+			itemId,
+			GetFittingMounts(player, GameData.GetItem(itemId)).Contains(place - 1) ? place - 1 : null
+		);
 
 		if (IsPlating(itemId) && player.FullPlatings > 0)
 		{
@@ -2278,7 +2293,7 @@ public partial class RunState
 		return true;
 	}
 
-	private static int[] GetFittingMounts(PlayerState player, ItemData item)
+	public static int[] GetFittingMounts(PlayerState player, ItemData item)
 	{
 		return GetMounts(player)
 			.Where(mount => mount.Value == item.SlotType)

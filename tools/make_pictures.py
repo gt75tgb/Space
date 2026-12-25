@@ -1496,6 +1496,17 @@ def reactor_item(core, bright, big=False, rings=1):
     return c
 
 
+def subspace_shield():
+    """A shield whose lower half sinks into another space, with nothing that connects it."""
+    c = item(T2)
+    c.poly([(24, 9), (36, 13), (36, 25), (12, 25), (12, 13)], BLACK)
+    c.poly([(24, 11), (34, 14.5), (34, 24), (14, 24), (14, 14.5)], T2)
+    c.poly([(24, 14), (31, 16.5), (31, 24), (17, 24), (17, 16.5)], T3)
+    for y, half in ((27, 11), (31, 8), (35, 5), (38, 2)):
+        c.rect(24 - half, y, half * 2, 2, T2 if y < 34 else T1)
+    return c
+
+
 def fast_charger():
     c = item(T3)
     c.rect(14, 15, 20, 21, BLACK)
@@ -2109,6 +2120,7 @@ PICTURES = {
     "Fire_at_will": fire_at_will, "Anchor": anchor, "Smoke_screen": smoke_screen,
     "Basic_reactor": lambda: reactor_item(SMOKE1, SMOKE3), "Advanced_reactor": lambda: reactor_item(T2, T3),
     "High_capacity_reactor": lambda: reactor_item(G2, G4, True, 2), "Antimatter_reactor": lambda: reactor_item(M2, M3, True),
+    "Subspace_shield": subspace_shield,
     "Fast_charger": fast_charger, "Countermeasures": countermeasures,
     "Extradimensional_magazine": extradimensional_magazine, "Sentry_turret": sentry_turret, "Supply_drone": supply_drone,
     "Emergency_bulkheads": emergency_bulkheads,

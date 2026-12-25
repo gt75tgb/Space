@@ -2644,8 +2644,14 @@ public partial class Run : Node2D, ILooks
 			ChangeZoom(ZoomStep);
 	}
 
-	// Not on phones, the user doesn't want it there
-	private void ToggleShield() => _chargesShield = !_chargesShield;
+	// Not on phones, the user doesn't want it there, and not for a shield that
+	// takes no power
+	private void ToggleShield()
+	{
+		if (OwnShip?.ShieldItem is not { NeedsPower: false })
+			_chargesShield = !_chargesShield;
+	}
+
 	public void ToggleSpecial() => _special = !_special;
 	public void OpenMenu() => _menu.Open();
 

@@ -1494,6 +1494,16 @@ msgstr "{0} crédits au marché"
 msgid "Ships of the Accord"
 msgstr "Vaisseaux de l'Accord"
 
+#: scripts/MountPicker.cs
+msgid "Click the place where it should go"
+msgstr "Cliquez sur l'emplacement voulu"
+
+msgid "What it replaces goes into your storage"
+msgstr "Ce qu'il remplace va dans votre réserve"
+
+msgid "Where does it go?"
+msgstr "Où le placer ?"
+
 #: scripts/MultiplayerPage.cs
 msgid "Its address, or empty for none"
 msgstr "Son adresse, ou vide"
@@ -2688,6 +2698,9 @@ msgstr "{0} bouclier  ·  pare {1} + {2} % d'un coup"
 msgid "{0}\nCharges {1} per second, full after {2} s\nTakes {3} power per second"
 msgstr "{0}\nCharge {1} par seconde, plein en {2} s\nPrend {3} de puissance par seconde"
 
+msgid "{0}\nCharges {1} per second, full after {2} s\nTakes no power"
+msgstr "{0}\nCharge {1} par seconde, plein en {2} s\nNe prend pas de puissance"
+
 msgid "what it can stop before it breaks"
 msgstr "ce qu'il peut arrêter avant de se briser"
 
@@ -2714,6 +2727,9 @@ msgstr "de vide à plein en {0} s"
 
 msgid "of the {0} your ship makes, while charging"
 msgstr "sur les {0} de votre vaisseau, pendant la charge"
+
+msgid "charges without any, and can't be turned off"
+msgstr "se charge sans puissance et ne peut pas être coupé"
 
 msgid "Broken"
 msgstr "Brisé"
@@ -3568,9 +3584,6 @@ msgstr "{0} dégâts/s"
 msgid "{0} shots"
 msgstr "{0} tirs"
 
-msgid "{0}+ power/s"
-msgstr "{0}+ puissance/s"
-
 msgid "up to {0} power/s"
 msgstr "jusqu'à {0} puissance/s"
 
@@ -3741,12 +3754,6 @@ msgstr "contre bouclier, blindage et coque"
 
 msgid "a quarter comes back after every fight"
 msgstr "un quart revient après chaque combat"
-
-msgid "{0} per second at full strength"
-msgstr "{0} par seconde à pleine puissance"
-
-msgid "and {0} more for every second after that. Your ship holds {1} without a better reactor"
-msgstr "et {0} de plus à chaque seconde ensuite. Votre vaisseau stocke {1} sans meilleur réacteur"
 
 msgid "up to {0} per second"
 msgstr "jusqu'à {0} par seconde"
@@ -5491,6 +5498,12 @@ msgstr "Bouclier forteresse"
 
 msgid "The strongest one"
 msgstr "Le plus solide"
+
+msgid "Subspace shield"
+msgstr "Bouclier subspatial"
+
+msgid "Charges even without any power"
+msgstr "Se charge même sans puissance"
 
 msgid "Afterburner"
 msgstr "Postcombustion"

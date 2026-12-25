@@ -318,10 +318,11 @@ public static class GameData
 				Bullets: hangar.WingSize
 			),
 			GrowingBeam growing => new WeaponStats(
-				growing.Damage,
+				growing.Damage * (growing.PowerGrowth > 0f ? GrowingBeam.MostGrowth : 1f),
 				growing.Range,
 				StartDamage: growing.StartDamage * gun.DamageFactor,
-				GrowTime: upgrades.HasFlag(Upgrade.QuickStart) ? growing.GrowTime / 2f : growing.GrowTime,
+				GrowTime: (upgrades.HasFlag(Upgrade.QuickStart) ? growing.GrowTime / 2f : growing.GrowTime) +
+					(growing.PowerGrowth > 0f ? (GrowingBeam.MostGrowth - 1f) / growing.PowerGrowth : 0f),
 				PowerGrowth: growing.PowerGrowth
 			),
 			Beam beam => new WeaponStats(
@@ -357,7 +358,7 @@ public static class GameData
 			Damage = stats.Damage * gun.DamageFactor,
 			PerShot = stats.PerShot * gun.DamageFactor,
 			Range = stats.Range * gun.NormalReach,
-			PowerCost = gun.PowerCost,
+			PowerCost = gun.PowerCost * (stats.PowerGrowth > 0f ? GrowingBeam.MostGrowth : 1f),
 			AutoRange = weapon.AutoRange * gun.NormalReach,
 			ShieldBoost = gun is ShieldCharger charger ? charger.Boost * gun.DamageFactor : 0f,
 			MarkPart = 0.15f * gun.DamageFactor,

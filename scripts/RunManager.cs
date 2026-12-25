@@ -978,6 +978,43 @@ public partial class RunManager : Node
 		RpcId(1, MethodName.RequestEquip, itemId);
 	}
 
+	// Only in an arena
+	public void EquipStoredAt(int itemId, int place)
+	{
+		SendPlaces(new[] { place });
+		EquipStored(itemId);
+	}
+
+	// Host only: where players want what they ask for next, see SendPlaces
+	private readonly Dictionary<long, List<int>> _places = new();
+
+	// An arena has no rewards, so their message says there where things go, right before the
+	// request itself. Older builds ignore that and pick the places themselves, while another
+	// message or more values in one would break playing together with them.
+	private void SendPlaces(IReadOnlyList<int> places)
+	{
+		for (int i = 0; i < places.Count; i++)
+			PickReward(i, places[i]);
+	}
+
+	private void KeepPlace(long playerId, int index, int place)
+	{
+		// The first one starts a new list
+		if (index == 0)
+			_places[playerId] = new List<int>();
+
+		if (_places.TryGetValue(playerId, out List<int> places) && index == places.Count && index < MostPlaces)
+			places.Add(place);
+	}
+
+	private List<int> TakePlaces(long playerId)
+	{
+		return _places.Remove(playerId, out List<int> places) ? places : new List<int>();
+	}
+
+	// More items than any package has
+	private const int MostPlaces = 20;
+
 	// In a market, or right after buying a new ship
 	private bool CanTrade(long playerId)
 	{
@@ -1037,7 +1074,10 @@ public partial class RunManager : Node
 	private void RequestEquip(int itemId)
 	{
 		if (CanChangeEquipment(Multiplayer.GetRemoteSenderId()) &&
-			State.TryEquip(Multiplayer.GetRemoteSenderId(), itemId))
+			State.TryEquip(
+				Multiplayer.GetRemoteSenderId(),
+				itemId,
+				TakePlaces(Multiplayer.GetRemoteSenderId()).FirstOrDefault()))
 		{
 			BroadcastState();
 		}
@@ -1217,15 +1257,16 @@ public partial class RunManager : Node
 		_lobby.ClearReady();
 	}
 
-	// Choice is which of the two upgrades, 0 or 1
+	// Choice is which of the two upgrades, 0 or 1, or where an item goes (RunState.ToMount)
 	public void PickReward(int index, int choice = 0)
 	{
 		RpcId(1, MethodName.RequestReward, index, choice);
 	}
 
-	// The same in an arena
-	public void PickPackage(int index)
+	// The same in an arena. Places are where its items go.
+	public void PickPackage(int index, IReadOnlyList<int> places)
 	{
+		SendPlaces(places);
 		RpcId(1, MethodName.RequestPackage, index);
 	}
 
@@ -1235,7 +1276,10 @@ public partial class RunManager : Node
 		if (Multiplayer.IsServer() &&
 			CurrentPhase == Phase.Reward &&
 			State.IsArena &&
-			State.TryPickPackage(Multiplayer.GetRemoteSenderId(), index))
+			State.TryPickPackage(
+				Multiplayer.GetRemoteSenderId(),
+				index,
+				TakePlaces(Multiplayer.GetRemoteSenderId())))
 		{
 			BroadcastState();
 		}
@@ -1302,6 +1346,12 @@ public partial class RunManager : Node
 			!IsAt(id, Phase.Reward) ||
 			!State.Players.TryGetValue(id, out RunState.PlayerState player))
 		{
+			return;
+		}
+
+		if (State.IsArena)
+		{
+			KeepPlace(id, index, choice);
 			return;
 		}
 

@@ -14,4 +14,4 @@ Width = 11.0
 StartPower = 0.12
 PowerGrowth = 0.35
 BossDamage = 0.8
-BossPower = 0.12
+EmberWidth = 6.0

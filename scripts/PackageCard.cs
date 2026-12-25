@@ -97,7 +97,7 @@ public partial class PackageCard : Button
 			Label place = CreateLabel(
 				RunState.FindFreeMount(player, item) != null
 					? item.Category
-					: RunState.FindReplaced(player, item) != null
+					: RunState.GetFittingMounts(player, item).Length > 0
 					? "replaces yours"
 					: "to storage",
 				12,

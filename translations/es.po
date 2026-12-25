@@ -1494,6 +1494,16 @@ msgstr "{0} créditos en un mercado"
 msgid "Ships of the Accord"
 msgstr "Naves del Acuerdo"
 
+#: scripts/MountPicker.cs
+msgid "Click the place where it should go"
+msgstr "Haz clic en el lugar donde debe ir"
+
+msgid "What it replaces goes into your storage"
+msgstr "Lo que reemplaza va a tu almacén"
+
+msgid "Where does it go?"
+msgstr "¿Dónde lo colocas?"
+
 #: scripts/MultiplayerPage.cs
 msgid "Its address, or empty for none"
 msgstr "Su dirección, o vacío"
@@ -2688,6 +2698,9 @@ msgstr "{0} escudo  ·  para {1} + {2} % del golpe"
 msgid "{0}\nCharges {1} per second, full after {2} s\nTakes {3} power per second"
 msgstr "{0}\nCarga {1} por segundo, lleno en {2} s\nGasta {3} de potencia por segundo"
 
+msgid "{0}\nCharges {1} per second, full after {2} s\nTakes no power"
+msgstr "{0}\nCarga {1} por segundo, lleno en {2} s\nNo gasta potencia"
+
 msgid "what it can stop before it breaks"
 msgstr "lo que puede detener antes de romperse"
 
@@ -2714,6 +2727,9 @@ msgstr "de vacío a lleno en {0} s"
 
 msgid "of the {0} your ship makes, while charging"
 msgstr "de los {0} que genera tu nave, mientras carga"
+
+msgid "charges without any, and can't be turned off"
+msgstr "carga sin potencia y no se puede apagar"
 
 msgid "Broken"
 msgstr "Roto"
@@ -3568,9 +3584,6 @@ msgstr "{0} daño/s"
 msgid "{0} shots"
 msgstr "{0} disparos"
 
-msgid "{0}+ power/s"
-msgstr "{0}+ potencia/s"
-
 msgid "up to {0} power/s"
 msgstr "hasta {0} potencia/s"
 
@@ -3741,12 +3754,6 @@ msgstr "contra escudo, blindaje y casco"
 
 msgid "a quarter comes back after every fight"
 msgstr "un cuarto vuelve tras cada combate"
-
-msgid "{0} per second at full strength"
-msgstr "{0} por segundo a plena fuerza"
-
-msgid "and {0} more for every second after that. Your ship holds {1} without a better reactor"
-msgstr "y {0} más cada segundo después. Tu nave almacena {1} sin un reactor mejor"
 
 msgid "up to {0} per second"
 msgstr "hasta {0} por segundo"
@@ -5491,6 +5498,12 @@ msgstr "Escudo fortaleza"
 
 msgid "The strongest one"
 msgstr "El más fuerte"
+
+msgid "Subspace shield"
+msgstr "Escudo subespacial"
+
+msgid "Charges even without any power"
+msgstr "Carga incluso sin potencia"
 
 msgid "Afterburner"
 msgstr "Posquemador"

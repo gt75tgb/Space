@@ -466,15 +466,18 @@ public partial class Ship : RigidBody2D, IDamageable
 	}
 
 	// Host only, called every tick. Takes the power that it needs, but only
-	// while the owner wants that. Never takes charge away.
+	// while the owner wants that. One that needs no power can't be turned off.
+	// Never takes charge away.
 	public void ChargeShield(double delta, float speed)
 	{
 		if (Shield == null)
 			return;
 
-		if (!_input.ChargesShield || IsJammed)
+		bool isOn = _input.ChargesShield || !ShieldItem.NeedsPower;
+
+		if (!isOn || IsJammed)
 		{
-			ShieldMode = _input.ChargesShield ? ShieldMode.Jammed : ShieldMode.Off;
+			ShieldMode = isOn ? ShieldMode.Jammed : ShieldMode.Off;
 			return;
 		}
 
@@ -487,7 +490,8 @@ public partial class Ship : RigidBody2D, IDamageable
 
 		speed *= boost;
 
-		float most = Power.Current / cost;
+		// One that needs no power is never held back by it
+		float most = ShieldItem.NeedsPower ? Power.Current / cost : float.MaxValue;
 
 		ShieldMode = Shield.GetWanted(delta, speed) > most
 			? ShieldMode.NoPower

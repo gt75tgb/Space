@@ -74,7 +74,10 @@ public abstract partial class ReaverShip : OrbitingEnemy
 		GameData.WeaponStats stats = GameData.GetWeaponStats(weaponId);
 		Gun gun = weapon.WeaponScene.Instantiate<Gun>();
 
-		gun.DamageFactor = damage / stats.Damage;
+		// The beams of enemies don't grow to the end, see GrowingBeam.Growth
+		float normal = stats.PowerGrowth > 0f ? stats.Damage / GrowingBeam.MostGrowth : stats.Damage;
+
+		gun.DamageFactor = damage / normal;
 		gun.Inaccuracy = weapon.Inaccuracy;
 		mount.AddChild(gun);
 		return stats.Range;

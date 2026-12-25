@@ -14,6 +14,7 @@ StartWidth = 1.0
 Width = 15.0
 StartPower = 0.12
 PowerGrowth = 0.35
+EmberWidth = 8.0
 SlowSeconds = 1.0
 BeamColor = Color(0.4, 1.05, 1.7, 1)
 FireflyColor = Color(0.9, 1.9, 3, 1)
