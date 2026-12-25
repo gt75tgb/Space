@@ -401,6 +401,11 @@ def gun_rocket():
     return 0.70, room(mix(thump(72, 0.3, 0.1, 1.0), (0.02, rush(1.0, 250, 1900, 0.22, 19, 1.7)), crack(0.08, 0.02, 2000, 0.9, 20)), 0.3, 0.4)
 
 
+def gun_burst_rocket():
+    # Three of them come quickly, so each is shorter and quieter than the big rocket
+    return 0.52, room(mix(thump(98, 0.16, 0.05, 0.9), (0.01, rush(0.5, 350, 2300, 0.13, 151, 1.7)), crack(0.05, 0.014, 2600, 0.8, 152)), 0.22, 0.3)
+
+
 def gun_swarm():
     pops = [(0.045 * i, mix(scale(rush(0.28, 400, 2300, 0.25, 21 + i), 0.75), thump(150 + 9 * (i % 3), 0.09, 0.025, 0.45))) for i in range(9)]
     return 0.60, room(mix(*pops), 0.25, 0.3)

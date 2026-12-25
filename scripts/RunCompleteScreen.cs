@@ -18,16 +18,21 @@ public partial class RunCompleteScreen : Control
 		GetNode<Label>("DetailLabel").Text = _run.State.IsWon
 			? $"{GameData.GetEncounter(_run.State.EncounterId).EncounterName} is destroyed, " +
 				$"after {_run.State.Stop + 1} stops"
-			: $"The party was destroyed at {Sectors.DescribeStop(_run.State.Stop)}, in {Sectors.GetName(_run.State.Sector).ToLower()}";
+			: $"The party was destroyed at {Sectors.DescribeStop(_run.State.Stop)}, {Sectors.DescribePlace(_run.State.Depth)}";
 
 		if (_run.State.IsArena)
 			ShowArena();
+		else
+			GetNode<Label>("StoryLabel").Text = Endings.GetLastLine(_run.State);
 
-		GetNode<Label>("DetailLabel").Text += $"\n{_run.State.Rules.Name}";
+		// So that it can be compared with what friends have done
+		string daily = _run.State.IsDaily ? $"Daily run of {DailyRun.Describe(_run.State.DailyDate)}, " : "";
+
+		GetNode<Label>("DetailLabel").Text += $"\n{daily}{_run.State.Rules.Name}";
 
 		if (_run.OpenedLevel is { } level)
 		{
-			var (name, text) = RunRules.Levels[level - 1];
+			var (name, text, _) = RunRules.Levels[level - 1];
 			GetNode<Label>("DetailLabel").Text += $". NG+{level} is open now: {name}. {text}";
 		}
 

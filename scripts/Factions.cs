@@ -2,7 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-// The two factions, and how far XP gets in them. Which items and ships they unlock
+// The two factions, and how far XP gets in them. The Skarn that join the party are the
+// Unsung, because all others are the enemy. Which items and ships they unlock
 // is in the data of those (UnlockedBy), and what their other levels do is in
 // FactionLevels.
 public static class Factions
@@ -18,14 +19,14 @@ public static class Factions
 	public static string GetName(Faction faction) => faction switch
 	{
 		Faction.Meridian => "Meridian Accord",
-		Faction.Skarn => "The Skarn",
+		Faction.Skarn => "The Unsung",
 		_ => ""
 	};
 
 	public static string GetText(Faction faction) => faction switch
 	{
-		Faction.Meridian => "Scientists and engineers who keep the jump gates running",
-		Faction.Skarn => "Clans that live off wrecks and take what they want",
+		Faction.Meridian => "Humans and lithoids. You are what is left of their fleet",
+		Faction.Skarn => "Skarn who have lost the song. They still fight, but for pay",
 		_ => ""
 	};
 

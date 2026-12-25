@@ -201,7 +201,7 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	public long Id { get; private set; }
 
 	// For example "Minefield captain", from the name of its scene
-	public string DisplayName => GetName(SceneFilePath);
+	public virtual string DisplayName => GetName(SceneFilePath);
 
 	public static string GetName(string scenePath)
 	{
@@ -575,11 +575,13 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 		}
 	}
 
-	public static ShaderMaterial CreatePrimeMaterial()
+	public static ShaderMaterial CreatePrimeMaterial() => CreateTint(PrimeColor);
+
+	protected static ShaderMaterial CreateTint(Color color)
 	{
 		var material = new ShaderMaterial { Shader = GD.Load<Shader>("res://ui/prime.gdshader") };
 
-		material.SetShaderParameter("tint", PrimeColor);
+		material.SetShaderParameter("tint", color);
 		return material;
 	}
 

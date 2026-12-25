@@ -86,7 +86,7 @@ public class FightPlanner
 	private readonly bool _hasRocks;
 	private readonly RunRules _rules;
 	private readonly float _aggression;
-	private readonly Random _random = new();
+	private readonly Random _random;
 	private readonly List<PlannedWave> _waves = new();
 
 	// How many squads there are at the least for one player
@@ -108,8 +108,10 @@ public class FightPlanner
 		Vector2 arenaSize,
 		bool hasRocks,
 		bool canReinforce,
-		int mostAtStart)
+		int mostAtStart,
+		Random random)
 	{
+		_random = random;
 		_hasReinforcements =
 			canReinforce && !data.KeepsComing && _random.NextDouble() < ReinforcementChance;
 		_mostAtStart = mostAtStart;
@@ -137,10 +139,16 @@ public class FightPlanner
 		Vector2 arenaSize,
 		bool hasRocks,
 		bool canReinforce,
-		int mostAtStart)
+		int mostAtStart,
+		Random random,
+		bool isDaily)
 	{
+		// There it can't depend on the fight before
+		if (isDaily)
+			_lastKind = ArrivalKind.AtPlace;
+
 		var planner = new FightPlanner(
-			data, players, row, hardness, rules, arenaSize, hasRocks, canReinforce, mostAtStart);
+			data, players, row, hardness, rules, arenaSize, hasRocks, canReinforce, mostAtStart, random);
 
 		planner.AddWaves();
 		planner.SpendBudget(rules.Threat * part);

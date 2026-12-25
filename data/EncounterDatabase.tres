@@ -88,6 +88,7 @@
 [ext_resource type="PackedScene" path="res://enemies/cutter.tscn" id="cutter"]
 [ext_resource type="PackedScene" path="res://enemies/corsair.tscn" id="corsair"]
 [ext_resource type="PackedScene" path="res://enemies/reaver.tscn" id="reaver"]
+[ext_resource type="PackedScene" path="res://enemies/bad_ship.tscn" id="bad_ship"]
 [ext_resource type="PackedScene" path="res://encounters/HarvesterEncounter.tscn" id="asteroidfight"]
 [ext_resource type="PackedScene" path="res://encounters/HulkEncounter.tscn" id="hulkencounter"]
 [ext_resource type="PackedScene" path="res://encounters/WreckFieldEncounter.tscn" id="wreckfieldencounter"]
@@ -1229,6 +1230,7 @@ script = ExtResource("2_encounterdata")
 EncounterId = 8
 KeepsComing = true
 EncounterName = "Capital ship"
+BossLine = "Ninety million people lived here"
 Objective = "Take it apart: turrets, generators, siege guns, core"
 Targets = Array[PackedScene]([ExtResource("24_capitalturret"), ExtResource("25_capitalgenerator"), ExtResource("61_siegegun"), ExtResource("26_capitalcore")])
 Type = 6
@@ -1700,6 +1702,7 @@ script = ExtResource("2_encounterdata")
 EncounterId = 17
 KeepsComing = true
 EncounterName = "The Hive"
+BossLine = "Two heads, one dream"
 Objective = "Destroy every segment, then the head"
 Targets = Array[PackedScene]([ExtResource("42_hivegun"), ExtResource("43_hivemissile"), ExtResource("44_hivemine"), ExtResource("45_hivebrood"), ExtResource("41_hivehead")])
 Type = 6
@@ -2171,6 +2174,7 @@ script = ExtResource("2_encounterdata")
 EncounterId = 35
 KeepsComing = true
 EncounterName = "The Vanguard"
+BossLine = "It opened the gate for them"
 Objective = "Destroy it. Its craft come back"
 Targets = Array[PackedScene]([ExtResource("vanguard")])
 Type = 6
@@ -2507,6 +2511,7 @@ script = ExtResource("2_encounterdata")
 EncounterId = 41
 KeepsComing = true
 EncounterName = "The Flagship"
+BossLine = "Three wings, one voice"
 Objective = "Destroy it. Every hangar has a wing of its own"
 Targets = Array[PackedScene]([ExtResource("flagship")])
 Type = 6
@@ -2524,6 +2529,7 @@ script = ExtResource("2_encounterdata")
 EncounterId = 42
 KeepsComing = true
 EncounterName = "The Kraken"
+BossLine = "It has been fed for sixty years"
 Objective = "Destroy half of its arms, then its body"
 Targets = Array[PackedScene]([ExtResource("krakenclaw"), ExtResource("kraken")])
 Type = 6
@@ -2541,6 +2547,7 @@ script = ExtResource("2_encounterdata")
 EncounterId = 43
 KeepsComing = true
 EncounterName = "The Ring"
+BossLine = "It opens every nine seconds"
 Objective = "Destroy the armed sections, then the Eye"
 Targets = Array[PackedScene]([ExtResource("ringgenerator"), ExtResource("ringeye")])
 Type = 6
@@ -2776,7 +2783,31 @@ SquadDelay = 32.0
 Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Sickles"), SubResource("Squad_Barbs"), SubResource("Squad_Spindles")])
 Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_maw_0")])
 
+[sub_resource type="Resource" id="Wave_bad_ship"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("bad_ship")
+Position = Vector2(0, -1000)
+FacingDegrees = 180.0
+IsFixed = true
+
+[sub_resource type="Resource" id="Encounter_bad_ship"]
+script = ExtResource("2_encounterdata")
+EncounterId = 51
+EncounterName = "The Bad copy"
+Objective = "Destroy the ship that one of you had"
+Targets = Array[PackedScene]([ExtResource("bad_ship")])
+Type = 2
+FirstRow = 6
+UsesLayouts = true
+EncounterScene = ExtResource("8_combatencounter")
+Threat = 8
+SquadCount = 2
+FirstSquadDelay = 24.0
+SquadDelay = 34.0
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Scrappers"), SubResource("Squad_Raiders"), SubResource("Squad_Patrol")])
+Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_bad_ship")])
+
 [resource]
 script = ExtResource("1_encounterdatabase")
-Encounters = Array[ExtResource("2_encounterdata")]([SubResource("Encounter_0"), SubResource("Encounter_1"), SubResource("Encounter_2"), SubResource("Encounter_3"), SubResource("Encounter_4"), SubResource("Encounter_5"), SubResource("Encounter_6"), SubResource("Encounter_7"), SubResource("Encounter_8"), SubResource("Encounter_9"), SubResource("Encounter_10"), SubResource("Encounter_11"), SubResource("Encounter_12"), SubResource("Encounter_13"), SubResource("Encounter_14"), SubResource("Encounter_15"), SubResource("Encounter_16"), SubResource("Encounter_17"), SubResource("Encounter_18"), SubResource("Encounter_19"), SubResource("Encounter_20"), SubResource("Encounter_21"), SubResource("Encounter_22"), SubResource("Encounter_23"), SubResource("Encounter_24"), SubResource("Encounter_25"), SubResource("Encounter_26"), SubResource("Encounter_27"), SubResource("Encounter_28"), SubResource("Encounter_29"), SubResource("Encounter_30"), SubResource("Encounter_31"), SubResource("Encounter_32"), SubResource("Encounter_33"), SubResource("Encounter_34"), SubResource("Encounter_vanguard"), SubResource("Encounter_picket"), SubResource("Encounter_airfield"), SubResource("Encounter_reaver"), SubResource("Encounter_hulk"), SubResource("Encounter_wreck_field"), SubResource("Encounter_flagship"), SubResource("Encounter_kraken"), SubResource("Encounter_ring"), SubResource("Encounter_station"), SubResource("Encounter_insectoids"), SubResource("Encounter_harrow"), SubResource("Encounter_maw"), SubResource("Encounter_lithoids"), SubResource("Encounter_geode"), SubResource("Encounter_colossus")])
+Encounters = Array[ExtResource("2_encounterdata")]([SubResource("Encounter_0"), SubResource("Encounter_1"), SubResource("Encounter_2"), SubResource("Encounter_3"), SubResource("Encounter_4"), SubResource("Encounter_5"), SubResource("Encounter_6"), SubResource("Encounter_7"), SubResource("Encounter_8"), SubResource("Encounter_9"), SubResource("Encounter_10"), SubResource("Encounter_11"), SubResource("Encounter_12"), SubResource("Encounter_13"), SubResource("Encounter_14"), SubResource("Encounter_15"), SubResource("Encounter_16"), SubResource("Encounter_17"), SubResource("Encounter_18"), SubResource("Encounter_19"), SubResource("Encounter_20"), SubResource("Encounter_21"), SubResource("Encounter_22"), SubResource("Encounter_23"), SubResource("Encounter_24"), SubResource("Encounter_25"), SubResource("Encounter_26"), SubResource("Encounter_27"), SubResource("Encounter_28"), SubResource("Encounter_29"), SubResource("Encounter_30"), SubResource("Encounter_31"), SubResource("Encounter_32"), SubResource("Encounter_33"), SubResource("Encounter_34"), SubResource("Encounter_vanguard"), SubResource("Encounter_picket"), SubResource("Encounter_airfield"), SubResource("Encounter_reaver"), SubResource("Encounter_hulk"), SubResource("Encounter_wreck_field"), SubResource("Encounter_flagship"), SubResource("Encounter_kraken"), SubResource("Encounter_ring"), SubResource("Encounter_station"), SubResource("Encounter_insectoids"), SubResource("Encounter_harrow"), SubResource("Encounter_maw"), SubResource("Encounter_lithoids"), SubResource("Encounter_geode"), SubResource("Encounter_colossus"), SubResource("Encounter_bad_ship")])
 Layouts = Array[ExtResource("46_layoutdata")]([SubResource("Layout_0"), SubResource("Layout_1"), SubResource("Layout_2"), SubResource("Layout_3"), SubResource("Layout_4")])

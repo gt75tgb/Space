@@ -10,7 +10,7 @@ For version 0.8.5 and Godot 4.7.1. First written on 24 December 2026, and built 
 
 ## Built
 
-- **Fights:** the left stick flies. A finger on the arena moves the aim, which stays there. A tap fires once, and the button FIRE as long as it is held. Sliding on it moves the aim too. Weapons and items are tapped, and their squares are as big as the screen allows. There are buttons for focus, cloak, mark, wings and menu, and two fingers zoom. The shield always charges. The aim snaps to enemies close to it and leads them.
+- **Fights:** the left stick flies. A finger anywhere on the arena turns the aim from where it was, and it stays there. A tap fires once at the aim. While one finger aims, another one can tap or hold to fire. Tapping twice and holding, or the button FIRE, fires as long as it is held. Sliding on it moves the aim too. Weapons and items are tapped, and their squares are as big as the screen allows. There are buttons for focus, cloak, mark, wings and menu, and two fingers that come at the same time zoom. The shield always charges. The aim snaps to enemies close to it and leads them.
 - **Screens:** arranged for a wide screen, and nothing scrolls. Markets show everything as small tiles, and a tap explains them. The map is one page, and a tap next to a stop is enough. Holding a finger explains things.
 - **Options for touch:** aiming with a second stick instead, help with aiming, size of the sticks, sticks swapped, keep flying.
 - **Sleep:** a short one changes nothing, after a long one the phone joins again by itself.

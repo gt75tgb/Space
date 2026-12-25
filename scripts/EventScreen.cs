@@ -132,6 +132,11 @@ public partial class EventScreen : Control
 		}
 
 		var buttons = new List<(EventChoiceData Choice, int Index, long PlayerId)>();
+		// The only one of the forty-one that can't be found in a fight. Her name is read on
+		// the second page.
+		if (state.EventId == LostShips.ReadingEvent && state.EventPage == 1)
+			Progress.AddFound(LostShips.MorningDebt);
+
 		var choices = data.GetChoices(state.EventPage);
 
 		for (int i = 0; i < choices.Count; i++)

@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://sprites/Burst_rockets.png" id="1_sprite"]
+
+[node name="BurstRockets" type="Sprite2D"]
+texture = ExtResource("1_sprite")
+offset = Vector2(0, -15.5)
+
+[node name="Muzzle" type="Node2D" parent="."]
+position = Vector2(0, -36)

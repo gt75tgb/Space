@@ -85,6 +85,6 @@ public abstract class Surprise
 	protected Ship PickShip()
 	{
 		Ship[] ships = Run.Ships.Where(ship => !ship.IsQueuedForDeletion()).ToArray();
-		return ships.Length > 0 ? ships[GD.Randi() % (uint)ships.Length] : null;
+		return ships.Length > 0 ? ships[Run.Luck.Randi() % (uint)ships.Length] : null;
 	}
 }

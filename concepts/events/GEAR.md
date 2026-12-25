@@ -2,7 +2,7 @@
 
 **Built,** in `data/EventDatabase.tres`. The numbers are first guesses.
 
-Four choices like this were there before: the repair kit in "Distress call" and "Broken jump gate", the laser in "Derelict freighter" and the teleporter in "Ion storm". Here every one of the 20 events got one more.
+Four choices like this were there before: the repair kit in "Distress call" and "Broken jump gate", the laser in "Derelict freighter" and the teleporter in "Ion storm". Here every event got one more.
 
 ## The rules for all of them
 
@@ -34,10 +34,20 @@ What is **bold** is better than without the gear.
 | 13 | The gambler | EMP pulse | Switch off the magnet below the table | **Win 200 for sure,** but `Grudge` |
 | 14 | Two sides | Directed shield or Shield link | Hold your shield between them | 150 credits **for sure, and** `Friend` |
 | 15 | A silent signal (last room) | Sentry turret | Put a turret in the door first | Item +2, goes wrong in **15%** instead of 50% |
-| 16 | The keeper of the gate (page 2) | Dynamo drive or Ion drive | Let your engine charge the gate | Skip a row and `Friend`, **no ammo** |
-| 17 | The reading of the names (page 2) | Emergency bulkheads | Show her your bulkheads | Item +2, **no maximum hull** |
-| 18 | The listening post (last page) | Shield wave or Power wave | Answer it with a wave | You know the boss and it starts damaged, **for sure** |
+| 16 | Welcome home (page 2) | Anchor | Hold this morning with your anchor | Get an item |
+| 17 | First the names (page 2) | Emergency bulkheads | Show her your bulkheads | Item +2, **no maximum hull** |
+| 18 | The stone that forgot | Shield wave or Power wave | Break the song with a wave | 15% hull and `Friend`, **never goes wrong** |
 | 19 | The voice between the rocks | Decoy or EMP pulse | Escape behind a decoy or an EMP | **Always gets away** |
+| 20 | Nine seconds | Fighter hangar or Fighter deck | Let your fighters bring them | **150 credits and no fight,** instead of 100 and a fight in 50% |
+| 21 | The last evening of Meridian | Tug or Titan drive | Tow it to the refugees | 100 credits and `Friend` |
+| 22 | The quiet world | Feather or Reflex drive | Land without a sound | 200 credits **and 10% hull** |
+| 23 | A morning that didn't close | Fire at will | Ask her small guns | You know the boss and it starts damaged |
+| 24 | The loose mirror | Sun cannon or Nova cannon | Fill your cannon with it | 15% faster fire, **no hull lost** |
+| 25 | The honest pirates | Plasma caster or Plasma spitter | Light the stove with plasma | 15% hull and `Friend`, **no credits** |
+| 26 | Forty thousand snow globes | Extradimensional magazine | Put all of them into your magazine | **200 credits for sure** |
+| 27 | Customs post twelve | Fire at will | Let your small guns fill it out | 200 credits **for sure** |
+| 28 | Lot nineteen | Afterburner | Take the crate and use the afterburner | Get an item **for nothing,** but `Grudge` |
+| 29 | The wedding | Flak gun or Light flak cannon | Fireworks | 15% hull and `Friend`, **no ammo** |
 
 Credits are for each player.
 
@@ -64,10 +74,9 @@ Credits are for each player.
 | 14 | *For a minute both of them shoot at you, and nothing happens. Then it gets embarrassing, and they stop. Both of them pay, 150 credits for each of you, and the blue one won't forget it.* |
 | 15 | *The turret looks at the machine, and the machine looks at the turret. While they are busy with each other, you take what fits your ship.* |
 | 15, wrong | *The turret starts to fire. You haven't seen anything yet, but it has.* |
-| 16 | *You let the engine run all night. In the morning every lamp is lit, and the keeper has made breakfast for forty-one ships. "One jump for you," says the voice, "and one for whoever still comes."* |
-| 17 | *She puts her hand on the metal. "So this one is made to die once and fly on," she says. "Then the name is right, and it isn't a debt." She gives you what is meant for the dead, and takes nothing.* |
-| 18 | *A wave has no shot in it, only a sound. The crystal is quiet for nine seconds, and then it tells you everything it knows, also about the big one that knocks when it turns.* |
 | 19 | *They fire at everything that looks like you, and none of it is you. When their screens work again, only the voice is left. It still asks for help.* |
+
+The texts of 16 to 18 and 20 to 29 are in [STORY.md](../story/STORY.md).
 
 ## Not built
 
@@ -75,4 +84,4 @@ Credits are for each player.
 
 ## Not used yet
 
-Anchor, Fire at will, Gyro, Feather, Reflex, Tug and Titan drive, all shields, hangars, and the ships themselves (the cloak of the Wraith would fit the ambush). A ship needs a new field in `EventChoiceData`, because it isn't an item.
+Gyro drive, all shields, the other hangars, and the ships themselves (the cloak of the Wraith would fit the ambush). A ship needs a new field in `EventChoiceData`, because it isn't an item.

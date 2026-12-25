@@ -48,6 +48,7 @@ public abstract partial class RunChoices : Control
 		_modeButton = GetNode<OptionButton>("ModeButton");
 		_modeButton.AddItem("Run: a route and 3 sectors");
 		_modeButton.AddItem("Arena: only hard waves");
+		_modeButton.AddItem("Daily: a new run every day");
 
 		ShowSavedRun();
 		ShowShip();
@@ -104,19 +105,38 @@ public abstract partial class RunChoices : Control
 
 	private void ShowMode()
 	{
-		int best = Progress.GetBestWave(Lobby.Difficulty);
-
 		_modeButton.Select((int)Lobby.Mode);
 		_modeButton.Disabled = !Lobby.IsHost;
-		GetNode<Label>("ModeLabel").Text = Lobby.Mode == RunMode.Run
-			? "Fights, markets and events, with 3 bosses"
-			: best > 0
-				? $"Your best on {Lobby.Difficulty}: {best} waves"
-				: $"No map or shops. Won after {RunState.WavesToWin} waves";
+		GetNode<Label>("ModeLabel").Text = Lobby.Mode switch
+		{
+			RunMode.Arena => DescribeArena(),
+			RunMode.Daily => DescribeDaily(),
+			_ => "Fights, markets and events, with 3 bosses"
+		};
 
 		// Each mode has a save of its own
 		if (_shownMode != Lobby.Mode)
 			ShowSavedRun();
+	}
+
+	private string DescribeArena()
+	{
+		int best = Progress.GetBestWave(Lobby.Difficulty);
+
+		return best > 0
+			? $"Your best on {Lobby.Difficulty}: {best} waves"
+			: $"No map or shops. Won after {RunState.WavesToWin} waves";
+	}
+
+	// The day changes at the same moment for everybody
+	private static string DescribeDaily()
+	{
+		int best = Progress.GetDailyBest(DailyRun.Today);
+		string today = best >= RunMap.Rows * Sectors.Count
+			? "You have won today's run"
+			: best > 0 ? $"Your best today: {best} stops" : DailyRun.Describe(DailyRun.Today);
+
+		return $"{today}. A new one in {DailyRun.DescribeTimeLeft()}";
 	}
 
 	private void OnLevelSelected(int index)
@@ -138,7 +158,7 @@ public abstract partial class RunChoices : Control
 
 		if (Lobby.Level > 0)
 		{
-			var (name, rule) = RunRules.Levels[Lobby.Level - 1];
+			var (name, rule, _) = RunRules.Levels[Lobby.Level - 1];
 			text = $"{name}: {rule}" + (Lobby.Level > 1 ? ", and all before it" : "");
 		}
 		else

@@ -172,17 +172,26 @@ public partial class HulkLayout : BuiltLayout
 		{
 			foreach (int row in new[] { top, bottom })
 			{
-				int x = across > left + 4 ? left + 2 : left + 6;
-				AddCurtain(new Rect2(GetCorner(x, row), new Vector2(1.5f, Wide) * Cell));
+				// Cables need a wall to hang from, and not only the way across opens it
+				int[] places = new[] { left + 2, left + 6 }
+					.Where(x => IsWall(x, row - 1) && IsWall(x + 1, row - 1))
+					.ToArray();
+
+				if (places.Length == 0)
+					continue;
+
+				int place = across > left + 4 ? places[0] : places[^1];
+				AddCurtain(new Rect2(GetCorner(place, row), new Vector2(1.5f, Wide) * Cell));
 			}
 		});
 	}
 
-	// One narrow way that bends, with live cables across it
+	// One narrow way that bends, with live cables across it. Its ends are never
+	// higher or lower than the hangar and the bridge, so that it always meets them.
 	private void CarveTunnel(int left)
 	{
-		int first = 2 + Random.Next(Rows - 3 - Wide);
-		int second = 2 + Random.Next(Rows - 3 - Wide);
+		int first = 3 + Random.Next(Rows - 5 - Wide);
+		int second = 3 + Random.Next(Rows - 5 - Wide);
 		int bend = left + 3 + Random.Next(SectionWidth - Wide - 3);
 
 		DigCorridor(new Vector2I(left + 1, first), new Vector2I(bend, second), Wide);
@@ -237,9 +246,7 @@ public partial class HulkLayout : BuiltLayout
 	// them now and then, but only when there is another one.
 	private void CarveDoorways(int column)
 	{
-		List<int> straight = Enumerable.Range(1, Rows - 1 - Wide)
-			.Where(row => Enumerable.Range(row, Wide).All(y => IsFloor(column - 1, y) && IsFloor(column + 1, y)))
-			.ToList();
+		List<int> straight = FindOpenings(column - 1).Intersect(FindOpenings(column + 1)).ToList();
 
 		var doorways = new List<int>();
 
@@ -257,12 +264,7 @@ public partial class HulkLayout : BuiltLayout
 		}
 		else
 		{
-			// The sections don't meet, so corridors lead to the closest floor
-			int row = Middle - Wide / 2;
-
-			DigUntilFloor(column, row, -1);
-			DigUntilFloor(column, row, 1);
-			doorways.Add(row);
+			doorways.Add(JoinCrew(column));
 		}
 
 		foreach (int row in doorways)
@@ -280,16 +282,31 @@ public partial class HulkLayout : BuiltLayout
 		_furniture.Add(() => AddSpawned(DoorScene, GetCorner(column, shut) + new Vector2(Cell / 2f, Wide * Cell / 2f), rotation));
 	}
 
-	private void DigUntilFloor(int column, int row, int step)
+	// Only the two corridors of the crew can miss the section next to them. The one
+	// that is closest gets a way up or down beside the bulkhead, as wide as all
+	// others, or ships would be stuck where the two only touch at a corner. Returns
+	// the row of the doorway.
+	private int JoinCrew(int column)
 	{
-		for (int x = column + step; x > 0 && x < Columns - 1; x += step)
-		{
-			if (Enumerable.Range(row, Wide).Any(y => IsFloor(x, y)))
-				return;
+		bool isCrewAhead = _sections[column / SectionWidth] == Section.Crew;
+		int crewColumn = isCrewAhead ? column + 1 : column - 1;
+		int otherColumn = isCrewAhead ? column - 1 : column + 1;
 
-			Dig(x, row, 1, Wide);
-		}
+		var pairs = FindOpenings(crewColumn)
+			.SelectMany(crew => FindOpenings(otherColumn).Select(other => (Crew: crew, Other: other)))
+			.ToList();
+		int least = pairs.Min(pair => Math.Abs(pair.Crew - pair.Other));
+		var (from, to) = Pick(pairs.Where(pair => Math.Abs(pair.Crew - pair.Other) == least).ToList());
+
+		Dig(isCrewAhead ? column + 1 : column - Wide, Math.Min(from, to), Wide, least + Wide);
+		return to;
 	}
+
+	// The rows where a whole corridor fits through this column
+	private List<int> FindOpenings(int column) =>
+		Enumerable.Range(1, Rows - 1 - Wide)
+			.Where(row => Enumerable.Range(row, Wide).All(y => IsFloor(column, y)))
+			.ToList();
 
 	// =========================
 	// THINGS IN THE ROOMS

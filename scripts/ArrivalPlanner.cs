@@ -53,7 +53,7 @@ public class ArrivalPlanner
 
 	private readonly Run _run;
 	private readonly CombatEncounter _encounter;
-	private readonly Random _random = new();
+	private readonly Random _random;
 
 	private int _lastEdge = -1;
 
@@ -65,6 +65,7 @@ public class ArrivalPlanner
 	{
 		_run = run;
 		_encounter = encounter;
+		_random = run.CreateRandom(SeedUse.Arrivals);
 	}
 
 	// Enough of them that enemies can hide behind some

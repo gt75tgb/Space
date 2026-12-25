@@ -42,6 +42,9 @@ public partial class Run : Node2D
 	// How much further away than normal players can look from, and how much one
 	// step of the wheel changes it
 	private const float MaxZoomOut = 2f;
+
+	// For the moment that shows a whole boss before the fight
+	private const float EntranceZoomOut = 3.4f;
 	private const float ZoomStep = 1.15f;
 
 	// How fast the camera follows the wheel
@@ -441,6 +444,17 @@ public partial class Run : Node2D
 	// The same on every machine, and another one in every fight
 	public int FightSeed => _runManager.State.LayoutSeed;
 
+	// Host only. The same numbers for everybody in a daily run, and others in every fight.
+	public Random CreateRandom(SeedUse use)
+	{
+		return IsDaily ? DailyRun.CreateRandom(FightSeed, (int)use) : new Random();
+	}
+
+	public bool IsDaily => _runManager.State.IsDaily;
+
+	// Host only: rolls for everything that happens in a fight, except for how enemies fly
+	public RandomNumberGenerator Luck { get; private set; } = new();
+
 	// For the music: many enemies close by, a hull that is nearly gone, or the end
 	// of a boss
 	private const float TenseDistance = 900f;
@@ -520,6 +534,21 @@ public partial class Run : Node2D
 	public string DescribePay(int credits) => IsArena ? $"{credits / CreditsPerHull} hull" : $"{credits} credits";
 	public FactionLevels Unlocks => _runManager.State.Unlocks;
 	public bool KnowsBoss => _runManager.State.KnowsBoss;
+
+	// See LostWreck
+	public bool IsLostShipHere => _runManager.State.IsLostShipHere;
+	public bool HasFoundLostShip => _runManager.State.HasFoundLostShip;
+	public void ReadLostShip() => _runManager.SendLostShip();
+
+	// Whose story comes on the next screen, because nobody can read in a fight
+	private LostShip _foundShip;
+
+	public void ShowLostShip(LostShip ship)
+	{
+		_foundShip = ship;
+		_radio.Add($"The {ship.Name}. One of the forty-one", false);
+		FightSounds.Play(FightSound.Found, ViewCenter);
+	}
 	public DamageKind NemesisKind => _runManager.State.NemesisKind;
 
 	// Host only. It has fled, and comes back in another fight.
@@ -716,6 +745,12 @@ public partial class Run : Node2D
 	// SCREENS
 	// =========================
 
+	// The sector of the map that was open last, -1 before the first one
+	private int _shownSector = -1;
+
+	// The first fight at the black hole gets a line on the radio
+	private bool _hasSeenLoom;
+
 	// Swaps what is open. The run scene itself stays, so the paths that Godot
 	// uses to match messages never change.
 	public void ShowPhase(RunManager.Phase phase)
@@ -732,6 +767,15 @@ public partial class Run : Node2D
 		{
 			case RunManager.Phase.Map:
 				OpenScreen("res://MapScreen.tscn");
+
+				// Not when the run has just started, or goes on from a save
+				if (_shownSector >= 0 && _runManager.State.Sector > _shownSector)
+					_screens.AddChild(new SectorJump(_runManager.State));
+
+				else if (!Progress.HasSeenOpening && _foundShip == null)
+					ShowOpening();
+
+				_shownSector = _runManager.State.Sector;
 				break;
 
 			case RunManager.Phase.Encounter:
@@ -755,10 +799,49 @@ public partial class Run : Node2D
 				break;
 
 			case RunManager.Phase.Complete:
-				OpenScreen("res://RunCompleteScreen.tscn");
 				MusicPlayer.PlayEnding(true, _runManager.State.IsWon);
+				ShowEnding();
 				break;
 		}
+
+		if (_foundShip != null && phase is not (RunManager.Phase.Encounter or RunManager.Phase.Complete))
+		{
+			LostShips.Open(_screens, _foundShip);
+			_foundShip = null;
+		}
+	}
+
+	// Only once for every player. The party waits for them, because it can't leave the map
+	// without their vote.
+	private void ShowOpening()
+	{
+		Progress.HasSeenOpening = true;
+		_screens.AddChild(Opening.Create(null));
+	}
+
+	// The story comes before the numbers, so that nobody misses what is counted there
+	private void ShowEnding()
+	{
+		const string Result = "res://RunCompleteScreen.tscn";
+
+		if (Endings.Find(_runManager.State) is not { } ending)
+		{
+			OpenScreen(Result);
+			return;
+		}
+
+		RunState state = _runManager.State;
+		int called = state.HasFoundLostShip ? state.LostShip : -1;
+
+		if (ending == Ending.Count)
+			Progress.CalledShip = called;
+
+		Progress.SetSeen(ending);
+		_screens.AddChild(new EndingPages(
+			Endings.GetTitle(ending),
+			Endings.GetPages(ending, LostShips.GetName(called)),
+			() => OpenScreen(Result)
+		));
 	}
 
 	// Only the camera and what is in the fight. The screen above it still works.
@@ -826,6 +909,9 @@ public partial class Run : Node2D
 		_camera.Position = Vector2.Zero;
 		_camera.Offset = Vector2.Zero;
 		CameraShake.Stop();
+		_bossPlace = null;
+		_hasLostLeader = false;
+		_hasBeatenBoss = false;
 		SetCameraLimits(Vector2.One * NoCameraLimit);
 		_statusLabel.Text = "";
 		SetFightHud(false);
@@ -926,6 +1012,7 @@ public partial class Run : Node2D
 	{
 		EncounterData data = GameData.GetEncounter(_runManager.State.EncounterId);
 
+		Luck = new RandomNumberGenerator { Seed = (ulong)CreateRandom(SeedUse.Twists).Next() };
 		Encounter = data.EncounterScene.Instantiate<CombatEncounter>();
 		Encounter.Setup(
 			this,
@@ -965,7 +1052,7 @@ public partial class Run : Node2D
 	public void ShowPreview(FightPreview preview)
 	{
 		FirstPlaces = preview.Places;
-		_intro.ShowEnemies(preview.Enemies, preview.Counts, preview.Primes, Encounter.IsTargetKind);
+		_intro.ShowEnemies(preview.Enemies, preview.Counts, preview.Primes, Encounter.IsTargetKind, _runManager.State.BadShip);
 		_intro.ShowRules(Condition, Goal);
 		_intro.ShowWave(IsArena ? _runManager.State.Wave : 0);
 		_intro.Visible = true;
@@ -979,10 +1066,48 @@ public partial class Run : Node2D
 	{
 		_pauseLeft = seconds;
 		_countedSecond = int.MaxValue;
+
+		// Not again when a phone wakes up in the middle of the fight
+		if (Encounter?.Data.Type != NodeType.Boss || FightTime > 0.0)
+			return;
+
+		_entrance = BossEntrance.Create(Encounter.Data, _enemies.Values);
+
+		if (_entrance == null)
+			return;
+
+		// The list of enemies comes after it
+		GetNode("HUD").AddChild(_entrance);
+		ShowEntranceHud(false);
+	}
+
+	// The boss while it is shown before the fight, null at all other times
+	private BossEntrance _entrance;
+	public bool ShowsBoss => _entrance != null;
+
+	private void ShowEntranceHud(bool visible)
+	{
+		_intro.Visible = visible;
+		_topGroup.Visible = visible;
+		_bottomGroup.Visible = visible;
+		_bossBars.Visible = visible;
+		_arrows.Visible = visible;
+		_partyHulls.Visible = visible;
+	}
+
+	private void EndEntrance()
+	{
+		if (_entrance == null)
+			return;
+
+		_entrance.QueueFree();
+		_entrance = null;
+		ShowEntranceHud(true);
 	}
 
 	private void EndPause()
 	{
+		EndEntrance();
 		IsPaused = false;
 		_pauseLeft = null;
 		FirstPlaces = new Vector2[0];
@@ -1018,6 +1143,8 @@ public partial class Run : Node2D
 		}
 	}
 
+	private const int LoudSeconds = 3;
+
 	private void TickPause(double delta)
 	{
 		// The host plans the fight now, because only it knows who comes
@@ -1036,12 +1163,25 @@ public partial class Run : Node2D
 		if (_pauseLeft == null)
 			return;
 
+		if (_entrance != null)
+		{
+			_pauseLeft -= delta;
+
+			if (_entrance.IsOver || _pauseLeft <= 0.0)
+				EndEntrance();
+
+			return;
+		}
+
 		int second = Mathf.CeilToInt(_pauseLeft.Value);
 
 		if (second < _countedSecond)
 		{
 			_countedSecond = second;
-			Sounds.Play(Sound.Countdown);
+
+			// Whoever has clicked the boss away waits longer
+			if (second <= LoudSeconds)
+				Sounds.Play(Sound.Countdown);
 		}
 
 		_pauseLeft -= delta;
@@ -1051,6 +1191,12 @@ public partial class Run : Node2D
 
 		Sounds.Play(Sound.FightStart);
 		EndPause();
+
+		if (_hasSeenLoom || IsArena || !Sectors.IsAtBlackHole(Depth))
+			return;
+
+		_hasSeenLoom = true;
+		_radio.Add(Sectors.LoomLine, false);
 	}
 
 	public void ShowResult(string text, bool won)
@@ -1066,7 +1212,14 @@ public partial class Run : Node2D
 		Settings.KnowsControls = true;
 		_guide.Stop();
 		_statusLabel.Text = text;
+
+		_hasBeatenBoss = won && Encounter.Data.Type == NodeType.Boss;
+
+		if (_hasBeatenBoss)
+			AddChild(new SlowMotion());
 	}
+
+	private bool _hasBeatenBoss;
 
 	private void OnRunChanged()
 	{
@@ -1789,6 +1942,14 @@ public partial class Run : Node2D
 		if (enemy is WingCraft craft)
 			craft.OwnerId = data["owner"].AsInt64();
 
+		string title = data["title"].AsString();
+
+		if (enemy is BadShip bad && _runManager.State.BadShip is { } copy)
+		{
+			bad.Build(copy);
+			title = copy.Title;
+		}
+
 		enemy.Setup(
 			this,
 			id,
@@ -1797,13 +1958,16 @@ public partial class Run : Node2D
 			data["leader"].AsBool(),
 			Multiplayer.IsServer(),
 			data["toughness"].AsSingle() * GetStrength(enemy, data["leader"].AsBool()),
-			data["title"].AsString()
+			title
 		);
 
 		RevealLauncher(enemy, data["scene"].AsString());
 
 		_enemies[id] = enemy;
 		enemy.TreeExiting += () => _enemies.Remove(id);
+
+		if (Encounter?.Data.Type == NodeType.Boss)
+			enemy.TreeExiting += () => RememberBoss(enemy);
 
 		return enemy;
 	}
@@ -1879,6 +2043,9 @@ public partial class Run : Node2D
 
 		if (!RemoveEnemy(enemy))
 			return;
+
+		if (IsOpponent(enemy) && EnemyBook.Find(enemy.SceneFilePath) is { } known)
+			_runManager.State.AddDestroyed(known);
 
 		Encounter.OnEnemyDestroyed(enemy);
 		enemy.OnDestroyed();
@@ -2201,16 +2368,45 @@ public partial class Run : Node2D
 		return active is Hangar ? null : active;
 	}
 
+	// Where the boss was when it was destroyed. The camera goes there when that has ended the
+	// fight. A part of it only counts until its leader is gone.
+	private Vector2? _bossPlace;
+	private bool _hasLostLeader;
+	private const float WreckGlide = 2.2f;
+
+	private void RememberBoss(Enemy enemy)
+	{
+		if (!enemy.IsBoss || (_hasLostLeader && !enemy.IsLeader))
+			return;
+
+		_bossPlace = enemy.Position;
+		_hasLostLeader = enemy.IsLeader;
+	}
+
 	private void MoveCamera(Ship ship, double delta)
 	{
-		if (ship != null)
+		// Not slow like everything else then
+		double realDelta = delta / Engine.TimeScale;
+
+		if (_hasBeatenBoss && _bossPlace is { } place)
+			ViewCenter = ViewCenter.Lerp(place, 1f - Mathf.Exp(-WreckGlide * (float)realDelta));
+		else if (ship != null)
 			ViewCenter = ship.Position;
 
-		_camera.Position = ViewCenter + (Encounter?.ViewShift ?? Vector2.Zero);
+		Vector2 view = ViewCenter + (Encounter?.ViewShift ?? Vector2.Zero);
+		float zoomOut = _zoomOut;
+
+		if (_entrance != null)
+		{
+			view = _entrance.GetView(view);
+			zoomOut = _entrance.GetZoomOut(_zoomOut, _closestZoom, EntranceZoomOut);
+		}
+
+		_camera.Position = view;
 
 		float zoom = Mathf.Lerp(
 			_camera.Zoom.X,
-			_closestZoom / _zoomOut,
+			_closestZoom / zoomOut,
 			1f - Mathf.Exp(-ZoomSpeed * (float)delta)
 		);
 

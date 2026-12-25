@@ -467,7 +467,9 @@ public partial class CombatEncounter : Node2D
 			ArenaSize,
 			_arrivals.HasRocks,
 			!BringsEnemies(Run.Surprise) && !BringsEnemies(Run.Condition),
-			MostAtOnce
+			MostAtOnce,
+			Run.CreateRandom(SeedUse.Waves),
+			Run.IsDaily
 		);
 		_plannedCost = _waves
 			.Where(wave => !wave.IsFixed)
@@ -549,18 +551,35 @@ public partial class CombatEncounter : Node2D
 		if (Data.Type == NodeType.Boss)
 			return;
 
-		int count = Data.Type == NodeType.Elite ? 1 : (int)(GD.Randi() % MostThings) + 1;
+		PlaceLostWreck();
+
+		int count = Data.Type == NodeType.Elite ? 1 : (int)(Run.Luck.Randi() % MostThings) + 1;
 		string last = "";
 
 		for (int i = 0; i < count; i++)
 		{
-			string thing = Things[GD.Randi() % (uint)Things.Length];
+			string thing = Things[Run.Luck.Randi() % (uint)Things.Length];
 
 			if (thing == last || _arrivals.FindSpot(ThingSize, ClosestThing, FurthestThing, MayPlaceThing) is not Vector2 place)
 				continue;
 
 			last = thing;
-			Run.SpawnEnemy(Effects.Load($"res://enemies/{thing}.tscn"), place, GD.Randf() * Mathf.Tau);
+			Run.SpawnEnemy(Effects.Load($"res://enemies/{thing}.tscn"), place, Run.Luck.Randf() * Mathf.Tau);
+		}
+	}
+
+	private const float LostWreckSize = 170f;
+	private const float ClosestLostWreck = 750f;
+	private const float FurthestLostWreck = 1600f;
+
+	private void PlaceLostWreck()
+	{
+		if (Data.Type == NodeType.Combat &&
+			Built == null &&
+			Run.IsLostShipHere &&
+			_arrivals.FindSpot(LostWreckSize, ClosestLostWreck, FurthestLostWreck, MayPlaceThing) is Vector2 place)
+		{
+			Run.SpawnEnemy(Effects.Load("res://enemies/lost_wreck.tscn"), place, Run.Luck.Randf() * Mathf.Tau);
 		}
 	}
 
@@ -571,7 +590,7 @@ public partial class CombatEncounter : Node2D
 			return;
 
 		Run.Flash(place, 90f, Run.JumpColor, BlastKind.Jump);
-		Run.SpawnEnemy(Effects.Load($"res://enemies/{thing}.tscn"), place, GD.Randf() * Mathf.Tau);
+		Run.SpawnEnemy(Effects.Load($"res://enemies/{thing}.tscn"), place, Run.Luck.Randf() * Mathf.Tau);
 	}
 
 	// Where the first ones are, or where they are going to appear

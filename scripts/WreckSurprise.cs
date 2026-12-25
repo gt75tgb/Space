@@ -9,7 +9,7 @@ public class WreckSurprise : Surprise
 			return;
 
 		Run.Flash(place, 150f, Run.JumpColor, BlastKind.Jump);
-		Run.SpawnEnemy(Load("supply_wreck"), place, GD.Randf() * Mathf.Tau);
+		Run.SpawnEnemy(Load("supply_wreck"), place, Run.Luck.Randf() * Mathf.Tau);
 		Run.Say("A wreck drifts by, and its cargo is still in there. Fly to it", false);
 	}
 }

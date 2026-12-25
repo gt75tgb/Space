@@ -378,8 +378,8 @@ public partial class OptionsMenu : CanvasLayer
 	{
 		return "Left stick: up and down flies, left and right turns.\n" +
 			(Settings.AimsByTouch
-				? "Aim: put a finger where you want to aim. It stays there when you let go.\n" +
-					"Fire: tap a place, or hold FIRE. Slide on FIRE to move the aim.\n"
+				? "Aim: move a finger anywhere. The aim turns with it, from where it was.\n" +
+					"Fire: tap, also with another finger while you aim. Hold it or FIRE to keep firing.\n"
 				: "Right stick: aims. Its outer ring fires.\n") +
 			"Tap the squares below to use an item or only that gun. Hold a gun to link it.\n" +
 			"Zoom: move two fingers apart or together.\n" +

@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://sprites/Burst_rockets.png" id="1_sprite"]
+[ext_resource type="Script" path="res://scripts/BurstGun.cs" id="2_gun"]
+[ext_resource type="PackedScene" path="res://weapons/burst_rocket.tscn" id="3_shot"]
+[ext_resource type="AudioStream" path="res://audio/fight/gun_burst_rocket.wav" id="fire_sound"]
+
+[node name="BurstRockets" type="Sprite2D"]
+texture = ExtResource("1_sprite")
+offset = Vector2(0, -15.5)
+script = ExtResource("2_gun")
+BulletScene = ExtResource("3_shot")
+FireRate = 0.9
+BurstCount = 3
+BurstInterval = 0.18
+BurstSpread = 5.0
+SlotType = 1
+FireSound = ExtResource("fire_sound")
+
+[node name="Muzzle" type="Node2D" parent="."]
+position = Vector2(0, -36)

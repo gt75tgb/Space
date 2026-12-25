@@ -4,8 +4,8 @@ using Godot;
 // shows that something is different here.
 public partial class IonStorm : FightCondition
 {
-	private const double ShortestPause = 0.6;
-	private const double LongestPause = 2.6;
+	private const float ShortestPause = 0.6f;
+	private const float LongestPause = 2.6f;
 	private const double FlashTime = 0.35;
 
 	private static readonly Color BoltColor = new(0.9f, 0.75f, 2.1f);
@@ -29,7 +29,7 @@ public partial class IonStorm : FightCondition
 
 		if (_nextIn <= 0.0)
 		{
-			_nextIn = GD.RandRange(ShortestPause, LongestPause);
+			_nextIn = Run.Luck.RandfRange(ShortestPause, LongestPause);
 			_flashLeft = FlashTime;
 			_bolt = CreateBolt();
 		}
@@ -41,14 +41,14 @@ public partial class IonStorm : FightCondition
 	private Vector2[] CreateBolt()
 	{
 		Vector2 place = Run.ViewCenter +
-			Vector2.FromAngle(GD.Randf() * Mathf.Tau) * (float)GD.RandRange(250.0, 1100.0);
-		Vector2 way = Vector2.FromAngle(GD.Randf() * Mathf.Tau) * 46f;
+			Vector2.FromAngle(Run.Luck.Randf() * Mathf.Tau) * Run.Luck.RandfRange(250.0f, 1100.0f);
+		Vector2 way = Vector2.FromAngle(Run.Luck.Randf() * Mathf.Tau) * 46f;
 		var points = new Vector2[10];
 
 		for (int i = 0; i < points.Length; i++)
 		{
 			points[i] = place;
-			place += way.Rotated((float)GD.RandRange(-0.9, 0.9));
+			place += way.Rotated(Run.Luck.RandfRange(-0.9f, 0.9f));
 		}
 
 		return points;

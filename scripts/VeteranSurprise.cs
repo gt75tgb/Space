@@ -41,8 +41,8 @@ public class VeteranSurprise : Surprise
 			.TakeLast(2)
 			.ToArray();
 
-		_scene = Load(options[GD.Randi() % (uint)options.Length]);
-		_name = Names[GD.Randi() % (uint)Names.Length];
+		_scene = Load(options[Run.Luck.Randi() % (uint)options.Length]);
+		_name = Names[Run.Luck.Randi() % (uint)Names.Length];
 
 		if (Arrivals.FindSpot(GameData.GetEnemy(_scene).Size, 700f, 1100f) is not Vector2 place)
 		{
@@ -93,7 +93,7 @@ public class VeteranSurprise : Surprise
 			_scene,
 			_place,
 			0f,
-			(EnemyVariant)(GD.Randi() % 3 + 1),
+			(EnemyVariant)(Run.Luck.Randi() % 3 + 1),
 			false,
 			Toughness,
 			_name

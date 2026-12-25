@@ -2,7 +2,7 @@ shader_type canvas_item;
 render_mode unshaded, blend_add;
 
 // A dying red sun far behind a fight. Never yellow, because that means a target.
-uniform vec3 tint = vec3(0.85, 0.2, 0.07);
+uniform vec3 tint = vec3(0.85, 0.1, 0.065);
 uniform float seed = 0.0;
 
 // The sun itself, as a part of the picture. The rest is its glow.

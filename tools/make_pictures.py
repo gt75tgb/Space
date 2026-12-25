@@ -1991,6 +1991,31 @@ def proton_ammo():
     return c
 
 
+def burst_rockets():
+    """Three open tubes beside each other, the middle one in front, with a rocket in each."""
+    c, m, y = weapon("medium", R2, WARM)
+    for x, top in ((2, 11), (16, 11), (9, 5)):
+        c.rect(x, top, 7, 24, BLACK)
+        c.rect(x + 1, top + 1, 5, 22, GRAY)
+        c.rect(x + 1, top + 1, 1, 22, SMOKE3)
+        c.rect(x + 2, top, 3, 9, BLACK)
+        c.poly([(x + 3.5, top - 4), (x + 5, top + 1), (x + 5, top + 7), (x + 2, top + 7), (x + 2, top + 1)], R3)
+        c.rect(x + 3, top + 2, 1, 5, WARM)
+    c.rect(1, 25, 23, 5, BLACK)
+    c.rect(2, 26, 21, 3, SMOKE2)
+    c.rect(2, 27, 21, 1, R3)
+    return c
+
+
+def burst_rocket():
+    c = Canvas(7, 15)
+    both(c, [(2, 9), (0, 12), (0, 15), (2, 14)], GRAY)
+    c.rect(2, 3, 3, 11, L3)
+    c.rect(2, 2, 3, 4, R3)
+    c.rect(3, 0, 1, 2, R3)
+    return c
+
+
 # =========================
 # THE FREIGHTER OF THE ESCORT
 # =========================
@@ -2121,6 +2146,7 @@ PICTURES = {
     "Rift_launcher": rift_launcher, "Rift_battery": rift_battery, "Rift_ammo": rift_ammo,
     "Nova_cannon": nova_cannon, "Nova_ammo": nova_ammo,
     "Proton_launcher": proton_launcher, "Proton_ammo": proton_ammo,
+    "Burst_rockets": burst_rockets, "Burst_rocket": burst_rocket,
 }
 
 

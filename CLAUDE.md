@@ -14,6 +14,8 @@ Main menu → Singleplayer (`SoloMenu`) or Multiplayer and its lobby → Loadout
 
 The other mode is the arena (`RunMode`): Lobby → pick a package → a wave → the fight stays frozen while everybody picks a package → the next wave → ..., without an end. It has no loadout, map, markets or credits on purpose, the user doesn't want them there.
 
+A daily run (`RunMode.Daily`) is a normal run whose dice come from the day in UTC, so it is the same for everybody without a server, see Daily run below.
+
 ## Structure
 
 | File | What it does |
@@ -28,6 +30,8 @@ The other mode is the arena (`RunMode`): Lobby → pick a package → a wave →
 | `SavedRun` | Saves `RunState` on the host every time the party is back on the map, and in an arena after every wave. An arena has a file of its own |
 | `RunStateArena` (part of `RunState`) | Arena: the next wave, the packages that are offered and what picking one does |
 | `Package`, `PackageScreen`, `PackageCard` | Arena: a package and its parts, and the choice that lies over the frozen fight |
+| `DailyRun`, `SeedUse` | The seed of a day, and the dice for everything that is random in a run |
+| `ShipCopy`, `BadShip` | The ship of a player as it was when the last market opened, and the elite "Bad (name)" that is built from it |
 | `RunLog`, `Attacker` | Host: writes one file for every run into `user://runs` (length of fights, damage of every weapon, lost hull, picked upgrades), and who did some damage with which item. `python tools/read_runs.py` adds them all up |
 | `Run` + `Run.tscn` | Stays open the whole run. Swaps screens, spawns ships and enemies, sends and shows snapshots |
 | `RunMap` | Generates the route map, and the rounds of an arena (`GenerateArena`) |
@@ -39,11 +43,15 @@ The other mode is the arena (`RunMode`): Lobby → pick a package → a wave →
 | `HoverInfo` | The name and the `Tip` of what is below the mouse in a fight. Only things that lie around or stand still. A new one needs a `Tip` in its scene |
 | `Cruise` | Pressing forward or backward twice keeps the own ship going. Only local, the host just gets thrust |
 | `CameraShake`, `DyingShip` | The camera moves with blasts and the own big guns (off with `Settings.HasCameraShake`), and big ships that burn, break in half and drift apart. Only pictures: the enemy is already gone. Which ones is `Enemy.BreaksApart` |
-| `Starfield`, `Sky` | The stars, and what is behind them in each sector: a planet, clouds or a dying sun. From the seed of the fight. Keep it dark, or enemies can't be seen in front of it |
+| `Starfield`, `FarStars`, `Sky` | The dust close to the ships, the stars, and the sky of each sector: a planet, clouds, or red clouds with a dying sun. In the second half of the last sector (`Sectors.IsAtBlackHole`) the sun is a black hole, which hides the stars behind it like the planet does. It is a picture (`ui/black_hole.png` from `tools/make_black_hole.py`, which follows an image that the user picked), and nothing there moves, also not the clouds, because the user wants that. `Sky.GetKinds` says what comes where. Everything but the dust is so far away that it hardly moves when the camera flies or zooms, because the user wants that (`Sky.PutFarAway`), so its sizes are in pixels of the screen. The dust is there so that you can see that you are moving. From the seed of the fight. Keep it dark, or enemies can't be seen in front of it |
 | `HullLeaks`, `AimLines` | Pixels that leak from damaged ships, and the line that shows where a big weapon points, with a circle for how far lightning goes |
+| `BossEntrance`, `SlowMotion`, `SectorJump` | The short scenes: the camera shows the boss during the pause, time is slow after it was beaten, and the party flies through a gate over the new map. Every machine shows them by itself |
+| `Opening`, `Endings`, `EndingPages`, `EndingPicture` + subclasses | The story: three pages over the map of the first run (once for every player, `Progress.HasSeenOpening`), three after a won run against the Capital ship, The Ring or in NG+10, and the line on the last screen. The last ending calls the wreck that was found in this run by its name. [STORY.md](concepts/story/STORY.md) says what really happened and where every text is |
+| `LostShips`, `LostWreck` | The names and stories of the forty-one ships that stayed behind when Meridian fell, and the piece of one of them that can be found in a fight |
+| `EnemyBook` | Every enemy in the logbook, with its line of lore |
 | `FirstFightGuide` | Lines for somebody new, and how to cloak for whoever flies the Wraith and never has |
 | `Progress`, `Logbook`, `NgList`, `Popup` | What this player has reached (`user://progress.cfg`), and the pages that show it |
-| `Faction`, `Factions`, `FactionLevels` | The Meridian Accord and The Skarn: names, XP and levels, and what the levels change in a run. `FactionLevels` is only asked, like `RunRules` |
+| `Faction`, `Factions`, `FactionLevels` | The Meridian Accord and The Unsung: names, XP and levels, and what the levels change in a run. `FactionLevels` is only asked, like `RunRules` |
 | `FactionPanel`, `FactionList`, `FactionPath`, `FactionResult`, `FactionBar`, `FactionEmblem` | The pick in the lobby, the page with all levels, the line with the unlocks of one faction (right click on it in the lobby, or hold a finger on it), the XP after a run, and their parts |
 | `Unlock`, `UnlockPopup`, `UnlockBurst` | After a run: what a new faction level has opened bursts onto the screen, once for each. `FactionResult` stops the bar at every level for it. Everything is worked out from the time since it opened, and the sound (`unlock` in `tools/make_sounds.py`) has the same moments as `Slam` and `Burst` |
 | `News`, `NewsPages`, `NewsPicture` + subclasses | Pages that explain something new when the game starts, each only once |
@@ -108,7 +116,7 @@ The other mode is the arena (`RunMode`): Lobby → pick a package → a wave →
 | `Upgrade`, `WeaponUpgrades`, `FiringType`, `Volley`, `BlastCloud` | The four upgrades of every firing type and what they change |
 | `UtilityUpgrades`, `ItemUpgrades` | The two options of every utility item and the numbers they change, and the same questions for weapons and utility items (how many levels, names, texts) |
 | `UpgradePicker`, `UpgradePicture` | The choice between two upgrades, with moving pictures, and what on the ship and in the storage gets better |
-| `Sectors` | The three parts of a run: names, colors, and how much harder and more expensive they are |
+| `Sectors` | The three parts of a run: names, their lines, colors, and how much harder and more expensive they are. The second half of the last one is called The Loom (`GetPlace`) |
 | `MapLayout` | Where the stops are drawn, with the noise from the seed of the map |
 | `StartingOffers` | What an empty ship can buy: in the loadout and after losing the last one |
 | `ShipOffer` | A starting ship for somebody who has lost theirs, on the reward screen and in markets |
@@ -146,19 +154,21 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 - **Ship:** entry in `data/ShipDatabase.tres`, which also says how it flies, which engine it comes with (`EngineId`), its `Mass` and what is special about it (the last values of `ShipData`). Eleven guns and four hangars (the Mothership) are the most that fit on the screens: with more than eleven mounts `GearPanel` puts the small ones into a row of their own. A body can't be longer than about 430 px from corner to corner, or it can't turn around in the corridors of The Hulk and the Wreck field (480 px). `FirstRow` says from where on it is sold, and `ComesWith` which items are on a new one. Most ships have a `HangarMount` (`MountId` 20) as the first of their mounts, so that guns turn above it. The Interceptor and the Wraith have none.
 - **Enemy:** set its `Cost`, `Role`, `FirstRow`, `Mass`, `Tip` (for the list before a fight) and `CraftPerSecond` (0, 0.5 or 1), and put it in a squad. Scene in `enemies/` with `Enemy` or a subclass as root, and a `CollisionShape2D`. Draw it pointing up. One with hangars is a `HangarShip` with `Fighters` and `Bombers`. `FighterScene` is for fighters of its own. One that only belongs to some sectors also has a `LastRow` (the fight and the enemy both have one), and its squads set `NeverEarly`, or NG+8 brings them earlier.
 - **Enemy with a laser:** a mount with a `GrowingBeamGun`, and a node called `Lasers` (`LaserCycle`). Once they burn, they go on until their time is over, also when they don't point at anybody any more. `Gun.Kind` in the scene says what kind of damage the gun of an enemy does.
+- **Line in the logbook:** every new enemy and elite needs one in `EnemyBook.Groups`, or it is never counted. Leaders are counted by won fights, so for them the last of the `Targets` has to be the leader.
 - **Fight:** entry in `data/EncounterDatabase.tres` with a `Threat` and the `Squads` it can be built from, using `CombatEncounter.tscn` or a scene that inherits it. The first squad in the list always comes. `Waves` are only for what belongs to the fight itself. `UsesLayouts` lets it happen among obstacles, and `OwnLayout` in its scene always uses the same kind. `Targets` are the enemies that it is about. `HuntEncounter.tscn` is won when those are destroyed.
 - **Wave:** `WaveData` in the same file. `MinPlayers` and `MaxPlayers` say for how many it is, `Toughness` multiplies its hull, and `Chain` is the worm it belongs to (only the Hive).
 - **Squad:** `SquadData` in the same file. An enemy that brings a partner along (`TetherShip.Other`) is one enemy there, and the `Cost` of the partner is 0. `Count` is what it always has, `Max` what left over threat can buy.
 - **Layout:** scene in `encounters/layouts/` with `ArenaLayout` as root, plus an entry under `Layouts` in the same database.
 - **Built arena:** a subclass of `BuiltLayout` that picks its size in squares for the number of players, digs the floor (`Carve`) and then places what is in it (`Furnish`, with `AddSpawned` for enemies and `AddBlocks` for blocks that break). It has to set `StartArea` and fill `Rooms`. Use it as `OwnLayout` of a fight scene, and set `IsBuilt` in the data.
-- **Event:** entry in `data/EventDatabase.tres`. Choices are only data. `Pages` are further pages, counted from 1 (`NextPage`). What `Fails` says comes instead of the choice. With `FightChance` a fight comes instead of everything else, but when it is 1 the credits are paid before it. `Remembers` is for what comes back later (`EventMemory`). Every page needs one choice that everybody can take. `FightThreat` is how much of the normal threat comes in its fight (1.2 is 20% more), and only the host knows it (`RunState.EventThreat`). About nine lines of text fit on a page (`EventScreen.MakeRoomForText`). The story behind the long ones is in [EVENTS.md](concepts/events/EVENTS.md). Every event has a choice that needs gear (`NeedsItems`, one player with it on the ship is enough, and it isn't used up), and the rules for those are in [GEAR.md](concepts/events/GEAR.md). Never ask for the Point defense turret, everybody starts with it. Seven buttons are the most that fit, and a choice with `ForOnePlayer` has one for every player.
+- **Event:** entry in `data/EventDatabase.tres`. Choices are only data. `Pages` are further pages, counted from 1 (`NextPage`). What `Fails` says comes instead of the choice. With `FightChance` a fight comes instead of everything else, but when it is 1 the credits are paid before it. `Remembers` is for what comes back later (`EventMemory`). Every page needs one choice that everybody can take. `FightThreat` is how much of the normal threat comes in its fight (1.2 is 20% more), and only the host knows it (`RunState.EventThreat`). About nine lines of text fit on a page (`EventScreen.MakeRoomForText`). The story behind them is in [STORY.md](concepts/story/STORY.md), and new texts must fit to it. Every event has a choice that needs gear (`NeedsItems`, one player with it on the ship is enough, and it isn't used up), and the rules for those are in [GEAR.md](concepts/events/GEAR.md). Never ask for the Point defense turret, everybody starts with it. Seven buttons are the most that fit, and a choice with `ForOnePlayer` has one for every player.
+- **Something random in a run:** `State.CreateRandom(SeedUse...)` on the host, never `new Random()`. A new use goes to the end of `SeedUse`. In a fight it is `Run.Luck` for what comes and where, before and during the fight, and `GD.Rand...` only for looks and aiming.
 - **Surprise or condition:** a value in `TwistKind`, a line in `Twists` and a class. Both only run on the host. What everybody has to see goes through `Run.ShowTwist` or `Run.Say`.
 - **Thing in the arena:** an enemy scene that is placed with `CombatEncounter.PlaceThing`.
-- **NG+ rule:** only in `RunRules`.
+- **NG+ rule:** only in `RunRules`, with a line of the story in `Levels`.
 - **Faction level:** a weapon, a utility item or a ship only needs `UnlockedBy` and `UnlockLevel` in its data. Anything else is a property in `FactionLevels`, a line in `Factions.DescribeBonus`, and its number in `Factions.GetBonus` for the `UnlockPopup`. A level can have both, like 2 and 4.
 - **Weapon upgrade:** a value in `Upgrade`, its line in `WeaponUpgrades.All`, and a picture in `UpgradePicture`. What it changes is in `WeaponUpgrades.Apply` and `ApplyToShot`, or where the shot hits. Every type needs exactly four. A new weapon only needs its `FiringType`.
 - **Hangar:** like a weapon, with `Hangar` as script, `IsHangar` in its data, a `WingCraft` scene as `BulletScene` and `SlotType` 6 (Hangar). Its picture is a hatch of 34 × 46 without the round base, and has no offset, because it never turns (`hangar` in `tools/make_pictures.py`, also for the Workshop style).
-- **Boss:** like a fight with type Boss. The sector that its `FirstRow` is in decides where it comes. There are two for each sector, and `RunState.PickBosses` picks one of them by chance when a run starts. Any number works. A new one goes to the end of the list, because old saves take the first one of a sector. It needs a part with `Stage` 1, or the event "Plans" does nothing, and what the logbook shows is the last of its `Targets`.
+- **Boss:** like a fight with type Boss, and a `BossLine` for its entrance. The sector that its `FirstRow` is in decides where it comes. There are two for each sector, and `RunState.PickBosses` picks one of them by chance when a run starts. Any number works. A new one goes to the end of the list, because old saves take the first one of a sector. It needs a part with `Stage` 1, or the event "Plans" does nothing, and what the logbook shows is the last of its `Targets`.
 - **Page about something new:** a line in `News.Pages` with an ID that was never used, and a `NewsPicture` that draws with the code of the game itself instead of a screenshot. Only add one when the user asks for it.
 
 ## Good to know
@@ -277,7 +287,8 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 - A won arena never opens an NG+ level, and losing it after wave 15 is still a victory.
 - XP is 10 for every finished stop and written down by every machine for itself, each time the party is back on the map, or after a wave of an arena (`RunManager.EnterPhase`, `Progress.AddStops`). `Progress` remembers how many stops of which `RunState.RunId` were paid, so that a continued run never pays twice.
 - `FactionLevels.ExtraHull` is only added when a player gets a new ship from nothing (`CreatePlayer`, `TryReplaceShip`). Changing ships keeps it, because `MoveToShip` only adds the difference.
-- `PlayerState.ExtraArmor` is the armor from the Skarn. It is part of `GetMaxArmor`, and every new ship starts with it.
+- The Skarn are the enemy in the story, so the faction `Faction.Skarn` is called The Unsung everywhere that players can read.
+- `PlayerState.ExtraArmor` is the armor from the Unsung. It is part of `GetMaxArmor`, and every new ship starts with it.
 - The colors of the factions are only for menus, because orange, blue and red mean other things in a fight.
 - Offers are always drawn with `Rarities.Shuffle`, never `random.Shuffle`: common 4, uncommon 2, rare 1. Good items are meant to be better and rarer, so don't balance them back to the middle.
 - The Target painter, the Mine launcher, the Harpoon and the Supply drone are switched off for now with `CanBeFound = false`. Nothing offers them, but whoever has one in an old save keeps it. Delete that line to bring one back.
@@ -288,7 +299,20 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 - In a duel (`RunState.DuelistId`) only that player has a ship in the fight, and losing it doesn't end the run for the others.
 - Which pages of `News` were shown is in the `[news]` part of `Progress`. That file is in `%APPDATA%\Godot\app_userdata\Space`, so it stays when the game is deleted. Renaming the project (`config/name`) would lose it. To see the pages again, delete that part.
 - `Progress` is written by every machine for itself. The host only offers levels that are open on its own PC.
+- The Bad copy: `RunState.BadShip` is picked in `PickEncounter`, so everybody has it before the ship appears, and `BadShip.Build` puts it together before `Setup`. A new weapon that needs a player (aiming, letting go of the button, looking for enemies) or would be unfair needs a line in `BadShip.FiresLike`.
+- A fight with a boss waits `BossEntrance.Duration` longer (`RunManager`). `Engine.TimeScale` is below 1 for about two seconds after a boss, so what has to follow the real clock can't use delta there.
+- The wreck of a lost ship (`LostWreck`) is in every normal fight from a stop on (`_lostShipStop`), until the party has read it. It is never in built arenas, duels or the arena mode. The Morning Debt is only found in the event with the names (`LostShips.ReadingEvent`).
+- Kills for the logbook are counted by the host in `RunState.Destroyed`, and every machine adds what is new to its own `Progress` when the party goes on (`RunManager.LogDestroyed`).
 - Not tested yet: how effects look in real fights, two real PCs, codes over the internet, the "Open router port" button, an exported build.
+
+## Daily run
+
+- The seed is made of the day, the sector, the number of the stop on the map (`RunState.Position`), what it is for (`SeedUse`) and sometimes a further number. So every stop has its own dice, the same ones on every way through the map, and nothing that the party does before changes them.
+- Rolls whose number depends on the party (upgrades, free slots) come last, or everything after them would be different. `Rarities.Shuffle` gives every item its place from its ID, so an item more or less doesn't move the others.
+- Fights have to be different in one run, so `RunMap.GenerateDaily` picks all of them when the map is made, also elites and events, which the map doesn't show (`MapNode.Hidden`). Never use what the party has seen for that.
+- What still makes a difference: the size of the party, its ship, the difficulty, NG+ and the faction levels of the host.
+- The simple first fight never comes in one, and there is no daily arena.
+- It has a save of its own, and `Progress` remembers how far this player came on which day.
 
 ## Screens
 
@@ -309,7 +333,7 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 - A new screen, or something that moves on one, needs its place in `SheetView.Layouts`, or phones never show it. `Moved` gives a part another place there, and `GearPlace` is where the ship and the storage are. The top right belongs to the credits and the button for the menu. A new popup uses `PopupRoom` instead of a `CenterContainer`.
 - An `ItemCard` of `ItemCard.TileSize` is a small tile without its description, for markets and the loadout.
 - The map has small stops, and a finger gets the closest one (`MapScreen.Tap`): the first tap explains it, the second one votes.
-- Aiming: a finger on the arena moves the aim, which stays there. A tap fires once, as soon as the weapon points there and is loaded (`TouchControls.WaitForShot`, which needs a correct `Gun.CooldownLeft`), and FIRE as long as it is held. The second stick is an option (`Settings.AimsByTouch`), so a change has to work with both.
+- Aiming: a finger on the arena moves the aim from where it was, because the user wants that: around the ship by the same angle, and closer or further away (`TouchControls.TurnAim`). It never jumps to the finger, also not for a tap. It stays with the ship on the screen (`FollowShip`). A tap fires once at the aim, as soon as the weapon points there and is loaded (`TouchControls.WaitForShot`, which needs a correct `Gun.CooldownLeft`), and FIRE as long as it is held. The second of two quick taps holds the trigger too, as long as it stays (`IsHolding`), without a gap, or weapons that charge would let go. While one finger aims, a second one on the arena is a trigger in the same way, and only two that come at the same time zoom (`IsAiming`). The second stick is an option (`Settings.AimsByTouch`), so a change has to work with both.
 - Two fingers on the arena zoom (`TouchControls.StartPinch`), and there is no button for it. The shield can't be turned off on phones, because the user doesn't want it there. `NewsPage.IsOnlyForKeys` hides pages about such things.
 - The weapons and items in a fight are as big as they fit between the stick and FIRE (`ItemBar.Fit`, `Run.FitItemBar`). Many of them go into two rows. Small weapons are not shown there. Sticks and buttons never move, because the user wants them always in the same places.
 - Sentences about clicking or the mouse go through `FightInput.Adapt`.

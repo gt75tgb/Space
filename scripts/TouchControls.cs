@@ -37,6 +37,10 @@ public partial class TouchControls : Control
 	private const float TapMove = 18f;
 	private const double TipTime = 3.0;
 
+	// A second tap this soon and this close holds the trigger for as long as it stays
+	private const double DoubleTapTime = 0.3;
+	private const float DoubleTapReach = 90f;
+
 	// How far away it aims without an enemy there
 	private const float NearAim = 140f;
 	private const float FarAim = 620f;
@@ -48,8 +52,14 @@ public partial class TouchControls : Control
 	private const float SlideFrom = 16f;
 	private const float SlideFactor = 1.6f;
 
-	// How fast the aim goes to the finger
+	// How fast the aim follows the finger
 	private const float AimSpeed = 16f;
+
+	// A finger closer to the ship than this turns the aim less, or it would spin around
+	private const float CalmReach = 120f;
+
+	// The aim never comes closer to the ship than this
+	private const float ClosestAim = 50f;
 	private const float CrossSize = 17f;
 
 	// How close to an enemy a finger has to be for every degree of help, in pixels
@@ -122,14 +132,17 @@ public partial class TouchControls : Control
 	// The next tap says for whom an order or a mark is
 	private Key? _armed;
 
-	// Touching the arena: where on the screen the aim is, and where it goes
+	// Touching the arena: where on the screen the aim is, and where it goes. A finger only
+	// moves it from where it was, so it can be anywhere.
 	private int _aimFinger = -1;
 	private int _fireFinger = -1;
 	private Vector2 _fireStart;
-	private Vector2 _slideStart;
 	private bool _isSliding;
 	private Vector2? _aimPlace;
 	private Vector2 _aimGoal;
+
+	// Where the ship was on the screen in the last frame
+	private Vector2? _shipPlace;
 
 	// Two fingers that zoom: how far apart they were and how far away the camera was. The
 	// first one has already moved the aim, which goes back then.
@@ -141,6 +154,12 @@ public partial class TouchControls : Control
 	// Seconds that a tap still waits, and that it has pulled the trigger
 	private double _shotLeft;
 	private double _shotTime;
+
+	// The last tap, and the finger that has the trigger: one that came right after a tap, or
+	// a second one next to the finger that aims
+	private double _tapEnd = double.MinValue;
+	private Vector2 _tapPlace;
+	private int _holdFinger = -1;
 
 	// Which weapons a tap fires, and what they had left to reload in the last frame
 	private readonly Dictionary<Gun, double> _tapped = new();
@@ -178,6 +197,14 @@ public partial class TouchControls : Control
 	// Where the name of a thing is shown, null without one
 	public Vector2? TipPlace => _tipLeft > 0.0 ? _tipPlace : null;
 
+	// That finger stays, so it isn't only a tap
+	private bool IsHolding =>
+		_fingers.TryGetValue(_holdFinger, out Finger finger) && _time - finger.Time >= TapTime;
+
+	// Two fingers that come at the same time zoom instead
+	private bool IsAiming =>
+		_fingers.TryGetValue(_aimFinger, out Finger finger) && (finger.HasMoved || _time - finger.Time >= TapTime);
+
 	private bool IsActive => _run?.CanControl == true;
 
 	// Nobody can push a stick exactly up, so a bit of the other direction doesn't count
@@ -214,7 +241,8 @@ public partial class TouchControls : Control
 		_fingers.Clear();
 		_pinch = null;
 		_isFiring = false;
-		_aimFinger = _fireFinger = -1;
+		_aimFinger = _fireFinger = _holdFinger = -1;
+		_tapEnd = double.MinValue;
 		_shotLeft = _shotTime = 0.0;
 	}
 
@@ -245,7 +273,7 @@ public partial class TouchControls : Control
 			case "rotate_right":
 				return Turn > 0.3f;
 			case "fire":
-				return _isFiring || _fireFinger >= 0 || _shotTime > 0.0;
+				return _isFiring || _fireFinger >= 0 || IsHolding || _shotTime > 0.0;
 			case "focus":
 				return _isFocusing;
 			case "ship_special":
@@ -313,12 +341,30 @@ public partial class TouchControls : Control
 		_fingers[finger] = new Finger(place, place, _time, false);
 
 		// The next finger only picks a target
-		if (HoldStick(finger, place) || _armed != null || StartPinch(finger) || !Settings.AimsByTouch)
+		if (HoldStick(finger, place) || _armed != null)
+			return;
+
+		// One finger aims and another one fires. No further one may end a shot that is held,
+		// but the one that aims can be lifted and come back.
+		bool wasHeld = IsHolding;
+
+		if (wasHeld && _aimFinger >= 0)
+			return;
+
+		if (!wasHeld && IsAiming)
+		{
+			_holdFinger = finger;
+			return;
+		}
+
+		if (!wasHeld && (StartPinch(finger) || !Settings.AimsByTouch))
 			return;
 
 		_aimFinger = finger;
 		_aimBefore = _aimGoal;
-		_aimGoal = place;
+
+		if (!wasHeld && _time - _tapEnd < DoubleTapTime && _tapPlace.DistanceTo(place) < DoubleTapReach)
+			_holdFinger = finger;
 	}
 
 	// A hangar waits for its target. A gun waits to see if the finger stays.
@@ -399,7 +445,7 @@ public partial class TouchControls : Control
 
 			if (_aimFinger == other)
 			{
-				_aimFinger = -1;
+				_aimFinger = _holdFinger = -1;
 				_aimGoal = _aimBefore;
 			}
 
@@ -424,10 +470,71 @@ public partial class TouchControls : Control
 
 			_isSliding = true;
 			_fireStart = place;
-			_slideStart = _aimGoal;
 		}
 
-		_aimGoal = (_slideStart + (place - _fireStart) * SlideFactor).Clamp(_room.Position, _room.End);
+		_aimGoal = (_aimGoal + (place - _fireStart) * SlideFactor).Clamp(_room.Position, _room.End);
+		_fireStart = place;
+	}
+
+	// A finger that goes around the ship turns the aim by the same angle, and one that goes
+	// away from it moves the aim away
+	private void TurnAim(Vector2 from, Vector2 to)
+	{
+		if (_run.OwnShip is not { } ship || _aimPlace == null)
+			return;
+
+		Vector2 middle = _run.GetViewport().CanvasTransform * ship.GlobalPosition;
+		Vector2 aim = _aimGoal - middle;
+
+		if (aim.Length() < 1f)
+			aim = Vector2.Up.Rotated(ship.GlobalRotation);
+
+		// Also when it jumps across the ship
+		float closest = Geometry2D.GetClosestPointToSegment(middle, from, to).DistanceTo(middle);
+		float turn = (from - middle).AngleTo(to - middle) * Mathf.Min(closest / CalmReach, 1f);
+		float distance = aim.Length() + to.DistanceTo(middle) - from.DistanceTo(middle);
+		Vector2 way = aim.Normalized().Rotated(turn);
+
+		_aimGoal = middle + way * Mathf.Max(Mathf.Min(distance, GetRoomToward(middle, way)), ClosestAim);
+	}
+
+	// The ship leaves the middle of the screen at the edge of the arena, and when the camera
+	// zooms there. The aim goes with it, or it would turn without a finger.
+	private void FollowShip()
+	{
+		if (_run.OwnShip is not { } ship || _aimPlace is not { } aim)
+		{
+			_shipPlace = null;
+			return;
+		}
+
+		Vector2 middle = _run.GetViewport().CanvasTransform * ship.GlobalPosition;
+		Vector2 step = middle - (_shipPlace ?? middle);
+
+		_shipPlace = middle;
+		_aimPlace = aim + step;
+		_aimBefore += step;
+		_aimGoal += step;
+
+		// Closer, but never to another side
+		Vector2 way = (_aimGoal - middle).Normalized();
+
+		if (way != Vector2.Zero && _aimGoal.DistanceTo(middle) > Mathf.Max(GetRoomToward(middle, way), ClosestAim))
+			_aimGoal = middle + way * Mathf.Max(GetRoomToward(middle, way), ClosestAim);
+	}
+
+	// How far it is to the edge of the screen
+	private float GetRoomToward(Vector2 from, Vector2 way)
+	{
+		Vector2 edge = new(
+			way.X > 0f ? _room.End.X : _room.Position.X,
+			way.Y > 0f ? _room.End.Y : _room.Position.Y
+		);
+
+		return Mathf.Min(
+			Mathf.IsZeroApprox(way.X) ? float.MaxValue : (edge.X - from.X) / way.X,
+			Mathf.IsZeroApprox(way.Y) ? float.MaxValue : (edge.Y - from.Y) / way.Y
+		);
 	}
 
 	private void Move(int finger, Vector2 place)
@@ -435,7 +542,7 @@ public partial class TouchControls : Control
 		if (finger == _fireFinger)
 			Slide(place);
 		else if (finger == _aimFinger)
-			_aimGoal = place;
+			TurnAim(_fingers[finger].Place, place);
 
 		if (_fingers.TryGetValue(finger, out Finger known))
 			_fingers[finger] = known with { Place = place, HasMoved = known.HasMoved || known.Start.DistanceTo(place) > TapMove };
@@ -475,13 +582,15 @@ public partial class TouchControls : Control
 	private void Release(int finger, Vector2 place, bool isCanceled)
 	{
 		bool wasAiming = _aimFinger == finger;
+		bool wasHolding = _holdFinger == finger && IsHolding;
+		bool wasTrigger = _holdFinger == finger && !wasAiming;
 		bool isTap = !isCanceled &&
 			_fingers.TryGetValue(finger, out Finger known) &&
 			!known.HasMoved &&
 			(_time - known.Time < TapTime || _armed != null);
 
 		// On a stick it was only a short push
-		isTap &= _left.Finger != finger && _right.Finger != finger;
+		isTap &= _left.Finger != finger && _right.Finger != finger && !wasHolding;
 
 		if (!isCanceled && _onGun.TryGetValue(finger, out var gun))
 			_run.ChooseWeapon(gun.Mount);
@@ -497,12 +606,20 @@ public partial class TouchControls : Control
 		Forget(finger);
 
 		if (isTap && wasAiming)
+		{
+			// Fingers always move a bit
+			_aimGoal = _aimBefore;
+			_tapEnd = _time;
+			_tapPlace = place;
+			Shoot();
+		}
+		else if (isTap && wasTrigger)
 			Shoot();
 		else if (isTap)
 			Tap(place);
 	}
 
-	// One shot at where the finger was
+	// One shot at where the aim is
 	private void Shoot()
 	{
 		// It is already pressed
@@ -523,6 +640,13 @@ public partial class TouchControls : Control
 			return;
 		}
 
+		// The finger has the trigger now
+		if (IsHolding)
+		{
+			_shotLeft = _shotTime = 0.0;
+			return;
+		}
+
 		_shotLeft -= delta;
 
 		if (_shotTime > 0.0)
@@ -533,7 +657,8 @@ public partial class TouchControls : Control
 			// a fast weapon would fire twice while a slow one takes its time.
 			bool hasFired = _tapped.Any(pair => IsInstanceValid(pair.Key) && pair.Key.CooldownLeft > pair.Value);
 
-			if ((hasFired && _shotTime > ShortestShot) || _shotTime > LongestShot)
+			// What charges must not be let go while the second tap may still become a long one
+			if ((hasFired && _shotTime > ShortestShot) || (_shotTime > LongestShot && _holdFinger < 0))
 				_shotLeft = _shotTime = 0.0;
 
 			if (!hasFired)
@@ -590,6 +715,9 @@ public partial class TouchControls : Control
 
 		if (_fireFinger == finger)
 			_fireFinger = -1;
+
+		if (_holdFinger == finger)
+			_holdFinger = -1;
 
 		_onButton.Remove(finger);
 		_onItem.Remove(finger);
@@ -717,7 +845,7 @@ public partial class TouchControls : Control
 			: ship.GlobalPosition + way * Mathf.Lerp(NearAim, reach, strength);
 	}
 
-	// Where the finger was last, like a mouse that nobody moves. Close to an enemy it means
+	// Where the fingers have moved it, like a mouse that nobody moves. Close to an enemy it means
 	// the enemy.
 	private void FindTouchAim(Ship ship)
 	{
@@ -844,7 +972,7 @@ public partial class TouchControls : Control
 	{
 		_time += delta;
 		_tipLeft -= delta;
-		Visible = IsActive;
+		Visible = IsActive && !_run.ShowsBoss;
 
 		if (!Visible)
 		{
@@ -857,13 +985,15 @@ public partial class TouchControls : Control
 		WatchEnemies((float)delta);
 		WatchGuns();
 
+		FollowShip();
+
 		if (_aimPlace is { } aim)
 			_aimPlace = aim.Lerp(_aimGoal, 1f - Mathf.Exp(-AimSpeed * (float)delta));
 
 		FindAim();
 		WaitForShot(delta);
 
-		if (_fingers.TryGetValue(_aimFinger, out Finger finger) && !finger.HasMoved && _time - finger.Time > AskTime)
+		if (_fingers.TryGetValue(_aimFinger, out Finger finger) && !finger.HasMoved && _holdFinger < 0 && _time - finger.Time > AskTime)
 		{
 			_tipPlace = _run.GetViewport().CanvasTransform.AffineInverse() * finger.Start;
 			_tipLeft = TipTime;
@@ -967,7 +1097,7 @@ public partial class TouchControls : Control
 
 		// On an enemy it shows where the shot goes, and orange that a tap still waits for it
 		Vector2 place = _run.GetViewport().CanvasTransform * Aim;
-		Color color = isHeld || _shotLeft > 0.0 ? FireColor : new Color(1f, 1f, 1f, 0.8f);
+		Color color = isHeld || IsHolding || _shotLeft > 0.0 ? FireColor : new Color(1f, 1f, 1f, 0.8f);
 
 		DrawArc(place, CrossSize, 0f, Mathf.Tau, 32, color, 2f, true);
 

@@ -156,6 +156,9 @@ public partial class RunState
 		// ship: the slot they were in, or -1
 		public int SavedBySlot = None;
 
+		// The ship as it was when the last market opened, null before the first one
+		public ShipCopy LastShip;
+
 		// The item that the last event gave, or -1
 		public int EventItem = None;
 
@@ -191,7 +194,18 @@ public partial class RunState
 		: Level;
 
 	public bool IsArena => Map.IsArena;
-	public RunMode Mode => IsArena ? RunMode.Arena : RunMode.Run;
+	public RunMode Mode => IsArena ? RunMode.Arena : IsDaily ? RunMode.Daily : RunMode.Run;
+
+	// The day whose run this is, 0 for all others, see DailyRun
+	public int DailyDate { get; private set; }
+	public bool IsDaily => DailyDate > 0;
+
+	// Host only. In a daily run the same numbers for everybody at this stop. Extra is for
+	// what can be asked more than once at a stop.
+	public Random CreateRandom(SeedUse use, int extra = 0)
+	{
+		return IsDaily ? DailyRun.CreateRandom(DailyDate, Sector, Position, (int)use, extra) : new Random();
+	}
 
 	// The one that the party fights in or was in last, counted from 1. Only in an arena.
 	public int Wave => Map.GetWave(CurrentNode);
@@ -209,6 +223,45 @@ public partial class RunState
 
 	// Over all sectors. This is what XP is for.
 	public int FinishedStops { get; private set; }
+
+	// What the party has destroyed so far, by the names of EnemyBook. Every machine adds it to
+	// its own logbook, see RunManager.
+	public Dictionary<string, int> Destroyed { get; } = new();
+
+	public void AddDestroyed(string enemy)
+	{
+		Destroyed[enemy] = Destroyed.GetValueOrDefault(enemy) + 1;
+	}
+
+	// The one of the LostShips that can be found in this run, -1 for none. A piece of it is
+	// in every normal fight from that stop on, until somebody has read the name.
+	public int LostShip { get; private set; } = None;
+	public bool HasFoundLostShip { get; private set; }
+	private int _lostShipStop;
+
+	private const int LatestLostShip = 10;
+
+	public bool IsLostShipHere =>
+		LostShip != None && !HasFoundLostShip && Stop >= _lostShipStop && DuelistId == 0 && !IsArena;
+
+	public void FindLostShip() => HasFoundLostShip = true;
+
+	// What the elite "Bad (name)" is made of in the current fight, null in all others
+	public ShipCopy BadShip { get; private set; }
+
+	// Of whoever is in the fight, by chance. Without a market so far it is what they fly now.
+	private void PickBadShip(Random random)
+	{
+		BadShip = null;
+
+		if (!GameData.GetEncounter(EncounterId).Targets.Any(target => target.ResourcePath.EndsWith($"/{(global::BadShip.SceneName)}.tscn")))
+			return;
+
+		PlayerState[] possible = _fighters.Order().Select(id => Players[id]).ToArray();
+		PlayerState player = possible[random.Next(possible.Length)];
+
+		BadShip = player.LastShip ?? ShipCopy.Take(player, IsArena);
+	}
 
 	// The party is done with the current stop
 	public void FinishStop()
@@ -402,19 +455,31 @@ public partial class RunState
 		Difficulty difficulty,
 		int level = 0,
 		FactionLevels unlocks = default,
-		RunMode mode = RunMode.Run)
+		RunMode mode = RunMode.Run,
+		int dailyDate = 0)
 	{
 		var random = new Random();
 		var state = new RunState
 		{
-			_bosses = PickBosses(random),
+			_bosses = PickBosses(dailyDate > 0
+				? DailyRun.CreateRandom(dailyDate, (int)SeedUse.Bosses)
+				: random),
+			DailyDate = dailyDate,
 			Difficulty = difficulty,
 			Level = level,
 			Unlocks = unlocks,
 			RunId = random.Next(1, int.MaxValue)
 		};
 
-		state.Map = mode == RunMode.Arena ? state.CreateArena(random, 0) : RunMap.Generate(random, 0);
+		state.Map = mode == RunMode.Arena ? state.CreateArena(random, 0) : state.CreateMap(random, 0);
+
+		if (mode != RunMode.Arena)
+		{
+			Random luck = dailyDate > 0 ? DailyRun.CreateRandom(dailyDate, (int)SeedUse.WreckNames) : random;
+
+			state.LostShip = LostShips.Pick(luck, dailyDate);
+			state._lostShipStop = luck.Next(1, LatestLostShip + 1);
+		}
 
 		foreach (LobbyManager.PlayerInfo player in party)
 		{
@@ -425,6 +490,11 @@ public partial class RunState
 		}
 
 		return state;
+	}
+
+	private RunMap CreateMap(Random random, int sector)
+	{
+		return IsDaily ? RunMap.GenerateDaily(DailyDate, sector) : RunMap.Generate(random, sector);
 	}
 
 	private PlayerState CreatePlayer(LobbyManager.PlayerInfo player)
@@ -636,11 +706,12 @@ public partial class RunState
 	// The first fight of somebody new is always the simplest one, but not in an arena.
 	public void PickEncounter(Random random, bool isSimple = false)
 	{
-		if (isSimple && Stop == 0 && !IsArena)
+		if (isSimple && Stop == 0 && !IsArena && !IsDaily)
 		{
 			EncounterId = SimpleFight;
 			_seenEncounters.Add(EncounterId);
 			FindFighters();
+			BadShip = null;
 			Surprise = Condition = TwistKind.None;
 			Goal = BonusGoal.None;
 			PickLayout(random);
@@ -665,11 +736,18 @@ public partial class RunState
 			EncounterId = CurrentNode.EncounterId;
 			_seenEncounters.Add(EncounterId);
 		}
+		else if (type == NodeType.Elite && CurrentNode.Hidden >= 0)
+		{
+			EncounterId = CurrentNode.Hidden;
+			_seenEncounters.Add(EncounterId);
+		}
 		else
 		{
+			// In a daily run nothing may depend on what this party has seen, so there it is
+			// just none of those on the map
 			EncounterId = PickUnseen(
 				RunMap.GetFights(type, Depth, random).Select(data => data.EncounterId),
-				_seenEncounters,
+				IsDaily ? Map.Nodes.Values.Select(node => node.EncounterId).ToHashSet() : _seenEncounters,
 				random
 			);
 		}
@@ -677,6 +755,9 @@ public partial class RunState
 		FindFighters();
 		PickTwists(random);
 		PickLayout(random);
+
+		// The last one, because how many could be picked is different for every party
+		PickBadShip(random);
 	}
 
 	// Conditions come more often on danger stops, where the map shows them.
@@ -709,6 +790,10 @@ public partial class RunState
 			Surprise = TwistKind.Friend;
 		else if (fight.HasSurprises && _memories.Remove((int)EventMemory.Grudge))
 			Surprise = TwistKind.Veteran;
+
+		// In a daily run they can't depend on the way that the party took
+		if (IsDaily)
+			return;
 
 		if (Condition != TwistKind.None)
 			_lastCondition = Condition;
@@ -785,7 +870,7 @@ public partial class RunState
 		int[] options = GameData.Encounters.Layouts
 			.Select(layout => layout.LayoutId)
 			.Append(None)
-			.Where(id => id != lastLayout)
+			.Where(id => id != lastLayout || IsDaily)
 			.Where(id => Condition != TwistKind.SolarFlare || RunMap.RockyLayouts.Contains(id))
 			.ToArray();
 
@@ -1026,6 +1111,14 @@ public partial class RunState
 
 	private void OfferRewards(PlayerState player, bool isElite, Random random)
 	{
+		// First, because what comes after it doesn't always roll the same number of times
+		var others = new[]
+		{
+			new Reward(RewardKind.Credits, isElite ? 500 : 300),
+			new Reward(RewardKind.MaxHull, isElite ? 20 : 10)
+		};
+
+		random.Shuffle(others);
 		player.Rewards.Clear();
 		player.Rewards.Add(new Reward(
 			RewardKind.Item,
@@ -1044,13 +1137,6 @@ public partial class RunState
 		if (isElite && !player.HasLargeMount && GameData.GetLockedMount(player.ShipId) != null)
 			player.Rewards.Add(new Reward(RewardKind.LargeMount, 0));
 
-		var others = new[]
-		{
-			new Reward(RewardKind.Credits, isElite ? 500 : 300),
-			new Reward(RewardKind.MaxHull, isElite ? 20 : 10)
-		};
-
-		random.Shuffle(others);
 		player.Rewards.AddRange(others.Take(RewardCount - player.Rewards.Count));
 	}
 
@@ -1281,11 +1367,9 @@ public partial class RunState
 
 	public void StartEvent(Random random)
 	{
-		EventId = PickUnseen(
-			GameData.Events.Events.Select(data => data.EventId),
-			_seenEvents,
-			random
-		);
+		EventId = CurrentNode.Hidden >= 0
+			? CurrentNode.Hidden
+			: PickUnseen(GameData.Events.Events.Select(data => data.EventId), _seenEvents, random);
 		EventChoice = None;
 		EventPage = 0;
 		EventNote = "";
@@ -1500,7 +1584,7 @@ public partial class RunState
 	{
 		int next = Sector + 1;
 
-		Map = RunMap.Generate(random, next);
+		Map = CreateMap(random, next);
 		Visited.Clear();
 		BossesBeaten = 0;
 		EarnedBonus = 0;
@@ -1543,6 +1627,7 @@ public partial class RunState
 
 		OfferToAll(player =>
 		{
+			player.LastShip = ShipCopy.Take(player, false);
 			player.IsFittingOut = false;
 			player.MarketGift = player.HasSeenMarket ? 0 : Unlocks.MarketCredits;
 			player.HasSeenMarket = true;
@@ -1557,7 +1642,11 @@ public partial class RunState
 
 		ItemData[] items = Rarities.Shuffle(GetItemsFor(player), random);
 
+		int priceSeed = random.Next();
+
 		OfferShips(player, random);
+
+		// Its rolls depend on what the player has, so everything else is rolled before
 		OfferUpgrade(player, random);
 
 		// Always a small weapon, because ships have many mounts for them, and a bigger
@@ -1584,7 +1673,7 @@ public partial class RunState
 		{
 			player.Market.Add(new MarketOffer(
 				WithUpgrades(player, item.ItemId),
-				PickPrice(item.Price, random)
+				PickPrice(item.Price, new Random(DailyRun.Mix(priceSeed, item.ItemId)))
 			));
 		}
 	}
@@ -2232,6 +2321,13 @@ public partial class RunState
 			["meridian"] = Unlocks.Meridian,
 			["skarn"] = Unlocks.Skarn,
 			["run_id"] = RunId,
+			["daily"] = DailyDate,
+			["destroyed"] = Destroyed.Keys.ToArray(),
+			["destroyed_counts"] = Destroyed.Values.ToArray(),
+			["bad_ship"] = BadShip?.ToDictionary() ?? new Godot.Collections.Dictionary(),
+			["lost_ship"] = LostShip,
+			["lost_ship_stop"] = _lostShipStop,
+			["lost_ship_found"] = HasFoundLostShip,
 			["finished"] = FinishedStops,
 			["surprise"] = (int)Surprise,
 			["condition"] = (int)Condition,
@@ -2306,6 +2402,7 @@ public partial class RunState
 			["large_mount"] = player.HasLargeMount,
 			["fire_rate"] = player.FireRateBonus,
 			["event_item"] = player.EventItem,
+			["last_ship"] = player.LastShip?.ToDictionary() ?? new Godot.Collections.Dictionary(),
 			["damage"] = player.DamageDealt,
 			["kills"] = player.EnemiesDestroyed,
 			["shot_down"] = player.ShotDown,
@@ -2322,6 +2419,7 @@ public partial class RunState
 			EncounterId = data["encounter"].AsInt32(),
 			Difficulty = (Difficulty)data["difficulty"].AsInt32(),
 			Level = data["level"].AsInt32(),
+			BadShip = ShipCopy.Read(data, "bad_ship"),
 			Surprise = (TwistKind)data["surprise"].AsInt32(),
 			Condition = (TwistKind)data["condition"].AsInt32(),
 			Goal = (BonusGoal)data["goal"].AsInt32(),
@@ -2351,6 +2449,21 @@ public partial class RunState
 		};
 
 		state.Visited.AddRange(data["visited"].AsInt32Array());
+
+		// Older saves are never from a daily run, and have nothing of this
+		if (data.TryGetValue("daily", out var daily))
+		{
+			state.DailyDate = daily.AsInt32();
+			state.LostShip = data["lost_ship"].AsInt32();
+			state._lostShipStop = data["lost_ship_stop"].AsInt32();
+			state.HasFoundLostShip = data["lost_ship_found"].AsBool();
+
+			string[] destroyed = data["destroyed"].AsStringArray();
+			int[] counts = data["destroyed_counts"].AsInt32Array();
+
+			for (int i = 0; i < destroyed.Length; i++)
+				state.Destroyed[destroyed[i]] = counts[i];
+		}
 
 		// Saves from before the factions don't have these. They are always from the map,
 		// where the last stop is finished, and the ID is saved right after this.
@@ -2423,6 +2536,7 @@ public partial class RunState
 			HasLargeMount = data["large_mount"].AsBool(),
 			FireRateBonus = data["fire_rate"].AsInt32(),
 			EventItem = data["event_item"].AsInt32(),
+			LastShip = ShipCopy.Read(data, "last_ship"),
 			MarketUpgrade = data["market_upgrade"].AsInt32(),
 			MarketUpgradePrice = data["market_upgrade_price"].AsInt32(),
 

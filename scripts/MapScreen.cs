@@ -132,7 +132,7 @@ public partial class MapScreen : Control
 			? $"Vote for the next stop: {votes} of {players.Count} voted, the host breaks ties"
 			: "Choose where to go next";
 
-		string where = $"Sector {_run.State.Sector + 1} of {Sectors.Count}: {Sectors.GetName(_run.State.Sector)}";
+		string where = $"Sector {_run.State.Sector + 1} of {Sectors.Count}: {Sectors.GetPlace(_run.State.Depth)}";
 
 		if (_run.State.Level > 0)
 			where += $"  ·  {_run.State.Rules.Name}";
@@ -142,6 +142,10 @@ public partial class MapScreen : Control
 
 		if (_run.State.HasMechanic)
 			where += "  ·  Your mechanic repairs 5% at every stop";
+
+		// Every run starts on the same day
+		if (_run.State.Stop == 0 && _run.State.CurrentNode == null)
+			where += $"  ·  {Opening.Greeting}";
 
 		ShowWhere(where);
 

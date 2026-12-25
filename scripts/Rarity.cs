@@ -30,11 +30,16 @@ public static class Rarities
 
 	// A random order where common ones tend to be at the front, so taking the
 	// first few of them respects how rare they are. The same seed always gives
-	// the same order.
+	// the same order. Every item gets its place by itself, so somebody who has more
+	// unlocked sees the others in the same order.
 	public static T[] Shuffle<T>(IEnumerable<T> items, Random random) where T : ItemData
 	{
+		int seed = random.Next();
+
 		return items
-			.Select(item => (Item: item, Place: -Math.Log(1.0 - random.NextDouble()) / GetWeight(item.Rarity)))
+			.Select(item => (
+				Item: item,
+				Place: -Math.Log(1.0 - DailyRun.MixToPart(seed, item.ItemId)) / GetWeight(item.Rarity)))
 			.OrderBy(entry => entry.Place)
 			.Select(entry => entry.Item)
 			.ToArray();

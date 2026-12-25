@@ -43,7 +43,7 @@ public partial class FirstFightGuide : PanelContainer
 			_ => FightInput.IsPressed("focus")),
 		new(() => FightInput.IsTouch
 				? Settings.AimsByTouch
-					? "Tap an enemy to fire the big weapon at it, or put a finger there to aim and hold FIRE"
+					? "Move a finger around your ship to turn the aim. Tap to fire the big weapon, or hold FIRE"
 					: "The right stick aims. Push it to its outer ring to fire the big weapon"
 				: $"Fire the big weapon with {Key("fire")}. The thin line shows where it points",
 			_ => FightInput.IsPressed("fire")),
