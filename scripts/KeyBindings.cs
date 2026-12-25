@@ -23,6 +23,8 @@ public static class KeyBindings
 		("wing_order", "Orders for your wings"),
 		("previous_weapon", "Previous weapon"),
 		("next_weapon", "Next weapon"),
+		("link_weapons", "Link the big guns, or only one"),
+		("next_wing", "Pick a wing for the next order"),
 		("toggle_shield", "Shield charging on or off"),
 		("utility_1", "Utility item 1"),
 		("utility_2", "Utility item 2"),
@@ -38,7 +40,7 @@ public static class KeyBindings
 	// One step of the wheel is too short for everything that is held down
 	private static readonly HashSet<string> WheelActions = new()
 	{
-		"previous_weapon", "next_weapon", "toggle_shield", "ship_special", "zoom_in", "zoom_out", "help"
+		"previous_weapon", "next_weapon", "link_weapons", "next_wing", "toggle_shield", "ship_special", "zoom_in", "zoom_out", "help"
 	};
 
 	public static event Action Changed;
@@ -57,6 +59,8 @@ public static class KeyBindings
 			if (saved.Length > 0)
 				Apply(action, saved);
 		}
+
+		FightInput.RemoveMouse();
 	}
 
 	public static InputEvent[] Get(string action) => InputMap.ActionGetEvents(action).ToArray();
@@ -110,6 +114,9 @@ public static class KeyBindings
 	// What to press, for example "1 or Space". Short is only the first one.
 	public static string GetName(string action, bool isShort = false)
 	{
+		if (FightInput.IsTouch)
+			return FightInput.GetTouchName(action);
+
 		string[] names = Get(action).Select(GetName).ToArray();
 
 		if (names.Length == 0)

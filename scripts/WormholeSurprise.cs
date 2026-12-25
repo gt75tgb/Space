@@ -64,7 +64,7 @@ public class WormholeSurprise : Surprise
 				options.Add(new Opponent("warden", 0.8f));
 		}
 
-		return options[(int)(GD.Randi() % (uint)options.Count)];
+		return options[(int)(Run.Luck.Randi() % (uint)options.Count)];
 	}
 
 	protected override void Start()
@@ -100,7 +100,7 @@ public class WormholeSurprise : Surprise
 
 		// Past the ship and not into it
 		float way = place.AngleToPoint(ship.Position);
-		float side = GD.Randf() < 0.5f ? 1f : -1f;
+		float side = Run.Luck.Randf() < 0.5f ? 1f : -1f;
 		Vector2 one = place + Vector2.FromAngle(way + ExitAngle * side) * ExitDistance;
 		Vector2 other = place + Vector2.FromAngle(way - ExitAngle * side) * ExitDistance;
 

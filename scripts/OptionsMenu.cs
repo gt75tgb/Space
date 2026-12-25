@@ -39,8 +39,7 @@ public partial class OptionsMenu : CanvasLayer
 		dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
 		AddChild(dim);
 
-		var center = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-		center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+		var center = new PopupRoom();
 		AddChild(center);
 
 		var panel = new PanelContainer { CustomMinimumSize = new Vector2(Width, 0f) };
@@ -64,7 +63,7 @@ public partial class OptionsMenu : CanvasLayer
 
 		AddTab(tabs, pages, "Sound", CreateSoundPage());
 		AddTab(tabs, pages, "Screen", CreateScreenPage());
-		AddTab(tabs, pages, "Controls", CreateKeyPage());
+		AddTab(tabs, pages, "Controls", FightInput.IsTouch ? CreateTouchPage() : CreateKeyPage());
 		ShowTab(0);
 
 		Button close = CreateButton("Close", 160f);
@@ -118,7 +117,8 @@ public partial class OptionsMenu : CanvasLayer
 
 	private void ShowTab(int index)
 	{
-		StopWaiting();
+		if (!FightInput.IsTouch)
+			StopWaiting();
 
 		for (int i = 0; i < _tabs.Count; i++)
 		{
@@ -155,7 +155,11 @@ public partial class OptionsMenu : CanvasLayer
 			FocusMode = Control.FocusModeEnum.None
 		};
 		mute.Toggled += isOn => Settings.MutesInBackground = isOn;
-		page.AddChild(mute);
+
+		// A phone is always silent then
+		if (!FightInput.IsTouch)
+			page.AddChild(mute);
+
 		page.AddChild(CreateLabel(
 			"Music by congusbongus, SRG774, yd and Juhani Junkala, from opengameart.org (CC0)",
 			14,
@@ -237,13 +241,16 @@ public partial class OptionsMenu : CanvasLayer
 			Settings.IsFullscreen = isOn;
 			ApplyFullscreen(GetWindow());
 		};
-		page.AddChild(fullscreen);
+
+		if (!FightInput.IsTouch)
+			page.AddChild(fullscreen);
+
 		page.AddChild(CreateStyleRow());
 
 		var row = new HBoxContainer();
 		Label label = CreateLabel("Size of the fight screen", 16, Colors.White);
 		Label percent = CreateLabel($"{Settings.HudScale * 100f:0}%", 16, UiStyle.Quiet);
-		HSlider slider = CreateSlider(0.8, 1.3, 0.1, Settings.HudScale);
+		HSlider slider = CreateSlider(0.8, FightInput.IsTouch ? 1.6 : 1.3, 0.1, Settings.HudScale);
 
 		label.CustomMinimumSize = new Vector2(NameWidth, 0f);
 		percent.CustomMinimumSize = new Vector2(60f, 0f);
@@ -273,13 +280,13 @@ public partial class OptionsMenu : CanvasLayer
 		);
 		AddSwitch(
 			page,
-			"Fewer effects, for slow computers",
+			FightInput.IsTouch ? "Fewer effects, for slow phones" : "Fewer effects, for slow computers",
 			Settings.HasFewerEffects,
 			isOn => Settings.HasFewerEffects = isOn
 		);
 		AddSwitch(
 			page,
-			"Explain the keys in the next fight",
+			FightInput.IsTouch ? "Explain the controls in the next fight" : "Explain the keys in the next fight",
 			!Settings.KnowsControls,
 			isOn => Settings.KnowsControls = !isOn
 		);
@@ -348,14 +355,104 @@ public partial class OptionsMenu : CanvasLayer
 	// KEYS
 	// =========================
 
+	// Instead of the keys on a touch screen
+	private static Control CreateTouchPage()
+	{
+		VBoxContainer page = CreatePage();
+		Label help = CreateLabel(DescribeTouch(), 16, UiStyle.Quiet);
+
+		page.AddChild(CreateAimRow(help));
+		AddSlider(page, "Help with aiming", 0.0, 14.0, 1.0, Settings.AimHelp,
+			value => value <= 0.0 ? "off" : $"{value:0}°", value => Settings.AimHelp = value);
+		AddSlider(page, "Size of the sticks", 0.7, 1.4, 0.1, Settings.TouchScale,
+			value => $"{value * 100:0}%", value => Settings.TouchScale = value);
+		AddSwitch(page, "Fly with the right thumb, and aim with the left one",
+			Settings.HasSticksSwapped, isOn => Settings.HasSticksSwapped = isOn);
+		AddSwitch(page, "Let go above or below the left stick: keep flying",
+			Settings.HasCruise, isOn => Settings.HasCruise = isOn);
+		page.AddChild(help);
+		return page;
+	}
+
+	private static string DescribeTouch()
+	{
+		return "Left stick: up and down flies, left and right turns.\n" +
+			(Settings.AimsByTouch
+				? "Aim: move a finger anywhere. The aim turns with it, from where it was.\n" +
+					"Fire: tap, also with another finger while you aim. Hold it or FIRE to keep firing.\n"
+				: "Right stick: aims. Its outer ring fires.\n") +
+			"Tap the squares below to use an item or only that gun. Hold a gun to link it.\n" +
+			"Zoom: move two fingers apart or together.\n" +
+			"MARK, WINGS and hangars: tap it, and then what it is about.\n" +
+			"In menus, hold a finger on something to read about it.";
+	}
+
+	private static Control CreateAimRow(Label help)
+	{
+		var row = new HBoxContainer();
+		Label label = CreateLabel("Aim with", 16, Colors.White);
+		var group = new ButtonGroup();
+
+		label.CustomMinimumSize = new Vector2(NameWidth, 0f);
+		row.AddThemeConstantOverride("separation", 14);
+		row.AddChild(label);
+
+		foreach (var (isByTouch, name) in new[] { (true, "Touching the screen"), (false, "Second stick") })
+		{
+			Button button = CreateButton(name, 190f);
+
+			button.ToggleMode = true;
+			button.ButtonGroup = group;
+			button.SetPressedNoSignal(Settings.AimsByTouch == isByTouch);
+			button.Pressed += () =>
+			{
+				Settings.AimsByTouch = isByTouch;
+				help.Text = DescribeTouch();
+			};
+			row.AddChild(button);
+		}
+
+		return row;
+	}
+
+	private static void AddSlider(
+		VBoxContainer page,
+		string name,
+		double min,
+		double max,
+		double step,
+		double value,
+		Func<double, string> describe,
+		Action<float> change)
+	{
+		var row = new HBoxContainer();
+		Label label = CreateLabel(name, 16, Colors.White);
+		Label number = CreateLabel(describe(value), 16, UiStyle.Quiet);
+		HSlider slider = CreateSlider(min, max, step, value);
+
+		label.CustomMinimumSize = new Vector2(NameWidth, 0f);
+		number.CustomMinimumSize = new Vector2(60f, 0f);
+		slider.ValueChanged += now =>
+		{
+			change((float)now);
+			number.Text = describe(now);
+		};
+
+		row.AddThemeConstantOverride("separation", 14);
+		row.AddChild(label);
+		row.AddChild(slider);
+		row.AddChild(number);
+		page.AddChild(row);
+	}
+
 	private Control CreateKeyPage()
 	{
 		VBoxContainer page = CreatePage();
 		var grid = new GridContainer { Columns = 2 };
 
-		page.AddThemeConstantOverride("separation", 8);
+		page.AddThemeConstantOverride("separation", 4);
 		grid.AddThemeConstantOverride("h_separation", 22);
-		grid.AddThemeConstantOverride("v_separation", 2);
+		grid.AddThemeConstantOverride("v_separation", 0);
 		page.AddChild(grid);
 
 		// Down the first column and then down the second one

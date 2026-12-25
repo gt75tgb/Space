@@ -11,11 +11,9 @@ public partial class PauseMenu : CanvasLayer
 	private NetworkManager _network;
 	private Label _codeLabel;
 	private Button _leaveButton;
-	private Button _quitButton;
 
 	// Leaving needs a second click
 	private bool _isLeaveSure;
-	private bool _isQuitSure;
 
 	public override void _Ready()
 	{
@@ -23,6 +21,14 @@ public partial class PauseMenu : CanvasLayer
 		Layer = 50;
 		Visible = false;
 		Build();
+
+		if (FightInput.IsTouch)
+		{
+			AddChild(new TouchTips());
+
+			// Letters stay sharp when a screen is shown bigger, see SheetView
+			GetWindow().OversamplingOverride = 3f;
+		}
 
 		if (Settings.IsFullscreen)
 			OptionsMenu.ApplyFullscreen(GetWindow());
@@ -38,8 +44,7 @@ public partial class PauseMenu : CanvasLayer
 		shade.SetAnchorsPreset(Control.LayoutPreset.FullRect);
 		AddChild(shade);
 
-		var center = new CenterContainer();
-		center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+		var center = new PopupRoom();
 		AddChild(center);
 
 		var panel = new PanelContainer { CustomMinimumSize = new Vector2(PanelWidth, 0f) };
@@ -67,8 +72,7 @@ public partial class PauseMenu : CanvasLayer
 		AddButton(list, "Options").Pressed += () => OptionsMenu.Open(this);
 		_leaveButton = AddButton(list, "");
 		_leaveButton.Pressed += OnLeavePressed;
-		_quitButton = AddButton(list, "");
-		_quitButton.Pressed += OnQuitPressed;
+		AddButton(list, "Quit game").Pressed += () => GetTree().Quit();
 	}
 
 	private static Button AddButton(VBoxContainer list, string text)
@@ -76,6 +80,26 @@ public partial class PauseMenu : CanvasLayer
 		var button = new Button { Text = text, CustomMinimumSize = new Vector2(0f, 38f) };
 		list.AddChild(button);
 		return button;
+	}
+
+	// Milliseconds
+	private const ulong SameBack = 250;
+	private ulong _lastBack;
+
+	// The back button of a phone does what Esc does: closes what is open, or opens this menu
+	public override void _Notification(int what)
+	{
+		if (what != NotificationWMGoBackRequest)
+			return;
+
+		// Some phones report one press twice, which would close the menu again
+		if (Time.GetTicksMsec() - _lastBack < SameBack)
+			return;
+
+		_lastBack = Time.GetTicksMsec();
+
+		foreach (bool isPressed in new[] { true, false })
+			Input.ParseInputEvent(new InputEventAction { Action = "ui_cancel", Pressed = isPressed });
 	}
 
 	public override void _UnhandledInput(InputEvent @event)
@@ -94,7 +118,6 @@ public partial class PauseMenu : CanvasLayer
 	public void Open()
 	{
 		_isLeaveSure = false;
-		_isQuitSure = false;
 		Refresh();
 		Visible = true;
 		Sounds.Play(Sound.PopupOpen);
@@ -112,10 +135,11 @@ public partial class PauseMenu : CanvasLayer
 		_codeLabel.Text = $"Code of this party: {_network.Code}";
 		_leaveButton.Visible = _network.IsInGame;
 
-		string leave = Multiplayer.IsServer() ? "Leave (ends the game for everyone)" : "Leave the game";
+		string leave = _network.IsAlone ? "Leave to the main menu"
+			: Multiplayer.IsServer() ? "Leave (ends the game for everyone)"
+			: "Leave the game";
 
 		_leaveButton.Text = _isLeaveSure ? "Click again to leave" : leave;
-		_quitButton.Text = _isQuitSure ? "Click again to close" : "Close Space";
 	}
 
 	private void OnLeavePressed()
@@ -129,17 +153,5 @@ public partial class PauseMenu : CanvasLayer
 
 		Close();
 		_network.LeaveGame();
-	}
-
-	private void OnQuitPressed()
-	{
-		if (!_isQuitSure)
-		{
-			_isQuitSure = true;
-			Refresh();
-			return;
-		}
-
-		GetTree().Quit();
 	}
 }

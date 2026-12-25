@@ -96,6 +96,9 @@ public static class UtilityUpgrades
 		[UtilityKind.Countermeasures] = (
 			new("Full racks", "Fires 4 more missiles", Strength: 16f),
 			new("Shock heads", "Stuns small enemies for 2 s, and ready sooner", Cooldown: 24f)),
+		[UtilityKind.ExtradimensionalMagazine] = (
+			new("One more dimension", "Holds even more", Strength: 2.5f),
+			new("Echo", "A quarter of all shots cost no ammo")),
 		[UtilityKind.EmergencyBulkheads] = (
 			new("Full shield", "Your shield is also full when they save you"),
 			new("Last stand", "All your weapons fire twice as fast for 6 seconds after it"))
@@ -148,6 +151,7 @@ public static class UtilityUpgrades
 	{
 		UtilityKind.SupplyDrone => "% ammo",
 		UtilityKind.Countermeasures => " missiles",
+		UtilityKind.ExtradimensionalMagazine => " times the ammo",
 		_ => ""
 	};
 }

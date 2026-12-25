@@ -28,11 +28,11 @@ public partial class MeteorShower : FightCondition
 		_nextIn = Pause;
 
 		// All of them fly nearly the same way, like a real shower
-		float angle = GD.Randf() * Mathf.Tau;
+		float angle = Run.Luck.Randf() * Mathf.Tau;
 		int lanes = Lanes + (Run.PlayerCount - 1) / 2;
 
 		for (int i = 0; i < lanes; i++)
-			SendLane(angle + (float)GD.RandRange(-0.12, 0.12), i == 0);
+			SendLane(angle + Run.Luck.RandfRange(-0.12f, 0.12f), i == 0);
 	}
 
 	private void SendLane(float angle, bool isClose)
@@ -40,8 +40,8 @@ public partial class MeteorShower : FightCondition
 		Vector2 way = Vector2.FromAngle(angle);
 		Vector2 half = Encounter.ArenaSize / 2f;
 		var through = new Vector2(
-			(float)GD.RandRange(-half.X, half.X) * 0.8f,
-			(float)GD.RandRange(-half.Y, half.Y) * 0.8f
+			Run.Luck.RandfRange(-half.X, half.X) * 0.8f,
+			Run.Luck.RandfRange(-half.Y, half.Y) * 0.8f
 		);
 
 		// The first one is always a reason to move
@@ -49,9 +49,9 @@ public partial class MeteorShower : FightCondition
 		{
 			foreach (Ship ship in Run.Ships)
 			{
-				through = ship.Position + way.Orthogonal() * (float)GD.RandRange(-Miss, Miss);
+				through = ship.Position + way.Orthogonal() * Run.Luck.RandfRange(-Miss, Miss);
 
-				if (GD.Randf() < 0.5f)
+				if (Run.Luck.Randf() < 0.5f)
 					break;
 			}
 		}

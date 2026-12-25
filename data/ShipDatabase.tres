@@ -53,7 +53,7 @@ EngineId = 300
 Icon = ExtResource("2_bnk4i")
 ShipScene = ExtResource("3_lpxwk")
 ShipScenePreview = ExtResource("4_mirro")
-Price = 500
+Price = 600
 metadata/_custom_type_script = "uid://6nma0wvi4msa"
 
 [sub_resource type="Resource" id="Resource_interceptor"]
@@ -139,7 +139,7 @@ StartingArmor = 30
 Icon = ExtResource("juggernaut_icon")
 ShipScene = ExtResource("juggernaut_ship")
 ShipScenePreview = ExtResource("juggernaut_preview")
-Price = 900
+Price = 1100
 
 [sub_resource type="Resource" id="Resource_engineer"]
 script = ExtResource("1_86l1h")
@@ -176,8 +176,8 @@ TurnForce = 0.365
 EngineId = 300
 MaxPower = 120.0
 PowerPerSecond = 7.0
-ProjectorCharge = 70.0
-ProjectorRecharge = 5.0
+ProjectorShare = 0.5
+ProjectorSeconds = 7.0
 Icon = ExtResource("guardian_icon")
 ShipScene = ExtResource("guardian_ship")
 ShipScenePreview = ExtResource("guardian_preview")
@@ -223,7 +223,7 @@ AmmoUse = 0.667
 Icon = ExtResource("arsenal_icon")
 ShipScene = ExtResource("arsenal_ship")
 ShipScenePreview = ExtResource("arsenal_preview")
-Price = 700
+Price = 900
 
 [sub_resource type="Resource" id="Resource_reactor"]
 script = ExtResource("1_86l1h")
@@ -243,7 +243,7 @@ AmmoUse = 2.0
 Icon = ExtResource("reactor_icon")
 ShipScene = ExtResource("reactor_ship")
 ShipScenePreview = ExtResource("reactor_preview")
-Price = 800
+Price = 1000
 
 [sub_resource type="Resource" id="Resource_mothership"]
 script = ExtResource("1_86l1h")

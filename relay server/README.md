@@ -40,7 +40,7 @@ The answer is a code and a key, for example `CODE K7QM4X 5F0C...`.
 
 ## Tell the game about it
 
-Everybody in the party, also the host, types the address of the server into **Server for codes** on the start page. The game remembers it. Then the host presses Host, and the lobby shows the code.
+Everybody in the party, also the host, types the address of the server into **Server for codes** on the Multiplayer page. The game remembers it. Then the host presses Host, and the lobby shows the code.
 
 | Who | Types |
 |---|---|

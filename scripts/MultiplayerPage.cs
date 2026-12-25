@@ -1,7 +1,8 @@
 using System.Collections.Generic;
 using Godot;
 
-public partial class UI : Control
+// Hosting a party or joining one. Playing alone doesn't come by here, see MainMenu.
+public partial class MultiplayerPage : Control
 {
 	private static readonly string[] AddressRows = { "InternetRow", "LocalRow", "TailscaleRow" };
 
@@ -25,8 +26,6 @@ public partial class UI : Control
 		_joinButton = GetNode<Button>("JoinButton");
 		_statusLabel = GetNode<Label>("StatusLabel");
 
-		GetNode<Button>("LogbookButton").Pressed += () => Logbook.Open(this);
-
 		_networkManager.JoinFailed += OnJoinFailed;
 		_networkManager.JoinWaits += OnJoinWaits;
 		_networkManager.PublicAddressChanged += ShowPublicAddress;
@@ -44,9 +43,11 @@ public partial class UI : Control
 		foreach (string row in AddressRows)
 			GetNode<Button>($"AddressPanel/{row}/CopyButton").Pressed += () => OnCopyPressed(row);
 
-		Backdrop.Tint = Sectors.GetColor(0);
 		ShowAddresses();
-		News.ShowNew(this);
+
+		// The phone was asleep for too long
+		if (_networkManager.TakeRejoin() && Settings.LastAddress != "")
+			Callable.From(OnJoinButtonPressed).CallDeferred();
 	}
 
 	public override void _ExitTree()
@@ -86,6 +87,18 @@ public partial class UI : Control
 	private void ShowGuide(string local)
 	{
 		var guide = GetNode<Label>("GuidePanel/GuideLabel");
+
+		if (FightInput.IsTouch)
+		{
+			guide.Text =
+				"Let somebody with a PC host, because everybody has to wait " +
+				"when the phone of the host rings.\n\n" +
+				(RelayClient.Server != ""
+					? "Type the code of the party and press Join."
+					: "In the same Wi-Fi, type the address of that PC and press Join. " +
+						$"From somewhere else, the host has to open UDP port {NetworkManager.Port}.");
+			return;
+		}
 
 		if (RelayClient.Server != "")
 		{
@@ -174,9 +187,11 @@ public partial class UI : Control
 		_networkManager.JoinGame(address, _nameInput.Text);
 	}
 
-	private void OnOptionsButtonPressed()
+	private void OnBackButtonPressed()
 	{
-		OptionsMenu.Open(this);
+		// It may still be trying to join
+		_networkManager.StopJoining();
+		GetTree().ChangeSceneToFile(NetworkManager.MainMenuScene);
 	}
 
 	private void OnAddressSubmitted(string address)

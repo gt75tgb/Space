@@ -49,6 +49,10 @@ public partial class RunManager : Node
 	// Null outside a run
 	public RunState State { get; private set; }
 
+	// What this machine has already written into its logbook, see RunState.Destroyed. Null
+	// until the first screen of a run.
+	private Dictionary<string, int> _logged;
+
 	// Player ID -> the map node they vote for, or the event choice they suggest,
 	// see GetSuggestion
 	public Dictionary<long, int> Suggestions { get; } = new();
@@ -321,7 +325,7 @@ public partial class RunManager : Node
 		if (_lobby.Mode == RunMode.Arena)
 			StartRun();
 		else
-			Rpc(MethodName.EnterLoadout);
+			Rpc(MethodName.EnterLoadout, _lobby.Mode == RunMode.Daily ? DailyRun.Today : 0);
 	}
 
 	// Host only, because the save is on this machine. Skips the loadout. False
@@ -351,10 +355,13 @@ public partial class RunManager : Node
 	}
 
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
-	private void EnterLoadout()
+	private void EnterLoadout(int dailyDate)
 	{
 		CurrentPhase = Phase.Loadout;
-		_lobby.LoadoutSeed = new Random().Next();
+		_lobby.DailyDate = dailyDate;
+		_lobby.LoadoutSeed = dailyDate > 0
+			? DailyRun.Mix(dailyDate, (int)SeedUse.Loadout)
+			: new Random().Next();
 		GetTree().ChangeSceneToFile("res://ShipSetup.tscn");
 	}
 
@@ -374,6 +381,7 @@ public partial class RunManager : Node
 		CurrentPhase = Phase.Loading;
 		EarnedXp = 0;
 		HasNewBest = false;
+		_logged = null;
 		GetTree().ChangeSceneToFile("res://Run.tscn");
 	}
 
@@ -421,7 +429,8 @@ public partial class RunManager : Node
 			_lobby.Difficulty,
 			_lobby.Level,
 			Progress.FactionLevels,
-			_lobby.Mode
+			_lobby.Mode,
+			_lobby.Mode == RunMode.Daily ? _lobby.DailyDate : 0
 		);
 
 		if (_resumed != null)
@@ -527,6 +536,8 @@ public partial class RunManager : Node
 		CurrentPhase = (Phase)phase;
 		Suggestions.Clear();
 
+		LogDestroyed();
+
 		// Every machine writes down its own progress
 		if (CurrentPhase == Phase.Complete)
 			OpenedLevel = State.IsWon && !State.IsArena ? Progress.AddWin(State.Rules) : null;
@@ -541,9 +552,28 @@ public partial class RunManager : Node
 
 			if (State.IsArena)
 				HasNewBest |= Progress.AddWaves(State.Difficulty, State.BeatenWaves);
+
+			if (State.IsDaily)
+				Progress.AddDailyStops(State.DailyDate, State.FinishedStops);
 		}
 
 		_run.ShowPhase(CurrentPhase);
+	}
+
+	// What was destroyed since the last screen. Nothing of what the others did before this
+	// player was there, also in a run that is continued.
+	private void LogDestroyed()
+	{
+		var before = _logged ?? State.Destroyed;
+		var added = State.Destroyed
+			.Select(pair => new KeyValuePair<string, int>(pair.Key, pair.Value - before.GetValueOrDefault(pair.Key)))
+			.Where(pair => pair.Value > 0)
+			.ToArray();
+
+		_logged = new Dictionary<string, int>(State.Destroyed);
+
+		if (added.Length > 0)
+			Progress.AddDestroyed(added);
 	}
 
 	// =========================
@@ -604,22 +634,22 @@ public partial class RunManager : Node
 		switch (State.CurrentNode.Type)
 		{
 			case NodeType.Shop:
-				State.OpenMarkets(new Random());
+				State.OpenMarkets(State.CreateRandom(SeedUse.Market));
 				OpenStop(Phase.Market);
 				break;
 
 			case NodeType.Repair:
-				State.OfferRepairs(new Random());
+				State.OfferRepairs(State.CreateRandom(SeedUse.Repairs));
 				OpenStop(Phase.Reward);
 				break;
 
 			case NodeType.Salvage:
-				State.OfferSalvage(new Random());
+				State.OfferSalvage(State.CreateRandom(SeedUse.Salvage));
 				OpenStop(Phase.Reward);
 				break;
 
 			case NodeType.Event:
-				State.StartEvent(new Random());
+				State.StartEvent(State.CreateRandom(SeedUse.Event));
 				OpenStop(Phase.Event);
 				break;
 
@@ -669,7 +699,7 @@ public partial class RunManager : Node
 
 	private void OpenEventMarket()
 	{
-		State.OpenMarkets(new Random(), State.MarketPrices);
+		State.OpenMarkets(State.CreateRandom(SeedUse.EventMarket), State.MarketPrices);
 		OpenStop(Phase.Market);
 	}
 
@@ -677,7 +707,7 @@ public partial class RunManager : Node
 	{
 		_isFightOver = false;
 		_isFightWaiting = false;
-		State.PickEncounter(new Random(), !Settings.KnowsControls);
+		State.PickEncounter(State.CreateRandom(SeedUse.Fight, State.BossesBeaten), !Settings.KnowsControls);
 		Log?.BeginFight(State);
 		BroadcastState();
 		ChangePhase(Phase.Encounter);
@@ -724,7 +754,11 @@ public partial class RunManager : Node
 
 		_isFightWaiting = false;
 		_network.SetPatience(true);
-		Rpc(MethodName.ReceiveCountdown, FightPause);
+
+		// A boss is shown first
+		bool isBoss = GameData.GetEncounter(State.EncounterId).Type == NodeType.Boss;
+
+		Rpc(MethodName.ReceiveCountdown, FightPause + (isBoss ? BossEntrance.Duration : 0.0));
 	}
 
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
@@ -813,7 +847,7 @@ public partial class RunManager : Node
 	{
 		if (Multiplayer.IsServer() &&
 			CurrentPhase is Phase.Market or Phase.Reward &&
-			State.TryBuyShip(Multiplayer.GetRemoteSenderId(), shipId, CurrentPhase == Phase.Market, new Random()))
+			State.TryBuyShip(Multiplayer.GetRemoteSenderId(), shipId, CurrentPhase == Phase.Market, State.CreateRandom(SeedUse.NewShip)))
 		{
 			BroadcastState();
 		}
@@ -1001,7 +1035,7 @@ public partial class RunManager : Node
 		if (won && State.CurrentNode.Type == NodeType.Boss && !State.IsLastSector)
 		{
 			State.ClearWrecks();
-			State.EnterNextSector(new Random());
+			State.EnterNextSector(State.CreateRandom(SeedUse.SectorRewards));
 			OpenStop(Phase.Reward);
 			return;
 		}
@@ -1032,7 +1066,7 @@ public partial class RunManager : Node
 		State.RestoreAmmoAfterFight();
 
 		if (rewardShare > 0f)
-			State.GiveRewards(rewardShare, isSmallReward, hasGoal, new Random());
+			State.GiveRewards(rewardShare, isSmallReward, hasGoal, State.CreateRandom(SeedUse.Rewards));
 		else
 			State.ClearRewards();
 
@@ -1058,8 +1092,8 @@ public partial class RunManager : Node
 
 		if (won)
 		{
-			State.GiveRewards(1f, false, false, new Random());
-			State.GiveDuelPrize(new Random());
+			State.GiveRewards(1f, false, false, State.CreateRandom(SeedUse.Rewards));
+			State.GiveDuelPrize(State.CreateRandom(SeedUse.DuelPrize));
 		}
 		else
 		{
@@ -1093,7 +1127,9 @@ public partial class RunManager : Node
 			return;
 		}
 
-		if (!State.TryChoose(index, playerId, new Random()))
+		Random random = State.CreateRandom(SeedUse.Choice, State.EventPage * MostChoices + index);
+
+		if (!State.TryChoose(index, playerId, random))
 			return;
 
 		BroadcastState();
@@ -1257,7 +1293,7 @@ public partial class RunManager : Node
 		State = null;
 		Log = null;
 		_arriving.Clear();
-		GetTree().ChangeSceneToFile("res://Lobby.tscn");
+		_lobby.OpenLobby();
 	}
 
 	// =========================
@@ -1308,6 +1344,10 @@ public partial class RunManager : Node
 		_run?.SaveShip(ownerId, slot, seconds);
 	}
 
+	// The linked guns share a number with the utility items. An older host then only sees the
+	// active gun, instead of not understanding the message at all.
+	private const int LinkedShift = 8;
+
 	public void SendInput(ShipInput input)
 	{
 		RpcId(
@@ -1318,7 +1358,7 @@ public partial class RunManager : Node
 			input.Aim,
 			input.Fire,
 			input.Weapon,
-			input.Utilities,
+			input.Utilities | (input.Linked << LinkedShift),
 			input.ChargesShield,
 			input.Special,
 			input.Focuses
@@ -1354,10 +1394,11 @@ public partial class RunManager : Node
 				aim,
 				fire,
 				weapon,
-				utilities,
+				utilities & ((1 << LinkedShift) - 1),
 				chargesShield,
 				special,
-				focuses
+				focuses,
+				utilities >> LinkedShift
 			)
 		);
 	}
@@ -1567,6 +1608,24 @@ public partial class RunManager : Node
 	{
 		if (State != null)
 			_run?.ShowPing(playerId, enemyId, position);
+	}
+
+	// Host only. Somebody has read the name on the LostWreck.
+	public void SendLostShip()
+	{
+		State.FindLostShip();
+		BroadcastState();
+		Rpc(MethodName.ReceiveLostShip, State.LostShip);
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
+	private void ReceiveLostShip(int index)
+	{
+		if (index < 0 || index >= LostShips.All.Length)
+			return;
+
+		Progress.AddFound(index);
+		_run?.ShowLostShip(LostShips.All[index]);
 	}
 
 	public void SendRadio(string text, bool isWarning)

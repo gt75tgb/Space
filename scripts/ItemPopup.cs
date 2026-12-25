@@ -34,7 +34,7 @@ public partial class ItemPopup : CanvasLayer
 				GameData.GetItemName(itemId),
 				$"{item.Rarity}  ·  {item.Category}",
 				item.CategoryColor,
-				item.Description,
+				FightInput.Adapt(item.Description),
 				Rarities.GetColor(item.Rarity),
 				UiStyle.GetFrame(item)
 			),
@@ -92,8 +92,7 @@ public partial class ItemPopup : CanvasLayer
 		};
 		AddChild(dim);
 
-		var center = new CenterContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
-		center.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+		var center = new PopupRoom();
 		AddChild(center);
 
 		var panel = new PanelContainer { CustomMinimumSize = new Vector2(Width, 0f) };

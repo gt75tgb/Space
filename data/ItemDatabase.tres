@@ -31,6 +31,7 @@
 [ext_resource type="Texture2D" path="res://sprites/Power_wave.png" id="212_icon"]
 [ext_resource type="Texture2D" path="res://sprites/Fast_charger.png" id="220_icon"]
 [ext_resource type="Texture2D" path="res://sprites/Countermeasures.png" id="221_icon"]
+[ext_resource type="Texture2D" path="res://sprites/Extradimensional_magazine.png" id="222_icon"]
 [ext_resource type="Texture2D" path="res://sprites/Standard_drive.png" id="300_icon"]
 [ext_resource type="Texture2D" path="res://sprites/Cruise_drive.png" id="301_icon"]
 [ext_resource type="Texture2D" path="res://sprites/Tug_drive.png" id="302_icon"]
@@ -209,6 +210,8 @@ PowerCost = 20.0
 Cooldown = 26.0
 Duration = 6.0
 Strength = 25.0
+UnlockedBy = 1
+UnlockLevel = 2
 ItemId = 205
 ItemName = "Directed shield"
 Rarity = 1
@@ -264,6 +267,8 @@ PowerCost = 20.0
 Cooldown = 20.0
 Duration = 6.0
 Radius = 330.0
+UnlockedBy = 1
+UnlockLevel = 4
 ItemId = 209
 ItemName = "Slow field"
 Rarity = 1
@@ -303,6 +308,8 @@ PowerCost = 30.0
 Cooldown = 15.0
 Radius = 1100.0
 Strength = 1.65
+UnlockedBy = 2
+UnlockLevel = 4
 ItemId = 212
 ItemName = "Power wave"
 Rarity = 2
@@ -318,6 +325,8 @@ PowerCost = 25.0
 Cooldown = 25.0
 Duration = 5.0
 Strength = 2.0
+UnlockedBy = 2
+UnlockLevel = 2
 ItemId = 213
 ItemName = "Fire at will"
 Rarity = 1
@@ -372,6 +381,7 @@ Kind = 17
 Cooldown = 45.0
 Strength = 20.0
 ItemId = 217
+CanBeFound = false
 ItemName = "Supply drone"
 Rarity = 1
 Description = "Ammo for a teammate or for you"
@@ -416,6 +426,18 @@ Rarity = 1
 Description = "12 shots against missiles and craft"
 Price = 550
 Icon = ExtResource("221_icon")
+SlotType = 4
+
+[sub_resource type="Resource" id="Item_222"]
+script = ExtResource("UtilityData")
+Kind = 21
+Strength = 2.0
+ItemId = 222
+ItemName = "Extradimensional magazine"
+Rarity = 1
+Description = "All weapons hold twice the ammo"
+Price = 550
+Icon = ExtResource("222_icon")
 SlotType = 4
 
 [sub_resource type="Resource" id="Item_300"]
@@ -639,4 +661,4 @@ FirstRow = 9
 
 [resource]
 script = ExtResource("db")
-Items = Array[ExtResource("item")]([SubResource("Item_100"), SubResource("Item_101"), SubResource("Item_102"), SubResource("Item_104"), SubResource("Item_105"), SubResource("Item_106"), SubResource("Item_200"), SubResource("Item_201"), SubResource("Item_202"), SubResource("Item_203"), SubResource("Item_204"), SubResource("Item_205"), SubResource("Item_206"), SubResource("Item_207"), SubResource("Item_208"), SubResource("Item_209"), SubResource("Item_210"), SubResource("Item_211"), SubResource("Item_212"), SubResource("Item_213"), SubResource("Item_214"), SubResource("Item_215"), SubResource("Item_216"), SubResource("Item_217"), SubResource("Item_219"), SubResource("Item_220"), SubResource("Item_221"), SubResource("Item_300"), SubResource("Item_301"), SubResource("Item_302"), SubResource("Item_303"), SubResource("Item_304"), SubResource("Item_305"), SubResource("Item_310"), SubResource("Item_311"), SubResource("Item_312"), SubResource("Item_313"), SubResource("Item_314"), SubResource("Item_315"), SubResource("Item_400"), SubResource("Item_401"), SubResource("Item_402"), SubResource("Item_403")])
+Items = Array[ExtResource("item")]([SubResource("Item_100"), SubResource("Item_101"), SubResource("Item_102"), SubResource("Item_104"), SubResource("Item_105"), SubResource("Item_106"), SubResource("Item_200"), SubResource("Item_201"), SubResource("Item_202"), SubResource("Item_203"), SubResource("Item_204"), SubResource("Item_205"), SubResource("Item_206"), SubResource("Item_207"), SubResource("Item_208"), SubResource("Item_209"), SubResource("Item_210"), SubResource("Item_211"), SubResource("Item_212"), SubResource("Item_213"), SubResource("Item_214"), SubResource("Item_215"), SubResource("Item_216"), SubResource("Item_217"), SubResource("Item_219"), SubResource("Item_220"), SubResource("Item_221"), SubResource("Item_222"), SubResource("Item_300"), SubResource("Item_301"), SubResource("Item_302"), SubResource("Item_303"), SubResource("Item_304"), SubResource("Item_305"), SubResource("Item_310"), SubResource("Item_311"), SubResource("Item_312"), SubResource("Item_313"), SubResource("Item_314"), SubResource("Item_315"), SubResource("Item_400"), SubResource("Item_401"), SubResource("Item_402"), SubResource("Item_403")])

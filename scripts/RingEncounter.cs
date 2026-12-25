@@ -8,11 +8,11 @@ public partial class RingEncounter : CombatEncounter
 {
 	// The inner edge of the ring, how far ships of the enemy stay inside of it, and how
 	// far the pictures of the sections and the hatches between them are from the middle
-	public const float Inside = 1240f;
-	private const float KeepsInside = 1170f;
-	public const float SectionPlace = 1367f;
-	private const float HatchPlace = 1330f;
-	private const float ExitPlace = 1040f;
+	public const float Inside = 1860f;
+	private const float KeepsInside = 1790f;
+	public const float SectionPlace = 1964f;
+	private const float HatchPlace = 1950f;
+	private const float ExitPlace = 1660f;
 
 	public const int Sections = 8;
 
@@ -22,8 +22,8 @@ public partial class RingEncounter : CombatEncounter
 	private const int WallCorners = 96;
 
 	// Around the Eye, as far away as it is from the ring
-	private const float StartPlaceRadius = 730f;
-	private const float StartGap = 0.8f;
+	private const float StartPlaceRadius = 1030f;
+	private const float StartGap = 0.6f;
 
 	private const double ExitPause = 1.2;
 	private const int SmallShips = 5;

@@ -7,6 +7,12 @@ uniform vec3 tint = vec3(0.1, 0.4, 0.34);
 uniform vec3 other = vec3(0.12, 0.2, 0.42);
 uniform float seed = 0.0;
 
+// How bright the clouds are, what is left of them where there are none, and how far they
+// drift. That is a circle of half an hour, because TIME starts again after a full one.
+uniform float strength = 0.085;
+uniform float rest = 0.0;
+uniform float drift = 0.0;
+
 // Where the middle of the picture is, and how big it is
 uniform vec2 center = vec2(0.0);
 uniform vec2 size = vec2(6000.0);
@@ -39,11 +45,11 @@ float cloud(vec2 p) {
 }
 
 void fragment() {
-	vec2 p = (center + (UV - 0.5) * size) / 1500.0;
+	vec2 p = (center + (UV - 0.5) * size) / 1500.0 + drift * vec2(cos(TIME * TAU / 1800.0), sin(TIME * TAU / 1800.0));
 	float bend = cloud(p * 0.7 + 4.0);
 	float thick = smoothstep(0.42, 0.85, cloud(p + bend * 1.6));
 	float hue = smoothstep(0.3, 0.7, cloud(p * 0.5 + 11.0));
 
 	// With a little grain, or the dark parts have steps
-	COLOR = vec4(mix(tint, other, hue) * thick * 0.085 * (0.9 + 0.2 * hash(FRAGCOORD.xy)), 1.0);
+	COLOR = vec4(mix(tint, other, hue) * (rest + thick * strength) * (0.9 + 0.2 * hash(FRAGCOORD.xy)), 1.0);
 }

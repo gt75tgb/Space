@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/LostWreck.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Wreck_large.png" id="2_picture"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(300, 110)
+
+[node name="LostWreck" type="CharacterBody2D"]
+z_index = -2
+script = ExtResource("1_script")
+Mass = 0.8
+Tip = "It has the old colors, and a name on it. Stay close to read it"
+MaxHull = 30.0
+Speed = 0.0
+Counts = false
+FireRange = 0.0
+Cost = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+self_modulate = Color(0.62, 0.86, 0.92, 1)
+scale = Vector2(0.68, 0.68)
+texture = ExtResource("2_picture")

@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://dn2w4gb0j05qg"]
 
+[ext_resource type="Script" path="res://scripts/SheetScene.cs" id="sheet_scene"]
 [ext_resource type="Script" uid="uid://c3bh216fdouoa" path="res://scripts/GameMenu.cs" id="1_c8hti"]
 [ext_resource type="Script" path="res://scripts/Backdrop.cs" id="backdrop"]
 [ext_resource type="Script" path="res://scripts/FactionPanel.cs" id="factions"]
@@ -10,6 +11,8 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
+script = ExtResource("sheet_scene")
+Sheet = "UI"
 
 [node name="Backdrop" type="Control" parent="."]
 layout_mode = 1
@@ -298,7 +301,7 @@ text = "Leave"
 
 [connection signal="item_selected" from="UI/NgPanel/NgButton" to="UI" method="OnLevelSelected"]
 [connection signal="pressed" from="UI/NgPanel/NgListButton" to="UI" method="OnLevelListPressed"]
-[connection signal="button_down" from="UI/Button" to="UI" method="OnDisconnectButtonPressed"]
+[connection signal="pressed" from="UI/Button" to="UI" method="OnDisconnectButtonPressed"]
 [connection signal="pressed" from="UI/StartButton" to="UI" method="OnStartButtonPressed"]
 [connection signal="pressed" from="UI/ResumeButton" to="UI" method="OnResumeButtonPressed"]
 [connection signal="item_selected" from="UI/DifficultyPanel/DifficultyButton" to="UI" method="OnDifficultySelected"]

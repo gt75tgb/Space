@@ -22,6 +22,8 @@ public partial class SalvoGun : Gun
 
 	public int Loaded { get; private set; }
 
+	public override bool CanBeLinked => false;
+
 	private double _loadIn;
 	private double _restLeft;
 	private int _fired = 1;
@@ -78,6 +80,11 @@ public partial class SalvoGun : Gun
 	{
 		BulletsPerShot = Mathf.Clamp(Mathf.RoundToInt(distance), 1, MaxLoaded);
 		SpreadDegrees = DegreesPerShell * (BulletsPerShot - 1);
+		int shells = BulletsPerShot;
+
 		base.SpawnBullet(parent, position, rotation, dealsDamage, distance);
+
+		// The rate of fire is the one of full salvos, and small ones are ready sooner
+		CooldownLeft = RestTime * shells;
 	}
 }

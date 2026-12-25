@@ -33,6 +33,9 @@ public partial class FactionPanel : Panel
 
 		_hostLabel = Popup.CreateLabel("", 13, UiStyle.Quiet);
 		_hostLabel.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+
+		// Alone these are the own levels, which the buttons show already
+		_hostLabel.Visible = !GetNode<NetworkManager>("/root/NetworkManager").IsAlone;
 		rows.AddChild(_hostLabel);
 
 		var list = new Button { Text = "All levels", CustomMinimumSize = new Vector2(0f, 34f) };
@@ -51,11 +54,14 @@ public partial class FactionPanel : Panel
 	private Button CreateButton(Faction faction)
 	{
 		int xp = Progress.GetXp(faction);
-		var button = new Button
+		string hint = FightInput.IsTouch ? "Keep holding" : "Right click";
+		var button = new HoldButton
 		{
 			CustomMinimumSize = new Vector2(0f, ButtonHeight),
+			SizeFlagsVertical = SizeFlags.ExpandFill,
 			ToggleMode = true,
-			TooltipText = Factions.GetText(faction)
+			TooltipText = $"{Factions.GetText(faction)}\n{hint} to see what it unlocks",
+			Held = () => FactionPath.Open(this, faction)
 		};
 
 		var margin = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -83,6 +89,11 @@ public partial class FactionPanel : Panel
 		bar.ShowXp(xp);
 
 		button.Pressed += () => _lobby.PickFaction(faction);
+		button.GuiInput += @event =>
+		{
+			if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right })
+				FactionPath.Open(this, faction);
+		};
 		_buttons[faction] = button;
 		return button;
 	}

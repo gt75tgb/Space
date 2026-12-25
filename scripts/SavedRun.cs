@@ -6,17 +6,22 @@ using Godot;
 // back on the map, or picks packages in an arena, and gone when the run ends.
 public static class SavedRun
 {
-	// Both can wait at the same time
-	private static string GetPath(RunMode mode) => mode == RunMode.Arena ? "user://arena.save" : "user://run.save";
+	// One of each can wait at the same time
+	private static string GetPath(RunMode mode) => mode switch
+	{
+		RunMode.Arena => "user://arena.save",
+		RunMode.Daily => "user://daily.save",
+		_ => "user://run.save"
+	};
 
 	// Raise this when old saves can't be read any more
-	private const int Format = 10;
+	private const int Format = 11;
 
 	// Arenas from before this had a map with markets
 	private const int OldestArenaFormat = 10;
 
-	// 6 is from before the factions, 7 from before a sector could have two bosses, and 8 from
-	// before there were arenas. What they don't have is filled in when they are read.
+	// 6 is from before the factions, 7 from before a sector could have two bosses, 8 from
+	// before there were arenas, and 10 from before daily runs and lost ships. What they don't have is filled in when they are read.
 	private const int OldestFormat = 6;
 
 	public static void Save(RunState state)
@@ -77,6 +82,9 @@ public static class SavedRun
 		string where = state.IsArena
 			? $"wave {state.BeatenWaves + 1}"
 			: Sectors.DescribeStop(state.Stop);
+
+		if (state.IsDaily)
+			where = $"{DailyRun.Describe(state.DailyDate)}, {where}";
 
 		return $"{where}, {state.Rules.Name}, {names}";
 	}

@@ -25,6 +25,10 @@ public class MapNode
 	// What makes it a danger stop, which pays double. None for all others.
 	public TwistKind Condition = TwistKind.None;
 
+	// In a daily run: the elite fight or the event that waits there, which the map doesn't
+	// show. -1 for anything else, because then it is picked when the party gets there.
+	public int Hidden = -1;
+
 	public bool IsDanger => Condition != TwistKind.None;
 
 	// Indexes of the nodes you can travel to from here
@@ -149,6 +153,91 @@ public class RunMap
 		map.PickTypes(random);
 		map.PickFights(random);
 		return map;
+	}
+
+	// The map of a sector on that day. Also decides what waits at the elites and events,
+	// because everybody has to find the same there, whatever they have seen before.
+	public static RunMap GenerateDaily(int date, int sector)
+	{
+		RunMap map = Generate(DailyRun.CreateRandom(date, sector, (int)SeedUse.Map), sector);
+
+		// The maps before this one are the same for everybody, too
+		HashSet<int> earlier = Enumerable.Range(0, sector)
+			.SelectMany(other => GenerateDaily(date, other).Nodes.Values)
+			.Where(node => node.Type == NodeType.Elite)
+			.Select(node => node.Hidden)
+			.ToHashSet();
+
+		int[] events = GameData.Events.Events.Select(data => data.EventId).ToArray();
+		DailyRun.CreateRandom(date, (int)SeedUse.EventOrder).Shuffle(events);
+
+		foreach (int index in map.Nodes.Keys.ToArray())
+		{
+			MapNode node = map.Nodes[index];
+			var random = DailyRun.CreateRandom(date, sector, index, (int)SeedUse.Map);
+
+			if (node.Type == NodeType.Elite)
+			{
+				int depth = map.GetDepth(node);
+
+				node.Hidden = map.PickHidden(
+					index,
+					random,
+					GetFights(NodeType.Elite, depth, random).Select(data => data.EncounterId).Except(earlier),
+					GetPossible(NodeType.Elite, depth, false).Select(data => data.EncounterId).Except(earlier),
+					GetPossible(NodeType.Elite, depth, false).Select(data => data.EncounterId)
+				);
+			}
+			else if (node.Type == NodeType.Event)
+			{
+				// Every sector has its own events, so none can come twice in a run
+				node.Hidden = map.PickHidden(
+					index,
+					random,
+					events.Where((_, place) => place % Sectors.Count == sector),
+					events
+				);
+			}
+		}
+
+		return map;
+	}
+
+	// The first group that has something the party can't have met on the way to that stop.
+	// What is on the map less often comes first.
+	private int PickHidden(int index, Random random, params IEnumerable<int>[] groups)
+	{
+		NodeType type = Nodes[index].Type;
+		HashSet<int> met = FindBefore(index)
+			.Select(other => Nodes[other])
+			.Where(other => other.Type == type)
+			.Select(other => other.Hidden)
+			.ToHashSet();
+
+		int[] options = groups
+			.Select(group => group.Where(id => !met.Contains(id)).ToArray())
+			.FirstOrDefault(group => group.Length > 0) ?? groups[^1].ToArray();
+
+		random.Shuffle(options);
+		return options.MinBy(id => Nodes.Values.Count(node => node.Type == type && node.Hidden == id));
+	}
+
+	// Every stop that has a way to this one
+	private HashSet<int> FindBefore(int index)
+	{
+		var before = new HashSet<int>();
+		var open = new Queue<int>(new[] { index });
+
+		while (open.TryDequeue(out int next))
+		{
+			foreach (var pair in Nodes.Where(pair => pair.Value.Next.Contains(next)))
+			{
+				if (before.Add(pair.Key))
+					open.Enqueue(pair.Key);
+			}
+		}
+
+		return before;
 	}
 
 	private void WalkPath(int column, Random random)
@@ -514,6 +603,7 @@ public class RunMap
 		var types = new List<int>();
 		var fights = new List<int>();
 		var conditions = new List<int>();
+		var hidden = new List<int>();
 		var from = new List<int>();
 		var to = new List<int>();
 
@@ -523,6 +613,7 @@ public class RunMap
 			types.Add((int)pair.Value.Type);
 			fights.Add(pair.Value.EncounterId);
 			conditions.Add((int)pair.Value.Condition);
+			hidden.Add(pair.Value.Hidden);
 
 			foreach (int next in pair.Value.Next)
 			{
@@ -542,6 +633,7 @@ public class RunMap
 			["types"] = types.ToArray(),
 			["fights"] = fights.ToArray(),
 			["conditions"] = conditions.ToArray(),
+			["hidden"] = hidden.ToArray(),
 			["from"] = from.ToArray(),
 			["to"] = to.ToArray()
 		};
@@ -567,6 +659,9 @@ public class RunMap
 		int[] types = data["types"].AsInt32Array();
 		int[] fights = data["fights"].AsInt32Array();
 		int[] conditions = data["conditions"].AsInt32Array();
+
+		// Older saves don't have it
+		int[] hidden = data.TryGetValue("hidden", out var all) ? all.AsInt32Array() : null;
 		int[] from = data["from"].AsInt32Array();
 		int[] to = data["to"].AsInt32Array();
 
@@ -576,6 +671,7 @@ public class RunMap
 			node.Type = (NodeType)types[i];
 			node.EncounterId = fights[i];
 			node.Condition = (TwistKind)conditions[i];
+			node.Hidden = hidden?[i] ?? -1;
 		}
 
 		for (int i = 0; i < from.Length; i++)

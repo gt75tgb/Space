@@ -337,8 +337,8 @@ def kraken_claw():
 
 
 # The ring is so big that everybody is inside of it. One section is an eighth.
-RING_IN, RING_OUT, RING_HALF = 1240, 1590, math.radians(22.1)
-RING_SIZE = (1236, 470)
+RING_IN, RING_OUT, RING_HALF = 1860, 2210, math.radians(22.1)
+RING_SIZE = (1704, 516)
 
 
 def ring_section(is_lost=False):
@@ -360,47 +360,47 @@ def ring_section(is_lost=False):
 
     # The hull, darker toward the outside
     c.poly(band(RING_IN, RING_OUT, -RING_HALF, RING_HALF, 40), BLACK)
-    c.poly(band(RING_IN + 9, RING_OUT - 9, -RING_HALF + 0.006, RING_HALF - 0.006, 40), D2)
-    c.poly(band(RING_IN + 9, RING_IN + 16, -RING_HALF + 0.006, RING_HALF - 0.006, 40), L2)
+    c.poly(band(RING_IN + 9, RING_OUT - 9, -RING_HALF + 0.004, RING_HALF - 0.004, 40), D2)
+    c.poly(band(RING_IN + 9, RING_IN + 16, -RING_HALF + 0.004, RING_HALF - 0.004, 40), L2)
     # Thick plates on the outside
-    for i in range(6):
-        left = -21.4 + i * 7.15
-        plate(c, band(1486, 1574, deg(left + 0.2), deg(left + 6.9), 6), (D3, L1, D4)[i % 3], (L1, L3, L2)[i % 3], D1, 5)
-        plate(c, band(1506, 1550, deg(left + 1.4), deg(left + 5.7), 5), (D2, D4, D3)[i % 3], None, L1, 3)
+    for i in range(9):
+        left = -21.45 + i * 4.767
+        plate(c, band(2106, 2194, deg(left + 0.13), deg(left + 4.63), 6), (D3, L1, D4)[i % 3], (L1, L3, L2)[i % 3], D1, 5)
+        plate(c, band(2126, 2170, deg(left + 0.93), deg(left + 3.83), 5), (D2, D4, D3)[i % 3], None, L1, 3)
     # Long decks
-    for r1, r2, count, shades in ((1400, 1478, 5, (D3, D4)), (1326, 1394, 7, (D2, D3, D4))):
+    for r1, r2, count, shades in ((2020, 2098, 8, (D3, D4)), (1946, 2014, 11, (D2, D3, D4))):
         wide = 42.8 / count
         for i in range(count):
             left = -21.4 + i * wide
             shade = rng.choice(shades)
-            plate(c, band(r1, r2, deg(left + 0.15), deg(left + wide - 0.15), 6), shade, shade + 1, D1, 3)
-    for r, start, end in ((1382, -20, 20), (1466, -19, 19), (1416, -20, 20)):
+            plate(c, band(r1, r2, deg(left + 0.1), deg(left + wide - 0.1), 6), shade, shade + 1, D1, 3)
+    for r, start, end in ((2002, -20.7, 20.7), (2086, -20, 20), (2036, -20.7, 20.7)):
         a = start
         while a < end:
             for _ in range(rng.randrange(3, 8)):
                 x, y = at(r, deg(a))
                 if rng.random() < 0.8:
                     c.rect(x - 2, y - 2, 5, 5, WARM if rng.random() < 0.8 else PALE)
-                a += 0.38
-            a += rng.uniform(1.2, 4)
+                a += 0.25
+            a += rng.uniform(0.8, 2.7)
     # The trench along the inside, where the power runs
-    c.poly(band(1276, 1318, -RING_HALF + 0.006, RING_HALF - 0.006, 40), BLACK)
-    c.poly(band(1282, 1312, -RING_HALF + 0.006, RING_HALF - 0.006, 40), D1)
-    c.poly(band(1293, 1301, -RING_HALF + 0.006, RING_HALF - 0.006, 40), R2)
-    c.poly(band(1295, 1299, -RING_HALF + 0.006, RING_HALF - 0.006, 40), HOT)
-    for i in range(29):
-        c.poly(band(1279, 1315, deg(-21 + i * 1.5 - 0.14), deg(-21 + i * 1.5 + 0.14), 1), D4)
+    c.poly(band(1896, 1938, -RING_HALF + 0.004, RING_HALF - 0.004, 40), BLACK)
+    c.poly(band(1902, 1932, -RING_HALF + 0.004, RING_HALF - 0.004, 40), D1)
+    c.poly(band(1913, 1921, -RING_HALF + 0.004, RING_HALF - 0.004, 40), R2)
+    c.poly(band(1915, 1919, -RING_HALF + 0.004, RING_HALF - 0.004, 40), HOT)
+    for i in range(43):
+        c.poly(band(1899, 1935, deg(-21 + i - 0.095), deg(-21 + i + 0.095), 1), D4)
     # Red paint
-    for left in (-19.6, -17.9, 15.4, 17.1):
-        on_hull(c, lambda p: p.poly([at(1392, deg(left)), at(1392, deg(left + 1.2)), at(1330, deg(left + 2.2)), at(1330, deg(left + 1))], R2))
+    for left in (-20.4, -19.3, 17.6, 18.75):
+        on_hull(c, lambda p: p.poly([at(2012, deg(left)), at(2012, deg(left + 0.8)), at(1950, deg(left + 1.47)), at(1950, deg(left + 0.67))], R2))
     # Couplings on both ends
     for side in (-1, 1):
-        a1, a2 = sorted((side * 21.95, side * 20.2))
-        plate(c, band(1262, 1566, deg(a1), deg(a2), 2), L1, L3, D3, 5)
-        for r in range(1280, 1550, 38):
-            c.poly([at(r, deg(a1 + 0.25)), at(r + 18, deg(a1 + 0.25)), at(r + 30, deg(a2 - 0.25)), at(r + 12, deg(a2 - 0.25))], GOLD if r % 76 else BLACK)
+        a1, a2 = sorted((side * 22.0, side * 20.83))
+        plate(c, band(1882, 2186, deg(a1), deg(a2), 2), L1, L3, D3, 5)
+        for r in range(1900, 2170, 38):
+            c.poly([at(r, deg(a1 + 0.17)), at(r + 18, deg(a1 + 0.17)), at(r + 30, deg(a2 - 0.17)), at(r + 12, deg(a2 - 0.17))], GOLD if r % 76 else BLACK)
     # Beds for two turrets and a generator
-    for a, r, size in ((-11.5, 1330, 88), (11.5, 1330, 88), (0, 1366, 96)):
+    for a, r, size in ((-11.5, 1950, 88), (11.5, 1950, 88), (0, 1986, 96)):
         x, y = at(r, deg(a))
         c.ngon(x, y, size + 8, 8, BLACK, math.pi / 8)
         c.ngon(x, y, size, 8, L1, math.pi / 8)
@@ -408,17 +408,17 @@ def ring_section(is_lost=False):
         c.ngon(x, y, size - 20, 8, D1, math.pi / 8)
     if is_lost:
         # Burnt out, with a hole that goes through nearly all of it
-        hole = smooth([at(r, deg(a)) for r, a in ((1590, -8), (1500, -9.5), (1430, -13), (1350, -12), (1240, -15), (1232, 0), (1236, 13), (1330, 15),
-                                                  (1410, 11), (1480, 12), (1560, 7), (1510, 3), (1530, -1), (1480, -4))], 5)
+        hole = smooth([at(r, deg(a)) for r, a in ((2210, -8), (2120, -9.5), (2050, -13), (1970, -12), (1860, -15), (1852, 0), (1856, 13), (1950, 15),
+                                                  (2030, 11), (2100, 12), (2180, 7), (2130, 3), (2150, -1), (2100, -4))], 5)
         for width, color in ((26, D1), (15, BLACK)):
             for a, b in zip(hole, hole[1:] + hole[:1]):
                 on_hull(c, lambda p: p.line(a, b, width * 2, color))
         c.poly(hole, 0)
-        for (r1, a1), (r2, a2) in (((1500, -10), (1470, -3)), ((1440, -13), (1410, -4)), ((1350, -13), (1370, -5)), ((1470, 12), (1500, 5)),
-                                   ((1400, 12), (1420, 4)), ((1320, 15), (1340, 7))):
+        for (r1, a1), (r2, a2) in (((2120, -10), (2090, -3)), ((2060, -13), (2030, -4)), ((1970, -13), (1990, -5)), ((2090, 12), (2120, 5)),
+                                   ((2020, 12), (2040, 4)), ((1940, 15), (1960, 7))):
             for width, color in ((15, BLACK), (9, D4), (3, L2)):
                 c.line(at(r1, deg(a1)), at(r2, deg(a2)), width, color)
-        for r, a, size in ((1420, -12.6, 26), (1330, 14.4, 30), (1490, 11, 20), (1300, -14, 20)):
+        for r, a, size in ((2040, -12.6, 26), (1950, 14.4, 30), (2110, 11, 20), (1920, -14, 20)):
             x, y = at(r, deg(a))
             for part, color in ((1, R1), (0.66, R3), (0.36, WARM)):
                 c.ngon(x, y, size * part, 7, color, r)

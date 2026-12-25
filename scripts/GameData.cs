@@ -379,7 +379,13 @@ public static class GameData
 	}
 
 	// What is in the place of the level
-	private static int GetLevelPart(int itemId) => itemId % SpentStep / LevelStep;
+	private static int GetLevelPart(int itemId) => itemId % SpentStep / LevelStep % MagazineStep;
+
+	// Above that is how much more ammo a weapon can hold, in halves of the normal amount.
+	// Its owner has an Extradimensional magazine, see RunState.FitMagazines.
+	private const int MagazineStep = 16;
+
+	private static int GetMagazine(int itemId) => itemId % SpentStep / LevelStep / MagazineStep;
 
 	public static int GetLevel(int itemId)
 	{
@@ -409,11 +415,16 @@ public static class GameData
 
 	public static int AtLevel(int itemId, int level)
 	{
-		return itemId % LevelStep + level * LevelStep + itemId / SpentStep * SpentStep;
+		return itemId + (level - GetLevelPart(itemId)) * LevelStep;
 	}
 
 	// 0 for everything that doesn't need ammo
-	public static int GetMaxAmmo(int itemId) => (GetItem(itemId) as WeaponData)?.MaxAmmo ?? 0;
+	public static int GetMaxAmmo(int itemId)
+	{
+		int normal = (GetItem(itemId) as WeaponData)?.MaxAmmo ?? 0;
+
+		return normal + (normal * GetMagazine(itemId) + 1) / 2;
+	}
 
 	public static int GetAmmo(int itemId)
 	{
@@ -424,6 +435,21 @@ public static class GameData
 	{
 		int max = GetMaxAmmo(itemId);
 		return itemId % SpentStep + (max - Mathf.Clamp(ammo, 0, max)) * SpentStep;
+	}
+
+	// The same weapon with room for that many times its normal ammo, in steps of a half. It
+	// is as full as before, so putting a magazine on and off never makes any ammo.
+	public static int WithMagazine(int itemId, float factor)
+	{
+		int max = GetMaxAmmo(itemId);
+
+		if (max == 0)
+			return itemId;
+
+		int magazine = Mathf.RoundToInt((factor - 1f) * 2f);
+		int changed = itemId + (magazine - GetMagazine(itemId)) * MagazineStep * LevelStep;
+
+		return WithAmmo(changed, Mathf.RoundToInt(GetAmmo(itemId) * (float)GetMaxAmmo(changed) / max));
 	}
 
 	// The name with the ammo, for example "Kinetic +1 (120/400)"

@@ -111,7 +111,11 @@ public partial class RunState
 	// A saved arena still has those that everybody could pick from. Only missing leaves them.
 	public void OfferPackages(Random random, bool onlyMissing = false)
 	{
-		_offer = player => player.Packages = CreatePackages(player, random);
+		_offer = player =>
+		{
+			player.LastShip = ShipCopy.Take(player, true);
+			player.Packages = CreatePackages(player, random);
+		};
 
 		foreach (PlayerState player in Players.Values.Where(player => !onlyMissing || player.Packages.Count == 0))
 			_offer(player);

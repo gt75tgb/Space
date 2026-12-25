@@ -20,6 +20,13 @@ public class Cruise
 		_lastWay = 0;
 	}
 
+	// On a touch screen: right away, without pressing twice
+	public void Lock(int way)
+	{
+		Way = way;
+		_lastWay = 0;
+	}
+
 	// Way is 1 for the forward key and -1 for the other one
 	public void Press(int way)
 	{
@@ -44,7 +51,7 @@ public class Cruise
 	// Keys that are held down come first. Goes on while the menu is open.
 	public float GetThrust(bool usesKeys)
 	{
-		float held = usesKeys ? Input.GetAxis("thrust_reverse", "thrust_forward") : 0f;
+		float held = usesKeys ? FightInput.Thrust : 0f;
 
 		return held != 0f ? held : Way;
 	}

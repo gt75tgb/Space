@@ -119,6 +119,9 @@
 [ext_resource type="Texture2D" path="res://sprites/Proton_launcher.png" id="38_icon"]
 [ext_resource type="PackedScene" path="res://weapons/proton_launcher.tscn" id="38_gun"]
 [ext_resource type="PackedScene" path="res://weapons/proton_launcher_preview.tscn" id="38_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Burst_rockets.png" id="39_icon"]
+[ext_resource type="PackedScene" path="res://weapons/burst_rockets.tscn" id="39_gun"]
+[ext_resource type="PackedScene" path="res://weapons/burst_rockets_preview.tscn" id="39_preview"]
 
 [sub_resource type="Resource" id="Resource_2nwxu"]
 script = ExtResource("1_eg8wa")
@@ -140,7 +143,6 @@ script = ExtResource("1_eg8wa")
 ItemId = 1
 Kind = 2
 MaxAmmo = 160
-FirstRow = 4
 ItemName = "Kinetic"
 Rarity = 2
 Description = "Simple and good against everything"
@@ -771,6 +773,22 @@ PreviewScene = ExtResource("38_preview")
 SlotType = 1
 metadata/_custom_type_script = "uid://3f3lprtg0v2d"
 
+[sub_resource type="Resource" id="Resource_burst_rockets"]
+script = ExtResource("1_eg8wa")
+ItemId = 39
+Kind = 2
+MaxAmmo = 60
+FiringType = 2
+ItemName = "Burst rockets"
+Rarity = 1
+Description = "Bursts of three small rockets"
+Price = 650
+Icon = ExtResource("39_icon")
+WeaponScene = ExtResource("39_gun")
+PreviewScene = ExtResource("39_preview")
+SlotType = 1
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
 [resource]
 script = ExtResource("8_3hwb0")
-Weapons = Array[ExtResource("1_eg8wa")]([SubResource("Resource_2nwxu"), SubResource("Resource_8ly5n"), SubResource("Resource_plasma_caster"), SubResource("Resource_scatter_cannon"), SubResource("Resource_gatling_gun"), SubResource("Resource_arc_emitter"), SubResource("Resource_cryo_projector"), SubResource("Resource_flak_gun"), SubResource("Resource_pulse_blaster"), SubResource("Resource_point_defense_turret"), SubResource("Resource_shield_charger"), SubResource("Resource_railgun"), SubResource("Resource_beam_lance"), SubResource("Resource_torpedo_tube"), SubResource("Resource_rocket_launcher"), SubResource("Resource_swarm_launcher"), SubResource("Resource_light_flak_cannon"), SubResource("Resource_needle_gun"), SubResource("Resource_ion_blaster"), SubResource("Resource_plasma_mortar"), SubResource("Resource_sun_cannon"), SubResource("Resource_main_battery"), SubResource("Resource_storm_array"), SubResource("Resource_salvo_cannon"), SubResource("Resource_mine_launcher"), SubResource("Resource_harpoon"), SubResource("Resource_plasma_spitter"), SubResource("Resource_micro_missile_rack"), SubResource("Resource_static_coil"), SubResource("Resource_target_painter"), SubResource("Resource_fighter_hangar"), SubResource("Resource_bomber_hangar"), SubResource("Resource_fighter_deck"), SubResource("Resource_bomber_deck"), SubResource("Resource_burst_emitter"), SubResource("Resource_rift_launcher"), SubResource("Resource_rift_battery"), SubResource("Resource_nova_cannon"), SubResource("Resource_proton_torpedo")])
+Weapons = Array[ExtResource("1_eg8wa")]([SubResource("Resource_2nwxu"), SubResource("Resource_8ly5n"), SubResource("Resource_plasma_caster"), SubResource("Resource_scatter_cannon"), SubResource("Resource_gatling_gun"), SubResource("Resource_arc_emitter"), SubResource("Resource_cryo_projector"), SubResource("Resource_flak_gun"), SubResource("Resource_pulse_blaster"), SubResource("Resource_point_defense_turret"), SubResource("Resource_shield_charger"), SubResource("Resource_railgun"), SubResource("Resource_beam_lance"), SubResource("Resource_torpedo_tube"), SubResource("Resource_rocket_launcher"), SubResource("Resource_swarm_launcher"), SubResource("Resource_light_flak_cannon"), SubResource("Resource_needle_gun"), SubResource("Resource_ion_blaster"), SubResource("Resource_plasma_mortar"), SubResource("Resource_sun_cannon"), SubResource("Resource_main_battery"), SubResource("Resource_storm_array"), SubResource("Resource_salvo_cannon"), SubResource("Resource_mine_launcher"), SubResource("Resource_harpoon"), SubResource("Resource_plasma_spitter"), SubResource("Resource_micro_missile_rack"), SubResource("Resource_static_coil"), SubResource("Resource_target_painter"), SubResource("Resource_fighter_hangar"), SubResource("Resource_bomber_hangar"), SubResource("Resource_fighter_deck"), SubResource("Resource_bomber_deck"), SubResource("Resource_burst_emitter"), SubResource("Resource_rift_launcher"), SubResource("Resource_rift_battery"), SubResource("Resource_nova_cannon"), SubResource("Resource_proton_torpedo"), SubResource("Resource_burst_rockets")])

@@ -5,7 +5,8 @@ using Godot;
 // bit for each slot. ChargesShield is whether that is on, not the key, because
 // a single key press could get lost. Special is
 // the same for what only some ships have, see ShipData.SpecialName. With Focuses
-// all small weapons go for what is closest to the aim.
+// all small weapons go for what is closest to the aim. Linked has one bit for every mount
+// that fires together with others, and 0 means only Weapon.
 public readonly record struct ShipInput(
 	float Thrust,
 	float Turn,
@@ -15,4 +16,5 @@ public readonly record struct ShipInput(
 	int Utilities,
 	bool ChargesShield,
 	bool Special = false,
-	bool Focuses = false);
+	bool Focuses = false,
+	int Linked = 0);

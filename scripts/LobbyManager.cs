@@ -30,7 +30,7 @@ public partial class LobbyManager : Node
 	// For the next run. Only the host can change it.
 	public Difficulty Difficulty { get; private set; } = Difficulty.Normal;
 
-	// A run or an arena
+	// A run, an arena or a daily run
 	public RunMode Mode { get; private set; }
 
 	// NG+ on top of that, 0 without it
@@ -44,6 +44,10 @@ public partial class LobbyManager : Node
 	// Decides what the loadout offers, so that changing the ship doesn't
 	// offer something new every time
 	public int LoadoutSeed { get; set; }
+
+	// The day of the daily run that is about to start, 0 for any other run. The host sets
+	// it once, so that midnight between the loadout and the first stop changes nothing.
+	public int DailyDate { get; set; }
 
 	// Mount ID -> item for this machine's player. Without a shield in here they
 	// get the basic one.
@@ -168,13 +172,19 @@ public partial class LobbyManager : Node
 		_isGuest = false;
 		LeaderId = 1;
 		AddPlayer(1, playerName == "" ? "Host" : playerName);
-		GetTree().ChangeSceneToFile("res://Lobby.tscn");
+		OpenLobby();
 	}
 
 	private void OnJoined()
 	{
 		_isGuest = true;
-		GetTree().ChangeSceneToFile("res://Lobby.tscn");
+		OpenLobby();
+	}
+
+	// Also after a run. Whoever plays alone has a page without a party.
+	public void OpenLobby()
+	{
+		GetTree().ChangeSceneToFile(_network.IsAlone ? "res://SoloMenu.tscn" : "res://Lobby.tscn");
 	}
 
 	private void OnPeerJoined(long id, string playerName)

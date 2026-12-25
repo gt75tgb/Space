@@ -65,7 +65,7 @@ public partial class WeaponData : ItemData
 		GameData.WeaponStats stats = GameData.GetWeaponStats(itemId);
 
 		if (IsHangar)
-			return $"{stats.Bullets} {CraftName}, {stats.Damage:0} damage/s  ·  {MaxAmmo} spare";
+			return $"{stats.Bullets} {CraftName}, {stats.Damage:0} damage/s  ·  {GameData.GetMaxAmmo(itemId)} spare";
 
 		string effect = stats.Marks
 			? $"+{stats.MarkPart * 100f:0}% damage from everybody"
@@ -79,7 +79,7 @@ public partial class WeaponData : ItemData
 				? $"{stats.PerShot:0} damage / {stats.Interval:0.#} s"
 				: $"{stats.Damage:0} damage/s";
 		string supply = MaxAmmo > 0
-			? $"{MaxAmmo} shots"
+			? $"{GameData.GetMaxAmmo(itemId)} shots"
 			: stats.PowerGrowth > 0f ? $"{stats.PowerCost:0}+ power/s"
 			: stats.GrowTime > 0f ? $"up to {stats.PowerCost:0} power/s"
 			: stats.ChargeTime > 0f ? $"up to {stats.PowerCost:0} power"
@@ -139,7 +139,7 @@ public partial class WeaponData : ItemData
 		{
 			yield return new ItemStat("Wing", $"{stats.Bullets} {CraftName}", "fly by themselves, you tell them where");
 			yield return new ItemStat("Damage", $"{stats.Damage:0} per second", "to a ship, if nobody stops them");
-			yield return new ItemStat("Spare", $"{GameData.GetAmmo(itemId)} of {MaxAmmo}", "replace lost ones. A part comes back after a fight");
+			yield return new ItemStat("Spare", $"{GameData.GetAmmo(itemId)} of {GameData.GetMaxAmmo(itemId)}", "replace lost ones. A part comes back after a fight");
 			yield return new ItemStat("Good against", HasBombers ? "ships" : "craft and missiles", HasBombers ? "half damage to craft and missiles" : "weak against ships");
 			yield return new ItemStat("Orders", KeyBindings.GetName("wing_order", true), "on an enemy: attack it. On a friend: defend");
 			yield break;
@@ -212,7 +212,7 @@ public partial class WeaponData : ItemData
 		}
 
 		if (MaxAmmo > 0)
-			yield return new ItemStat("Ammo", $"{GameData.GetAmmo(itemId)} of {MaxAmmo}", "a quarter comes back after every fight");
+			yield return new ItemStat("Ammo", $"{GameData.GetAmmo(itemId)} of {GameData.GetMaxAmmo(itemId)}", "a quarter comes back after every fight");
 		else if (stats.PowerGrowth > 0f)
 			yield return new ItemStat("Power", $"{stats.PowerCost:0} per second at full strength", $"and {stats.PowerGrowth:0%} more for every second after that. Your ship holds {ship.MaxPower:0} without a better reactor");
 		else if (stats.GrowTime > 0f)

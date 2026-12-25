@@ -56,6 +56,9 @@ public partial class OrbitingEnemy : Enemy
 		}
 
 		FlyToward(Run.Encounter.KeepInside(goal), delta);
-		TurnToward(center - GlobalPosition, delta);
+		TurnToward(GetFacing(center - GlobalPosition), delta);
 	}
+
+	// Where its front points while it circles, normally right at the target
+	protected virtual Vector2 GetFacing(Vector2 toTarget) => toTarget;
 }

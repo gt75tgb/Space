@@ -18,25 +18,39 @@ public partial class FactionBar : StatBar
 	{
 	}
 
-	public void ShowXp(int xp)
-	{
-		var (now, cost) = Factions.GetProgress(xp);
+	public void ShowXp(int xp) => ShowXp(xp, Factions.GetLevel(xp));
 
-		Show(
-			Factions.GetLevel(xp) == Factions.MaxLevel ? "Highest level" : $"{now} / {cost} XP",
-			cost,
-			(now, Factions.GetColor(_faction))
-		);
+	// With the level before it the bar is full, instead of empty in the next one
+	private void ShowXp(int xp, int level)
+	{
+		if (level == Factions.MaxLevel)
+		{
+			Show("Highest level", 1f, (1f, Factions.GetColor(_faction)));
+			return;
+		}
+
+		int before = Factions.GetTotalXp(level);
+		int cost = Factions.GetTotalXp(level + 1) - before;
+
+		Show($"{xp - before} / {cost} XP", cost, (xp - before, Factions.GetColor(_faction)));
 	}
 
-	// Fills up from what there was before. Starts again at zero with every new level.
-	public void Grow(int from, int to)
+	// Fills up from what there was before, at most to the end of that level
+	public Tween Grow(int from, int to)
 	{
-		ShowXp(from);
-		CreateTween()
-			.TweenMethod(Callable.From<float>(xp => ShowXp(Mathf.RoundToInt(xp))), (float)from, (float)to, FillTime)
+		int level = Factions.GetLevel(from);
+		Tween tween = CreateTween();
+
+		ShowXp(from, level);
+		tween.TweenMethod(
+				Callable.From<float>(xp => ShowXp(Mathf.RoundToInt(xp), level)),
+				(float)from,
+				(float)to,
+				FillTime
+			)
 			.SetTrans(Tween.TransitionType.Cubic)
 			.SetEase(Tween.EaseType.Out)
 			.SetDelay(0.4);
+		return tween;
 	}
 }

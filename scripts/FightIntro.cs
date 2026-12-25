@@ -90,8 +90,8 @@ public partial class FightIntro : PanelContainer
 		_rules.Visible = lines.Count > 0;
 	}
 
-	// Targets come first
-	public void ShowEnemies(string[] enemies, int[] counts, int[] primes, Func<string, bool> isTarget)
+	// Targets come first. Bad ship is only there when somebody flies the ship of a player.
+	public void ShowEnemies(string[] enemies, int[] counts, int[] primes, Func<string, bool> isTarget, ShipCopy badShip)
 	{
 		foreach (Node child in _list.GetChildren())
 		{
@@ -102,7 +102,7 @@ public partial class FightIntro : PanelContainer
 		_list.Columns = enemies.Length <= OneColumn ? 1 : enemies.Length <= TwoColumns ? 2 : 3;
 
 		foreach (int i in Enumerable.Range(0, enemies.Length).OrderBy(i => isTarget(enemies[i]) ? 0 : 1))
-			_list.AddChild(CreateRow(enemies[i], counts[i], primes[i] != 0, isTarget(enemies[i])));
+			_list.AddChild(CreateRow(enemies[i], counts[i], primes[i] != 0, isTarget(enemies[i]), badShip));
 	}
 
 	// As big as it has to be, also after a fight with more kinds
@@ -115,9 +115,21 @@ public partial class FightIntro : PanelContainer
 		Position = (GetViewportRect().Size - Size) / 2f + Vector2.Up * Raised;
 	}
 
-	private static HBoxContainer CreateRow(string enemy, int count, bool isPrime, bool isTarget)
+	private static HBoxContainer CreateRow(string enemy, int count, bool isPrime, bool isTarget, ShipCopy badShip)
 	{
 		GameData.EnemyInfo info = GameData.GetEnemy(GD.Load<PackedScene>(enemy));
+		bool isBad = badShip != null && enemy.GetFile().GetBaseName() == BadShip.SceneName;
+
+		if (isBad)
+		{
+			info = info with
+			{
+				Name = badShip.Title,
+				Tip = $"What {badShip.Name} flew before the last {(badShip.IsFromArena ? "package" : "market")}",
+				Picture = GameData.GetShip(badShip.ShipId).Icon
+			};
+		}
+
 		var row = new HBoxContainer
 		{
 			CustomMinimumSize = new Vector2(ColumnWidth, 0f),
@@ -145,6 +157,8 @@ public partial class FightIntro : PanelContainer
 
 		if (isPrime)
 			picture.GetChild<TextureRect>(0).Material = Enemy.CreatePrimeMaterial();
+		else if (isBad)
+			picture.GetChild<TextureRect>(0).Material = BadShip.CreatePaint();
 
 		row.AddChild(picture);
 		row.AddChild(texts);

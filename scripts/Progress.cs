@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 
 // What this player has reached over all runs. In a file of its own, so that the
@@ -52,6 +53,55 @@ public static class Progress
 		Save("beaten", encounterId.ToString(), CountBeaten(encounterId) + 1);
 	}
 
+	// How many normal enemies of that kind the party has destroyed while this player was
+	// there. The names are those of EnemyBook.
+	public static int CountDestroyed(string enemy)
+	{
+		return File.GetValue("destroyed", enemy, 0).AsInt32();
+	}
+
+	// All of a fight at once, so that the file is only written one time
+	public static void AddDestroyed(IEnumerable<KeyValuePair<string, int>> enemies)
+	{
+		foreach (var (enemy, count) in enemies)
+			File.SetValue("destroyed", enemy, CountDestroyed(enemy) + count);
+
+		File.Save(Path);
+	}
+
+	// Which of the LostShips this player has read the name of
+	public static bool HasFound(int lostShip)
+	{
+		return File.GetValue("lost_ships", lostShip.ToString(), false).AsBool();
+	}
+
+	public static void AddFound(int lostShip)
+	{
+		if (!HasFound(lostShip))
+			Save("lost_ships", lostShip.ToString(), true);
+	}
+
+	public static bool HasSeen(Ending ending)
+	{
+		return File.GetValue("endings", ending.ToString(), false).AsBool();
+	}
+
+	public static void SetSeen(Ending ending) => Save("endings", ending.ToString(), true);
+
+	// The one of the LostShips that was called home in the last ending, so that the logbook
+	// tells it the same way. -1 for none.
+	public static int CalledShip
+	{
+		get => File.GetValue("endings", "called_ship", -1).AsInt32();
+		set => Save("endings", "called_ship", value);
+	}
+
+	public static bool HasSeenOpening
+	{
+		get => File.GetValue("endings", "opening", false).AsBool();
+		set => Save("endings", "opening", value);
+	}
+
 	// Every machine calls this for itself when a run is won. Returns the level that
 	// is open now and wasn't before, null when there is none.
 	public static int? AddWin(RunRules rules)
@@ -82,6 +132,26 @@ public static class Progress
 
 		Save("arena", difficulty.ToString(), waves);
 		return true;
+	}
+
+	// The most stops that were finished in the daily run of that day, 0 without any. Only
+	// the last day is remembered.
+	public static int GetDailyBest(int date)
+	{
+		return File.GetValue("daily", "date", 0).AsInt32() == date
+			? File.GetValue("daily", "stops", 0).AsInt32()
+			: 0;
+	}
+
+	// Every machine calls this for itself after every stop
+	public static void AddDailyStops(int date, int stops)
+	{
+		// Somebody can still finish the run of yesterday
+		if (stops <= GetDailyBest(date) || File.GetValue("daily", "date", 0).AsInt32() > date)
+			return;
+
+		File.SetValue("daily", "date", date);
+		Save("daily", "stops", stops);
 	}
 
 	// Which faction gets the XP, None until the first pick

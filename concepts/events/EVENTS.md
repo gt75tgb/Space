@@ -1,5 +1,7 @@
 # Events with a longer story
 
+**Old.** Since version 0.9.0 the story is [Daybreak](../story/STORY.md). The events 16 to 18 here are not in the game any more, and 19 has other words. This file is only for looking things up.
+
 **Built.** They are the events 16 to 19 in `data/EventDatabase.tres`. The texts of the game are there, and some choices are worded shorter than here. The numbers are first guesses.
 
 The older events have one to three sentences. The first three here have two or three pages each, and whoever doesn't want to read can decide on the first page.
@@ -16,6 +18,17 @@ All of them are about the same day, and none of them explains it alone:
 - **The voice between the rocks** is the call for help of one of them.
 
 Each one works alone and in any order. All of this story is new. It uses the Accord, the Skarn, the core and the lithoids, and the nine seconds from "A silent signal".
+
+## What really happened
+
+No event says this. The three endings (`Endings`) do, each a part of it, and new texts must fit to it:
+
+- The core has a gate, older than the Accord. Something there **hears and counts** whatever arrives, and does to others what it has heard. It was never angry. It opens once every nine seconds, because one ship was always missing.
+- The admiral saw that they couldn't go home or make it stop. The order was to hold the core, so that nobody else goes in. Forty ships were welded together: **the Capital ship**.
+- **The Ring** is that gate. For those who are inside of it, it is still the same morning.
+- The forty-first ship is the **Morning Debt**. Somebody who beats both (NG+10) sends her back, with one more name scratched in from the inside. That is why the Skarn find her forty years later, with nobody on board, and why the reader of the names finds their own.
+
+The names of all forty-one are in `LostShips`, two lines for each.
 
 ## In short
 

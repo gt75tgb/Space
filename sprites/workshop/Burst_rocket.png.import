@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b41ehpvnr7llt"
+path="res://.godot/imported/Burst_rocket.png-9c3a12c4d33f2df6eadc25145159ad14.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Burst_rocket.png"
+dest_files=["res://.godot/imported/Burst_rocket.png-9c3a12c4d33f2df6eadc25145159ad14.image"]
+
+[params]
+

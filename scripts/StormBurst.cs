@@ -103,7 +103,7 @@ public partial class StormBurst : Node2D, IShot
 
 			// The closest one gets those that find nobody else
 			enemy.TakeDamage(
-				Damage * (body == struck[0] ? 1f + spare * ArcBolt.SpareBolt : 1f) * DamageRules.VersusSize(IsSmall, enemy),
+				Damage * (body == struck[0] ? 1f + spare * ArcBolt.SpareBolt : 1f) * DamageRules.VersusTarget(IsSmall, enemy),
 				Kind,
 				new Attacker(OwnerId, ItemId)
 			);

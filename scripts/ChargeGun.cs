@@ -58,6 +58,8 @@ public partial class ChargeGun : Gun
 	// From 0 to 1. Grows faster and faster, like the power that goes into it.
 	public float Energy => GetEnergy(_charge);
 
+	public override bool CanBeLinked => false;
+
 	public bool IsCharging => _charge > 0f;
 
 	private static float GetEnergy(float charge) =>

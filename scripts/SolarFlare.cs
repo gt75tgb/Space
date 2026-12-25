@@ -35,7 +35,7 @@ public partial class SolarFlare : FightCondition
 
 	public override void Prepare(ArrivalPlanner arrivals)
 	{
-		_way = Vector2.FromAngle(GD.Randf() * Mathf.Tau);
+		_way = Vector2.FromAngle(Run.Luck.Randf() * Mathf.Tau);
 	}
 
 	public override void Tick(double delta)

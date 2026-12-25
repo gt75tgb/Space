@@ -7,10 +7,19 @@ using Godot;
 public partial class MapScreen : Control
 {
 	// Every stop is a round sign with its name below
-	private const float NodeSize = 44f;
-	private const float BossSize = 58f;
-	private const float NameWidth = 100f;
-	private const float NameHeight = 16f;
+	private static readonly float NodeSize = FightInput.IsTouch ? 36f : 44f;
+	private static readonly float BossSize = FightInput.IsTouch ? 48f : 58f;
+	private static readonly float NameWidth = FightInput.IsTouch ? 118f : 100f;
+	private static readonly float NameHeight = FightInput.IsTouch ? 19f : 16f;
+	private static readonly int NameSize = FightInput.IsTouch ? 13 : 11;
+
+	// On a phone all of the map is on one page, and the players are in a small row below it
+	public const float TouchWidth = 1290f;
+
+	// A finger means the closest stop that is not further away than this. Those that are
+	// open are easier to hit.
+	private const float TouchReach = 62f;
+	private const float ClosedReach = 0.6f;
 
 	// The names of those who vote for a stop, one below the other
 	private const float VoteWidth = 130f;
@@ -20,7 +29,7 @@ public partial class MapScreen : Control
 
 	private static readonly Color RockColor = new(0.5f, 0.52f, 0.58f, 0.13f);
 
-	private static readonly Vector2 PanelSize = new(254f, 104f);
+	private static readonly Vector2 PanelSize = new(254f, FightInput.IsTouch ? 60f : 104f);
 	private const float ItemSize = 20f;
 
 	// How fast the stops that are open light up and fade
@@ -73,9 +82,12 @@ public partial class MapScreen : Control
 		_whereLabel = Popup.CreateLabel("", 14, Sectors.GetColor(_run.State.Sector));
 		_whereLabel.HorizontalAlignment = HorizontalAlignment.Center;
 		_whereLabel.Position = WherePlace;
-		_whereLabel.Size = new Vector2(1152f, 20f);
+		_whereLabel.Size = new Vector2(FightInput.IsTouch ? TouchWidth : 1152f, 20f);
 		AddChild(_whereLabel);
 		_nodes = GetNode<Control>("Nodes");
+
+		if (FightInput.IsTouch)
+			PrepareTouch();
 		_partyList = GetNode<HBoxContainer>("PartyList");
 
 		_run.RunChanged += Refresh;
@@ -120,7 +132,7 @@ public partial class MapScreen : Control
 			? $"Vote for the next stop: {votes} of {players.Count} voted, the host breaks ties"
 			: "Choose where to go next";
 
-		string where = $"Sector {_run.State.Sector + 1} of {Sectors.Count}: {Sectors.GetName(_run.State.Sector)}";
+		string where = $"Sector {_run.State.Sector + 1} of {Sectors.Count}: {Sectors.GetPlace(_run.State.Depth)}";
 
 		if (_run.State.Level > 0)
 			where += $"  ·  {_run.State.Rules.Name}";
@@ -131,7 +143,11 @@ public partial class MapScreen : Control
 		if (_run.State.HasMechanic)
 			where += "  ·  Your mechanic repairs 5% at every stop";
 
-		_whereLabel.Text = where;
+		// Every run starts on the same day
+		if (_run.State.Stop == 0 && _run.State.CurrentNode == null)
+			where += $"  ·  {Opening.Greeting}";
+
+		ShowWhere(where);
 
 		foreach (Node child in _nodes.GetChildren())
 			child.QueueFree();
@@ -160,7 +176,8 @@ public partial class MapScreen : Control
 			Size = Vector2.One * size,
 			Position = center - Vector2.One * size / 2f,
 			TooltipText = Explain(node),
-			Disabled = !isOpen
+			Disabled = !isOpen,
+			MouseFilter = FightInput.IsTouch ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop
 		};
 
 		// Open stops are bright, and the rest steps back
@@ -181,7 +198,7 @@ public partial class MapScreen : Control
 		button.Pressed += () => _run.SelectNode(index);
 		_nodes.AddChild(button);
 
-		Label name = Popup.CreateLabel(GetName(node), 11, front);
+		Label name = Popup.CreateLabel(GetName(node), NameSize, front);
 
 		name.HorizontalAlignment = HorizontalAlignment.Center;
 		name.ClipText = true;
@@ -192,6 +209,86 @@ public partial class MapScreen : Control
 		_nodes.AddChild(name);
 
 		AddVotes(index, center + new Vector2(0f, size / 2f + NameHeight - 2f));
+	}
+
+	// =========================
+	// FINGERS
+	// =========================
+
+	// The stop that was tapped last on a touch screen
+	private int _asked = -1;
+	private string _where = "";
+
+	// The stops are small, so a finger doesn't have to hit them
+	private void PrepareTouch()
+	{
+		var area = new Control { Position = Vector2.Zero, Size = new Vector2(TouchWidth, 526f) };
+
+		area.GuiInput += @event =>
+		{
+			if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } tap)
+				Tap(tap.Position);
+		};
+		AddChild(area);
+	}
+
+	private void Tap(Vector2 place)
+	{
+		int closest = -1;
+		float best = 1f;
+
+		foreach (int index in _run.State.Map.Nodes.Keys)
+		{
+			float reach = TouchReach * (_run.State.CanTravelTo(index) ? 1f : ClosedReach);
+			float distance = Layout.GetPlace(index).DistanceTo(place) / reach;
+
+			if (distance >= best)
+				continue;
+
+			best = distance;
+			closest = index;
+		}
+
+		Sounds.Play(Sound.Click);
+
+		// Nothing can be pointed at with a finger, so the first tap only says what is there
+		if (closest >= 0 && closest == _asked && _run.State.CanTravelTo(closest))
+		{
+			_asked = -1;
+			_run.SelectNode(closest);
+		}
+		else
+			_asked = closest;
+
+		ShowWhere(_where);
+	}
+
+	// Where the party is, or what somebody has asked about
+	private void ShowWhere(string where)
+	{
+		bool hasAsked = _run.State.Map.Nodes.TryGetValue(_asked, out MapNode node);
+
+		_where = where;
+		_whereLabel.Text = hasAsked
+			? ExplainShort(node) + (_run.State.CanTravelTo(_asked) ? "  ·  Tap again to go there" : "")
+			: where;
+		_whereLabel.AddThemeColorOverride("font_color", hasAsked ? Colors.White : Sectors.GetColor(_run.State.Sector));
+	}
+
+	// In one line
+	private static string ExplainShort(MapNode node)
+	{
+		if (node.EncounterId < 0)
+			return $"{node.Type}: {Explanations[node.Type]}";
+
+		EncounterData fight = GameData.GetEncounter(node.EncounterId);
+		string text = $"{fight.EncounterName}: {fight.Objective}";
+
+		if (!node.IsDanger)
+			return text;
+
+		Twists.Twist twist = Twists.Get(node.Condition);
+		return $"{text}  ·  DANGER, pays double. {twist.Name}: {twist.Text}";
 	}
 
 	// Who votes for this stop, in their own colors
@@ -320,7 +417,10 @@ public partial class MapScreen : Control
 			bar.Show("No ship, buy one at a market", 1f);
 		}
 
-		list.AddChild(CreateItems(player));
+		// What they have takes too much room on a phone
+		if (!FightInput.IsTouch)
+			list.AddChild(CreateItems(player));
+
 		return panel;
 	}
 
@@ -389,6 +489,9 @@ public partial class MapScreen : Control
 				new Color(TypeColors[pair.Value.Type], 0.16f + 0.2f * pulse)
 			);
 		}
+
+		if (state.Map.Nodes.TryGetValue(_asked, out MapNode asked))
+			DrawArc(layout.GetPlace(_asked), GetSize(asked) / 2f + 9f, 0f, Mathf.Tau, 48, Colors.White, 2.5f, true);
 	}
 
 	private static Texture2D SoftDot => GD.Load<Texture2D>("res://weapons/effects/soft_dot.tres");

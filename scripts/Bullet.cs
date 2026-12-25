@@ -323,7 +323,7 @@ public partial class Bullet : Area2D, IShot
 			float factor =
 				WeaponUpgrades.GetFactor(Upgrades, body) *
 				(Volley?.Hit(body) ?? 1f) *
-				DamageRules.VersusSize(IsSmall, body);
+				DamageRules.VersusTarget(IsSmall, body);
 			target.TakeDamage(Damage * factor, Kind, new Attacker(OwnerId, ItemId), IgnoresShields);
 		}
 

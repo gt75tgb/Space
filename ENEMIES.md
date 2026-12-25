@@ -1,6 +1,6 @@
 # Enemies
 
-How every enemy behaves, how to beat it, and where to change it. The numbers are for one player. All other enemies get 25% more hull, armor and shield for each extra player, and leaders, and things there can't be more of, 60% instead.
+How every enemy behaves, how to beat it, and where to change it. The numbers are for one player. All other enemies get 25% more hull, armor and shield for each extra player, leaders, and things there can't be more of, 60% instead, and missiles, fighters and bombers 20%.
 
 For comparison, everybody starts with the Interceptor, which has 85 hull and a top speed of 99. The Hauler has 100 hull and a top speed of 66. Only the biggest enemies are slower than the Hauler. Most others are faster, and drones, Phantoms, Aces, thieves and those that help others can't be outrun.
 
@@ -92,10 +92,11 @@ Two fleets only belong to one sector each, see [The two fleets](#the-two-fleets)
 | Harrow (rare) | 290 | 140 | – | 45 | 8 Barbs, two lasers on its arms | 25 |
 | The Maw (elite) | 880 | 350 | 160 | 42 | A huge laser, four on its arms, Barbs, Stingers | 25 |
 
-The newer elites. Sector 1 has the Minefield captain, The Warden, The Aces, The Foundry and The Harvester. Sector 2 adds The Twin Wardens, The Silent One, The Siegebreaker, The Binary, The Reaver and The Colossus, and sector 3 The Mirror, The Commander, The Nemesis and The Maw. The Colossus is the only one that doesn't come any more in sector 3:
+The newer elites. Sector 1 has the Minefield captain, The Warden, The Aces, The Foundry and The Harvester. The Bad copy comes from the middle of sector 1 on. Sector 2 adds The Twin Wardens, The Silent One, The Siegebreaker, The Binary, The Reaver and The Colossus, and sector 3 The Mirror, The Commander, The Nemesis and The Maw. The Colossus is the only one that doesn't come any more in sector 3:
 
 | Elite | Hull | Armor | Shield | Speed | Attack |
 |---|---|---|---|---|---|
+| The Bad copy | 770 to 1150 | 4 × its own | 2.5 × its own | 41 to 84 | What the player had |
 | The Harvester | 950 | 400 | – | 42 | Pulls things into its mouth |
 | The Silent One | 780 | 200 | – | 87 | Torpedoes, and can't be seen |
 | The Siegebreaker | 600 | 210 | – | 0 | Five shells at a time |
@@ -268,7 +269,7 @@ Enemy missiles and mines are kinetic, so they are dangerous to your shield and a
 - **Protected (gold ring):** can't be hurt at all right now. Something else has to be destroyed first.
 - **The way:** they plan a way around rocks, walls and wrecks, also long ones, and take shortcuts as soon as they can see further. They turn early to fly past your ship instead of into it. Those that circle use three different circles, and turn around at the edge of the map.
 - **Obstacles:** they fly around rocks and walls, but their shots and missiles are stopped by them. Use rocks as cover.
-- **Small weapons:** do 20% less damage to enemies that are as big as a medium ship (`Enemy.Size` from 65 on, such as the Ace, Monitor, Aegis, Corsair and Freighter), and 30% less to big ones (from 140 on, such as the Cruiser, Carrier, Warden, Reaver and bosses). Blasts and lightning of small weapons too.
+- **Small weapons:** do double damage to everything that flies at you like a missile (missiles, torpedoes, Spikes, Stingers and the bombs of a Trebuchet), and four times as much with the upgrade Interceptor. They do 20% less damage to enemies that are as big as a medium ship (`Enemy.Size` from 65 on, such as the Ace, Monitor, Aegis, Corsair and Freighter), and 30% less to big ones (from 140 on, such as the Cruiser, Carrier, Warden, Reaver and bosses). Blasts and lightning of small weapons too.
 - **Sight:** they only fire when nothing solid is between them and their target: rocks, walls, wrecks, blocks that break and closed doors all count, gas doesn't.
 - **Waiting:** in the built arenas (The Hulk, Wreck field) those that are there from the start wait where they are. They wake up when they see a ship within 1,300 px, when one comes within 450 px, when something hits them, or when another one within 900 px wakes up. Those that come later are awake.
 - **Guards:** in Rescue the squads circle around the Trebuchets until a ship comes within 1,100 px of the Trebuchet or 800 px of one of them, or something is hit. After 8 seconds without that they go back.
@@ -682,6 +683,17 @@ As an elite it has 30% more hull, armor and shield than the one in the table, wh
 
 **How to beat it:** get out of the red line, keep the small weapons for the Darts, and have something strong left for its second half.
 
+### The Bad copy
+
+It is called "Bad" and the name of a player, and it is red.
+
+- Is the ship that one of you had before the last market (in an arena: before the last package), with the same guns, shield, armor, engine and hangars. The game picks one of the party by chance. Before the first market it is what they fly right now.
+- Small guns fire in short rounds, medium ones one after the other. Before large guns and lasers fire, a red line shows for 1.8 seconds where they point. With many guns each one does less.
+- Hangars give it three craft each, at most 6 fighters and 4 bombers. The Broadside and the Dreadnought turn their side to you.
+- Some weapons look right, but fire like another one, because they need a player or would be unfair: torpedoes like a Railgun, the Ion blaster like a Pulse blaster, the Arc emitter like a Scatter cannon, the Nova cannon like a Plasma caster. Utility items do nothing.
+
+**How to beat it:** you know this ship. Stay out of the reach of its best gun, and break the shield first.
+
 ### The Nemesis
 
 - Fights like an ace. Flees below a quarter of its hull, and that counts as a win.
@@ -798,10 +810,10 @@ The other boss of the second sector. Its body has 900 hull and 150 armor, and fo
 
 ## Boss: The Ring
 
-The other boss of the last sector. A station around the whole arena, with the party inside.
+The other boss of the last sector. A station around the whole arena, with the party inside. There are 1,860 px from the middle to its inner edge, so that the longest ships have room to turn.
 
 - **Eight sections,** each with two turrets (45 hull, 25 armor, 30 shield) and a generator (130 hull). Without the generator the turrets have no shield. A section is lost with its last part. Dark ones have no weapons.
-- **The Eye** in the middle has a beam that reaches the ring. It turns by 5 degrees every second and does 12 damage per second. Within 600 px of the Eye even the slowest ship is faster than the beam.
+- **The Eye** in the middle has a beam that reaches the ring. It turns by 3 degrees every second and does 12 damage per second. Within 900 px of the Eye even the slowest ship is faster than the beam.
 - **Wrecks:** two pieces come loose from every lost section. They stop the beam until it has burnt them away.
 - **Squads** come out of the hatches between the sections, one ship after the other.
 - **Second half:** when half of the armed sections are gone, a second beam comes out of the other side, four small guns begin to fire, and the Eye can be hurt (650 hull, 250 armor). Everyone gets 25% ammo and 25 hull. Destroying the Eye wins the fight.
@@ -855,16 +867,16 @@ Most walls can't be destroyed. Blocks of 2 × 2 squares next to a corridor can (
 
 - **Engine room:** a big room around the reactor. Two vents blow coolant for 6 of every 15 seconds, and inside the cloud the rules of a nebula count.
 - **Cargo hold:** stacks of cargo in the middle (250 hull, 60 armor) that can be shot away, lanes around them, and sometimes a cache with spare parts (60 credits and 20% ammo for everyone).
-- **Crew decks:** two long corridors and one way between them. Cables hang across both, and inside them the rules of a nebula count too.
+- **Crew decks:** two long corridors and one way between them. Cables hang across most of them, and inside them the rules of a nebula count too.
 - **Tunnel:** one narrow way with a bend. Two live cables flicker for 1.2 seconds and then spark for 0.6 seconds every 8 seconds, which does 15 energy damage to everyone who touches them, enemies too.
 
-Bulkheads between the sections have one or two doorways. Where there are two, a blast door shuts one of them for 7 of every 18 seconds. Its lights blink 2 seconds before, and it waits while something is in the way.
+Bulkheads between the sections have one or two doorways. Ways between sections are always as wide as a corridor (480 px, 640 from three players on), so that no ship gets stuck. Where there are two, a blast door shuts one of them for 7 of every 18 seconds. Its lights blink 2 seconds before, and it waits while something is in the way.
 
 **Wreck field:** a few winding paths lead from the left side through debris that fills everything else, with 200 px or more of it between two paths. They are mostly 1,100 px wide or more, with a short narrow place now and then (never below 480 px). Side ways end in pockets where the lifepods wait. A pod can only be seen from within 500 px, but every 15 seconds it calls, and a faint green ring grows somewhere within 300 px of it. Once found it has an arrow, and enemies attack it (60 hull). When the time is up the pods that are left are lost.
 
 ## What more players change
 
-Every player brings squads of their own, which are there at the same time as the others but in another place. Every enemy also gets 25% more hull, armor and shield for each player after the first, and leaders, boss parts and those that grow with the party 60% instead. Rocks, missiles, mines, enemy craft and what is on the party's side stay the same. Some fights also get something special:
+Every player brings squads of their own, which are there at the same time as the others but in another place. Every enemy also gets 25% more hull, armor and shield for each player after the first, and leaders, boss parts and those that grow with the party 60% instead. Enemy missiles, torpedoes, fighters and bombers get 20%. Rocks, mines and what is on the party's side stay the same. Some fights also get something special:
 
 | Fight | 2 players | 3 players | 4 players |
 |---|---|---|---|

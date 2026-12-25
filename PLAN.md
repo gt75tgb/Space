@@ -13,12 +13,11 @@
 
 ## APPROVED DEVELOPMENT
 
-- **Balance the bosses:** more stats for the weak ones, less for those that are far too hard. Done when bots lose about the same to both bosses of a sector
-
 ## IDEAS
 
 **Playing together**
 
+- **Several players on one ship:** one flies and uses utility items, the others have weapon slots. Designed in [SHARED_SHIP.md](concepts/crew/SHARED_SHIP.md), with four questions for the user at the end
 - **Rent a server for codes:** try the [relay server](relay%20server/README.md) on this PC with one friend first, then rent one (UpCloud or No Ack) and write its address into `RelayClient.DefaultServer`
 - **Epic, and later Steam:** codes with their servers instead of ours, if the game is sold. Planned in the old plan under "joining friends without opening a port"
 - **Snapshots, craft and input without `UnreliableOrdered`:** only needed for Epic and Steam

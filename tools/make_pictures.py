@@ -1519,6 +1519,22 @@ def countermeasures():
     return c
 
 
+def extradimensional_magazine():
+    """A magazine with far more room inside than outside: shells fall into a starry hole."""
+    c = item(GOLD)
+    for x in (17, 22.5, 28):
+        c.poly([(x, 14), (x, 10), (x + 1.7, 7.5), (x + 3.4, 10), (x + 3.4, 14)], GOLD)
+    c.poly([(14, 13), (34, 13), (34, 36), (30, 40), (14, 40)], GRAY)
+    c.rect(14, 13, 20, 2.5, L2)
+    c.poly([(17, 18), (31, 18), (31, 34.5), (28.5, 37), (17, 37)], BLACK)
+    c.circle(24, 27.5, 6.5, T2)
+    c.circle(24, 27.5, 4.6, BLACK)
+    c.circle(24, 27.5, 1.8, T3)
+    for x, y in ((18.5, 20), (28.5, 21), (19, 34), (27, 34)):
+        c.rect(x, y, 1, 1, L3)
+    return c
+
+
 def sentry_turret():
     c = item(G3)
     c.rect(22, 10, 4, 14, G3)
@@ -1975,6 +1991,31 @@ def proton_ammo():
     return c
 
 
+def burst_rockets():
+    """Three open tubes beside each other, the middle one in front, with a rocket in each."""
+    c, m, y = weapon("medium", R2, WARM)
+    for x, top in ((2, 11), (16, 11), (9, 5)):
+        c.rect(x, top, 7, 24, BLACK)
+        c.rect(x + 1, top + 1, 5, 22, GRAY)
+        c.rect(x + 1, top + 1, 1, 22, SMOKE3)
+        c.rect(x + 2, top, 3, 9, BLACK)
+        c.poly([(x + 3.5, top - 4), (x + 5, top + 1), (x + 5, top + 7), (x + 2, top + 7), (x + 2, top + 1)], R3)
+        c.rect(x + 3, top + 2, 1, 5, WARM)
+    c.rect(1, 25, 23, 5, BLACK)
+    c.rect(2, 26, 21, 3, SMOKE2)
+    c.rect(2, 27, 21, 1, R3)
+    return c
+
+
+def burst_rocket():
+    c = Canvas(7, 15)
+    both(c, [(2, 9), (0, 12), (0, 15), (2, 14)], GRAY)
+    c.rect(2, 3, 3, 11, L3)
+    c.rect(2, 2, 3, 4, R3)
+    c.rect(3, 0, 1, 2, R3)
+    return c
+
+
 # =========================
 # THE FREIGHTER OF THE ESCORT
 # =========================
@@ -2068,7 +2109,8 @@ PICTURES = {
     "Fire_at_will": fire_at_will, "Anchor": anchor, "Smoke_screen": smoke_screen,
     "Basic_reactor": lambda: reactor_item(SMOKE1, SMOKE3), "Advanced_reactor": lambda: reactor_item(T2, T3),
     "High_capacity_reactor": lambda: reactor_item(G2, G4, True, 2), "Antimatter_reactor": lambda: reactor_item(M2, M3, True),
-    "Fast_charger": fast_charger, "Countermeasures": countermeasures, "Sentry_turret": sentry_turret, "Supply_drone": supply_drone,
+    "Fast_charger": fast_charger, "Countermeasures": countermeasures,
+    "Extradimensional_magazine": extradimensional_magazine, "Sentry_turret": sentry_turret, "Supply_drone": supply_drone,
     "Emergency_bulkheads": emergency_bulkheads,
     "Patrol_ship": patrol_ship,
     "Overloaded_reactor": overloaded_reactor,
@@ -2104,6 +2146,7 @@ PICTURES = {
     "Rift_launcher": rift_launcher, "Rift_battery": rift_battery, "Rift_ammo": rift_ammo,
     "Nova_cannon": nova_cannon, "Nova_ammo": nova_ammo,
     "Proton_launcher": proton_launcher, "Proton_ammo": proton_ammo,
+    "Burst_rockets": burst_rockets, "Burst_rocket": burst_rocket,
 }
 
 

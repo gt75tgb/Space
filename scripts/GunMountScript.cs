@@ -71,6 +71,14 @@ public partial class GunMountScript : Node2D
 			Mathf.Abs(Mathf.AngleDifference(ArcRotation, wanted)) <= Mathf.DegToRad(ArcHalf);
 	}
 
+	// Whether it already points there, or nearly
+	public bool PointsAt(Vector2 point, float tolerance)
+	{
+		float wanted = GlobalPosition.AngleToPoint(point) + Mathf.Pi / 2f;
+
+		return Mathf.Abs(Mathf.AngleDifference(GlobalRotation, wanted)) <= tolerance;
+	}
+
 	// Host only: turns toward the point as fast as the mount allows
 	public void AimAt(Vector2 point, double delta)
 	{

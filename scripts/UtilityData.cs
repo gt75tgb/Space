@@ -23,7 +23,8 @@ public enum UtilityKind
 	SupplyDrone,
 	EmergencyBulkheads,
 	FastCharger,
-	Countermeasures
+	Countermeasures,
+	ExtradimensionalMagazine
 }
 
 [GlobalClass]
@@ -36,7 +37,8 @@ public partial class UtilityData : ItemData
 	public bool IsPassive => Kind is
 		UtilityKind.ArmorPlating or
 		UtilityKind.ReserveBattery or
-		UtilityKind.EmergencyBulkheads;
+		UtilityKind.EmergencyBulkheads or
+		UtilityKind.ExtradimensionalMagazine;
 
 	// Used up for the rest of the fight, so it has no cooldown
 	public bool IsOncePerFight => Kind == UtilityKind.RepairKit;
@@ -56,6 +58,9 @@ public partial class UtilityData : ItemData
 
 		if (Kind == UtilityKind.ReserveBattery)
 			return $"+{UtilityUpgrades.GetNumbers(this, GameData.GetUtilityOption(itemId)).Strength:0} power, always on";
+
+		if (Kind == UtilityKind.ExtradimensionalMagazine)
+			return $"×{UtilityUpgrades.GetNumbers(this, GameData.GetUtilityOption(itemId)).Strength:0.#} ammo, always on";
 
 		if (IsPassive)
 			return "Always on";
@@ -91,8 +96,8 @@ public partial class UtilityData : ItemData
 
 	// Top speed with an afterburner, the hull that a repair kit fixes, how much
 	// a directed shield stops, the damage of a wave for each point of shield or
-	// power, how much faster guns fire, the power of a battery, or how many missiles
-	// the countermeasures fire
+	// power, how much faster guns fire, the power of a battery, how many missiles the
+	// countermeasures fire, or how many times the ammo a magazine holds, in halves
 	[Export]
 	public float Strength { get; set; }
 
@@ -174,14 +179,15 @@ public partial class UtilityData : ItemData
 	{
 		UtilityKind.Afterburner => new ItemStat("Top speed", $"{strength:0}", "while it burns"),
 		UtilityKind.RepairKit => new ItemStat("Repairs", $"{strength:0} hull", "at once"),
-		UtilityKind.DirectedShield => new ItemStat("Stops", $"{strength:0} damage", "from where your mouse points"),
+		UtilityKind.DirectedShield => new ItemStat("Stops", $"{strength:0} damage", FightInput.IsTouch ? "from where you aim" : "from where your mouse points"),
 		UtilityKind.ShieldWave => new ItemStat("Damage", $"{strength:0.#} × your shield", "which is empty after that"),
 		UtilityKind.PowerWave => new ItemStat("Damage", $"{strength:0.#} × your power", "weaker the further it flies"),
 		UtilityKind.Overcharge => new ItemStat("Fire rate", $"×{strength:0.#}", "but your shield is empty after that"),
 		UtilityKind.FireAtWill => new ItemStat("Small weapons", $"×{strength:0.#}", "as fast, and they reach 30% further"),
-		UtilityKind.SupplyDrone => new ItemStat("Ammo", $"+{strength:0}%", "for the ship closest to your mouse"),
+		UtilityKind.SupplyDrone => new ItemStat("Ammo", $"+{strength:0}%", FightInput.Adapt("for the ship closest to your mouse")),
 		UtilityKind.Anchor => new ItemStat("Turning", $"×{strength:0.#}", "and the ship stops at once"),
 		UtilityKind.EmergencyBulkheads => new ItemStat("Saves you", "with 50% hull", $"and nothing can hurt you for {strength:0.#} s"),
+		UtilityKind.ExtradimensionalMagazine => new ItemStat("Ammo", $"×{strength:0.#}", "in all of your weapons and hangars that need any"),
 		UtilityKind.ReserveBattery => new ItemStat("Power", $"+{strength:0}", "to what your ship can hold"),
 		UtilityKind.FastCharger => new ItemStat("Charges", $"+{strength:0} per second", "on top of what your reactor makes"),
 		UtilityKind.Countermeasures => new ItemStat("Fires", $"{strength:0} missiles", "in all directions, and each finds a target by itself"),

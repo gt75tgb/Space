@@ -77,11 +77,11 @@ public static class FactionList
 		number.CustomMinimumSize = new Vector2(20f, 0f);
 		row.AddChild(number);
 
-		foreach (WeaponData weapon in Factions.GetWeapons(faction, level))
+		foreach (ItemData item in Factions.GetItems(faction, level))
 		{
 			var slot = new ItemSlot(SlotSize) { SizeFlagsVertical = Control.SizeFlags.ShrinkCenter };
 
-			slot.ShowItem(weapon.ItemId, "");
+			slot.ShowItem(item.ItemId, "");
 			slot.FocusMode = Control.FocusModeEnum.None;
 			row.AddChild(slot);
 		}
@@ -89,7 +89,8 @@ public static class FactionList
 		foreach (ShipData ship in Factions.GetShips(faction, level))
 			row.AddChild(UiStyle.CreatePicture(ship.Icon, SlotSize));
 
-		row.AddChild(Popup.CreateLabel(Factions.Describe(faction, level), 15, Colors.White));
+		// A bonus that comes with an item has a line of its own, or the column gets too wide
+		row.AddChild(Popup.CreateLabel(Factions.Describe(faction, level).Replace(". ", "\n"), 15, Colors.White));
 		return row;
 	}
 }

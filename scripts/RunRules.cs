@@ -4,19 +4,26 @@ public readonly record struct RunRules(Difficulty Difficulty, int Level, RunMode
 {
 	public const int MaxLevel = 10;
 
-	// What each level adds, from NG+1 on
-	public static readonly (string Name, string Text)[] Levels =
+	// What each level adds, from NG+1 on, and what it means in the story: the enemy learns from
+	// the wrecks that the party leaves behind
+	public static readonly (string Name, string Text, string Line)[] Levels =
 	{
-		("More enemies", "Fights have 20% more threat"),
-		("Stronger enemies", "15% more hull, armor and shield"),
-		("Stronger elites", "25% more hull, armor and shield, and one more squad"),
-		("Less help", "Repairs only fill 75%, and only 15% of the ammo comes back"),
-		("Stronger bosses", "25% more hull, armor and shield"),
-		("More twists", "More surprises and conditions, also both at once"),
-		("Heavier weapons", "Enemies do 15% more damage"),
-		("The worst come early", "Special and rare enemies from stop 3 on"),
-		("Hard times", "Markets cost 20% more, and you start with 80% hull"),
-		("The end of the line", "Two bosses, one after the other")
+		("More enemies", "Fights have 20% more threat", "They have found one of your wrecks. They send more."),
+		("Stronger enemies", "15% more hull, armor and shield", "Their armor is new. It looks a bit like yours."),
+		("Stronger elites", "25% more hull, armor and shield, and one more squad",
+			"The best of them have trained against your guns."),
+		("Less help", "Repairs only fill 75%, and only 15% of the ammo comes back",
+			"The stations are tired, and can't say why."),
+		("Stronger bosses", "25% more hull, armor and shield", "Something very big has practised."),
+		("More twists", "More surprises and conditions, also both at once",
+			"This day has been used so often that it tears."),
+		("Heavier weapons", "Enemies do 15% more damage", "They fire your own shells at you, only bigger."),
+		("The worst come early", "Special and rare enemies from stop 3 on",
+			"This time they don't wait for you."),
+		("Hard times", "Markets cost 20% more, and you start with 80% hull",
+			"Your ships come home older than they left."),
+		("The end of the line", "Two bosses, one after the other",
+			"Somebody has put all the wrecks into one row, and counted them.")
 	};
 
 	private bool Has(int level) => Level >= level;

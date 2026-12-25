@@ -4,7 +4,11 @@ using Godot;
 
 // One page that explains something new. The ID is what gets saved, so it must
 // never change, and a new page needs one that was never used.
-public sealed record NewsPage(string Id, string Title, Func<string> Text, Func<Control> CreatePicture);
+public sealed record NewsPage(string Id, string Title, Func<string> Text, Func<Control> CreatePicture)
+{
+	// About something that phones don't have
+	public bool IsOnlyForKeys { get; init; }
+}
 
 // Explains what is new when the game starts, every page only once. What was
 // shown is in Progress, which stays on the PC when the game is deleted.
@@ -20,7 +24,10 @@ public static class News
 				"This can be useful in situations where you need all power for your weapons. " +
 				"Press it again to charge the shield.",
 			() => new ShieldSwitchPicture()
-		),
+		)
+		{
+			IsOnlyForKeys = true
+		},
 		new(
 			"life_indicators",
 			"Hull, shield and armor",
@@ -34,7 +41,9 @@ public static class News
 			"Hangars and wings",
 			() => "Hangars have small fighters or bombers that fly by themselves. " +
 				$"With {KeyBindings.GetName("wing_order", true)} you tell them whom to attack or defend. " +
-				$"Choose a hangar like a gun, and {KeyBindings.GetName("fire", true)} is only for that one.",
+				(FightInput.IsTouch
+					? "Tap a hangar instead, and the order is only for that one."
+					: $"With more than one, {KeyBindings.GetName("next_wing", true)} picks the wing for the next order."),
 			() => new WingOrderPicture()
 		)
 	};
@@ -49,7 +58,9 @@ public static class News
 
 		_wasAsked = true;
 
-		NewsPage[] pages = Pages.Where(page => !Progress.HasSeen(page.Id)).ToArray();
+		NewsPage[] pages = Pages
+			.Where(page => !Progress.HasSeen(page.Id) && !(page.IsOnlyForKeys && FightInput.IsTouch))
+			.ToArray();
 
 		if (pages.Length > 0)
 			NewsPages.Open(parent, pages);

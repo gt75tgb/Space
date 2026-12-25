@@ -22,7 +22,7 @@ public class CutOffSurprise : Surprise
 	protected override void Start()
 	{
 		Vector2 center = Arrivals.PartyCenter;
-		float angle = GD.Randf() * Mathf.Tau;
+		float angle = Run.Luck.Randf() * Mathf.Tau;
 
 		for (int i = 0; i < _places.Length; i++)
 		{

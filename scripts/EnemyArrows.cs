@@ -72,10 +72,10 @@ public partial class EnemyArrows : Control
 	// What the small weapons of this player go for while the key is held
 	private void ShowFocus()
 	{
-		if (_run.OwnShip is not { } ship || _run.IsPaused || !Input.IsActionPressed("focus"))
+		if (_run.OwnShip is not { } ship || _run.IsPaused || !FightInput.IsPressed("focus"))
 			return;
 
-		if (_run.FindFocus(ship.GetGlobalMousePosition()) is { } enemy)
+		if (_run.FindFocus(FightInput.GetAim(ship)) is { } enemy)
 			DrawRing(enemy.GlobalPosition, enemy.Size + FocusRoom, ship.PlayerColor, 1.5f);
 	}
 

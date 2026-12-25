@@ -116,7 +116,7 @@ public partial class PackageCard : Button
 				return (
 					item.Icon,
 					GameData.GetItemName(part.Value),
-					stats == "" || item is UtilityData ? item.Description : stats,
+					stats == "" || item is UtilityData ? FightInput.Adapt(item.Description) : stats,
 					item.FullDescription
 				);
 

@@ -1,58 +1,110 @@
-using System.Linq;
+using System.Collections.Generic;
 using Godot;
 
-// The XP that a run has given, on the last screen.
+// The XP that a run has given, on the last screen. The bar stops at every new level, until
+// the player has seen what that has opened.
 public partial class FactionResult : Control
 {
 	private const float EmblemSize = 60f;
 	private const float TextLeft = 78f;
 
+	// So that the full bar can be seen before something covers it
+	private const double FullTime = 0.25;
+
+	private Faction _faction;
+	private FactionBar _bar;
+	private Label _title;
+	private Label _news;
+
+	// Where the bar is now, and where it has to go
+	private int _shown;
+	private int _xp;
+	private int _levelBefore;
+
 	public override void _Ready()
 	{
-		Faction faction = Progress.PickedFaction;
+		_faction = Progress.PickedFaction;
 
-		if (faction == Faction.None)
+		if (_faction == Faction.None)
 			return;
 
-		int xp = Progress.GetXp(faction);
 		int earned = GetNode<RunManager>("/root/RunManager").EarnedXp;
-		int before = Factions.GetLevel(xp - earned);
-		int level = Factions.GetLevel(xp);
 		float width = Size.X - TextLeft;
 
-		AddChild(new FactionEmblem(faction, EmblemSize) { Size = Vector2.One * EmblemSize });
+		_xp = Progress.GetXp(_faction);
+		_shown = _xp - earned;
+		_levelBefore = Factions.GetLevel(_shown);
 
-		AddText($"{Factions.GetName(faction)}, level {level}", 0f, width, Factions.GetColor(faction));
+		AddChild(new FactionEmblem(_faction, EmblemSize) { Size = Vector2.One * EmblemSize });
 
-		Label gain = AddText($"+{earned} XP", 0f, width, Colors.White);
+		_title = AddText(0f, width, Factions.GetColor(_faction));
+
+		Label gain = AddText(0f, width, Colors.White);
+		gain.Text = $"+{earned} XP";
 		gain.HorizontalAlignment = HorizontalAlignment.Right;
 
-		var bar = new FactionBar(faction, Vector2.Zero)
+		_bar = new FactionBar(_faction, Vector2.Zero)
 		{
 			Position = new Vector2(TextLeft, 28f),
 			Size = new Vector2(width, 22f)
 		};
-		AddChild(bar);
-		bar.Grow(xp - earned, xp);
+		AddChild(_bar);
 
-		if (level > before)
-		{
-			AddText(
-				"New: " + string.Join(". ", Factions.DescribeNew(faction, before, level)),
-				54f,
-				width,
-				UiStyle.Good
-			);
-		}
+		_news = AddText(54f, width, UiStyle.Good);
+		ShowLevel(_levelBefore);
+		Grow();
 	}
 
-	private Label AddText(string text, float top, float width, Color color)
+	private Label AddText(float top, float width, Color color)
 	{
-		Label label = Popup.CreateLabel(text, 16, color);
+		Label label = Popup.CreateLabel("", 16, color);
 
 		label.Position = new Vector2(TextLeft, top);
 		label.Size = new Vector2(width, 24f);
 		AddChild(label);
 		return label;
+	}
+
+	private void ShowLevel(int level)
+	{
+		_title.Text = $"{Factions.GetName(_faction)}, level {level}";
+
+		if (level > _levelBefore)
+			_news.Text = "New: " + string.Join(". ", Factions.DescribeNew(_faction, _levelBefore, level));
+	}
+
+	// To the next level, or as far as the XP goes
+	private void Grow()
+	{
+		int next = Factions.GetLevel(_shown) + 1;
+
+		if (next > Factions.MaxLevel || _xp < Factions.GetTotalXp(next))
+		{
+			_bar.Grow(_shown, _xp);
+			return;
+		}
+
+		int full = Factions.GetTotalXp(next);
+		Tween tween = _bar.Grow(_shown, full);
+
+		tween.TweenInterval(FullTime);
+		tween.TweenCallback(Callable.From(() =>
+		{
+			_shown = full;
+			ShowUnlocks(next, new Queue<Unlock>(Unlock.Find(_faction, next)));
+		}));
+	}
+
+	// One after the other, and then the bar goes on
+	private void ShowUnlocks(int level, Queue<Unlock> unlocks)
+	{
+		if (unlocks.TryDequeue(out Unlock unlock))
+		{
+			UnlockPopup.Open(this, _faction, level, unlock).Closed += () => ShowUnlocks(level, unlocks);
+			return;
+		}
+
+		ShowLevel(level);
+		Grow();
 	}
 }

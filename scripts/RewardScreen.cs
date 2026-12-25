@@ -11,10 +11,13 @@ public partial class RewardScreen : Control
 	private static readonly Vector2 WideCard = new(520f, 112f);
 	private static readonly Vector2 NarrowCard = new(316f, 112f);
 
-	private static readonly Vector2 GearPlace = new(688f, 62f);
+	private static readonly Vector2 GearPlace = FightInput.IsTouch ? SheetView.GearPlace : new Vector2(688f, 62f);
 
 	// With more rewards than this they are next to each other
 	private const int MaxInColumn = 3;
+
+	// A phone is wide, so there they are always next to each other
+	private const int MaxInRow = 3;
 
 	// More than this are on the next page
 	private const int PageSize = 6;
@@ -137,7 +140,9 @@ public partial class RewardScreen : Control
 		int last = Mathf.Min(first + PageSize, player.Rewards.Count);
 
 		ClearList();
-		_rewardList.Columns = player.Rewards.Count > MaxInColumn ? 2 : 1;
+		_rewardList.Columns = FightInput.IsTouch
+			? Mathf.Clamp(player.Rewards.Count, 1, MaxInRow)
+			: player.Rewards.Count > MaxInColumn ? 2 : 1;
 		_cardSize = _rewardList.Columns > 1 ? NarrowCard : WideCard;
 		_pageButton.Visible = pages > 1;
 		_pageButton.Text = $"Page {_page + 1}/{pages}";
@@ -197,7 +202,8 @@ public partial class RewardScreen : Control
 		if (Player.IsFittingOut)
 		{
 			Visible = false;
-			GetParent().AddChild(GD.Load<PackedScene>("res://MarketScreen.tscn").Instantiate());
+			Node place = SheetView.Find(this)?.GetParent() ?? GetParent();
+			place.AddChild(SheetView.Wrap(GD.Load<PackedScene>("res://MarketScreen.tscn").Instantiate<Control>()));
 			return;
 		}
 
@@ -350,7 +356,7 @@ public partial class RewardScreen : Control
 			$"{ItemUpgrades.Get(item, first).Name} or {ItemUpgrades.Get(item, second).Name}",
 			"For all you have, also later ones"
 		);
-		card.SetNote("Click to look at both", UiStyle.Good);
+		card.SetNote(FightInput.Adapt("Click to look at both"), UiStyle.Good);
 		return card;
 	}
 

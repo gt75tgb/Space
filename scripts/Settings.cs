@@ -46,17 +46,20 @@ public static class Settings
 		set => Save("screen", "fullscreen", value);
 	}
 
+	// The Workshop pictures need four times as much memory, and phones are slower
+	private static bool IsPhone => OS.HasFeature("mobile");
+
 	// How the pictures look, see VisualStyle
 	public static string Style
 	{
-		get => File.GetValue("screen", "style", VisualStyle.Workshop).AsString();
+		get => File.GetValue("screen", "style", IsPhone ? VisualStyle.Classic : VisualStyle.Workshop).AsString();
 		set => Save("screen", "style", value);
 	}
 
 	// Size of everything that is shown over a fight, 1 is normal
 	public static float HudScale
 	{
-		get => File.GetValue("screen", "hud_scale", 1f).AsSingle();
+		get => File.GetValue("screen", "hud_scale", FightInput.IsTouch ? 1.3f : 1f).AsSingle();
 		set => Save("screen", "hud_scale", value);
 	}
 
@@ -77,7 +80,7 @@ public static class Settings
 	// Less that leaks out of ships, and no stars that bend
 	public static bool HasFewerEffects
 	{
-		get => File.GetValue("screen", "fewer_effects", false).AsBool();
+		get => File.GetValue("screen", "fewer_effects", IsPhone).AsBool();
 		set => Save("screen", "fewer_effects", value);
 	}
 
@@ -123,6 +126,36 @@ public static class Settings
 		set => Save(KeyBindings.Section, "double_press_cruise", value);
 	}
 
+	// Touch screens: aim by touching the arena, and fire with a tap or a button. Otherwise with
+	// a second stick.
+	public static bool AimsByTouch
+	{
+		get => File.GetValue("touch", "aims_by_touch", true).AsBool();
+		set => Save("touch", "aims_by_touch", value);
+	}
+
+	// Touch screens: how far next to an enemy a finger or the stick can point and still mean it,
+	// in degrees. 0 for no help.
+	public static float AimHelp
+	{
+		get => File.GetValue("touch", "aim_help", 7f).AsSingle();
+		set => Save("touch", "aim_help", value);
+	}
+
+	// Size of the sticks, 1 is normal
+	public static float TouchScale
+	{
+		get => File.GetValue("touch", "scale", 1f).AsSingle();
+		set => Save("touch", "scale", value);
+	}
+
+	// Fly with the right thumb and aim with the left one
+	public static bool HasSticksSwapped
+	{
+		get => File.GetValue("touch", "swapped", false).AsBool();
+		set => Save("touch", "swapped", value);
+	}
+
 	// Once somebody has seen a whole fight, they know the keys
 	public static bool KnowsControls
 	{
@@ -135,6 +168,13 @@ public static class Settings
 	{
 		get => File.GetValue("help", "knows_cloak", false).AsBool();
 		set => Save("help", "knows_cloak", value);
+	}
+
+	// Whether they have linked their guns once
+	public static bool KnowsLinks
+	{
+		get => File.GetValue("help", "knows_links", false).AsBool();
+		set => Save("help", "knows_links", value);
 	}
 
 	private static void Save(string section, string key, Variant value)

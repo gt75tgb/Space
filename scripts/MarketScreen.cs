@@ -8,15 +8,18 @@ using Godot;
 // Everything fits on the screen without scrolling.
 public partial class MarketScreen : Control
 {
-	private static readonly Vector2 CardSize = new(316f, 80f);
+	private static readonly Vector2 CardSize = FightInput.IsTouch ? ItemCard.TileSize : new Vector2(316f, 80f);
 	private static readonly Vector2 ServiceSize = new(316f, 42f);
 	private static readonly Vector2 OfferSize = new(316f, 54f);
 
 	// What the market sells to repair and open the ship, in one row
-	private const float ServiceRowWidth = 640f;
+	private static readonly float ServiceRowWidth = FightInput.IsTouch ? 967f : 640f;
+
+	// More than this need two lines each
+	private static readonly int MostInOneLine = FightInput.IsTouch ? 3 : 2;
 	private const float ServiceGap = 8f;
 
-	private static readonly Vector2 GearPlace = new(688f, 62f);
+	private static readonly Vector2 GearPlace = FightInput.IsTouch ? SheetView.GearPlace : new Vector2(688f, 62f);
 
 	private LobbyManager _lobby;
 	private RunManager _run;
@@ -37,6 +40,11 @@ public partial class MarketScreen : Control
 		_lobby = GetNode<LobbyManager>("/root/LobbyManager");
 		_run = GetNode<RunManager>("/root/RunManager");
 		_offerGrid = GetNode<GridContainer>("OfferGrid");
+
+		// All of them have to be seen at once
+		if (FightInput.IsTouch)
+			_offerGrid.Columns = 5;
+
 		_gear = new GearPanel(OpenOwned, true) { Position = GearPlace };
 		AddChild(_gear);
 		_waitingLabel = GetNode<Label>("WaitingLabel");
@@ -173,7 +181,7 @@ public partial class MarketScreen : Control
 
 		if (missing > 0)
 			card.SetNote($"You need {missing} more credits", UiStyle.Bad);
-		else if (player.HasShip)
+		else if (player.HasShip && !FightInput.IsTouch)
 			card.SetPlace($"replaces your {Ship.ShipName}");
 
 		card.Pressed += () => OpenShip(ship);
@@ -267,14 +275,13 @@ public partial class MarketScreen : Control
 			);
 		}
 
-		// Two lines each when there are three of them
 		float width = (ServiceRowWidth - ServiceGap * (list.GetChildCount() - 1)) / list.GetChildCount();
 
 		foreach (Button button in list.GetChildren().OfType<Button>())
 		{
 			button.CustomMinimumSize = new Vector2(width, ServiceSize.Y);
 
-			if (list.GetChildCount() > 2)
+			if (list.GetChildCount() > MostInOneLine)
 				button.Text = button.Text.Replace("   ", "\n");
 		}
 	}

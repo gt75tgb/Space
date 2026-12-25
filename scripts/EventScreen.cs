@@ -122,7 +122,7 @@ public partial class EventScreen : Control
 			: $"{state.EventNote}\n\n{data.GetDescription(state.EventPage)}";
 		_waitingLabel.Text = _lobby.IsLeader
 			? "You decide for the party"
-			: "Click to suggest, the leader decides";
+			: FightInput.Adapt("Click to suggest, the leader decides");
 
 		// Hidden ones don't count for the width of the list, which they would until they are gone
 		foreach (Control child in _choiceList.GetChildren().Cast<Control>())
@@ -132,6 +132,11 @@ public partial class EventScreen : Control
 		}
 
 		var buttons = new List<(EventChoiceData Choice, int Index, long PlayerId)>();
+		// The only one of the forty-one that can't be found in a fight. Her name is read on
+		// the second page.
+		if (state.EventId == LostShips.ReadingEvent && state.EventPage == 1)
+			Progress.AddFound(LostShips.MorningDebt);
+
 		var choices = data.GetChoices(state.EventPage);
 
 		for (int i = 0; i < choices.Count; i++)

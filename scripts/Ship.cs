@@ -108,6 +108,9 @@ public partial class Ship : RigidBody2D, IDamageable
 
 	// What the options of utility items do, see UtilityUpgrades
 	private const float GeneratorPower = 1.5f;
+
+	// How many of all shots are free with that option of the Extradimensional magazine
+	private const float EchoPart = 0.25f;
 	private const float KickStartPower = 40f;
 	private const float DugInDamage = 0.6f;
 	private const float SteadySpeed = 2f;
@@ -224,6 +227,16 @@ public partial class Ship : RigidBody2D, IDamageable
 		for (int i = 0; i < mountIds.Length; i++)
 			Equip(mountIds[i], itemIds[i], fireRateFactor);
 
+		if (Array.Exists(Utilities, slot => slot?.Has(UtilityKind.ExtradimensionalMagazine, UtilityOption.Second) == true))
+		{
+			// On top of what an upgrade of the weapon does. Those that need power don't profit.
+			foreach (GunMountScript mount in Mounts)
+			{
+				if (mount.Gun is { MaxAmmo: > 0 } gun)
+					gun.FreeShots = 1f - (1f - gun.FreeShots) * (1f - EchoPart);
+			}
+		}
+
 		Engine ??= GameData.GetBuiltInEngine(data.ShipId);
 		Reactor ??= (ReactorData)GameData.GetItem(GameData.BasicReactor);
 
@@ -255,15 +268,19 @@ public partial class Ship : RigidBody2D, IDamageable
 			AddChild(Bubble);
 		}
 
-		if (data.ProjectorCharge > 0f ||
+		if (data.ProjectorShare > 0f ||
 			Array.Exists(Utilities, slot => slot?.Data.Kind == UtilityKind.DirectedShield))
 		{
 			Projector = new ShieldProjector(GetBodySize().Y / 2f + ProjectorDistance);
 			AddChild(Projector);
 			Mounts.Add(Projector);
 
-			if (data.ProjectorCharge > 0f)
-				Projector.KeepUp(data.ProjectorCharge, data.ProjectorRecharge * Run.Unlocks.ShieldRecharge);
+			// Without a main shield there is nothing to take a part of
+			if (data.ProjectorShare > 0f && Shield != null)
+			{
+				float charge = Shield.Max * data.ProjectorShare;
+				Projector.KeepUp(charge, charge / data.ProjectorSeconds * Run.Unlocks.ShieldRecharge);
+			}
 		}
 
 		if (simulated)
@@ -374,7 +391,7 @@ public partial class Ship : RigidBody2D, IDamageable
 		mount.Gun.ItemId = weapon.ItemId;
 		mount.Gun.DamageFactor = power;
 		mount.Gun.FireRate *= fireRateFactor;
-		mount.Gun.MaxAmmo = weapon.MaxAmmo;
+		mount.Gun.MaxAmmo = GameData.GetMaxAmmo(itemId);
 		mount.Gun.Ammo = GameData.GetAmmo(itemId);
 		mount.Gun.PowerCost = weapon.PowerCost * (Run.Encounter?.Condition?.EnergyCost ?? 1f);
 		mount.Gun.Inaccuracy = weapon.Inaccuracy;
@@ -934,6 +951,25 @@ public partial class Ship : RigidBody2D, IDamageable
 			Shield.Take(Mathf.Max(Shield.Current - Shield.Max / 2f, 0f));
 	}
 
+	// How far off a linked gun may point, so that a slow one doesn't waste its shot
+	private const float LinkedTolerance = 0.25f;
+
+	// Which of the big guns the fire button is for
+	private bool IsFired(int index)
+	{
+		GunMountScript mount = Mounts[index];
+
+		if (Data.FiresTogether)
+			return mount.CanPointAt(_input.Aim);
+
+		if (_input.Linked == 0 || mount.Gun?.CanBeLinked != true)
+			return index == _input.Weapon;
+
+		// A beam turns slower and slower, so it stays on once it burns
+		return (_input.Linked & (1 << index)) != 0 &&
+			(mount.Gun is GrowingBeamGun { IsFiring: true } || mount.PointsAt(_input.Aim, LinkedTolerance));
+	}
+
 	private void HandleGuns(double delta)
 	{
 		for (int i = 0; i < Mounts.Count; i++)
@@ -942,9 +978,7 @@ public partial class Ship : RigidBody2D, IDamageable
 			// small ones fire by themselves.
 			bool wantsToFire = _gunners.TryGetValue(i, out AutoGunner gunner)
 				? AimSmallOne(Mounts[i], gunner, delta)
-				: _input.Fire && (Data.FiresTogether
-					? Mounts[i].CanPointAt(_input.Aim)
-					: i == _input.Weapon);
+				: _input.Fire && IsFired(i);
 
 			Gun gun = Mounts[i].Gun;
 

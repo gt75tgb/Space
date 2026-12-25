@@ -9,6 +9,11 @@ public partial class GearPanel : Control
 {
 	public static readonly Vector2 PanelSize = new(440f, 570f);
 
+	// On a phone the ship is beside the rest
+	public static readonly Vector2 WideSize = new(910f, 332f);
+	private static readonly Rect2 WideLayout = new(470f, 0f, 440f, 252f);
+	private const float WideComingUpTop = 262f;
+
 	private const float SlotSize = 60f;
 
 	// Smaller when there are more than nine of them in the row
@@ -54,7 +59,7 @@ public partial class GearPanel : Control
 	{
 		_open = open;
 		_showsComingUp = showsComingUp;
-		Size = PanelSize;
+		Size = FightInput.IsTouch ? WideSize : PanelSize;
 		MouseFilter = MouseFilterEnum.Ignore;
 		Build();
 	}
@@ -113,6 +118,15 @@ public partial class GearPanel : Control
 			MouseFilter = MouseFilterEnum.Ignore
 		};
 		AddChild(_layout);
+
+		if (!FightInput.IsTouch)
+			return;
+
+		_layout.Position = WideLayout.Position;
+		_layout.Size = WideLayout.Size;
+
+		if (_comingUp != null)
+			_comingUp.Position = new Vector2(WideLayout.Position.X, WideComingUpTop);
 	}
 
 	private Label AddLabel(Vector2 place, float width)

@@ -38,6 +38,10 @@ public partial class EncounterData : Resource
 	[Export]
 	public bool UsesLayouts { get; set; }
 
+	// Below the name of a boss when the camera shows it, see BossEntrance
+	[Export]
+	public string BossLine { get; set; } = "";
+
 	// Nothing unexpected in fights that are already a race
 	[Export]
 	public bool HasSurprises { get; set; } = true;

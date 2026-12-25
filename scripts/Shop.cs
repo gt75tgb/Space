@@ -20,7 +20,7 @@ public partial class Shop : Control
 	// Everything that is for sale
 	private readonly List<(ItemData Item, ItemCard Card)> _cards = new();
 
-	private static readonly Vector2 CardSize = new(316f, 116f);
+	private static readonly Vector2 CardSize = FightInput.IsTouch ? ItemCard.TileSize : new Vector2(316f, 116f);
 	private Label _moneyLabel;
 	private GridContainer _itemList;
 	private Label _partyLabel;
@@ -43,6 +43,10 @@ public partial class Shop : Control
 		_moneyLabel = GetNode<Label>("MoneyLabel");
 		_itemList = GetNode<GridContainer>("ItemList");
 
+		if (FightInput.IsTouch)
+			_itemList.Columns = 3;
+
+
 		_utilitySquares = GetNode<UtilitySquares>("UtilitySquares");
 		_utilitySquares.SetCount(_lobby.LocalShip.UtilitySlots);
 		_utilitySquares.Clicked += slot => OpenOwned(GameData.UtilityMount + slot);
@@ -59,6 +63,7 @@ public partial class Shop : Control
 		ShowItems();
 
 		_partyLabel = GetNode<Label>("PartyLabel");
+		GetNode<Label>("HelpLabel").Text = FightInput.Adapt(GetNode<Label>("HelpLabel").Text);
 		ShipData ship = _lobby.LocalShip;
 
 		var shipButton = GetNode<Button>("ShipButton");
@@ -70,6 +75,13 @@ public partial class Shop : Control
 			? MouseFilterEnum.Stop
 			: MouseFilterEnum.Ignore;
 		GetNode<Label>("ShipLabel").Text = $"{ship.MaxHull + _lobby.Unlocks.ExtraHull} hull. {ship.Description}";
+
+		// Alone there is nobody to wait for
+		bool isAlone = GetNode<NetworkManager>("/root/NetworkManager").IsAlone;
+
+		GetNode<Button>("StartButton").Visible = isAlone;
+		GetNode<Button>("ReadyToggle").Visible = !isAlone;
+		_partyLabel.Visible = !isAlone;
 
 		_lobby.LobbyUpdated += UpdatePartyLabel;
 		UpdatePartyLabel();
@@ -99,6 +111,11 @@ public partial class Shop : Control
 		_lobby.SelectNextShip();
 		_lobby.SetLocalReady(false);
 		GetTree().ReloadCurrentScene();
+	}
+
+	private void OnStartButtonPressed()
+	{
+		_lobby.SetLocalReady(true);
 	}
 
 	private void OnReadyButtonPressed(bool toggled_on)
@@ -136,6 +153,11 @@ public partial class Shop : Control
 			return;
 		}
 
+		// It is only a picture here. Physics would hold it where it was when a phone moves the
+		// screen around.
+		if (_previewShip is RigidBody2D body)
+			body.Freeze = true;
+
 		AddChild(_previewShip);
 
 		Sprite2D shipSprite = GetNode<Sprite2D>("ShipSprite");
@@ -146,8 +168,8 @@ public partial class Shop : Control
 			return;
 		}
 
-		_previewShip.GlobalPosition =
-			shipSprite.GlobalPosition;
+		_previewShip.Position =
+			shipSprite.Position;
 
 		GD.Print(
 			$"Previewing ship: " +

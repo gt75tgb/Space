@@ -9,6 +9,12 @@ public partial class ItemCard : Button
 	private const float SmallSlotSize = 54f;
 	private bool _isCompact;
 
+	// On a phone: a small card with the picture above, and only what is needed to choose. A
+	// tap opens the rest.
+	public static readonly Vector2 TileSize = new(187f, 140f);
+	private const float TileSlotSize = 60f;
+	private bool _isTile;
+
 	private Label _title;
 	private Label _price;
 	private Label _category;
@@ -26,6 +32,7 @@ public partial class ItemCard : Button
 	public ItemCard(Vector2 size, Texture2D picture, string title, Color? frame = null, bool isCompact = false)
 	{
 		_isCompact = isCompact;
+		_isTile = size == TileSize;
 		CustomMinimumSize = size;
 		Build(picture, frame);
 		_title.Text = title;
@@ -47,9 +54,45 @@ public partial class ItemCard : Button
 		// What it has learned is more important than what everybody knows about it
 		card.SetText(
 			item.GetStats(itemId),
-			upgrades == "" ? item.Description : upgrades
+			upgrades == "" ? FightInput.Adapt(item.Description) : upgrades
 		);
 		return card;
+	}
+
+	// The picture with the price beside it, and three lines below
+	private void BuildTile(Container margin, Texture2D picture, Color? frame)
+	{
+		var lines = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+
+		lines.AddThemeConstantOverride("separation", 0);
+		margin.AddChild(lines);
+
+		var top = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
+
+		lines.AddChild(top);
+		top.AddChild(UiStyle.CreatePicture(picture, TileSlotSize, frame));
+
+		var side = new VBoxContainer
+		{
+			SizeFlagsHorizontal = SizeFlags.ExpandFill,
+			MouseFilter = MouseFilterEnum.Ignore
+		};
+
+		side.AddThemeConstantOverride("separation", 0);
+		top.AddChild(side);
+		_price = AddLine(side, 20, UiStyle.Credits);
+		_place = AddLine(side, 13, UiStyle.Quiet);
+		_price.Visible = true;
+		_price.HorizontalAlignment = _place.HorizontalAlignment = HorizontalAlignment.Right;
+
+		_title = AddLine(lines, 16, Colors.White);
+		_title.Visible = true;
+		_category = AddLine(lines, 13, UiStyle.Quiet);
+		_stats = AddLine(lines, 13, new Color(0.88f, 0.93f, 1f));
+		_note = AddLine(lines, 13, UiStyle.Quiet);
+
+		// There is no room for it, but the popup has it
+		_text = AddLine(lines, 13, UiStyle.Quiet);
 	}
 
 	private void Build(Texture2D picture, Color? frame)
@@ -60,10 +103,16 @@ public partial class ItemCard : Button
 		margin.SetAnchorsPreset(LayoutPreset.FullRect);
 
 		foreach (string side in new[] { "left", "top", "right", "bottom" })
-			margin.AddThemeConstantOverride($"margin_{side}", _isCompact ? 4 : 8);
+			margin.AddThemeConstantOverride($"margin_{side}", _isTile ? 6 : _isCompact ? 4 : 8);
 
 		AddChild(margin);
 		_content = margin;
+
+		if (_isTile)
+		{
+			BuildTile(margin, picture, frame);
+			return;
+		}
 
 		var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
 		row.AddThemeConstantOverride("separation", 10);
@@ -143,7 +192,7 @@ public partial class ItemCard : Button
 	public void SetText(string stats, string text)
 	{
 		SetLine(_stats, stats);
-		SetLine(_text, text);
+		SetLine(_text, _isTile ? "" : text);
 	}
 
 	// Where it would go
@@ -160,6 +209,9 @@ public partial class ItemCard : Button
 		// How it compares is more important than what everybody can read in the popup
 		if (_isCompact && text != "")
 			_text.Visible = false;
+
+		if (_isTile && text != "")
+			_stats.Visible = false;
 
 		_note.AddThemeColorOverride("font_color", color);
 	}

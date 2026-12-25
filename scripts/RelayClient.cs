@@ -166,7 +166,7 @@ public partial class RelayClient : Node
 
 		if (Server == "")
 		{
-			SetCode("", "No code, because no server for codes is set on the start page.");
+			SetCode("", "No code, because no server for codes is set on the Multiplayer page.");
 			return;
 		}
 

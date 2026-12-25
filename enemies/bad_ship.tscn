@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/BadShip.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Interceptor.png" id="2_picture"]
+
+[sub_resource type="RectangleShape2D" id="Shape_body"]
+size = Vector2(104, 172)
+
+[node name="BadShip" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 1.0
+CraftPerSecond = 1.0
+Tip = "Your own ship, from before the last market"
+MaxHull = 850.0
+Speed = 60.0
+Acceleration = 56.0
+TurnSpeed = 0.5
+FireRange = 800.0
+WreckRadius = 280.0
+OrbitDistance = 480.0
+BuildTime = 9.0
+IsLeader = true
+Cost = 8
+Role = 4
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")

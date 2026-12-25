@@ -22,5 +22,6 @@ public enum Sound
 	Radio,
 	EventOpens,
 	EventGood,
-	EventBad
+	EventBad,
+	Unlock
 }

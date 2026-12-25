@@ -49,7 +49,7 @@ public partial class Explosion : Node2D
 	// What the levels of the weapon have given it
 	public Upgrade Upgrades;
 
-	// From a small weapon, see DamageRules.VersusSize
+	// From a small weapon, see DamageRules.VersusTarget
 	public bool IsSmall;
 
 	// How much of a blast counts as its middle
@@ -190,7 +190,7 @@ public partial class Explosion : Node2D
 			float factor =
 				WeaponUpgrades.GetFactor(Upgrades, body) *
 				GetMiddleFactor(Upgrades, GlobalPosition, Radius, body) *
-				DamageRules.VersusSize(IsSmall, body);
+				DamageRules.VersusTarget(IsSmall, body);
 
 			target.TakeDamage(Damage * factor, Kind, new Attacker(OwnerId, ItemId), IgnoresShields);
 		}
