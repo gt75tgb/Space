@@ -24,6 +24,9 @@ public partial class SalvoGun : Gun
 
 	public override bool CanBeLinked => false;
 
+	// Also before the first salvo
+	public override bool FansOut => true;
+
 	private double _loadIn;
 	private double _restLeft;
 	private int _fired = 1;

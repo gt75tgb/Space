@@ -17,6 +17,24 @@ public partial class PartyHulls : VBoxContainer
 
 	private readonly List<(Label Name, StatBar Bar)> _rows = new();
 
+	// In Gunmetal they are on a plate at the edge of the screen
+	public override void _Draw()
+	{
+		if (!UiLook.IsGunmetal || _rows.Count == 0)
+			return;
+
+		float end = _rows[^1].Bar.Position.Y + BarSize.Y + 12f;
+		var corners = new Vector2[]
+		{
+			new(-20f, -4f), new(BarSize.X, -4f), new(BarSize.X + 10f, 6f),
+			new(BarSize.X + 10f, end - 10f), new(BarSize.X, end), new(-20f, end)
+		};
+
+		DrawColoredPolygon(corners, UiLook.Plate);
+		DrawPolyline(corners, UiLook.DarkEdge, 2f, true);
+		DrawLine(new Vector2(-20f, -3f), new Vector2(BarSize.X, -3f), UiLook.LightEdge, 1.5f);
+	}
+
 	// Bars are only created when the party changes
 	public void Update(IReadOnlyList<Row> party)
 	{
@@ -39,6 +57,13 @@ public partial class PartyHulls : VBoxContainer
 		}
 	}
 
+	// Its place is only known after this
+	public override void _Notification(int what)
+	{
+		if (what == NotificationSortChildren)
+			QueueRedraw();
+	}
+
 	private void CreateRows(int count)
 	{
 		foreach (Node child in GetChildren())
@@ -48,7 +73,7 @@ public partial class PartyHulls : VBoxContainer
 
 		for (int i = 0; i < count; i++)
 		{
-			var label = new Label();
+			var label = new Label { ThemeTypeVariation = "SpaceLabel" };
 			var bar = new StatBar { CustomMinimumSize = BarSize };
 
 			label.AddThemeConstantOverride("outline_size", 5);
@@ -57,5 +82,7 @@ public partial class PartyHulls : VBoxContainer
 			AddChild(bar);
 			_rows.Add((label, bar));
 		}
+
+		QueueRedraw();
 	}
 }

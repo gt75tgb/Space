@@ -13,9 +13,9 @@ public partial class FactionPath : Control
 	private const float StartX = 6f;
 	private const int FontSize = 15;
 
-	private static readonly Color BackColor = new(0.17f, 0.23f, 0.32f);
-	private static readonly Color PointColor = new(0.065f, 0.09f, 0.13f);
-	private static readonly Color WaitingColor = new(1f, 1f, 1f, 0.6f);
+	private static Color BackColor => UiLook.IsLogbook ? UiLook.DimPaper : UiLook.IsGunmetal ? new Color("57504a") : new Color(0.17f, 0.23f, 0.32f);
+	private static Color PointColor => UiLook.IsLogbook ? UiLook.Card : UiLook.IsGunmetal ? UiLook.Well : new Color(0.065f, 0.09f, 0.13f);
+	private static Color WaitingColor => UiLook.Waiting(0.6f);
 
 	private readonly Faction _faction;
 	private readonly int _xp;
@@ -130,7 +130,7 @@ public partial class FactionPath : Control
 
 	public override void _Draw()
 	{
-		Color color = Factions.GetColor(_faction);
+		Color color = UiStyle.Ink(Factions.GetColor(_faction));
 		Font font = GetThemeDefaultFont();
 		int level = Factions.GetLevel(_xp);
 		float here = GetX(level);
@@ -157,7 +157,7 @@ public partial class FactionPath : Control
 				DrawCircle(place, PointRadius - 2.5f, PointColor, antialiased: true);
 
 			DrawText(font, i.ToString(), place.X, LineY + (font.GetAscent(FontSize) - font.GetDescent(FontSize)) / 2f,
-				isOpen ? PointColor : UiStyle.Quiet);
+				isOpen ? PointColor : UiStyle.Ink(UiStyle.Quiet));
 		}
 
 		// Where this player is
@@ -166,8 +166,8 @@ public partial class FactionPath : Control
 		DrawColoredPolygon(new Vector2[]
 		{
 			new(here, tip), new(here - 6f, tip - 8f), new(here + 6f, tip - 8f)
-		}, Colors.White);
-		DrawText(font, $"{_xp} XP", here, tip - 11f, Colors.White);
+		}, UiStyle.Ink(Colors.White));
+		DrawText(font, $"{_xp} XP", here, tip - 11f, UiStyle.Ink(Colors.White));
 	}
 
 	// Around that place, but never over the left edge

@@ -403,6 +403,13 @@ public partial class CombatEncounter : Node2D
 		return from.GetWorld2D().DirectSpaceState.IntersectRay(ray).Count == 0;
 	}
 
+	// The same from a place where nobody is yet
+	public bool HasClearView(Vector2 from, Vector2 to)
+	{
+		var ray = PhysicsRayQueryParameters2D.Create(from, to, Layers.Obstacles);
+		return GetWorld2D().DirectSpaceState.IntersectRay(ray).Count == 0;
+	}
+
 	// Whether this fight is about that kind of enemy
 	public bool IsTargetKind(string scenePath)
 	{

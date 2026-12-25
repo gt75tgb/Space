@@ -92,7 +92,6 @@ theme_override_constants/separation = 6
 
 [node name="StatusLabel" type="Label" parent="HUD/Top"]
 layout_mode = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
 theme_override_constants/outline_size = 5
 horizontal_alignment = 1
 autowrap_mode = 2
@@ -100,6 +99,7 @@ autowrap_mode = 2
 [node name="CountdownLabel" type="Label" parent="HUD/Top"]
 visible = false
 layout_mode = 2
+theme_type_variation = &"SpaceLabel"
 theme_override_colors/font_outline_color = Color(0, 0, 0, 0.8)
 theme_override_constants/outline_size = 8
 theme_override_font_sizes/font_size = 44
@@ -191,7 +191,6 @@ mouse_filter = 2
 script = ExtResource("stat_bar")
 
 [node name="CreditsLabel" type="Label" parent="HUD"]
-modulate = Color(1, 0.82, 0.35, 1)
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0

@@ -91,7 +91,7 @@ public partial class Harvester : Enemy
 
 		Vector2 away = (GlobalPosition - Target.GlobalPosition).Normalized();
 
-		FlyToward(Run.Encounter.KeepInside(Target.GlobalPosition + away * KeepDistance), delta);
+		FlyToFight(Run.Encounter.KeepInside(Target.GlobalPosition + away * KeepDistance), delta);
 		_beamIn -= delta;
 
 		if (_beamIn > 0.0 || GlobalPosition.DistanceTo(wanted) > BeamReach || !IsInBeam(wanted))

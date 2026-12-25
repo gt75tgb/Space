@@ -24,7 +24,7 @@ public partial class TouchTips : CanvasLayer
 		Layer = TipLayer;
 		_text = Popup.CreateLabel("", 20, Colors.White);
 		_panel = new PanelContainer { Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
-		_panel.AddThemeStyleboxOverride("panel", UiStyle.CreatePopupStyle());
+		_panel.ThemeTypeVariation = "PopupBox";
 		_panel.AddChild(_text);
 		AddChild(_panel);
 	}

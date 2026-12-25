@@ -2,7 +2,7 @@ using Godot;
 
 // A square with a picture in the middle. Used wherever items are shown without
 // much text.
-public partial class ItemSlot : Button
+public partial class ItemSlot : Button, ILooks
 {
 	// Space between the edge and the picture
 	private const float Padding = 6f;
@@ -11,6 +11,7 @@ public partial class ItemSlot : Button
 	private readonly TextureRect _picture;
 	private readonly Label _corner;
 	private readonly Label _ammo;
+	private bool _isEmpty;
 
 	public ItemSlot()
 	{
@@ -42,7 +43,6 @@ public partial class ItemSlot : Button
 		_corner.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.KeepSize, 3);
 		_corner.AddThemeFontSizeOverride("font_size", 12);
 		_corner.AddThemeConstantOverride("outline_size", 4);
-		_corner.AddThemeColorOverride("font_outline_color", Colors.Black);
 		AddChild(_corner);
 
 		// At the top, because the level is at the bottom
@@ -55,11 +55,30 @@ public partial class ItemSlot : Button
 		_ammo.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.KeepSize, 1);
 		_ammo.AddThemeFontSizeOverride("font_size", 11);
 		_ammo.AddThemeConstantOverride("outline_size", 4);
-		_ammo.AddThemeColorOverride("font_outline_color", Colors.Black);
 		AddChild(_ammo);
 
 		ClipText = true;
 		AddThemeFontSizeOverride("font_size", 13);
+		ThemeTypeVariation = "SlotButton";
+		RefreshLook();
+	}
+
+	public void RefreshLook()
+	{
+		foreach (Label label in new[] { _corner, _ammo })
+		{
+			label.AddThemeColorOverride("font_outline_color", UiLook.Halo);
+			label.AddThemeColorOverride("font_color", UiLook.OverPicture);
+		}
+
+		// The other looks have a light button
+		_back.Color = UiLook.IsPlain ? UiStyle.SlotBack : Colors.Transparent;
+		ShowEmptyAmmo();
+	}
+
+	private void ShowEmptyAmmo()
+	{
+		_ammo.AddThemeColorOverride("font_color", _isEmpty ? UiStyle.Ink(UiStyle.Bad) : UiLook.OverPicture);
 	}
 
 	public ItemSlot(float size) : this()
@@ -102,6 +121,7 @@ public partial class ItemSlot : Button
 		int ammo = GameData.GetAmmo(itemId.Value);
 
 		_ammo.Text = $"{ammo}/{max}";
-		_ammo.AddThemeColorOverride("font_color", ammo == 0 ? UiStyle.Bad : Colors.White);
+		_isEmpty = ammo == 0;
+		ShowEmptyAmmo();
 	}
 }

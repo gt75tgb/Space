@@ -68,14 +68,18 @@ public partial class HoverInfo : Control
 		Vector2 place = (_run.GetViewport().CanvasTransform * pointed + FromMouse).Clamp(Vector2.Zero, Size - size);
 		Vector2 text = place + Vector2.One * Padding;
 
-		DrawRect(new Rect2(place, size), BackColor);
-		DrawString(font, text + new Vector2(0f, font.GetAscent(NameSize)), enemy.DisplayName, fontSize: NameSize);
+		if (UiLook.IsPlain)
+			DrawRect(new Rect2(place, size), BackColor);
+		else
+			DrawStyleBox(GetThemeStylebox("panel", "TooltipPanel"), new Rect2(place, size).Grow(4f));
+
+		DrawString(font, text + new Vector2(0f, font.GetAscent(NameSize)), enemy.DisplayName, fontSize: NameSize, modulate: UiStyle.Ink(Colors.White));
 		DrawString(
 			font,
 			text + new Vector2(0f, nameHeight + LineGap + font.GetAscent(TipSize)),
 			enemy.Tip,
 			fontSize: TipSize,
-			modulate: UiStyle.Quiet
+			modulate: UiStyle.Ink(UiStyle.Quiet)
 		);
 	}
 }

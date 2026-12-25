@@ -268,6 +268,8 @@ Enemy missiles and mines are kinetic, so they are dangerous to your shield and a
 - **Armor (yellowish bar):** takes damage after the shield. It never comes back.
 - **Protected (gold ring):** can't be hurt at all right now. Something else has to be destroyed first.
 - **The way:** they plan a way around rocks, walls and wrecks, also long ones, and take shortcuts as soon as they can see further. They turn early to fly past your ship instead of into it. Those that circle use three different circles, and turn around at the edge of the map.
+- **Finding a shot:** whoever attacks you wants a place that it can fire from. Behind a wall, or too far away, it flies to the best place with a free line to you: a short way, in range, and where no other one is going. Those that circle turn around or come closer when a rock would get in between, and those that keep their distance come closer too. Phantoms and Aces only jump to places with a free line. A frigate that reloads, a Gunship that backs off and a bomber without a torpedo still stay away.
+- **Spreading out:** with a free line they fly to where there is the most room between them, but only as far as they can still hit you. In a narrow corridor they stay together. Drones have their own places around you, and an Aegis or a Husk stays with the others.
 - **Obstacles:** they fly around rocks and walls, but their shots and missiles are stopped by them. Use rocks as cover.
 - **Small weapons:** do double damage to everything that flies at you like a missile (missiles, torpedoes, Spikes, Stingers and the bombs of a Trebuchet), and four times as much with the upgrade Interceptor. They do 20% less damage to enemies that are as big as a medium ship (`Enemy.Size` from 65 on, such as the Ace, Monitor, Aegis, Corsair and Freighter), and 30% less to big ones (from 140 on, such as the Cruiser, Carrier, Warden, Reaver and bosses). Blasts and lightning of small weapons too.
 - **Sight:** they only fire when nothing solid is between them and their target: rocks, walls, wrecks, blocks that break and closed doors all count, gas doesn't.
@@ -355,7 +357,7 @@ A careful duellist.
 Dangerous from far away, helpless up close.
 
 - Stays about 800 px away and fires two missiles every 12 seconds.
-- Between salvos it moves, and waits behind a rock if it finds one. It only fires with a free line to you.
+- Between salvos it moves, and waits behind a rock if it finds one. 3 seconds before the next one it comes out and looks for a free line to you.
 - Flees when a ship comes closer than 550 px, but every ship is faster.
 
 **How to beat it:** shoot down the missiles or hide behind a rock, then attack while it reloads.

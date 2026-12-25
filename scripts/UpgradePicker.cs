@@ -163,7 +163,7 @@ public static class UpgradePicker
 	private static Button CreateCard(ItemData item, int place)
 	{
 		var (title, explanation) = ItemUpgrades.Get(item, place);
-		var card = new Button { CustomMinimumSize = CardSize };
+		var card = new Button { CustomMinimumSize = CardSize, ThemeTypeVariation = "CardButton" };
 		var rows = new VBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
 		Control picture = CreatePicture(item, place);
 		Label name = Popup.CreateLabel(title, 19, UiStyle.Good);

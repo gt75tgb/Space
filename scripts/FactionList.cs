@@ -7,7 +7,7 @@ public static class FactionList
 	private const float RowHeight = 44f;
 	private const float SlotSize = 42f;
 
-	private static readonly Color WaitingColor = new(1f, 1f, 1f, 0.45f);
+	private static Color WaitingColor => UiLook.Waiting(0.45f);
 
 	public static void Open(Node parent)
 	{

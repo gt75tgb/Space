@@ -5,7 +5,7 @@ using Godot;
 // The bottom of the screen during a fight: the guns on the left, with those
 // that fire lit up and the hangar that the next order is for in blue, and the utility items with their keys on the right. The
 // own hull, shield and armor are between them, see OwnStatus.
-public partial class ItemBar : HBoxContainer
+public partial class ItemBar : HBoxContainer, ILooks
 {
 	private static readonly Vector2 SquareSize = new(56f, 56f);
 
@@ -22,7 +22,7 @@ public partial class ItemBar : HBoxContainer
 
 	private static readonly Color RestingColor = new(1f, 1f, 1f, 0.45f);
 
-	private readonly record struct Square(PanelContainer Panel, Label Text);
+	private readonly record struct Square(PanelContainer Panel, Label Text, TextureRect Picture);
 
 	// Mount index -> square
 	private readonly Dictionary<int, Square> _guns = new();
@@ -131,6 +131,142 @@ public partial class ItemBar : HBoxContainer
 		return IsVisibleInTree() && square.Panel.GetGlobalRect().Grow(TouchGrow).HasPoint(place);
 	}
 
+	// =========================
+	// LOOKS OF THE PC
+	// =========================
+
+	private enum SquareLook { Resting, Ready, Active, Picked, Automatic, Blocked }
+
+	// The text stays readable there, so only the picture of what is resting gets darker
+	private void ShowLook(Square square, SquareLook look, bool isBad = false)
+	{
+		// This comes in every frame
+		if (_shownLooks.TryGetValue(square.Panel, out var shown) && shown == (look, isBad))
+			return;
+
+		_shownLooks[square.Panel] = (look, isBad);
+		square.Panel.AddThemeStyleboxOverride("panel", GetStyle(look));
+		square.Picture.Modulate = look == SquareLook.Resting ? RestingColor : Colors.White;
+
+		bool isLight = UiLook.IsLogbook || look == SquareLook.Active;
+
+		square.Text.AddThemeConstantOverride("outline_size", isLight ? 7 : 5);
+		square.Text.AddThemeColorOverride("font_outline_color", isLight ? UiLook.SlotPaper : UiLook.DarkEdge);
+		square.Text.AddThemeColorOverride("font_color", isBad
+			? isLight ? UiLook.RedPencil : UiStyle.Bad
+			: isLight ? UiLook.Ink : Colors.White);
+	}
+
+	private static readonly Dictionary<(bool, SquareLook), StyleBox> _looks = new();
+	private readonly Dictionary<PanelContainer, (SquareLook, bool)> _shownLooks = new();
+
+	private static StyleBox GetStyle(SquareLook look)
+	{
+		if (!_looks.TryGetValue((UiLook.IsLogbook, look), out StyleBox style))
+		{
+			_looks[(UiLook.IsLogbook, look)] = style = UiLook.IsLogbook ? CreatePaper(look) : CreatePlate(look);
+
+			foreach (Side side in new[] { Side.Left, Side.Top, Side.Right, Side.Bottom })
+				style.SetContentMargin(side, look is SquareLook.Automatic or SquareLook.Blocked ? 3f : 6f);
+		}
+
+		return style;
+	}
+
+	private static StyleBox CreatePaper(SquareLook look) => look switch
+	{
+		SquareLook.Active => new DraftBox(Colors.White, UiLook.Ink, 2.6f, true, 3f),
+		SquareLook.Picked => new DraftBox(new Color("d3e6fb"), new Color("1f56a8"), 2.6f, false, 3f),
+		SquareLook.Resting => new DraftBox(UiLook.DimPaper, UiLook.Pencil, 1.2f, false, 3f),
+		SquareLook.Automatic => new DraftBox(UiLook.SlotPaper, UiLook.Pencil, 1f, false, 2f),
+		SquareLook.Blocked => new DraftBox(new Color("e9b8b2"), UiLook.RedPencil, 1.4f, false, 2f),
+		_ => new DraftBox(UiLook.SlotPaper, UiLook.Pencil, 1.2f, false, 3f)
+	};
+
+	private static StyleBox CreatePlate(SquareLook look) => look switch
+	{
+		SquareLook.Active => new PlateBox(UiLook.DarkEdge, UiLook.LitTop, UiLook.LitBottom, Colors.White, 7f),
+		SquareLook.Picked => new PlateBox(new Color("59d9ff"), UiLook.SlotPlate, UiLook.SlotPlate, Colors.Transparent, 7f, 2.5f),
+		SquareLook.Resting => new PlateBox(UiLook.DarkEdge, UiLook.Well, UiLook.Well, Colors.Transparent, 7f),
+		SquareLook.Automatic => new PlateBox(UiLook.SlotEdge, UiLook.SlotPlate, UiLook.SlotPlate, Colors.Transparent, 5f, 1.5f),
+		SquareLook.Blocked => new PlateBox(UiStyle.Bad, new Color("4a2520"), new Color("4a2520"), Colors.Transparent, 5f, 1.5f),
+		_ => new PlateBox(UiLook.SlotEdge, UiLook.SlotPlate, UiLook.SlotPlate, Colors.Transparent, 7f, 1.5f)
+	};
+
+	// The squares are made again, because their texts belong to one look
+	public void RefreshLook()
+	{
+		Ship ship = _ship;
+
+		_ship = null;
+
+		if (ship != null && IsInstanceValid(ship))
+			Show(ship);
+
+		QueueRedraw();
+	}
+
+	// How far the plate goes around the squares, and up around the hull
+	private const float ConsoleEdge = 14f;
+	private const float ConsoleTop = 10f;
+	private const float ConsoleBelow = 60f;
+	private const float HullHalf = 54f;
+	private const float HullSlope = 24f;
+	private const float HullTop = 7f;
+
+	// Enemies behind the plate have to be seen
+	private const float ConsoleAlpha = 0.28f;
+
+	private float _consoleHalf;
+
+	// In Gunmetal everything at the bottom is on one plate. As wide to both sides, because
+	// the hull is in the middle of the screen.
+	private void FitConsole()
+	{
+		if (!UiLook.IsGunmetal || _guns.Count + _utilities.Count == 0)
+			return;
+
+		float middle = GetNode<Control>("OwnStatus").GetGlobalRect().GetCenter().X;
+		float half = 0f;
+
+		foreach (Square square in _guns.Values.Concat(_utilities))
+		{
+			Rect2 rect = square.Panel.GetGlobalRect();
+			half = Mathf.Max(half, Mathf.Max(middle - rect.Position.X, rect.End.X - middle));
+		}
+
+		half = half / GetGlobalTransform().Scale.X + ConsoleEdge;
+
+		if (Mathf.IsEqualApprox(half, _consoleHalf))
+			return;
+
+		_consoleHalf = half;
+		QueueRedraw();
+	}
+
+	public override void _Draw()
+	{
+		if (!UiLook.IsGunmetal || _consoleHalf <= 0f)
+			return;
+
+		float middle = GetNode<Control>("OwnStatus").GetRect().GetCenter().X;
+		float top = (Size.Y - SquareSize.Y) / 2f - ConsoleTop;
+		float below = Size.Y + ConsoleBelow;
+		float left = middle - _consoleHalf;
+		float right = middle + _consoleHalf;
+		var edge = new Vector2[]
+		{
+			new(left, below), new(left, top + 12f), new(left + 12f, top),
+			new(middle - HullHalf - HullSlope, top), new(middle - HullHalf, -HullTop),
+			new(middle + HullHalf, -HullTop), new(middle + HullHalf + HullSlope, top),
+			new(right - 12f, top), new(right, top + 12f), new(right, below)
+		};
+
+		DrawColoredPolygon(edge, new Color(UiLook.Plate, ConsoleAlpha));
+		DrawPolyline(edge, UiLook.DarkEdge, 4f, true);
+		DrawPolyline(edge, UiLook.LightEdge, 1.5f, true);
+	}
+
 	private static StyleBoxFlat CreateStyle(Color border, int width = 3)
 	{
 		var style = new StyleBoxFlat
@@ -153,6 +289,8 @@ public partial class ItemBar : HBoxContainer
 		if (ship == null)
 			return;
 
+		FitConsole();
+
 		foreach (var pair in _guns)
 		{
 			if (ship.Mounts[pair.Key].Weapon.IsAutomatic)
@@ -166,13 +304,24 @@ public partial class ItemBar : HBoxContainer
 			bool isPicked = isHangar && ship.Run.PickedHangar == pair.Key;
 			bool isBlocked = ship.IsBlocked(ship.Mounts[pair.Key]);
 
-			pair.Value.Panel.AddThemeStyleboxOverride(
-				"panel",
-				isPicked ? PickedStyle : isActive ? ActiveStyle : NormalStyle
-			);
-			pair.Value.Panel.Modulate = isActive || isPicked || (isHangar && ship.Run.Wings.Find(ship.OwnerId, pair.Key)?.Order != WingOrder.Land)
-				? Colors.White
-				: RestingColor;
+			bool isOut = isHangar && ship.Run.Wings.Find(ship.OwnerId, pair.Key)?.Order != WingOrder.Land;
+
+			if (UiLook.IsPlain)
+			{
+				pair.Value.Panel.AddThemeStyleboxOverride(
+					"panel",
+					isPicked ? PickedStyle : isActive ? ActiveStyle : NormalStyle
+				);
+				pair.Value.Panel.Modulate = isActive || isPicked || isOut ? Colors.White : RestingColor;
+			}
+			else
+			{
+				ShowLook(
+					pair.Value,
+					isPicked ? SquareLook.Picked : isActive ? SquareLook.Active : isOut ? SquareLook.Ready : SquareLook.Resting,
+					isBlocked
+				);
+			}
 
 			Gun gun = ship.Mounts[pair.Key].Gun;
 
@@ -187,7 +336,9 @@ public partial class ItemBar : HBoxContainer
 			}
 
 			pair.Value.Text.Text = isBlocked ? "blocked" : DescribeState(gun);
-			pair.Value.Text.Modulate = isBlocked ? UiStyle.Bad : Colors.White;
+
+			if (UiLook.IsPlain)
+				pair.Value.Text.Modulate = isBlocked ? UiStyle.Bad : Colors.White;
 		}
 
 		for (int i = 0; i < _utilities.Count; i++)
@@ -222,8 +373,15 @@ public partial class ItemBar : HBoxContainer
 	}
 
 	// Darker while there isn't enough power for it
-	private static void ShowAutomatic(Ship ship, Square square, GunMountScript mount)
+	private void ShowAutomatic(Ship ship, Square square, GunMountScript mount)
 	{
+		if (!UiLook.IsPlain)
+		{
+			ShowLook(square, ship.IsBlocked(mount) ? SquareLook.Blocked : SquareLook.Automatic);
+			square.Picture.Modulate = ship.HasPowerToSpare(mount.Gun) ? Colors.White : RestingColor;
+			return;
+		}
+
 		square.Panel.AddThemeStyleboxOverride("panel", AutoStyle);
 		square.Panel.Modulate = ship.IsBlocked(mount)
 			? UiStyle.Bad
@@ -237,12 +395,22 @@ public partial class ItemBar : HBoxContainer
 
 		// Empty from the start, or bulkheads that have saved the ship
 		if (slot == null && !_hadUtility[index])
+		{
+			if (!UiLook.IsPlain)
+				ShowLook(square, SquareLook.Resting);
+
 			return;
+		}
 
 		if (slot == null || slot.IsUsedUp)
 		{
 			square.Text.Text = "used";
-			square.Panel.Modulate = UsedColor;
+
+			if (!UiLook.IsPlain)
+				ShowLook(square, SquareLook.Resting);
+			else
+				square.Panel.Modulate = UsedColor;
+
 			return;
 		}
 
@@ -281,12 +449,17 @@ public partial class ItemBar : HBoxContainer
 			text = ship.IsJammed ? "jammed" : $"{Mathf.CeilToInt(slot.CooldownLeft)} s";
 
 		square.Text.Text = text;
-		square.Panel.Modulate = isReady ? Colors.White : RestingColor;
+
+		if (!UiLook.IsPlain)
+			ShowLook(square, isReady ? SquareLook.Ready : SquareLook.Resting);
+		else
+			square.Panel.Modulate = isReady ? Colors.White : RestingColor;
 	}
 
 	private void CreateSquares(Ship ship)
 	{
 		_ship = ship;
+		_shownLooks.Clear();
 		_guns.Clear();
 		_utilities.Clear();
 		_hadUtility.Clear();
@@ -362,13 +535,16 @@ public partial class ItemBar : HBoxContainer
 		};
 
 		panel.AddThemeStyleboxOverride("panel", style);
-		panel.AddChild(new TextureRect
+
+		var picture = new TextureRect
 		{
 			Texture = UiStyle.GetIcon(icon),
 			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
 			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
 			MouseFilter = MouseFilterEnum.Ignore
-		});
+		};
+
+		panel.AddChild(picture);
 
 		var text = new Label
 		{
@@ -382,6 +558,6 @@ public partial class ItemBar : HBoxContainer
 		panel.AddChild(text);
 
 		list.AddChild(panel);
-		return new Square(panel, text);
+		return new Square(panel, text, picture);
 	}
 }

@@ -87,7 +87,7 @@ public partial class ComingUp : HBoxContainer
 		squares.AddThemeConstantOverride("h_separation", (int)Gap);
 		squares.AddThemeConstantOverride("v_separation", (int)Gap);
 		title.AddThemeFontSizeOverride("font_size", 13);
-		title.AddThemeColorOverride("font_color", UiStyle.Quiet);
+		UiStyle.SetTextColor(title, UiStyle.Quiet);
 
 		AddChild(column);
 		column.AddChild(title);

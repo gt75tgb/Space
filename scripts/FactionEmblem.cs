@@ -22,7 +22,7 @@ public partial class FactionEmblem : Control
 
 	public override void _Draw()
 	{
-		Color color = Factions.GetColor(_faction);
+		Color color = UiStyle.Ink(Factions.GetColor(_faction));
 
 		// Everything below is in parts of the radius, around the middle
 		float radius = Mathf.Min(Size.X, Size.Y) / 2f;
@@ -59,7 +59,7 @@ public partial class FactionEmblem : Control
 	// A skull with tusks
 	private void DrawSkarn(Color color)
 	{
-		var hole = new Color(0.03f, 0.04f, 0.06f);
+		Color hole = UiLook.IsLogbook ? UiLook.Card : new Color(0.03f, 0.04f, 0.06f);
 
 		DrawColoredPolygon(new Vector2[]
 		{

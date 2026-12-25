@@ -5,7 +5,7 @@ using Godot;
 
 // Stays open for a whole run. The host simulates everything here and sends
 // snapshots. Clients send their input and show what the host reports.
-public partial class Run : Node2D
+public partial class Run : Node2D, ILooks
 {
 	// Counted in physics ticks, of which there are 60 per second
 	private const int SnapshotInterval = 3;
@@ -125,6 +125,9 @@ public partial class Run : Node2D
 	private Control _arrows;
 	private PartyHulls _partyHulls;
 	private Label _creditsLabel;
+
+	// The pages of the story are dark in every look
+	private bool _isTellingStory;
 	private HullLeaks _leaks;
 	private FirstFightGuide _guide;
 	private RadioLine _radio;
@@ -738,6 +741,7 @@ public partial class Run : Node2D
 	{
 		_runManager.RunChanged -= OnRunChanged;
 		KeyBindings.Changed -= ShowHelp;
+		Pointer.IsAiming = false;
 		_runManager.OnRunClosed();
 	}
 
@@ -816,7 +820,14 @@ public partial class Run : Node2D
 	private void ShowOpening()
 	{
 		Progress.HasSeenOpening = true;
-		_screens.AddChild(Opening.Create(null));
+		SetStory(true);
+		_screens.AddChild(Opening.Create(() => SetStory(false)));
+	}
+
+	private void SetStory(bool isTold)
+	{
+		_isTellingStory = isTold;
+		RefreshLook();
 	}
 
 	// The story comes before the numbers, so that nobody misses what is counted there
@@ -837,10 +848,15 @@ public partial class Run : Node2D
 			Progress.CalledShip = called;
 
 		Progress.SetSeen(ending);
+		SetStory(true);
 		_screens.AddChild(new EndingPages(
 			Endings.GetTitle(ending),
 			Endings.GetPages(ending, LostShips.GetName(called)),
-			() => OpenScreen(Result)
+			() =>
+			{
+				SetStory(false);
+				OpenScreen(Result);
+			}
 		));
 	}
 
@@ -858,6 +874,7 @@ public partial class Run : Node2D
 		SetFrozen(true);
 		SetFightHud(false);
 		_backdrop.Visible = false;
+		RefreshLook();
 		_statusLabel.Text = "";
 		_radio.Clear();
 		_sounds.Stop();
@@ -934,8 +951,23 @@ public partial class Run : Node2D
 		_creditsLabel.Visible = _runManager.State?.IsArena != true;
 		_countdownLabel.Visible = false;
 
+		RefreshLook();
+
 		// Don't start the next fight with red edges
 		_hurtOverlay.Show(-1f, 0f, 1f);
+	}
+
+	// These two are over space in a fight, and over a menu everywhere else
+	public void RefreshLook()
+	{
+		bool isOverMenu = _backdrop.Visible && !_isTellingStory;
+
+		_statusLabel.AddThemeColorOverride("font_color", isOverMenu ? UiStyle.Ink(UiLook.SpaceText) : UiLook.SpaceText);
+		_statusLabel.AddThemeColorOverride(
+			"font_outline_color",
+			isOverMenu && !UiLook.IsPlain ? Colors.Transparent : new Color(0f, 0f, 0f, 0.8f)
+		);
+		_creditsLabel.AddThemeColorOverride("font_color", isOverMenu ? UiStyle.Ink(UiStyle.Credits) : UiStyle.Credits);
 	}
 
 	// Every part grows from the edge of the screen that it belongs to
@@ -2304,6 +2336,8 @@ public partial class Run : Node2D
 
 	public override void _Process(double delta)
 	{
+		ShowPointer();
+
 		if (_isFrozen)
 			return;
 
@@ -2327,6 +2361,34 @@ public partial class Run : Node2D
 		ScaleHud();
 		ShowFightStatus();
 		ListenToFight(delta);
+	}
+
+	// Of linked guns the largest one decides, and one with a ring is enough
+	private void ShowPointer()
+	{
+		// Whoever watches has nothing to aim
+		Ship ship = CanControl ? OwnShip : null;
+
+		Pointer.IsAiming = ship != null;
+
+		if (ship == null)
+			return;
+
+		bool isLarge = false;
+		bool hasRing = false;
+
+		for (int i = 0; i < ship.Mounts.Count; i++)
+		{
+			GunMountScript mount = ship.Mounts[i];
+
+			if (!IsChosen(i) || !IsFired(mount))
+				continue;
+
+			isLarge |= mount.SlotType == SlotType.Large;
+			hasRing |= mount.Weapon.FiringType == FiringType.Missile || mount.Gun.FansOut;
+		}
+
+		Pointer.SetDot(isLarge, hasRing);
 	}
 
 	private void ListenToFight(double delta)

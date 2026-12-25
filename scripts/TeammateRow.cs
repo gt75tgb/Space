@@ -84,8 +84,7 @@ public partial class TeammateRow : HBoxContainer
 		var label = new Label
 		{
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			ClipText = true,
-			Modulate = UiStyle.GetPlayerColor(_run.State.Players.Keys, id)
+			ClipText = true
 		};
 		var button = new Button
 		{
@@ -95,6 +94,7 @@ public partial class TeammateRow : HBoxContainer
 		};
 
 		label.AddThemeFontSizeOverride("font_size", 14);
+		UiStyle.SetTextColor(label, UiStyle.GetPlayerColor(_run.State.Players.Keys, id));
 		button.Pressed += () =>
 		{
 			Sounds.Play(Sound.Sell);

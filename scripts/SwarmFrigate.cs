@@ -51,7 +51,7 @@ public partial class SwarmFrigate : Enemy
 		Vector2 away = (GlobalPosition - Target.GlobalPosition).Normalized();
 
 		SpeedFactor = IsBusy ? 0.4f : 1f;
-		FlyToward(Run.Encounter.KeepInside(Target.GlobalPosition + away * StayDistance), delta);
+		FlyToFight(Run.Encounter.KeepInside(Target.GlobalPosition + away * StayDistance), delta);
 
 		// The fan stays where it was shown
 		if (IsBusy)

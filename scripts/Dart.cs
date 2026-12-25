@@ -43,6 +43,7 @@ public partial class Dart : Enemy
 	private bool IsLit => WarningLeft > 0.0;
 
 	protected override bool HuntsCraft => true;
+	protected override float AttackReach => DiveRange;
 
 	// It lights up instead of showing a lane
 	public override bool DrawsOwnWarning => true;
@@ -121,7 +122,7 @@ public partial class Dart : Enemy
 			Mathf.PosMod(Id, 3) * 50f - 50f +
 			40f * Mathf.Sin((float)Age * 1.9f + Id);
 
-		FlyToward(Run.Encounter.KeepInside(center + Vector2.FromAngle(angle) * distance), delta);
+		FlyToFight(Run.Encounter.KeepInside(center + Vector2.FromAngle(angle) * distance), delta);
 		TurnToward(Velocity, delta);
 	}
 

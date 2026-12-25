@@ -20,6 +20,7 @@ public partial class MonitorShip : Enemy
 	private float _shotDistance;
 
 	public override float ShotDistance => _shotDistance;
+	protected override float AttackReach => FireReach;
 
 	// It decides by itself when every shell comes
 	protected override bool WantsToFire => false;
@@ -31,7 +32,7 @@ public partial class MonitorShip : Enemy
 
 		Vector2 away = (GlobalPosition - Target.GlobalPosition).Normalized();
 
-		FlyToward(
+		FlyToFight(
 			Run.Encounter.KeepInside(Target.GlobalPosition + away * StayDistance),
 			delta
 		);

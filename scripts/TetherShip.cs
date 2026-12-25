@@ -134,7 +134,7 @@ public partial class TetherShip : Enemy
 		float angle = center.AngleToPoint(GlobalPosition) + side;
 
 		SpeedFactor = 1f;
-		FlyToward(Run.Encounter.KeepInside(center + Vector2.FromAngle(angle) * AloneDistance), delta);
+		FlyToFight(Run.Encounter.KeepInside(center + Vector2.FromAngle(angle) * AloneDistance), delta);
 		TurnToward(center - GlobalPosition, delta);
 	}
 

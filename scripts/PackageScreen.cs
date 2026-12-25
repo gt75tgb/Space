@@ -47,6 +47,11 @@ public partial class PackageScreen : Control
 		OffsetBottom = ScreenSize.Y / 2f;
 		MouseFilter = MouseFilterEnum.Ignore;
 
+		// A sheet of its own on the frozen fight, because the texts are made for one. The first
+		// packages come before any fight.
+		if (!UiLook.IsPlain && GetTree().CurrentScene is Run { Encounter: not null })
+			AddChild(new Panel { Position = new Vector2(8f, 8f), Size = ScreenSize - new Vector2(16f, 16f), MouseFilter = MouseFilterEnum.Ignore });
+
 		RunState state = _run.State;
 		bool isAfterBoss = state.CurrentNode == null && state.Wave > 0;
 

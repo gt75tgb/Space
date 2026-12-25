@@ -16,9 +16,10 @@ public partial class PackageCard : Button
 	// Godot creates one of these without arguments when it loads the script
 	public PackageCard()
 	{
+		ThemeTypeVariation = "CardButton";
 	}
 
-	public PackageCard(Package package, RunState.PlayerState player)
+	public PackageCard(Package package, RunState.PlayerState player) : this()
 	{
 		CustomMinimumSize = CardSize;
 		ClipContents = true;
@@ -29,6 +30,13 @@ public partial class PackageCard : Button
 
 		foreach (string side in new[] { "left", "top", "right", "bottom" })
 			_content.AddThemeConstantOverride($"margin_{side}", 8);
+
+		// The lines and edges of the PC looks need some room
+		if (!UiLook.IsPlain)
+		{
+			_content.AddThemeConstantOverride("margin_left", 14);
+			_content.AddThemeConstantOverride("margin_right", 15);
+		}
 
 		AddChild(_content);
 

@@ -34,7 +34,8 @@ public partial class OrbitingEnemy : Enemy
 			Circle(OrbitDistance, delta);
 	}
 
-	protected void Circle(float distance, double delta)
+	// Without fires it only flies there, and doesn't care whether it sees its target
+	protected void Circle(float distance, double delta, bool fires = true)
 	{
 		// The lane depends on the ID, and the middle one is the normal distance
 		distance *= CloserFactor * (1f + (Mathf.PosMod(Id, Lanes) - Lanes / 2) * LaneGap);
@@ -55,8 +56,24 @@ public partial class OrbitingEnemy : Enemy
 			Side = -Side;
 		}
 
-		FlyToward(Run.Encounter.KeepInside(goal), delta);
+		goal = Run.Encounter.KeepInside(goal);
+
+		if (fires)
+			FlyToFight(goal, delta);
+		else
+			FlyToward(goal, delta);
+
 		TurnToward(GetFacing(center - GlobalPosition), delta);
+	}
+
+	public override bool TurnAround()
+	{
+		if (_edgeIn > 0.0)
+			return false;
+
+		_edgeIn = EdgePause;
+		Side = -Side;
+		return true;
 	}
 
 	// Where its front points while it circles, normally right at the target

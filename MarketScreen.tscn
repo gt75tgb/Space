@@ -22,6 +22,7 @@ offset_left = 24.0
 offset_top = 16.0
 offset_right = 344.0
 offset_bottom = 54.0
+theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 26
 text = "Market"
 
@@ -31,7 +32,7 @@ offset_left = 344.0
 offset_top = 24.0
 offset_right = 664.0
 offset_bottom = 50.0
-theme_override_colors/font_color = Color(1, 0.82, 0.35, 1)
+theme_type_variation = &"CreditsLabel"
 horizontal_alignment = 2
 
 [node name="ServiceRow" type="HBoxContainer" parent="."]
@@ -58,7 +59,7 @@ offset_left = 24.0
 offset_top = 542.0
 offset_right = 464.0
 offset_bottom = 564.0
-theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_type_variation = &"QuietLabel"
 text = "Give credits to a teammate"
 
 [node name="TeammateRow" type="HBoxContainer" parent="." node_paths=PackedStringArray("Title")]
@@ -78,6 +79,7 @@ offset_left = 476.0
 offset_top = 556.0
 offset_right = 676.0
 offset_bottom = 596.0
+theme_type_variation = &"MainButton"
 text = "Done"
 
 [node name="WaitingLabel" type="Label" parent="."]
@@ -86,7 +88,7 @@ offset_left = 326.0
 offset_top = 604.0
 offset_right = 826.0
 offset_bottom = 628.0
-theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_type_variation = &"QuietLabel"
 horizontal_alignment = 1
 
 [connection signal="pressed" from="DoneButton" to="." method="OnDoneButtonPressed"]

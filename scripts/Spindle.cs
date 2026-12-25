@@ -37,7 +37,7 @@ public partial class Spindle : Enemy
 		if (Lasers.IsBusy)
 			Fly(Vector2.Zero, delta);
 		else
-			FlyToward(Run.Encounter.KeepInside(Target.GlobalPosition - way.Normalized() * StayDistance), delta);
+			FlyToFight(Run.Encounter.KeepInside(Target.GlobalPosition - way.Normalized() * StayDistance), delta);
 	}
 
 	protected override bool CanStartLasers()

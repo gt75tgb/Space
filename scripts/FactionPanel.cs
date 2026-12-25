@@ -60,6 +60,7 @@ public partial class FactionPanel : Panel
 			CustomMinimumSize = new Vector2(0f, ButtonHeight),
 			SizeFlagsVertical = SizeFlags.ExpandFill,
 			ToggleMode = true,
+			ThemeTypeVariation = "CardButton",
 			TooltipText = $"{Factions.GetText(faction)}\n{hint} to see what it unlocks",
 			Held = () => FactionPath.Open(this, faction)
 		};

@@ -22,6 +22,13 @@ public partial class PlayerEntry : Button
 		foreach (string side in new[] { "left", "top", "right", "bottom" })
 			margin.AddThemeConstantOverride($"margin_{side}", 8);
 
+		// The lines and edges of the PC looks need some room
+		if (!UiLook.IsPlain)
+		{
+			margin.AddThemeConstantOverride("margin_left", 14);
+			margin.AddThemeConstantOverride("margin_right", 16);
+		}
+
 		AddChild(margin);
 
 		var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -50,11 +57,11 @@ public partial class PlayerEntry : Button
 		var label = new Label
 		{
 			Text = text,
-			Modulate = color,
 			SizeFlagsVertical = SizeFlags.ShrinkCenter,
 			MouseFilter = MouseFilterEnum.Ignore
 		};
 
+		UiStyle.SetTextColor(label, color);
 		row.AddChild(label);
 		return label;
 	}

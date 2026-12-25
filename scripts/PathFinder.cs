@@ -67,8 +67,42 @@ public class PathFinder
 		return way[1];
 	}
 
+	// All points of the way there, empty without one. With isPartial it ends as close as
+	// possible instead.
+	public Vector2[] FindWay(Enemy enemy, Vector2 goal, bool isPartial = false)
+	{
+		AStarGrid2D cells = GetCells(enemy.Size);
+		return cells.GetPointPath(GetCell(cells, enemy.GlobalPosition), GetCell(cells, goal), isPartial);
+	}
+
+	// How long the way there is, null without one
+	public float? GetLength(Enemy enemy, Vector2 goal)
+	{
+		if (IsClear(enemy, goal))
+			return enemy.GlobalPosition.DistanceTo(goal);
+
+		Vector2[] way = FindWay(enemy, goal);
+
+		if (way.Length == 0)
+			return null;
+
+		float length = 0f;
+
+		for (int i = 1; i < way.Length; i++)
+			length += way[i].DistanceTo(way[i - 1]);
+
+		return length;
+	}
+
+	// Whether it has enough room there
+	public bool IsFree(Enemy enemy, Vector2 point)
+	{
+		AStarGrid2D cells = GetCells(enemy.Size);
+		return !cells.IsPointSolid(GetCell(cells, point));
+	}
+
 	// Looks along both sides of the body
-	private static bool IsClear(Enemy enemy, Vector2 point)
+	public static bool IsClear(Enemy enemy, Vector2 point)
 	{
 		Vector2 from = enemy.GlobalPosition;
 		Vector2 edge = (point - from).Normalized().Orthogonal() * enemy.Size;

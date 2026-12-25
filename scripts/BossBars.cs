@@ -35,6 +35,25 @@ public partial class BossBars : VBoxContainer
 		}
 	}
 
+	public override void _Notification(int what)
+	{
+		if (what == NotificationSortChildren)
+			QueueRedraw();
+	}
+
+	// In Gunmetal every bar is on a plate
+	public override void _Draw()
+	{
+		if (!UiLook.IsGunmetal)
+			return;
+
+		foreach (StatBar bar in _bars)
+		{
+			if (bar.Visible)
+				DrawStyleBox(new PlateBox(UiLook.DarkEdge, UiLook.Plate, UiLook.Plate, UiLook.LightEdge, 6f, 1.5f), new Rect2(bar.Position, bar.Size).Grow(5f));
+		}
+	}
+
 	private static void Show(StatBar bar, Enemy enemy)
 	{
 		float shield = enemy.Shield?.Current ?? 0f;

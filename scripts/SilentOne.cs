@@ -28,6 +28,7 @@ public partial class SilentOne : Enemy
 	public override float WarningWidth => 70f;
 
 	protected override bool WantsToFire => false;
+	protected override float AttackReach => WarningLength;
 
 	public override bool IsCloaked => _shownLeft <= 0.0 && WarningLeft <= 0.0;
 
@@ -74,10 +75,11 @@ public partial class SilentOne : Enemy
 		Vector2 center = Target.GlobalPosition;
 		float angle = center.AngleToPoint(GlobalPosition) + LookAhead * _side;
 
-		FlyToward(Run.Encounter.KeepInside(center + Vector2.FromAngle(angle) * Distance), delta);
+		FlyToFight(Run.Encounter.KeepInside(center + Vector2.FromAngle(angle) * Distance), delta);
 		TurnToward(_pauseLeft < 1.5 ? center - GlobalPosition : Velocity, delta);
 
-		if (_pauseLeft > 0.0)
+		// Torpedoes don't fly through rocks
+		if (_pauseLeft > 0.0 || !Run.Encounter.HasClearView(this, Target.GlobalPosition))
 			return;
 
 		_aimLeft = AimTime;

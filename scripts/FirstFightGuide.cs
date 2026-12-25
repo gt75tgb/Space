@@ -132,7 +132,7 @@ public partial class FirstFightGuide : PanelContainer
 
 		if (_doneLeft > 0.0)
 		{
-			_label.Modulate = UiStyle.Good;
+			UiStyle.SetTextColor(_label, UiStyle.Good);
 			_doneLeft -= delta;
 
 			if (_doneLeft <= 0.0)
@@ -141,7 +141,7 @@ public partial class FirstFightGuide : PanelContainer
 			return;
 		}
 
-		_label.Modulate = Colors.White;
+		UiStyle.SetTextColor(_label, Colors.White);
 
 		if (step.IsDone == null)
 		{

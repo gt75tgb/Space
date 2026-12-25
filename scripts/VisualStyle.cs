@@ -64,6 +64,7 @@ public static class VisualStyle
 			? Viewport.DefaultCanvasItemTextureFilter.Linear
 			: Viewport.DefaultCanvasItemTextureFilter.LinearWithMipmaps;
 		UiStyle.RefreshIcons();
+		UiLook.Apply(window);
 	}
 
 	// Opening them takes the longest, so that happens on several threads. They are

@@ -31,10 +31,14 @@ public partial class CommanderShip : Enemy
 		Vector2 away = (GlobalPosition - Target.GlobalPosition).Normalized();
 		float distance = _isLonely ? LonelyDistance : KeepDistance;
 
-		FlyToward(
-			Run.Encounter.KeepInside(Target.GlobalPosition + away.Rotated(0.35f) * distance),
-			delta
-		);
+		Vector2 place = Run.Encounter.KeepInside(Target.GlobalPosition + away.Rotated(0.35f) * distance);
+
+		// With its antennas it stays out of the fight
+		if (_isLonely)
+			FlyToFight(place, delta);
+		else
+			FlyToward(place, delta);
+
 		TurnToward(-away, delta);
 	}
 

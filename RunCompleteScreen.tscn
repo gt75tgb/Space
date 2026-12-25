@@ -22,6 +22,7 @@ offset_left = 326.0
 offset_top = 80.0
 offset_right = 826.0
 offset_bottom = 136.0
+theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 40
 text = "Run complete!"
 horizontal_alignment = 1
@@ -32,7 +33,7 @@ offset_left = 76.0
 offset_top = 137.0
 offset_right = 1076.0
 offset_bottom = 160.0
-theme_override_colors/font_color = Color(0.93, 0.86, 0.74, 1)
+theme_type_variation = &"StoryLabel"
 horizontal_alignment = 1
 
 [node name="DetailLabel" type="Label" parent="."]
@@ -41,7 +42,7 @@ offset_left = 76.0
 offset_top = 164.0
 offset_right = 1076.0
 offset_bottom = 212.0
-theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_type_variation = &"QuietLabel"
 horizontal_alignment = 1
 
 [node name="Center" type="CenterContainer" parent="."]
@@ -66,6 +67,7 @@ offset_left = 476.0
 offset_top = 470.0
 offset_right = 676.0
 offset_bottom = 512.0
+theme_type_variation = &"MainButton"
 text = "Back to lobby"
 
 [node name="WaitingLabel" type="Label" parent="."]

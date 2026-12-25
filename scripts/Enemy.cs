@@ -918,6 +918,33 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 		Fly(velocity, delta);
 	}
 
+	// How far it can hit something from. 0 for those that don't need a free line.
+	protected virtual float AttackReach => FireRange;
+
+	// Whether it keeps away from others that attack the same target
+	public virtual bool SpreadsOut => true;
+
+	// Host only, null as long as it hasn't attacked anybody
+	public FiringSpot Firing { get; private set; }
+
+	// The same for a place that it wants to fire from. When it can't do that there it
+	// picks another one, see FiringSpot.
+	protected void FlyToFight(Vector2 goal, double delta)
+	{
+		// Craft are somewhere else before it gets there
+		if (AttackReach > 0f && Target is not (null or WingCraft))
+		{
+			Firing ??= new FiringSpot(this, Run);
+			goal = Firing.Improve(goal, Target, AttackReach, delta);
+		}
+
+		FlyToward(goal, delta);
+	}
+
+	// Host only. For those that fly around their target: the other way, because it can't
+	// fire from where it is going. False when it doesn't.
+	public virtual bool TurnAround() => false;
+
 	// The goal, or the next point of the way around what is in between
 	private Vector2 FindWay(Vector2 goal, double delta)
 	{

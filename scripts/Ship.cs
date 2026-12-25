@@ -210,6 +210,7 @@ public partial class Ship : RigidBody2D, IDamageable
 
 		_nameLabel = GetNode<Label>("NameLabel");
 		_nameLabel.Text = ownerName;
+		_nameLabel.ThemeTypeVariation = "SpaceLabel";
 		_nameLabel.Modulate = PlayerColor;
 		_nameLabel.AddThemeConstantOverride("outline_size", 8);
 		_nameLabel.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0.8f));

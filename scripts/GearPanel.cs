@@ -133,7 +133,7 @@ public partial class GearPanel : Control
 	{
 		var label = new Label { Position = place, Size = new Vector2(width, 24f) };
 
-		label.AddThemeColorOverride("font_color", UiStyle.Quiet);
+		UiStyle.SetTextColor(label, UiStyle.Quiet);
 		AddChild(label);
 		return label;
 	}

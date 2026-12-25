@@ -138,7 +138,7 @@ public partial class UnlockPopup : CanvasLayer
 		if (string.IsNullOrEmpty(unlock.Value))
 			return new FactionEmblem(faction, PictureSize) { Size = Vector2.One * PictureSize };
 
-		Label value = Popup.CreateLabel(unlock.Value, 104, unlock.Color);
+		Label value = Popup.CreateSpaceLabel(unlock.Value, 104, unlock.Color);
 
 		value.Size = new Vector2(StageSize.X, PictureSize);
 		value.HorizontalAlignment = HorizontalAlignment.Center;
@@ -158,7 +158,7 @@ public partial class UnlockPopup : CanvasLayer
 		if (string.IsNullOrEmpty(text))
 			return;
 
-		Label label = Popup.CreateLabel(text, size, color);
+		Label label = Popup.CreateSpaceLabel(text, size, color);
 
 		label.Size = new Vector2(StageSize.X, 0f);
 		label.HorizontalAlignment = HorizontalAlignment.Center;

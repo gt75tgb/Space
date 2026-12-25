@@ -310,7 +310,7 @@ public partial class MarketScreen : Control
 			Disabled = price <= 0 || credits < price
 		};
 
-		button.AddThemeColorOverride("font_color", color.Lightened(0.25f));
+		UiStyle.SetTextColor(button, color.Lightened(0.25f));
 		button.AddThemeFontSizeOverride("font_size", 14);
 		button.Pressed += () =>
 		{

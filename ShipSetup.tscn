@@ -37,6 +37,7 @@ offset_left = 24.0
 offset_top = 16.0
 offset_right = 344.0
 offset_bottom = 54.0
+theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 26
 text = "Get your ship ready"
 
@@ -46,7 +47,7 @@ offset_left = 464.0
 offset_top = 20.0
 offset_right = 664.0
 offset_bottom = 50.0
-theme_override_colors/font_color = Color(1, 0.82, 0.35, 1)
+theme_type_variation = &"CreditsLabel"
 theme_override_font_sizes/font_size = 20
 horizontal_alignment = 2
 
@@ -66,7 +67,7 @@ offset_left = 24.0
 offset_top = 442.0
 offset_right = 664.0
 offset_bottom = 492.0
-theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_type_variation = &"QuietLabel"
 theme_override_font_sizes/font_size = 14
 text = "Click anything to see what it does, and to buy it or give it back.
 Click a mount on the ship first to choose where a weapon goes."
@@ -85,7 +86,7 @@ offset_left = 688.0
 offset_top = 60.0
 offset_right = 1128.0
 offset_bottom = 84.0
-theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_type_variation = &"QuietLabel"
 horizontal_alignment = 1
 
 [node name="ShipSprite" type="Sprite2D" parent="Shop"]
@@ -97,7 +98,7 @@ offset_left = 718.0
 offset_top = 402.0
 offset_right = 808.0
 offset_bottom = 426.0
-theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_type_variation = &"QuietLabel"
 theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 text = "Shield"
@@ -115,7 +116,7 @@ offset_left = 828.0
 offset_top = 402.0
 offset_right = 1098.0
 offset_bottom = 426.0
-theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_type_variation = &"QuietLabel"
 theme_override_font_sizes/font_size = 14
 horizontal_alignment = 1
 text = "Utility items"
@@ -143,7 +144,7 @@ offset_left = 808.0
 offset_top = 508.0
 offset_right = 1128.0
 offset_bottom = 576.0
-theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_type_variation = &"QuietLabel"
 theme_override_font_sizes/font_size = 14
 vertical_alignment = 1
 
@@ -170,6 +171,7 @@ offset_left = 496.0
 offset_top = 540.0
 offset_right = 656.0
 offset_bottom = 582.0
+theme_type_variation = &"MainButton"
 text = "Start run"
 
 [node name="PartyLabel" type="Label" parent="Shop"]
@@ -178,7 +180,7 @@ offset_left = 326.0
 offset_top = 590.0
 offset_right = 826.0
 offset_bottom = 616.0
-theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_type_variation = &"QuietLabel"
 horizontal_alignment = 1
 
 [connection signal="pressed" from="Shop/ShipButton" to="Shop" method="OnShipButtonPressed"]

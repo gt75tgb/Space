@@ -43,7 +43,7 @@ public partial class OptionsMenu : CanvasLayer
 		AddChild(center);
 
 		var panel = new PanelContainer { CustomMinimumSize = new Vector2(Width, 0f) };
-		panel.AddThemeStyleboxOverride("panel", UiStyle.CreatePopupStyle());
+		panel.ThemeTypeVariation = "PopupBox";
 		center.AddChild(panel);
 
 		var rows = new VBoxContainer();
@@ -83,7 +83,11 @@ public partial class OptionsMenu : CanvasLayer
 		var label = new Label { Text = text };
 
 		label.AddThemeFontSizeOverride("font_size", size);
-		label.AddThemeColorOverride("font_color", color);
+
+		if (size >= UiLook.TitleSize)
+			label.ThemeTypeVariation = "TitleLabel";
+
+		UiStyle.SetTextColor(label, color);
 		return label;
 	}
 
@@ -303,7 +307,7 @@ public partial class OptionsMenu : CanvasLayer
 	private Control CreateStyleRow()
 	{
 		var row = new HBoxContainer();
-		Label label = CreateLabel("Style of the pictures", 16, Colors.White);
+		Label label = CreateLabel(FightInput.IsTouch ? "Style of the pictures" : "Style", 16, Colors.White);
 		var group = new ButtonGroup();
 
 		label.CustomMinimumSize = new Vector2(NameWidth, 0f);
@@ -538,7 +542,7 @@ public partial class OptionsMenu : CanvasLayer
 			bool isWaiting = pair.Key == _waitingFor;
 
 			pair.Value.Key.Text = isWaiting ? "Press a key..." : KeyBindings.GetName(pair.Key);
-			pair.Value.Key.Modulate = isWaiting ? UiStyle.Credits : Colors.White;
+			UiStyle.SetTextColor(pair.Value.Key, isWaiting ? UiStyle.Credits : Colors.White);
 			pair.Value.Reset.Disabled = KeyBindings.IsNormal(pair.Key);
 		}
 	}
@@ -546,7 +550,7 @@ public partial class OptionsMenu : CanvasLayer
 	private void ShowMessage(string text, Color color, Action swap)
 	{
 		_message.Text = text;
-		_message.AddThemeColorOverride("font_color", color);
+		UiStyle.SetTextColor(_message, color);
 		_swap = swap;
 		_swapButton.Visible = swap != null;
 		_cancelButton.Visible = swap != null || _waitingFor != null;
@@ -608,7 +612,7 @@ public partial class OptionsMenu : CanvasLayer
 		{
 			_waitingFor = null;
 			ShowKeys();
-			_keys[other].Key.Modulate = UiStyle.Bad;
+			UiStyle.SetTextColor(_keys[other].Key, UiStyle.Bad);
 			ShowMessage(
 				$"{KeyBindings.GetName(key)} is already used for \"{KeyBindings.GetLabel(other)}\".",
 				UiStyle.Bad,

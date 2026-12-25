@@ -15,6 +15,9 @@ public partial class Lancer : Enemy
 	private const double ReloadTime = 5.5;
 	private const float AimRange = 1300f;
 
+	// Seconds before it can fire when it starts to look for a free line
+	private const double ComeOutTime = 2.5;
+
 	[Export]
 	public float StayDistance = 820f;
 
@@ -54,7 +57,12 @@ public partial class Lancer : Enemy
 		Vector2 place = Run.Encounter.Director.GetShelter(this, Target) ??
 			Target.GlobalPosition - way.Normalized() * StayDistance;
 
-		FlyToward(Run.Encounter.KeepInside(place), delta);
+		place = Run.Encounter.KeepInside(place);
+
+		if (_reloadLeft > ComeOutTime)
+			FlyToward(place, delta);
+		else
+			FlyToFight(place, delta);
 
 		if (_reloadLeft <= 0.0 && CanAim(way) && Run.Encounter.Director.MayAttack(this))
 		{

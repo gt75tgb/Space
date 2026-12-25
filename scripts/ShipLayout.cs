@@ -89,7 +89,7 @@ public partial class ShipLayout : Control
 		};
 
 		label.AddThemeFontSizeOverride("font_size", LetterSize);
-		label.AddThemeColorOverride("font_color", EmptyColor);
+		UiStyle.SetTextColor(label, EmptyColor);
 		return label;
 	}
 
@@ -122,7 +122,7 @@ public partial class ShipLayout : Control
 		var label = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart };
 
 		label.AddThemeFontSizeOverride("font_size", size);
-		label.AddThemeColorOverride("font_color", color);
+		UiStyle.SetTextColor(label, color);
 		list.AddChild(label);
 	}
 }

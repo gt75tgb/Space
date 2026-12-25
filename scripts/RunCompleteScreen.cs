@@ -130,11 +130,11 @@ public partial class RunCompleteScreen : Control
 		var box = new VBoxContainer();
 
 		box.AddThemeConstantOverride("separation", -4);
-		box.AddChild(new Label { Text = name, Modulate = color });
+		box.AddChild(CreateText(name, color));
 
 		if (title != null)
 		{
-			var label = new Label { Text = title, Modulate = UiStyle.Quiet };
+			Label label = CreateText(title, UiStyle.Quiet);
 
 			label.AddThemeFontSizeOverride("font_size", 12);
 			box.AddChild(label);
@@ -145,11 +145,15 @@ public partial class RunCompleteScreen : Control
 
 	private void AddCell(string text, Color color)
 	{
-		GetNode<GridContainer>("Center/Panel/Table").AddChild(new Label
-		{
-			Text = text,
-			Modulate = color
-		});
+		GetNode<GridContainer>("Center/Panel/Table").AddChild(CreateText(text, color));
+	}
+
+	private static Label CreateText(string text, Color color)
+	{
+		var label = new Label { Text = text };
+
+		UiStyle.SetTextColor(label, color);
+		return label;
 	}
 
 	// Also called when the leader leaves and somebody else takes over

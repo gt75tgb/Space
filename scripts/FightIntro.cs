@@ -61,7 +61,7 @@ public partial class FightIntro : PanelContainer
 		var label = new Label();
 
 		label.AddThemeFontSizeOverride("font_size", size);
-		label.AddThemeColorOverride("font_color", color);
+		UiStyle.SetTextColor(label, color);
 		return label;
 	}
 

@@ -18,8 +18,8 @@ public partial class EndingPages : Control
 	private readonly Action _onClosed;
 	private readonly VBoxContainer _rows = new();
 	private readonly Control _place = new() { CustomMinimumSize = EndingPicture.PictureSize };
-	private readonly Label _text = Popup.CreateLabel("", 17, Colors.White);
-	private readonly Label _count = Popup.CreateLabel("", 15, UiStyle.Quiet);
+	private readonly Label _text = Popup.CreateSpaceLabel("", 17, Colors.White);
+	private readonly Label _count = Popup.CreateSpaceLabel("", 15, UiStyle.Quiet);
 	private readonly Button _back = CreateButton("Back");
 	private readonly Button _next = CreateButton("Next");
 	private readonly Button _skip = CreateButton("Skip");
@@ -35,7 +35,7 @@ public partial class EndingPages : Control
 
 		var back = new ColorRect { Color = BackColor };
 		var center = new PopupRoom();
-		Label title = Popup.CreateLabel(name, 28, UiStyle.Power);
+		Label title = Popup.CreateSpaceLabel(name, 28, UiStyle.Power);
 		var buttons = new HBoxContainer();
 
 		back.SetAnchorsPreset(LayoutPreset.FullRect);

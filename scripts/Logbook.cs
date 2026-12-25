@@ -19,7 +19,12 @@ public partial class Logbook : VBoxContainer
 	private const float NameHeight = 25f;
 
 	private static readonly Color UnknownColor = new(0f, 0f, 0f, 0.85f);
-	private static readonly Color PickedColor = new(0.45f, 0.92f, 1f);
+
+	// On paper it is a marker, and metal gets more light
+	private static Color PickedColor => UiLook.IsLogbook
+		? new Color(1f, 0.88f, 0.52f)
+		: UiLook.IsGunmetal ? new Color(1.9f, 1.8f, 1.65f) : new Color(0.45f, 0.92f, 1f);
+
 
 	private readonly MarginContainer _page = new() { CustomMinimumSize = new Vector2(PageWidth, PageHeight) };
 	private readonly Button[] _tabs;
@@ -110,6 +115,15 @@ public partial class Logbook : VBoxContainer
 		return rows;
 	}
 
+	private static void Mark(Button button, Color color)
+	{
+		// Only the line around it, or the picture too
+		if (UiLook.IsPlain)
+			button.SelfModulate = color;
+		else
+			button.Modulate = color;
+	}
+
 	// Picture is null for what has none
 	private void Explain(Button button, Control picture, string title, string quiet, string text)
 	{
@@ -117,10 +131,10 @@ public partial class Logbook : VBoxContainer
 			child.QueueFree();
 
 		if (IsInstanceValid(_picked))
-			_picked.SelfModulate = Colors.White;
+			Mark(_picked, Colors.White);
 
 		_picked = button;
-		_picked.SelfModulate = PickedColor;
+		Mark(_picked, PickedColor);
 
 		var lines = new VBoxContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter };
 		Label story = Popup.CreateLabel(text, 16, Colors.White);
@@ -198,7 +212,7 @@ public partial class Logbook : VBoxContainer
 
 	private static Button CreateCell(EnemyBook.Entry entry)
 	{
-		var cell = new Button { CustomMinimumSize = Vector2.One * PictureSize };
+		var cell = new Button { CustomMinimumSize = Vector2.One * PictureSize, ThemeTypeVariation = "CardButton" };
 		PanelContainer picture = CreatePicture(entry, PictureSize);
 
 		picture.SetAnchorsPreset(LayoutPreset.FullRect);

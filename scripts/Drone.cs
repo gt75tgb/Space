@@ -45,6 +45,9 @@ public partial class Drone : Enemy
 
 	private bool IsDiving => _diveWay != null;
 
+	// Drones do that by themselves
+	public override bool SpreadsOut => false;
+
 	protected override bool WantsToFire =>
 		IsDiving || Mathf.PosMod(Age + Id * 0.7, FireRound) < FireTime;
 
@@ -80,7 +83,7 @@ public partial class Drone : Enemy
 		float angle = center.AngleToPoint(GlobalPosition);
 		angle += Mathf.Clamp(Mathf.AngleDifference(angle, _angle.Value), -LookAhead, LookAhead);
 
-		FlyToward(
+		FlyToFight(
 			Run.Encounter.KeepInside(center + Vector2.FromAngle(angle) * distance),
 			delta
 		);
@@ -88,7 +91,7 @@ public partial class Drone : Enemy
 
 		_diveIn -= delta;
 
-		if (_diveIn <= 0.0 && TargetDistance < CircleDistance * 1.8f)
+		if (_diveIn <= 0.0 && TargetDistance < CircleDistance * 1.8f && Run.Encounter.CanSee(this, Target))
 			TryDive(others.Count + 1);
 	}
 

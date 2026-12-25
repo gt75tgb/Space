@@ -65,6 +65,7 @@ A daily run (`RunMode.Daily`) is a normal run whose dice come from the day in UT
 | `StartFormation` | Where the ships start, the same on every machine |
 | `FightIntro` | The list of enemies during the pause before a fight |
 | `PathFinder` | Host: ways around obstacles, on a grid that is made again every 1.5 seconds |
+| `FiringSpot` | Host, one for every enemy that attacks: finds a place with a free line to the target, in range and away from the others |
 | `EncounterDirector` | Host: who attacks whom, and how many at once |
 | `ArenaLayout` | Scatters obstacles with a seed, so every machine gets the same ones |
 | `BuiltLayout`, `HulkLayout`, `WreckFieldLayout` | Arenas of walls and corridors on a grid of 160 px squares, built from the seed and as big as the party needs. They decide the size of the arena, where the party starts and the rooms where enemies wait. The Wreck field only uses the grid for the start: its paths are lines at any angle with a width, and its walls are cut out of a noisy field on a 40 px grid (marching squares), so no path is ever narrower than its `MinWidth` |
@@ -84,10 +85,13 @@ A daily run (`RunMode.Daily`) is a normal run whose dice come from the day in UT
 | `Effects` | Loads the scenes that fights need all the time, and keeps them in memory. Use it instead of `GD.Load` for those |
 | `Sounds` (autoload), `Sound` | Sounds of menus and screens. Finds every button by itself |
 | `FightSounds`, `FightSound` | Sounds of fights, warnings about the own ship and the engine |
-| `VisualStyle` | Other looks for all pictures, chosen in the options. `sprites/workshop` is pencil on paper, and the default (`Settings.Style`) |
+| `VisualStyle` | Other looks for all pictures, chosen in the options. On a PC the look of the UI goes with it (`UiLook`). `sprites/workshop` is pencil on paper, and the default (`Settings.Style`) |
 | `OptionsMenu`, `KeyBindings` | The options page, and the keys that this player has chosen |
 | `PauseMenu` (autoload), `Settings` | Esc menu, and what this player has chosen (`user://settings.cfg`) |
-| `UiStyle`, `ui/theme.tres` | Colors with a fixed meaning, player colors, pictures. The theme is the look of all buttons and panels |
+| `UiStyle`, `ui/theme.tres` | Colors with a fixed meaning, player colors, pictures. The theme is the look of all buttons and panels on phones, and what the looks for a PC are put on top of |
+| `UiLook`, `ILooks` | PC only: the look of the UI, see Looks below. Logbook (pen on paper) goes with the Workshop pictures, Gunmetal (dark plates) with the Classic ones |
+| `Pointer` | PC only: the mouse cursor, a normal arrow and the bar over text fields. `UiLook` picks its colors: blue like a pen for the Logbook, copper for Gunmetal. Each has an edge of the opposite brightness, so that it can be seen on paper and over space. While the own ship can be controlled in a fight (`Run.CanControl`) it is a red dot in every look (`Pointer.IsAiming`), larger for large weapons, and with a see-through ring for missiles and whatever fires several shells at once (`Run.ShowPointer`, `Gun.FansOut`), because the user wants that, and the arrow comes back for the Esc menu and the results |
+| `DraftBox`, `PlateBox`, `Hatch`, `PictureBox`, `MenuArt`, `Backdrop` | What the two looks are drawn with: the boxes of buttons and panels, hatching, the square around a picture, the art of the main menu, and what is behind the screens |
 | `ItemCard`, `ItemSlot`, `StatBar` | The shared parts of all screens: an item with its numbers, a square with a picture, a bar |
 | `GearPanel` | What a player has: ship, storage and a picture. In markets, where it can be changed, and on the reward screen, only to look at |
 | `TeammateRow` | The other players, and a button to give them credits. In markets and on the reward screen |
@@ -180,6 +184,7 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 - Enemies only fire at what they can see: `CombatEncounter.CanSee` also casts a ray against `Layers.Obstacles`, and keeps the answer for 0.25 seconds. Use `HasClearView` for the same question without the cache.
 - In a built arena those that are there from the start wait (`Enemy.IsAwake`, `FallAsleep`) until they see or hear a ship or are hit, and wake up the others close by. Only the host knows it, so nothing about it may change what clients show.
 - Floor that can't be reached from the start of a built arena is filled again. Blocks that break only go where the wall behind and beside them is thick, so they never open a way out of a corridor.
+- An enemy that attacks from where it flies to uses `Enemy.FlyToFight` with the place that it would like, and `FiringSpot` changes it when it couldn't fire from there. `AttackReach` is how far it can hit (its `FireRange` normally, 0 turns this off), and `SpreadsOut` whether it keeps away from others. With `FlyToward` it doesn't care whether it sees anybody: for hiding, backing off and helping others.
 - Enemies fly with `Enemy.FlyToward`, which finds the way around obstacles (`PathFinder`) and past ships. `Fly` only avoids what is right in front, and `Dash` nothing. Obstacles have to be on `Layers.Obstacles` with a shape called `CollisionShape2D`, or the grid doesn't know them.
 - The small weapons of a ship share their targets (`AutoGunner.IsTakenCareOf`). The loadout starts with two of them (`RunState.StartingWeapons`), and small ones can be bought more than once.
 - What only some ships can do is data in `ShipData`: `FiresTogether` (Broadside and Dreadnought, with the `ArcMiddle` and `ArcHalf` of its mounts), `Fighters` (Nest), `WingsOut` (Mothership), `ComesWith` (Dreadnought, because no medium gun fits on it), `ProjectorShare` (Guardian, half of its main shield), `CanHide` (Wraith, with the action `ship_special`), `AmmoUse`, `CooldownFactor`, `StartingArmor`.
@@ -323,6 +328,15 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 - Shots carry `OwnerId`, so that damage and kills are counted for the end of the run, and `ItemId` for the `RunLog`. Whatever hurts enemies in a new way has to pass an `Attacker` with both. Item 0 is the Laser, so what doesn't come from an item uses `Attacker.Other` and never 0.
 - `RunLog` only watches and nothing of it is sent. When what it writes changes so that old files can't be read, raise its `Format` and the one in `tools/read_runs.py`.
 - Pictures of the game taken with `GetImage` are too dark, because `hdr_2d` is linear. Convert them to sRGB first.
+
+## Looks
+
+- `UiLook.Apply` fills the theme in code when the game starts and when the style changes. On phones (`FightInput.IsTouch`) it does nothing, and `UiLook.IsPlain` is true: they keep the look of `ui/theme.tres`.
+- Never write a color into a scene or set `Modulate` for a text, because it can be on paper or on a dark plate. Use a type variation: `TitleLabel`, `BigTitle`, `QuietLabel`, `CreditsLabel`, `StoryLabel`, `MainButton` (the one button that goes on, one for each screen), `CardButton`, `SlotButton`, `PopupBox`. For a color with a meaning use `UiStyle.SetTextColor`, and in `_Draw` `UiStyle.Ink`: they make it dark enough for paper.
+- Text that is right over space (in a fight, on the pages of the story) is a `SpaceLabel` or uses `UiLook.SpaceText`, never `Ink`.
+- The style can change while everything is open. The theme, texts with `SetTextColor` and all of `_Draw` follow by themselves. Whatever else depends on the look implements `ILooks`.
+- The fonts are in `ui/fonts`, with their licenses and `CREDITS.md`. Patrick Hand was made bigger with `tools/fit_fonts.py`, so that one text size fits both looks. A new font needs a free license and a line there.
+- A change on a screen has to be looked at in both looks and with `--touch`.
 
 ## Phones
 
