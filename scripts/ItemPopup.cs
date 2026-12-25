@@ -32,7 +32,7 @@ public partial class ItemPopup : CanvasLayer
 			CreateHeader(
 				item.Icon,
 				GameData.GetItemName(itemId),
-				$"{item.Rarity}  ·  {item.Category}",
+				Words.T($"{item.Rarity}  ·  {item.Category}"),
 				item.CategoryColor,
 				FightInput.Adapt(item.Description),
 				Rarities.GetColor(item.Rarity),

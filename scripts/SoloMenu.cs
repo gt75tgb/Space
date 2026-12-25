@@ -29,7 +29,7 @@ public partial class SoloMenu : RunChoices
 		var button = GetNode<Button>("ShipButton");
 
 		button.Visible = LobbyManager.CanChooseShip;
-		button.Text = $"Ship: {Lobby.LocalShip.ShipName} (click to change)";
+		button.Text = Words.T($"Ship: {Lobby.LocalShip.ShipName} (click to change)");
 	}
 
 	private void OnStartButtonPressed()

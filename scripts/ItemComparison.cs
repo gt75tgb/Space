@@ -54,25 +54,25 @@ public static class ItemComparison
 		string name = GameData.GetItemName(others[0]);
 
 		if (Mathf.Abs(change) < 0.5f)
-			return ($"Same {unit} as {name}", UiStyle.Quiet);
+			return (Words.T($"Same {unit} as {name}"), UiStyle.Quiet);
 
 		return change > 0f
-			? ($"▲ {change:0} {unit} vs. {name}", UiStyle.Good)
-			: ($"▼ {-change:0} {unit} vs. {name}", UiStyle.Bad);
+			? (Words.T($"▲ {change:0} {unit} vs. {name}"), UiStyle.Good)
+			: (Words.T($"▼ {-change:0} {unit} vs. {name}"), UiStyle.Bad);
 	}
 
 	// For example "Power 120 → 144, 7 → 9.8 per second"
 	private static (string Text, Color Color) DescribeReactor(ReactorData reactor, ReactorData current, ShipData ship)
 	{
 		string Compare(float own, float now, float then) =>
-			now == then ? $"{own * now:0.#}" : $"{own * now:0.#} → {own * then:0.#}";
+			now == then ? $"{own * now:0.#}" : Words.T($"{own * now:0.#} → {own * then:0.#}");
 
 		if (reactor.Capacity == current.Capacity && reactor.Recharge == current.Recharge)
 			return ("The same as yours", UiStyle.Quiet);
 
 		return (
-			$"Power {Compare(ship.MaxPower, current.Capacity, reactor.Capacity)}, " +
-				$"{Compare(ship.PowerPerSecond, current.Recharge, reactor.Recharge)} per second",
+			Words.T($"Power {Compare(ship.MaxPower, current.Capacity, reactor.Capacity)}, " +
+				$"{Compare(ship.PowerPerSecond, current.Recharge, reactor.Recharge)} per second"),
 			reactor.Capacity >= current.Capacity && reactor.Recharge >= current.Recharge
 				? UiStyle.Good
 				: UiStyle.Quiet
@@ -102,7 +102,7 @@ public static class ItemComparison
 			if (before == after)
 				return;
 
-			changes.Add($"{name} {before} → {after}");
+			changes.Add(Words.T($"{name} {before} → {after}"));
 			isBetter &= then * factor > now * currentFactor;
 		}
 

@@ -57,12 +57,12 @@ public partial class MenuArt : Control, ILooks
 			DrawWindow();
 	}
 
-	private static string Version => $"Version {ProjectSettings.GetSetting("application/config/version")}";
+	private static string Version => Words.T($"Version {ProjectSettings.GetSetting("application/config/version")}");
 
 	private void Write(string text, Vector2 place, int size, Color color, Font font = null)
 	{
 		font ??= GetThemeDefaultFont();
-		DrawString(font, place + new Vector2(0f, font.GetAscent(size)), text, fontSize: size, modulate: color);
+		DrawString(font, place + new Vector2(0f, font.GetAscent(size)), Words.T(text), fontSize: size, modulate: color);
 	}
 
 	// =========================
@@ -74,7 +74,7 @@ public partial class MenuArt : Control, ILooks
 		int found = Enumerable.Range(0, LostShips.All.Length).Count(Progress.HasFound);
 
 		DrawHatchedWord(new Vector2(64f, 74f), 0.67f);
-		Write($"Ships that stayed behind: {LostShips.All.Length}. Called home: {found}.", new Vector2(64f, 194f), 16, UiLook.Pencil);
+		Write(Words.T($"Ships that stayed behind: {LostShips.All.Length}. Called home: {found}."), new Vector2(64f, 194f), 16, UiLook.Pencil);
 
 		Texture2D picture = _ship.Icon;
 		Vector2 size = picture.GetSize() * ShipScale;
@@ -84,8 +84,8 @@ public partial class MenuArt : Control, ILooks
 		DrawTextureRect(picture, place, false);
 
 		DrawNote(_ship.Description, ShipPlace + new Vector2(66f, -100f), 172f);
-		DrawNote($"{_ship.MaxHull} hull", ShipPlace + new Vector2(74f, -24f), 306f);
-		DrawNote($"{_ship.Price} credits in a market", ShipPlace + new Vector2(52f, 180f), 456f);
+		DrawNote(Words.T($"{_ship.MaxHull} hull"), ShipPlace + new Vector2(74f, -24f), 306f);
+		DrawNote(Words.T($"{_ship.Price} credits in a market"), ShipPlace + new Vector2(52f, 180f), 456f);
 
 		// The corner with the name, like on every drawing
 		var corner = new Rect2(902f, 560f, 242f, 80f);
@@ -135,12 +135,20 @@ public partial class MenuArt : Control, ILooks
 	{
 		const float Left = 934f;
 		const float Right = 1118f;
+		const float Edge = 1138f;
 		Font font = GetThemeDefaultFont();
-		float width = font.GetStringSize(text, fontSize: 14).X;
+		int size = 14;
+		text = Words.T(text);
+
+		// Other languages need more room than English
+		while (size > 10 && Left + font.GetStringSize(text, fontSize: size).X > Edge)
+			size--;
+
+		float width = font.GetStringSize(text, fontSize: size).X;
 
 		DrawPolyline(new[] { part, new Vector2(Left, y), new Vector2(Mathf.Max(Right, Left + width), y) }, UiLook.Pencil, 1f, true);
 		DrawCircle(part, 3f, UiLook.Ink, antialiased: true);
-		Write(text, new Vector2(Left, y - 22f), 14, UiLook.Ink);
+		Write(text, new Vector2(Left, y - 8f - size), size, UiLook.Ink);
 	}
 
 	private void DrawHatchedWord(Vector2 place, float scale)

@@ -46,7 +46,7 @@ public partial class Logbook : VBoxContainer
 		{
 			< 0 => "No run won yet",
 			0 => "Highest level beaten: without NG+",
-			_ => $"Highest level beaten: NG+{Progress.BeatenLevel}"
+			_ => Words.T($"Highest level beaten: NG+{Progress.BeatenLevel}")
 		};
 
 		AddThemeConstantOverride("separation", 8);
@@ -63,7 +63,7 @@ public partial class Logbook : VBoxContainer
 		foreach (Button tab in _tabs)
 			top.AddChild(tab);
 
-		Label runs = Popup.CreateLabel($"Won runs: {Progress.WonRuns}      {level}", 14, UiStyle.Quiet);
+		Label runs = Popup.CreateLabel(Words.T($"Won runs: {Progress.WonRuns}      {level}"), 14, UiStyle.Quiet);
 		var factions = new Button { Text = "Factions", CustomMinimumSize = new Vector2(110f, 32f) };
 
 		runs.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -176,7 +176,7 @@ public partial class Logbook : VBoxContainer
 			box.AddThemeConstantOverride("separation", 2);
 			cells.AddThemeConstantOverride("h_separation", Gap);
 			cells.AddThemeConstantOverride("v_separation", Gap);
-			box.AddChild(Popup.CreateLabel($"{group.Name}  {known}/{group.Entries.Length}", 13, UiStyle.Quiet));
+			box.AddChild(Popup.CreateLabel(Words.T($"{group.Name}  {known}/{group.Entries.Length}"), 13, UiStyle.Quiet));
 			box.AddChild(cells);
 
 			// The short groups fit next to each other
@@ -250,10 +250,10 @@ public partial class Logbook : VBoxContainer
 			return;
 		}
 
-		string count = entry.IsLeader ? $"Beaten {destroyed}×" : $"{destroyed} destroyed";
+		string count = entry.IsLeader ? Words.T($"Beaten {destroyed}×") : Words.T($"{destroyed} destroyed");
 		string tip = GameData.GetEnemy(entry.Load()).Tip;
 
-		Explain(button, picture, EnemyBook.GetName(entry), $"{count}  ·  {tip}", entry.Lore);
+		Explain(button, picture, EnemyBook.GetName(entry), Words.T($"{count}  ·  {tip}"), entry.Lore);
 	}
 
 	// =========================
@@ -265,8 +265,8 @@ public partial class Logbook : VBoxContainer
 		VBoxContainer rows = StartPage();
 		int found = Enumerable.Range(0, LostShips.All.Length).Count(Progress.HasFound);
 		Label intro = Popup.CreateLabel(
-			"The night that Meridian fell, forty-one ships stayed behind so that the others could get away. A piece of one of them " +
-				$"drifts through every run. Whoever knows her name can call her. Found: {found} of {LostShips.All.Length}",
+			Words.T($"The night that Meridian fell, forty-one ships stayed behind so that the others could get away. A piece of one of them " +
+				$"drifts through every run. Whoever knows her name can call her. Found: {found} of {LostShips.All.Length}"),
 			14,
 			UiStyle.Quiet
 		);

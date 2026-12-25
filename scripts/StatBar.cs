@@ -25,7 +25,7 @@ public partial class StatBar : Control
 
 	public void Show(string text, float max, params (float Value, Color Color)[] parts)
 	{
-		_text = text;
+		_text = Words.T(text);
 		_max = Mathf.Max(max, 0.001f);
 		_parts = parts;
 		QueueRedraw();

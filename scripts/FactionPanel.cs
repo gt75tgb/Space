@@ -61,7 +61,7 @@ public partial class FactionPanel : Panel
 			SizeFlagsVertical = SizeFlags.ExpandFill,
 			ToggleMode = true,
 			ThemeTypeVariation = "CardButton",
-			TooltipText = $"{Factions.GetText(faction)}\n{hint} to see what it unlocks",
+			TooltipText = Words.T($"{Factions.GetText(faction)}\n{hint} to see what it unlocks"),
 			Held = () => FactionPath.Open(this, faction)
 		};
 
@@ -85,7 +85,7 @@ public partial class FactionPanel : Panel
 		margin.AddChild(row);
 		row.AddChild(new FactionEmblem(faction, EmblemSize));
 		row.AddChild(texts);
-		texts.AddChild(CreateText($"{Factions.GetName(faction)}, level {Factions.GetLevel(xp)}", 16));
+		texts.AddChild(CreateText(Words.T($"{Factions.GetName(faction)}, level {Factions.GetLevel(xp)}"), 16));
 		texts.AddChild(bar);
 		bar.ShowXp(xp);
 
@@ -122,7 +122,7 @@ public partial class FactionPanel : Panel
 		FactionLevels levels = _lobby.Unlocks;
 
 		_hostLabel.Text =
-			$"Unlocked for all of you by the host: {Factions.GetName(Faction.Meridian)} level {levels.Meridian}, " +
-			$"{Factions.GetName(Faction.Skarn)} level {levels.Skarn}";
+			Words.T($"Unlocked for all of you by the host: {Factions.GetName(Faction.Meridian)} level {levels.Meridian}, " +
+			$"{Factions.GetName(Faction.Skarn)} level {levels.Skarn}");
 	}
 }

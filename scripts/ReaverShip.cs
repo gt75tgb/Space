@@ -17,7 +17,7 @@ public abstract partial class ReaverShip : OrbitingEnemy
 		// Plasma spitter
 		[SlotType.Small] = new[] { 8, 9, 16, 17, 27 },
 
-		// Kinetic, Plasma caster, Scatter cannon, Gatling gun, Flak gun
+		// Mass driver, Plasma caster, Scatter cannon, Gatling gun, Flak gun
 		[SlotType.Medium] = new[] { 1, 2, 3, 4, 7 },
 
 		// Railgun, Sun cannon, Main battery

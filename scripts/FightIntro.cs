@@ -69,7 +69,7 @@ public partial class FightIntro : PanelContainer
 	public void ShowWave(int wave)
 	{
 		_wave.Visible = wave > 0;
-		_wave.Text = $"Wave {wave}";
+		_wave.Text = Words.T($"Wave {wave}");
 	}
 
 	// What is special about this fight
@@ -80,11 +80,11 @@ public partial class FightIntro : PanelContainer
 		if (condition != TwistKind.None)
 		{
 			Twists.Twist twist = Twists.Get(condition);
-			lines.Add($"{twist.Name}: {twist.Text}");
+			lines.Add(Words.T($"{twist.Name}: {twist.Text}"));
 		}
 
 		if (goal != BonusGoal.None)
-			lines.Add($"Bonus: {FightGoal.Describe(goal)} ({FightGoal.GetCredits(goal)} credits)");
+			lines.Add(Words.T($"Bonus: {FightGoal.Describe(goal)} ({FightGoal.GetCredits(goal)} credits)"));
 
 		_rules.Text = string.Join("\n", lines);
 		_rules.Visible = lines.Count > 0;
@@ -125,7 +125,7 @@ public partial class FightIntro : PanelContainer
 			info = info with
 			{
 				Name = badShip.Title,
-				Tip = $"What {badShip.Name} flew before the last {(badShip.IsFromArena ? "package" : "market")}",
+				Tip = Words.T($"What {badShip.Name:raw} flew before the last {(badShip.IsFromArena ? "package" : "market")}"),
 				Picture = GameData.GetShip(badShip.ShipId).Icon
 			};
 		}
@@ -143,13 +143,13 @@ public partial class FightIntro : PanelContainer
 		Label name = CreateLabel(16, isTarget ? UiStyle.Target : isPrime ? UiStyle.Bad : Colors.White);
 		Label tip = CreateLabel(13, UiStyle.Quiet);
 
-		string called = isPrime ? $"Prime {info.Name}" : info.Name;
+		string called = isPrime ? Words.T($"Prime {info.Name}") : info.Name;
 
-		name.Text = count > 1 ? $"{called} ×{count}" : called;
+		name.Text = count > 1 ? Words.T($"{called} ×{count}") : called;
 		tip.Text = info.Tip;
 
 		if (isTarget)
-			name.Text += "  -  TARGET";
+			name.Text += Words.T("  -  TARGET");
 
 		row.AddThemeConstantOverride("separation", 10);
 		texts.AddThemeConstantOverride("separation", 0);
@@ -171,7 +171,7 @@ public partial class FightIntro : PanelContainer
 	public void ShowTime(double? seconds)
 	{
 		_time.Text = seconds is { } left
-			? $"Starts in {Mathf.Max(Mathf.CeilToInt(left), 1)}"
+			? Words.T($"Starts in {Mathf.Max(Mathf.CeilToInt(left), 1)}")
 			: "Waiting for the other players...";
 	}
 }

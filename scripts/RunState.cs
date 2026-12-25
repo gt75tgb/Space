@@ -37,9 +37,6 @@ public partial class RunState
 	// An elite can give something this many rows early
 	private const int EliteRowsAhead = 5;
 
-	// Market prices go this many percent above or below the normal price
-	private const int PriceSwing = 20;
-
 	// What you get back for selling, in percent of the normal price. No market
 	// sells anything for less, see PickPrice.
 	private const int SellPercent = 50;
@@ -676,6 +673,30 @@ public partial class RunState
 			(CanSkipRow && CurrentNode.Next.Any(next => Map.Nodes[next].Next.Contains(index)));
 	}
 
+	// The screen of the current stop that this player can go back to from the map, null
+	// when nothing is left there for them. Offers never change, so nobody gets new ones.
+	public RunManager.Phase? FindOpenStop(long playerId)
+	{
+		if (IsArena || CurrentNode == null || !Players.TryGetValue(playerId, out PlayerState player))
+			return null;
+
+		if (CurrentNode.Type == NodeType.Shop)
+			return RunManager.Phase.Market;
+
+		// Everything else ends with the reward screen, also a fight that an event has started
+		if (CurrentNode.Type != NodeType.Event || EventStartsFight)
+		{
+			return !player.HasShip || player.IsFittingOut || player.Rewards.Count > 0
+				? RunManager.Phase.Reward
+				: null;
+		}
+
+		if (player.EventUpgrades.Count > 0)
+			return RunManager.Phase.Event;
+
+		return MarketPrices > 0f ? RunManager.Phase.Market : null;
+	}
+
 	public bool IsPartyDestroyed => Players.Values.All(player => !player.HasShip);
 
 	// The methods below change the state, so only the host calls them.
@@ -688,6 +709,10 @@ public partial class RunState
 		EventThreat = 1f;
 		DuelistId = 0;
 		MarketPrices = 0f;
+
+		// Only now, because until then they can go back to the shop from the map
+		foreach (PlayerState player in Players.Values)
+			player.IsFittingOut = false;
 
 		if (_mechanicStops <= 0)
 			return;
@@ -1431,13 +1456,13 @@ public partial class RunState
 			.ToArray();
 
 		if (poor.Length > 0)
-			return $"Not enough credits: {string.Join(", ", poor)}";
+			return Words.T($"Not enough credits: {string.Join(", ", poor):raw}");
 
 		if (choice.NeedsItems.Length > 0 && !Players.Values.Any(player =>
 			player.HasShip &&
 			player.Equipped.Values.Any(item => choice.NeedsItems.Contains(GameData.GetItem(item).ItemId))))
 		{
-			return $"Nobody has {choice.NeedName}";
+			return Words.T($"Nobody has {choice.NeedName}");
 		}
 
 		if (choice.ForOnePlayer && !(Players.TryGetValue(playerId, out PlayerState picked) && picked.HasShip))
@@ -1619,8 +1644,8 @@ public partial class RunState
 	// MARKET
 	// =========================
 
-	// Everyone gets their own items and prices. Part is for markets that are
-	// cheaper than normal.
+	// Everyone gets their own items, always at the normal prices. Part is for the markets
+	// of events that are cheaper.
 	public void OpenMarkets(Random random, float part = 1f)
 	{
 		_marketPart = part;
@@ -1641,8 +1666,6 @@ public partial class RunState
 		player.Market.Clear();
 
 		ItemData[] items = Rarities.Shuffle(GetItemsFor(player), random);
-
-		int priceSeed = random.Next();
 
 		OfferShips(player, random);
 
@@ -1671,27 +1694,16 @@ public partial class RunState
 
 		foreach (ItemData item in offers)
 		{
-			player.Market.Add(new MarketOffer(
-				WithUpgrades(player, item.ItemId),
-				PickPrice(item.Price, new Random(DailyRun.Mix(priceSeed, item.ItemId)))
-			));
+			player.Market.Add(new MarketOffer(WithUpgrades(player, item.ItemId), PickPrice(item)));
 		}
 	}
 
 	private float _marketPart = 1f;
 
-	private float PriceFactor => Rules.PriceFactor * Sectors.GetPrices(Sector) * _marketPart;
-
-	// A bit above or below the normal one, rounded to tens. Never less than what
-	// selling it gives, or players could buy and sell for profit in cheap markets.
-	private int PickPrice(int fullPrice, Random random)
-	{
-		int percent = random.Next(100 - PriceSwing, 100 + PriceSwing + 1);
-		int price = ((int)(fullPrice * PriceFactor) * percent + 500) / 1000 * 10;
-		int lowest = (fullPrice * SellPercent + 999) / 1000 * 10;
-
-		return Math.Max(price, lowest);
-	}
+	// Never less than what selling it gives, or players could buy and sell for profit in
+	// cheap markets
+	private int PickPrice(ItemData item) =>
+		Math.Max((int)(item.Price * _marketPart), GetSellPrice(item));
 
 	// Those that can't be had any other way, and not the kind the player has
 	private void OfferShips(PlayerState player, Random random)
@@ -1725,7 +1737,7 @@ public partial class RunState
 		PrepareOffer(player, weapon.ItemId, random);
 		player.MarketUpgrade = weapon.ItemId;
 		player.MarketUpgradePrice =
-			(int)(weapon.Price * UpgradePrice * PriceFactor) / 10 * 10;
+			(int)(weapon.Price * UpgradePrice * _marketPart) / 10 * 10;
 	}
 
 	// False when there is none or the player can't pay
@@ -1861,17 +1873,6 @@ public partial class RunState
 	public bool IsFittingOut(long playerId)
 	{
 		return Players.TryGetValue(playerId, out PlayerState player) && player.IsFittingOut;
-	}
-
-	// Everyone has left the last stop. False when nobody was busy with that.
-	public bool EndFittingOut()
-	{
-		bool wasBusy = Players.Values.Any(player => player.IsFittingOut);
-
-		foreach (PlayerState player in Players.Values)
-			player.IsFittingOut = false;
-
-		return wasBusy;
 	}
 
 	// Another kind of ship has other mounts. What doesn't fit goes to a free
@@ -2348,6 +2349,7 @@ public partial class RunState
 			["event_page"] = EventPage,
 			["event_note"] = EventNote,
 			["event_failed"] = EventFailed,
+			["event_prices"] = MarketPrices,
 			["duelist"] = DuelistId,
 			["memories"] = _memories.ToArray(),
 			["mechanic"] = _mechanicStops,
@@ -2449,6 +2451,10 @@ public partial class RunState
 		};
 
 		state.Visited.AddRange(data["visited"].AsInt32Array());
+
+		// Older saves don't have it
+		if (data.TryGetValue("event_prices", out var prices))
+			state.MarketPrices = prices.AsSingle();
 
 		// Older saves are never from a daily run, and have nothing of this
 		if (data.TryGetValue("daily", out var daily))

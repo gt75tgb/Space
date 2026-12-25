@@ -26,6 +26,6 @@ public partial class HuntEncounter : CombatEncounter
 		bool isThere = Run.Enemies.Any(enemy => enemy.IsAlive && IsTarget(enemy));
 		string more = isThere ? "" : ", more on the way";
 
-		return $"{base.GetStatus()} ({Progress} left{more})";
+		return Words.T($"{base.GetStatus()} ({Progress} left{more})");
 	}
 }

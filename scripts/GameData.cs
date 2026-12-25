@@ -452,20 +452,20 @@ public static class GameData
 		return WithAmmo(changed, Mathf.RoundToInt(GetAmmo(itemId) * (float)GetMaxAmmo(changed) / max));
 	}
 
-	// The name with the ammo, for example "Kinetic +1 (120/400)"
+	// The name with the ammo, for example "Mass driver +1 (120/400)"
 	public static string GetItemLabel(int itemId)
 	{
 		int max = GetMaxAmmo(itemId);
 		string name = GetItemName(itemId);
 
-		return max > 0 ? $"{name} ({GetAmmo(itemId)}/{max})" : name;
+		return max > 0 ? Words.T($"{name} ({GetAmmo(itemId)}/{max})") : name;
 	}
 
 	// For example "Laser +1"
 	public static string GetItemName(int itemId)
 	{
 		string name = GetItem(itemId).ItemName;
-		return GetLevel(itemId) > 0 ? $"{name} +{GetLevel(itemId)}" : name;
+		return GetLevel(itemId) > 0 ? Words.T($"{name} +{GetLevel(itemId)}") : name;
 	}
 
 	// How much better an item is for its level: 1 is normal. Weapons and utility items

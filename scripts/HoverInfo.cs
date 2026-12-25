@@ -60,7 +60,7 @@ public partial class HoverInfo : Control
 		float nameHeight = font.GetHeight(NameSize);
 		float width = Mathf.Max(
 			font.GetStringSize(enemy.DisplayName, fontSize: NameSize).X,
-			font.GetStringSize(enemy.Tip, fontSize: TipSize).X
+			font.GetStringSize(Words.T(enemy.Tip), fontSize: TipSize).X
 		);
 		Vector2 size = new Vector2(width, nameHeight + LineGap + font.GetHeight(TipSize)) + Vector2.One * Padding * 2f;
 
@@ -77,7 +77,7 @@ public partial class HoverInfo : Control
 		DrawString(
 			font,
 			text + new Vector2(0f, nameHeight + LineGap + font.GetAscent(TipSize)),
-			enemy.Tip,
+			Words.T(enemy.Tip),
 			fontSize: TipSize,
 			modulate: UiStyle.Ink(UiStyle.Quiet)
 		);

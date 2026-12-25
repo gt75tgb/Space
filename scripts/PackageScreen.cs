@@ -60,17 +60,17 @@ public partial class PackageScreen : Control
 				? "Pick a package to start with"
 				: state.Wave == RunState.WavesToWin
 				? "You have won the arena!"
-				: $"Wave {state.Wave} is beaten!",
+				: Words.T($"Wave {state.Wave} is beaten!"),
 			32,
 			Colors.White,
 			FightInput.IsTouch ? 10f : 24f
 		);
 		AddText(
 			state.Wave == 0
-				? $"Every wave is a hard one. {RunState.WavesToWin} of them win the arena"
+				? Words.T($"Every wave is a hard one. {RunState.WavesToWin} of them win the arena")
 				: isAfterBoss
 				? "You are repaired, and these are worth twice as much. Next: a new place"
-				: $"All ammo is full again. Pick one before wave {state.Wave + 1}",
+				: Words.T($"All ammo is full again. Pick one before wave {state.Wave + 1}"),
 			15,
 			UiStyle.Quiet,
 			FightInput.IsTouch ? 54f : 76f
@@ -90,7 +90,7 @@ public partial class PackageScreen : Control
 
 		// A phone finds these two by their name and shows them on the side
 		_goButton = AddButton("GoButton", new Rect2(LeftSide + LeftWidth / 2f - 130f, 582f, 260f, 44f));
-		_goButton.Text = $"Start wave {state.Wave + 1}";
+		_goButton.Text = Words.T($"Start wave {state.Wave + 1}");
 		_goButton.Pressed += GoOn;
 		_endButton = AddButton("EndButton", new Rect2(LeftSide, 588f, 180f, 34f));
 		_endButton.AddThemeFontSizeOverride("font_size", 13);
@@ -145,7 +145,7 @@ public partial class PackageScreen : Control
 
 		RunState.PlayerState player = Player;
 		string current = $"{player.ShipId}|{player.HasLargeMount}|{player.Hull}|{player.Armor}|{player.MaxHull}|" +
-			$"{string.Join(",", player.Equipped)}|{string.Join(",", player.Storage)}|{player.Packages.Count}";
+			$"{string.Join(",", player.Equipped)}|{string.Join(",", player.Storage)}|{player.Packages.Count}|{Words.Language}";
 
 		// Replacing the buttons could swallow a click
 		if (current == _shown)
@@ -281,7 +281,7 @@ public partial class PackageScreen : Control
 		_waitingLabel.Text = _goButton.Visible && !_goButton.Disabled
 			? FightInput.Adapt("Not everything fits on your ship. Click on your items to swap them")
 			: _lobby.Players.Count > 1
-			? $"{ready} of {_lobby.Players.Count} players are done"
+			? Words.T($"{ready} of {_lobby.Players.Count} players are done")
 			: "";
 	}
 }

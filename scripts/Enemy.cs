@@ -201,12 +201,26 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	public long Id { get; private set; }
 
 	// For example "Minefield captain", from the name of its scene
-	public virtual string DisplayName => GetName(SceneFilePath);
+	public virtual string DisplayName => Words.T(GetName(SceneFilePath));
 
 	public static string GetName(string scenePath)
 	{
-		return scenePath.GetFile().GetBaseName().Replace('_', ' ').Capitalize();
+		string file = scenePath.GetFile().GetBaseName();
+		return OddNames.GetValueOrDefault(file) ?? file.Replace('_', ' ').Capitalize();
 	}
+
+	// Files whose name would sound strange. tools/translations.py reads them from here, too.
+	private static readonly Dictionary<string, string> OddNames = new()
+	{
+		["own_mine"] = "Friendly Mine",
+		["captain_deputy"] = "Captain's Deputy",
+		["antenna_bombers"] = "Bomber Antenna",
+		["antenna_drones"] = "Drone Antenna",
+		["antenna_gunships"] = "Gunship Antenna",
+		["forge_bulwark"] = "Bulwark Forge",
+		["forge_splitter"] = "Splitter Forge",
+		["forge_welder"] = "Welder Forge"
+	};
 
 	public EnemyVariant Variant { get; private set; }
 
@@ -268,6 +282,12 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	// of a boss.
 	public virtual bool IsSmall =>
 		Role == EnemyRole.Swarm && Cost <= 1 && Stage == 0 && !IsLeader;
+
+	// So flimsy that one bump destroys it
+	public virtual bool IsCrushed => false;
+
+	// Host only: a ship that bumps into it right now flies on and is hardly hurt
+	public virtual bool GivesWay => false;
 
 	// Whether pixels leak out of it when it is damaged. Not out of rocks, smoke
 	// and what is too small.

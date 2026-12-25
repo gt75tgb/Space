@@ -132,26 +132,29 @@ public partial class MapScreen : Control, ILooks
 	private void Refresh()
 	{
 		var players = _run.State.Players;
-		int votes = players.Keys.Count(_run.Suggestions.ContainsKey);
+		int votes = players.Keys.Count(_run.HasVoted);
 
 		_titleLabel.Text = players.Count > 1
-			? $"Vote for the next stop: {votes} of {players.Count} voted, the host breaks ties"
+			? Words.T($"Vote for the next stop: {votes} of {players.Count} voted, the host breaks ties")
 			: "Choose where to go next";
 
-		string where = $"Sector {_run.State.Sector + 1} of {Sectors.Count}: {Sectors.GetPlace(_run.State.Depth)}";
+		string where = Words.T($"Sector {_run.State.Sector + 1} of {Sectors.Count}: {Sectors.GetPlace(_run.State.Depth)}");
 
 		if (_run.State.Level > 0)
 			where += $"  ·  {_run.State.Rules.Name}";
 
 		if (_run.State.CanSkipRow)
-			where += "  ·  You can skip a row";
+			where += Words.T("  ·  You can skip a row");
 
 		if (_run.State.HasMechanic)
-			where += "  ·  Your mechanic repairs 5% at every stop";
+			where += Words.T("  ·  Your mechanic repairs 5% at every stop");
+
+		if (CanGoBackTo(_run.State.Position))
+			where += FightInput.Adapt("  ·  Click your stop to go back to it");
 
 		// Every run starts on the same day
 		if (_run.State.Stop == 0 && _run.State.CurrentNode == null)
-			where += $"  ·  {Opening.Greeting}";
+			where += $"  ·  {Words.T(Opening.Greeting)}";
 
 		ShowWhere(where);
 
@@ -162,6 +165,13 @@ public partial class MapScreen : Control, ILooks
 			AddNode(pair.Key, pair.Value);
 
 		RefreshParty();
+	}
+
+	// The stop where the party is, as long as this player has something to do there
+	private bool CanGoBackTo(int index)
+	{
+		return index == _run.State.Position &&
+			_run.State.FindOpenStop(Multiplayer.GetUniqueId()) != null;
 	}
 
 	private void AddNode(int index, MapNode node)
@@ -181,8 +191,8 @@ public partial class MapScreen : Control, ILooks
 			IconAlignment = HorizontalAlignment.Center,
 			Size = Vector2.One * size,
 			Position = center - Vector2.One * size / 2f,
-			TooltipText = Explain(node),
-			Disabled = !isOpen,
+			TooltipText = CanGoBackTo(index) ? "You are here. Click to go back in." : Explain(node),
+			Disabled = !isOpen && !CanGoBackTo(index),
 			MouseFilter = FightInput.IsTouch ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop
 		};
 
@@ -255,6 +265,8 @@ public partial class MapScreen : Control, ILooks
 		AddChild(area);
 	}
 
+	private bool CanPick(int index) => _run.State.CanTravelTo(index) || CanGoBackTo(index);
+
 	private void Tap(Vector2 place)
 	{
 		int closest = -1;
@@ -262,7 +274,7 @@ public partial class MapScreen : Control, ILooks
 
 		foreach (int index in _run.State.Map.Nodes.Keys)
 		{
-			float reach = TouchReach * (_run.State.CanTravelTo(index) ? 1f : ClosedReach);
+			float reach = TouchReach * (CanPick(index) ? 1f : ClosedReach);
 			float distance = Layout.GetPlace(index).DistanceTo(place) / reach;
 
 			if (distance >= best)
@@ -275,7 +287,7 @@ public partial class MapScreen : Control, ILooks
 		Sounds.Play(Sound.Click);
 
 		// Nothing can be pointed at with a finger, so the first tap only says what is there
-		if (closest >= 0 && closest == _asked && _run.State.CanTravelTo(closest))
+		if (closest >= 0 && closest == _asked && CanPick(closest))
 		{
 			_asked = -1;
 			_run.SelectNode(closest);
@@ -293,7 +305,7 @@ public partial class MapScreen : Control, ILooks
 
 		_where = where;
 		_whereLabel.Text = hasAsked
-			? ExplainShort(node) + (_run.State.CanTravelTo(_asked) ? "  ·  Tap again to go there" : "")
+			? ExplainShort(node) + (CanGoBackTo(_asked) ? Words.T("  ·  Tap again to go back in") : CanPick(_asked) ? Words.T("  ·  Tap again to go there") : "")
 			: where;
 		UiStyle.SetTextColor(_whereLabel, hasAsked ? Colors.White : Sectors.GetColor(_run.State.Sector));
 	}
@@ -302,16 +314,16 @@ public partial class MapScreen : Control, ILooks
 	private static string ExplainShort(MapNode node)
 	{
 		if (node.EncounterId < 0)
-			return $"{node.Type}: {Explanations[node.Type]}";
+			return Words.T($"{GetTypeName(node.Type)}: {Explanations[node.Type]}");
 
 		EncounterData fight = GameData.GetEncounter(node.EncounterId);
-		string text = $"{fight.EncounterName}: {fight.Objective}";
+		string text = Words.T($"{fight.EncounterName}: {fight.Objective}");
 
 		if (!node.IsDanger)
 			return text;
 
 		Twists.Twist twist = Twists.Get(node.Condition);
-		return $"{text}  ·  DANGER, pays double. {twist.Name}: {twist.Text}";
+		return Words.T($"{text}  ·  DANGER, pays double. {twist.Name}: {twist.Text}");
 	}
 
 	// Who votes for this stop, in their own colors
@@ -346,6 +358,9 @@ public partial class MapScreen : Control, ILooks
 
 	private static readonly Color DangerColor = new(1f, 0.25f, 0.75f);
 
+	// Everywhere else a shop is called a market
+	private static string GetTypeName(NodeType type) => type == NodeType.Shop ? "Market" : type.ToString();
+
 	// Normal fights say which one it is
 	private string GetName(MapNode node)
 	{
@@ -353,10 +368,11 @@ public partial class MapScreen : Control, ILooks
 			return GameData.GetEncounter(_run.State.BossId).EncounterName;
 
 		if (node.EncounterId < 0)
-			return node.Type.ToString();
+			return GetTypeName(node.Type);
 
 		string name = GameData.GetEncounter(node.EncounterId).EncounterName;
-		return node.IsDanger ? $"! {name}" : name;
+		// With the sign it is no key any more
+		return node.IsDanger ? $"! {Words.T(name)}" : name;
 	}
 
 	private static string Explain(MapNode node)
@@ -365,13 +381,13 @@ public partial class MapScreen : Control, ILooks
 			return Explanations[node.Type];
 
 		EncounterData fight = GameData.GetEncounter(node.EncounterId);
-		string text = $"{fight.EncounterName}: {fight.Objective}\n{Explanations[node.Type]}";
+		string text = Words.T($"{fight.EncounterName}: {fight.Objective}\n{Explanations[node.Type]}");
 
 		if (!node.IsDanger)
 			return text;
 
 		Twists.Twist twist = Twists.Get(node.Condition);
-		return $"{text}\nDANGER, pays double. {twist.Name}: {twist.Text}";
+		return Words.T($"{text}\nDANGER, pays double. {twist.Name}: {twist.Text}");
 	}
 
 	// =========================
@@ -596,7 +612,8 @@ public partial class MapScreen : Control, ILooks
 		{
 			Text = (id == _lobby.LeaderId ? "♛ " : "") + player.Name,
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			ClipText = true
+			ClipText = true,
+			AutoTranslateMode = AutoTranslateModeEnum.Disabled
 		};
 		var credits = new Label { Text = player.Credits.ToString(), TooltipText = "Credits" };
 
@@ -611,8 +628,8 @@ public partial class MapScreen : Control, ILooks
 		if (player.HasShip)
 		{
 			bar.Show(
-				$"Hull {player.Hull}/{player.MaxHull}" +
-					(player.Armor > 0 ? $", armor {player.Armor}" : ""),
+				Words.T($"Hull {player.Hull}/{player.MaxHull}") +
+					(player.Armor > 0 ? Words.T($", armor {player.Armor}") : ""),
 				player.MaxHull + RunState.GetMaxArmor(player),
 				(player.Hull, UiStyle.Hull),
 				(player.Armor, UiStyle.Armor)

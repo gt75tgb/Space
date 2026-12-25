@@ -65,8 +65,8 @@ public partial class BossEntrance : Control
 
 	private BossEntrance(EncounterData fight, Rect2 boss)
 	{
-		_name = fight.EncounterName;
-		_line = fight.BossLine;
+		_name = Words.T(fight.EncounterName);
+		_line = Words.T(fight.BossLine);
 		_boss = boss;
 		MouseFilter = MouseFilterEnum.Ignore;
 		SetAnchorsPreset(LayoutPreset.FullRect);

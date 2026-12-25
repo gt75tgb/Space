@@ -79,6 +79,6 @@ public partial class EscortEncounter : CombatEncounter
 
 	public override string GetStatus()
 	{
-		return $"{base.GetStatus()} (transport {Mathf.CeilToInt(Progress)}%)";
+		return Words.T($"{base.GetStatus()} (transport {Mathf.CeilToInt(Progress)}%)");
 	}
 }

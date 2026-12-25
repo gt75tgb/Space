@@ -136,11 +136,11 @@ public partial class RingEncounter : CombatEncounter
 
 		int left = CountSections(Run) - CountArmed(Run) / 2;
 		string text = left > 0
-			? $"{Data.EncounterName}: Destroy armed sections ({left} more until the Eye is open)"
-			: $"{Data.EncounterName}: Destroy the Eye";
+			? Words.T($"{Data.EncounterName}: Destroy armed sections ({left} more until the Eye is open)")
+			: Words.T($"{Data.EncounterName}: Destroy the Eye");
 
 		if (Time.GetTicksMsec() < _suppliesUntil)
-			text += $"\nSupplies: +{SupplyAmmo * 100f:0}% ammo and +{SupplyHull:0} hull";
+			text += Words.T($"\nSupplies: +{SupplyAmmo * 100f:0}% ammo and +{SupplyHull:0} hull");
 
 		return text;
 	}

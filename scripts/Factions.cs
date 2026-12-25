@@ -69,8 +69,8 @@ public static class Factions
 	// Everything that a level gives. A bonus can come together with an item.
 	public static string Describe(Faction faction, int level)
 	{
-		string things = string.Join(" and ", GetItems(faction, level).Select(item => item.ItemName)
-			.Concat(GetShips(faction, level).Select(ship => $"{ship.ShipName}, a ship that markets sell")));
+		string things = string.Join(Words.T(" and "), GetItems(faction, level).Select(item => Words.T(item.ItemName))
+			.Concat(GetShips(faction, level).Select(ship => Words.T($"{ship.ShipName}, a ship that markets sell"))));
 
 		return string.Join(". ", new[] { things, DescribeBonus(faction, level) }.Where(text => text != ""));
 	}
@@ -80,12 +80,12 @@ public static class Factions
 	{
 		return (faction, level) switch
 		{
-			(Faction.Meridian, 2) => $"Shields recharge {FactionLevels.FasterShields * 100f:0}% faster",
-			(Faction.Meridian, 4) => $"Ships make {FactionLevels.MorePower * 100f:0}% more power",
-			(Faction.Skarn, 2) => $"{FactionLevels.FirstMarketCredits} credits for each player at the first market",
-			(Faction.Skarn, 4) => $"{FactionLevels.PlatedHulls} more maximum armor, and ships start with it",
-			(Faction.Meridian, 6) => $"Ships fly, speed up and turn {FactionLevels.FasterShips * 100f:0}% faster",
-			(Faction.Skarn, 6) => $"{FactionLevels.BiggerHulls} more hull for all ships",
+			(Faction.Meridian, 2) => Words.T($"Shields recharge {FactionLevels.FasterShields * 100f:0}% faster"),
+			(Faction.Meridian, 4) => Words.T($"Ships make {FactionLevels.MorePower * 100f:0}% more power"),
+			(Faction.Skarn, 2) => Words.T($"{FactionLevels.FirstMarketCredits} credits for each player at the first market"),
+			(Faction.Skarn, 4) => Words.T($"{FactionLevels.PlatedHulls} more maximum armor, and ships start with it"),
+			(Faction.Meridian, 6) => Words.T($"Ships fly, speed up and turn {FactionLevels.FasterShips * 100f:0}% faster"),
+			(Faction.Skarn, 6) => Words.T($"{FactionLevels.BiggerHulls} more hull for all ships"),
 			_ => ""
 		};
 	}

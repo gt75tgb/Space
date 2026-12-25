@@ -16,9 +16,9 @@ public partial class RunCompleteScreen : Control
 
 		GetNode<Label>("TitleLabel").Text = _run.State.IsWon ? "Run complete!" : "Run over";
 		GetNode<Label>("DetailLabel").Text = _run.State.IsWon
-			? $"{GameData.GetEncounter(_run.State.EncounterId).EncounterName} is destroyed, " +
-				$"after {_run.State.Stop + 1} stops"
-			: $"The party was destroyed at {Sectors.DescribeStop(_run.State.Stop)}, {Sectors.DescribePlace(_run.State.Depth)}";
+			? Words.T($"{GameData.GetEncounter(_run.State.EncounterId).EncounterName} is destroyed, " +
+				$"after {_run.State.Stop + 1} stops")
+			: Words.T($"The party was destroyed at {Sectors.DescribeStop(_run.State.Stop)}, {Sectors.DescribePlace(_run.State.Depth)}");
 
 		if (_run.State.IsArena)
 			ShowArena();
@@ -26,14 +26,14 @@ public partial class RunCompleteScreen : Control
 			GetNode<Label>("StoryLabel").Text = Endings.GetLastLine(_run.State);
 
 		// So that it can be compared with what friends have done
-		string daily = _run.State.IsDaily ? $"Daily run of {DailyRun.Describe(_run.State.DailyDate)}, " : "";
+		string daily = _run.State.IsDaily ? Words.T($"Daily run of {DailyRun.Describe(_run.State.DailyDate)}, ") : "";
 
 		GetNode<Label>("DetailLabel").Text += $"\n{daily}{_run.State.Rules.Name}";
 
 		if (_run.OpenedLevel is { } level)
 		{
 			var (name, text, _) = RunRules.Levels[level - 1];
-			GetNode<Label>("DetailLabel").Text += $". NG+{level} is open now: {name}. {text}";
+			GetNode<Label>("DetailLabel").Text += Words.T($". NG+{level} is open now: {name}. {text}");
 		}
 
 		ShowTable();
@@ -50,13 +50,13 @@ public partial class RunCompleteScreen : Control
 	{
 		RunState state = _run.State;
 		int beaten = state.BeatenWaves;
-		string waves = beaten == 1 ? "1 wave" : $"{beaten} waves";
+		string waves = beaten == 1 ? "1 wave" : Words.T($"{beaten} waves");
 		string best = _run.HasNewBest
 			? "a new record"
-			: $"your best is {Progress.GetBestWave(state.Difficulty)}";
+			: Words.T($"your best is {Progress.GetBestWave(state.Difficulty)}");
 
 		GetNode<Label>("TitleLabel").Text = state.IsWon ? "Arena won!" : "The arena is over";
-		GetNode<Label>("DetailLabel").Text = $"{waves} beaten, {best}";
+		GetNode<Label>("DetailLabel").Text = Words.T($"{waves} beaten, {best}");
 	}
 
 	private void ShowTable()
@@ -87,7 +87,7 @@ public partial class RunCompleteScreen : Control
 			}
 
 			AddCell(
-				player.HasShip ? $"{player.Hull} of {player.MaxHull} hull" : "Destroyed",
+				player.HasShip ? Words.T($"{player.Hull} of {player.MaxHull} hull") : "Destroyed",
 				player.HasShip ? UiStyle.Good : UiStyle.Bad
 			);
 		}
@@ -130,7 +130,11 @@ public partial class RunCompleteScreen : Control
 		var box = new VBoxContainer();
 
 		box.AddThemeConstantOverride("separation", -4);
-		box.AddChild(CreateText(name, color));
+		Label called = CreateText(name, color);
+
+		// Somebody can be called like a button
+		called.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
+		box.AddChild(called);
 
 		if (title != null)
 		{

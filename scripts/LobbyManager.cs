@@ -23,6 +23,13 @@ public partial class LobbyManager : Node
 	[Signal]
 	public delegate void LobbyUpdatedEventHandler();
 
+	// After changing the language
+	public void RefreshTexts()
+	{
+		if (Players.Count > 0)
+			EmitSignal(SignalName.LobbyUpdated);
+	}
+
 	public Dictionary<long, PlayerInfo> Players { get; } = new();
 
 	public long LeaderId { get; private set; } = 1;

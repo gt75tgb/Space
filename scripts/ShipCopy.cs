@@ -16,7 +16,7 @@ public sealed class ShipCopy
 	public Dictionary<int, int> Equipped { get; private init; }
 
 	// What everybody calls the enemy that flies it
-	public string Title => $"Bad {Name}";
+	public string Title => Words.T($"Bad {Name:raw}");
 
 	public static ShipCopy Take(RunState.PlayerState player, bool isArena)
 	{

@@ -48,8 +48,8 @@ public partial class FactionPath : Control
 		columns.AddThemeConstantOverride("separation", 0);
 
 		string progress = level == Factions.MaxLevel
-			? $"Level {level}, the highest one"
-			: $"Level {level}, {Factions.GetTotalXp(level + 1) - xp} XP until level {level + 1}";
+			? Words.T($"Level {level}, the highest one")
+			: Words.T($"Level {level}, {Factions.GetTotalXp(level + 1) - xp} XP until level {level + 1}");
 
 		texts.AddChild(Popup.CreateLabel(progress, 20, Factions.GetColor(faction)));
 		texts.AddChild(Popup.CreateLabel(Factions.GetText(faction), 14, UiStyle.Quiet));
@@ -75,7 +75,7 @@ public partial class FactionPath : Control
 		};
 
 		column.AddThemeConstantOverride("separation", 4);
-		column.AddChild(CreateText($"{Factions.GetTotalXp(level)} XP", 13, UiStyle.Quiet));
+		column.AddChild(CreateText(Words.T($"{Factions.GetTotalXp(level)} XP"), 13, UiStyle.Quiet));
 
 		foreach (ItemData item in Factions.GetItems(faction, level))
 		{
@@ -98,7 +98,7 @@ public partial class FactionPath : Control
 			picture.MouseFilter = MouseFilterEnum.Stop;
 			picture.TooltipText = ship.Description;
 			column.AddChild(picture);
-			column.AddChild(CreateText($"{ship.ShipName}, a ship that markets sell", 15, Colors.White));
+			column.AddChild(CreateText(Words.T($"{ship.ShipName}, a ship that markets sell"), 15, Colors.White));
 		}
 
 		if (Factions.DescribeBonus(faction, level) is { Length: > 0 } bonus)
@@ -167,7 +167,7 @@ public partial class FactionPath : Control
 		{
 			new(here, tip), new(here - 6f, tip - 8f), new(here + 6f, tip - 8f)
 		}, UiStyle.Ink(Colors.White));
-		DrawText(font, $"{_xp} XP", here, tip - 11f, UiStyle.Ink(Colors.White));
+		DrawText(font, Words.T($"{_xp} XP"), here, tip - 11f, UiStyle.Ink(Colors.White));
 	}
 
 	// Around that place, but never over the left edge

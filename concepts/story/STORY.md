@@ -118,7 +118,7 @@ The galaxy is saved, but one ship at a time. So the story has an end, and there 
 | 2 | Stronger enemies | *Their armor is new. It looks a bit like yours.* |
 | 3 | Stronger elites | *The best of them have trained against your guns.* |
 | 4 | Less help | *The stations are tired, and can't say why.* |
-| 5 | Stronger bosses | *Something very big has practised.* |
+| 5 | Stronger bosses | *Something very big has practiced.* |
 | 6 | More twists | *This day has been used so often that it tears.* |
 | 7 | Heavier weapons | *They fire your own shells at you, only bigger.* |
 | 8 | The worst come early | *This time they don't wait for you.* |

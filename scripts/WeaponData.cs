@@ -65,27 +65,27 @@ public partial class WeaponData : ItemData
 		GameData.WeaponStats stats = GameData.GetWeaponStats(itemId);
 
 		if (IsHangar)
-			return $"{stats.Bullets} {CraftName}, {stats.Damage:0} damage/s  ·  {GameData.GetMaxAmmo(itemId)} spare";
+			return Words.T($"{stats.Bullets} {CraftName}, {stats.Damage:0} damage/s  ·  {GameData.GetMaxAmmo(itemId)} spare");
 
 		string effect = stats.Marks
-			? $"+{stats.MarkPart * 100f:0}% damage from everybody"
+			? Words.T($"+{stats.MarkPart * 100f:0}% damage from everybody")
 			: stats.ShieldBoost > 0f
-			? $"Shields charge ×{1f + stats.ShieldBoost:0.##}"
+			? Words.T($"Shields charge ×{1f + stats.ShieldBoost:0.##}")
 			: stats.GrowTime > 0f
-			? $"{stats.StartDamage:0} to {stats.Damage:0} damage/s"
+			? Words.T($"{stats.StartDamage:0} to {stats.Damage:0} damage/s")
 			: stats.ChargeTime > 0f
-			? $"{stats.StartDamage:0} to {stats.PerShot:0} damage"
+			? Words.T($"{stats.StartDamage:0} to {stats.PerShot:0} damage")
 			: stats.PerShot > 0f && !IsAutomatic
-				? $"{stats.PerShot:0} damage / {stats.Interval:0.#} s"
-				: $"{stats.Damage:0} damage/s";
+				? Words.T($"{stats.PerShot:0} damage / {stats.Interval:0.#} s")
+				: Words.T($"{stats.Damage:0} damage/s");
 		string supply = MaxAmmo > 0
-			? $"{GameData.GetMaxAmmo(itemId)} shots"
-			: stats.PowerGrowth > 0f ? $"{stats.PowerCost:0}+ power/s"
-			: stats.GrowTime > 0f ? $"up to {stats.PowerCost:0} power/s"
-			: stats.ChargeTime > 0f ? $"up to {stats.PowerCost:0} power"
-			: stats.PowerCost > 0f ? $"{stats.PowerCost:0.#} power" : "no ammo needed";
+			? Words.T($"{GameData.GetMaxAmmo(itemId)} shots")
+			: stats.PowerGrowth > 0f ? Words.T($"{stats.PowerCost:0}+ power/s")
+			: stats.GrowTime > 0f ? Words.T($"up to {stats.PowerCost:0} power/s")
+			: stats.ChargeTime > 0f ? Words.T($"up to {stats.PowerCost:0} power")
+			: stats.PowerCost > 0f ? Words.T($"{stats.PowerCost:0.#} power") : "no ammo needed";
 
-		return $"{effect}  ·  {supply}";
+		return Words.T($"{effect}  ·  {supply}");
 	}
 
 	public override string Category
@@ -93,15 +93,15 @@ public partial class WeaponData : ItemData
 		get
 		{
 			if (IsHangar)
-				return $"Hangar, {CraftName}";
+				return Words.T($"Hangar, {CraftName}");
 
 			if (GameData.GetWeaponStats(this).ShieldBoost > 0f)
-				return $"{SlotType} tool, range {AutoRange:0}";
+				return Words.T($"{SlotType} tool, range {AutoRange:0}");
 
 			string kind = Kind == DamageKind.Normal ? "tool" : Kind.ToString().ToLower();
 			return IsAutomatic
-				? $"{SlotType} {kind}, auto {AutoRange:0}"
-				: $"{SlotType} {kind}, range {GameData.GetWeaponStats(this).Range:0}";
+				? Words.T($"{SlotType} {kind}, auto {AutoRange:0}")
+				: Words.T($"{SlotType} {kind}, range {GameData.GetWeaponStats(this).Range:0}");
 		}
 	}
 
@@ -114,7 +114,8 @@ public partial class WeaponData : ItemData
 				IsAutomatic && GameData.GetWeaponStats(this).ShieldBoost <= 0f ? "Aims and fires by itself" : "",
 				DamageRules.Describe(Kind)
 			}
-			.Where(line => !string.IsNullOrEmpty(line)));
+			.Where(line => !string.IsNullOrEmpty(line))
+			.Select(line => Words.T(line)));
 
 	// Its numbers, and then what it can learn
 	public override IEnumerable<ItemStat> GetDetails(int itemId, ShipData ship)
@@ -137,9 +138,9 @@ public partial class WeaponData : ItemData
 
 		if (IsHangar)
 		{
-			yield return new ItemStat("Wing", $"{stats.Bullets} {CraftName}", "fly by themselves, you tell them where");
-			yield return new ItemStat("Damage", $"{stats.Damage:0} per second", "to a ship, if nobody stops them");
-			yield return new ItemStat("Spare", $"{GameData.GetAmmo(itemId)} of {GameData.GetMaxAmmo(itemId)}", "replace lost ones. A part comes back after a fight");
+			yield return new ItemStat("Wing", Words.T($"{stats.Bullets} {CraftName}"), "fly by themselves, you tell them where");
+			yield return new ItemStat("Damage", Words.T($"{stats.Damage:0} per second"), "to a ship, if nobody stops them");
+			yield return new ItemStat("Spare", Words.T($"{GameData.GetAmmo(itemId)} of {GameData.GetMaxAmmo(itemId)}"), "replace lost ones. A part comes back after a fight");
 			yield return new ItemStat("Good against", HasBombers ? "ships" : "craft and missiles", HasBombers ? "half damage to craft and missiles" : "weak against ships");
 			yield return new ItemStat("Orders", KeyBindings.GetName("wing_order", true), "on an enemy: attack it. On a friend: defend");
 			yield break;
@@ -152,75 +153,76 @@ public partial class WeaponData : ItemData
 
 			yield return new ItemStat("Your shield", factor, "charges that much faster");
 			yield return new ItemStat(allies > 1 ? "Two allies" : "An ally", factor, allies > 1 ? "the two closest ones in range" : "the closest one in range");
-			yield return new ItemStat("Range", $"{stats.AutoRange:0} px", "to the ally");
+			yield return new ItemStat("Range", Words.T($"{stats.AutoRange:0} px"), "to the ally");
 			yield return new ItemStat("Power", "none", "the extra charge is free");
 			yield break;
 		}
 
 		if (stats.Marks)
-			yield return new ItemStat("Marks", $"+{stats.MarkPart * 100f:0}% damage", "from everybody, on one enemy");
+			yield return new ItemStat("Marks", Words.T($"+{stats.MarkPart * 100f:0}% damage"), "from everybody, on one enemy");
 
 		if (MaxCraft > 0)
-			yield return new ItemStat("At once", $"up to {MaxCraft}", "the oldest one makes room for a new one");
+			yield return new ItemStat("At once", Words.T($"up to {MaxCraft}"), "the oldest one makes room for a new one");
 
 		if (IsAutomatic)
 		{
 			if (stats.Damage > 0f)
-				yield return new ItemStat("Damage", $"{stats.Damage:0.#} per second", "if every shot hits");
+				yield return new ItemStat("Damage", Words.T($"{stats.Damage:0.#} per second"), "if every shot hits");
 
-			yield return new ItemStat("Fires by itself", $"within {stats.AutoRange:0} px", PrefersBig ? "at the biggest enemy" : "at missiles first, then the smallest enemy");
+			yield return new ItemStat("Fires by itself", Words.T($"within {stats.AutoRange:0} px"), PrefersBig ? "at the biggest enemy" : "at missiles first, then the smallest enemy");
 		}
 		else if (stats.GrowTime > 0f)
 		{
-			yield return new ItemStat("Damage", $"{stats.StartDamage:0} to {stats.Damage:0} per second", $"grows for {stats.GrowTime:0.#} s while you fire");
+			yield return new ItemStat("Damage", Words.T($"{stats.StartDamage:0} to {stats.Damage:0} per second"), Words.T($"grows for {stats.GrowTime:0.#} s while you fire"));
 			yield return new ItemStat("Turning", "slows down to 10%", "the longer the beam is on");
 		}
 		else if (stats.ChargeTime > 0f)
 		{
 			string balls = stats.Bullets > 1 ? $"{stats.Bullets} × " : "";
 
-			yield return new ItemStat("Damage", $"{balls}{stats.StartDamage / stats.Bullets:0} to {stats.PerShot / stats.Bullets:0}", $"grows for {stats.ChargeTime:0.#} s, until you let go");
-			yield return new ItemStat("Lightning", $"from {ChargedBall.LightningEnergy * 100f:0}% energy", "into enemies on its way, and more where it bursts");
+			yield return new ItemStat("Damage", Words.T($"{balls}{stats.StartDamage / stats.Bullets:0} to {stats.PerShot / stats.Bullets:0}"), Words.T($"grows for {stats.ChargeTime:0.#} s, until you let go"));
+			yield return new ItemStat("Lightning", Words.T($"from {ChargedBall.LightningEnergy * 100f:0}% energy"), "into enemies on its way, and more where it bursts");
 		}
 		else if (stats.PerShot > 0f)
 		{
 			string shot = stats.Bullets > 1
-				? $"{stats.Bullets} × {stats.PerShot / stats.Bullets:0.#}"
+				? Words.T($"{stats.Bullets} × {stats.PerShot / stats.Bullets:0.#}")
 				: $"{stats.PerShot:0.#}";
 
 			yield return new ItemStat("Damage", shot, "per shot");
-			yield return new ItemStat("Reload", $"{stats.Interval:0.##} s", "between two shots");
-			yield return new ItemStat("Average", $"{stats.Damage:0} per second", "if every shot hits");
+			yield return new ItemStat("Reload", Words.T($"{stats.Interval:0.##} s"), "between two shots");
+			yield return new ItemStat("Average", Words.T($"{stats.Damage:0} per second"), "if every shot hits");
 		}
 		else if (stats.Damage > 0f)
 		{
-			yield return new ItemStat("Damage", $"{stats.Damage:0} per second", "to everything near the shot");
+			yield return new ItemStat("Damage", Words.T($"{stats.Damage:0} per second"), "to everything near the shot");
 		}
 
 		if (stats.Blast > 0f)
-			yield return new ItemStat("Blast", $"{stats.Blast:0} px", stats.ChargeTime > 0f ? "with a full ball" : "hits everything this close");
+			yield return new ItemStat("Blast", Words.T($"{stats.Blast:0} px"), stats.ChargeTime > 0f ? "with a full ball" : "hits everything this close");
 
-		yield return new ItemStat("Range", $"{stats.Range:0} px", "how far it reaches");
+		yield return new ItemStat("Range", Words.T($"{stats.Range:0} px"), "how far it reaches");
 
 		if (Kind != DamageKind.Normal)
 		{
 			yield return new ItemStat(
+				// Without Words.T, because "Energy damage" is a text of its own. "5 damage" has other endings
 				$"{Kind} damage",
-				$"×{DamageRules.VersusShield(Kind)}  ×{DamageRules.VersusArmor(Kind)}  ×{DamageRules.VersusHull(Kind)}",
+				Words.T($"×{DamageRules.VersusShield(Kind)}  ×{DamageRules.VersusArmor(Kind)}  ×{DamageRules.VersusHull(Kind)}"),
 				"against shields, armor and hull"
 			);
 		}
 
 		if (MaxAmmo > 0)
-			yield return new ItemStat("Ammo", $"{GameData.GetAmmo(itemId)} of {GameData.GetMaxAmmo(itemId)}", "a quarter comes back after every fight");
+			yield return new ItemStat("Ammo", Words.T($"{GameData.GetAmmo(itemId)} of {GameData.GetMaxAmmo(itemId)}"), "a quarter comes back after every fight");
 		else if (stats.PowerGrowth > 0f)
-			yield return new ItemStat("Power", $"{stats.PowerCost:0} per second at full strength", $"and {stats.PowerGrowth:0%} more for every second after that. Your ship holds {ship.MaxPower:0} without a better reactor");
+			yield return new ItemStat("Power", Words.T($"{stats.PowerCost:0} per second at full strength"), Words.T($"and {stats.PowerGrowth:0%} more for every second after that. Your ship holds {ship.MaxPower:0} without a better reactor"));
 		else if (stats.GrowTime > 0f)
-			yield return new ItemStat("Power", $"up to {stats.PowerCost:0} per second", $"little at first. Your ship holds {ship.MaxPower:0} without a better reactor");
+			yield return new ItemStat("Power", Words.T($"up to {stats.PowerCost:0} per second"), Words.T($"little at first. Your ship holds {ship.MaxPower:0} without a better reactor"));
 		else if (stats.ChargeTime > 0f)
-			yield return new ItemStat("Power", $"up to {stats.PowerCost:0}", $"more and more while it grows. Your ship holds {ship.MaxPower:0} without a better reactor");
+			yield return new ItemStat("Power", Words.T($"up to {stats.PowerCost:0}"), Words.T($"more and more while it grows. Your ship holds {ship.MaxPower:0} without a better reactor"));
 		else if (PowerCost > 0f)
-			yield return new ItemStat("Power", $"{stats.PowerCost:0.#}", stats.PerShot > 0f ? $"per shot. Your ship holds {ship.MaxPower:0} without a better reactor" : $"per pulse, {stats.PowerCost * stats.ShotsPerSecond:0.#} per second");
+			yield return new ItemStat("Power", $"{stats.PowerCost:0.#}", stats.PerShot > 0f ? Words.T($"per shot. Your ship holds {ship.MaxPower:0} without a better reactor") : Words.T($"per pulse, {stats.PowerCost * stats.ShotsPerSecond:0.#} per second"));
 		else
 			yield return new ItemStat("Ammo", "none", "it never runs out");
 	}

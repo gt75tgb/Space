@@ -120,7 +120,7 @@ public partial class ItemSlot : Button, ILooks
 
 		int ammo = GameData.GetAmmo(itemId.Value);
 
-		_ammo.Text = $"{ammo}/{max}";
+		_ammo.Text = Words.T($"{ammo}/{max}");
 		_isEmpty = ammo == 0;
 		ShowEmptyAmmo();
 	}

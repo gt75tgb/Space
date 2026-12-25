@@ -31,7 +31,8 @@ public partial class ItemData : Resource
 	// Everything about it, for tooltips
 	public virtual string FullDescription =>
 		string.Join("\n", new[] { ItemName, Rarity.ToString(), Description, GetStats(ItemId) }
-			.Where(line => !string.IsNullOrEmpty(line)));
+			.Where(line => !string.IsNullOrEmpty(line))
+			.Select(line => Words.T(line)));
 
 	// Every number that matters, for the popup. Ship is the one it is for.
 	public virtual IEnumerable<ItemStat> GetDetails(int itemId, ShipData ship)

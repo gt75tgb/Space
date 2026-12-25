@@ -441,7 +441,7 @@ public partial class CombatEncounter : Node2D
 	// Shown at the top of the screen
 	public virtual string GetStatus()
 	{
-		return $"{Data.EncounterName}: {Data.Objective}";
+		return Words.T($"{Data.EncounterName}: {Data.Objective}");
 	}
 
 	// =========================

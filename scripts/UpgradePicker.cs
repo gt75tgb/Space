@@ -39,7 +39,7 @@ public static class UpgradePicker
 
 		head.AddChild(UiStyle.CreatePicture(item.Icon, 56f, UiStyle.GetFrame(item)));
 		head.AddChild(Popup.CreateLabel(
-			$"{item.ItemName} +{level + 1}\n" + Describe(item, bits),
+			Words.T($"{item.ItemName} +{level + 1}\n") + Describe(item, bits),
 			16,
 			Colors.White
 		));
@@ -64,7 +64,7 @@ public static class UpgradePicker
 
 		if (price > 0)
 		{
-			Label text = Popup.CreateLabel($"Either one costs {price} credits", 15, UiStyle.Credits);
+			Label text = Popup.CreateLabel(Words.T($"Either one costs {price} credits"), 15, UiStyle.Credits);
 
 			text.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
 			buttons.AddChild(text);
@@ -97,8 +97,8 @@ public static class UpgradePicker
 
 	private static string DescribeCount(int onShip, int stored)
 	{
-		string ship = onShip == 1 ? "1 on your ship" : $"{onShip} on your ship";
-		return stored > 0 ? $"Gets better: {ship} and {stored} in your storage" : $"Gets better: {ship}";
+		string ship = onShip == 1 ? "1 on your ship" : Words.T($"{onShip} on your ship");
+		return stored > 0 ? Words.T($"Gets better: {ship} and {stored} in your storage") : Words.T($"Gets better: {ship}");
 	}
 
 	private static HBoxContainer CreateRow(string title, IEnumerable<int> items, ItemData item)
@@ -134,8 +134,8 @@ public static class UpgradePicker
 	private static string Describe(ItemData item, int bits)
 	{
 		return bits == 0
-			? "All of these that you have get better, also later ones"
-			: $"Has {ItemUpgrades.Describe(item, bits)}";
+			? Words.T("All of these that you have get better, also later ones")
+			: Words.T($"Has {ItemUpgrades.Describe(item, bits)}");
 	}
 
 	// What it does, or for utility items what number changes

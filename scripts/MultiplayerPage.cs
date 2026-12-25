@@ -91,38 +91,38 @@ public partial class MultiplayerPage : Control
 		if (FightInput.IsTouch)
 		{
 			guide.Text =
-				"Let somebody with a PC host, because everybody has to wait " +
-				"when the phone of the host rings.\n\n" +
+				Words.T("Let somebody with a PC host, because everybody has to wait " +
+				"when the phone of the host rings.\n\n") +
 				(RelayClient.Server != ""
 					? "Type the code of the party and press Join."
-					: "In the same Wi-Fi, type the address of that PC and press Join. " +
-						$"From somewhere else, the host has to open UDP port {NetworkManager.Port}.");
+					: Words.T($"In the same Wi-Fi, type the address of that PC and press Join. " +
+						$"From somewhere else, the host has to open UDP port {NetworkManager.Port}."));
 			return;
 		}
 
 		if (RelayClient.Server != "")
 		{
 			guide.Text =
-				"1. Press Host. The lobby shows a code such as K7QM4X.\n" +
-				"2. Send it to your friends. They type it here and press Join.\n" +
-				"3. If Windows asks about the firewall, allow the game.\n\n" +
-				"Nobody has to open a port.\n\n" +
-				"Same home: your address works, too.\n\n" +
-				"If the server for codes is down, friends can still join by IP address. " +
-				$"The host then has to open UDP port {NetworkManager.Port} in the router.";
+				Words.T($"1. Press Host. The lobby shows a code such as K7QM4X.\n" +
+				$"2. Send it to your friends. They type it here and press Join.\n" +
+				$"3. If Windows asks about the firewall, allow the game.\n\n" +
+				$"Nobody has to open a port.\n\n" +
+				$"Same home: your address works, too.\n\n" +
+				$"If the server for codes is down, friends can still join by IP address. " +
+				$"The host then has to open UDP port {NetworkManager.Port} in the router.");
 			return;
 		}
 
-		string thisPc = local == "" ? "this PC" : $"this PC ({local})";
+		string thisPc = local == "" ? "this PC" : Words.T($"this PC ({local})");
 
 		guide.Text =
-			$"1. Open UDP port {NetworkManager.Port} in your router " +
+			Words.T($"1. Open UDP port {NetworkManager.Port} in your router " +
 			$"(port forwarding) to {thisPc}. The lobby has a button that tries this for you.\n" +
-			"2. If Windows asks about the firewall, allow the game.\n" +
-			"3. Press Host, and send your internet address to your friends.\n\n" +
-			"Same home: no port needed, use the other address.\n\n" +
-			"Can't open the port? Install Tailscale on every PC and use its address.\n\n" +
-			"Joining needs no open port.";
+			$"2. If Windows asks about the firewall, allow the game.\n" +
+			$"3. Press Host, and send your internet address to your friends.\n\n" +
+			$"Same home: no port needed, use the other address.\n\n" +
+			$"Can't open the port? Install Tailscale on every PC and use its address.\n\n" +
+			$"Joining needs no open port.");
 	}
 
 	private void ShowPublicAddress()
@@ -183,7 +183,7 @@ public partial class MultiplayerPage : Control
 
 		SaveSettings();
 		SetBusy(true);
-		_statusLabel.Text = $"Connecting to {address}...";
+		_statusLabel.Text = Words.T($"Connecting to {address}...");
 		_networkManager.JoinGame(address, _nameInput.Text);
 	}
 

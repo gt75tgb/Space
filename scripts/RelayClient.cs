@@ -266,7 +266,7 @@ public partial class RelayClient : Node
 			{
 				["LANE", var port, var secret] when int.TryParse(port, out int number) =>
 					new(new Lane(GetAddress(client), number, secret), ""),
-				["ERROR", "wrong"] => new(null, $"There is no party with the code {code}. Ask the host if it is still the same."),
+				["ERROR", "wrong"] => new(null, Words.T($"There is no party with the code {code}. Ask the host if it is still the same.")),
 				["ERROR", "full"] => new(null, "Too many are trying to join that party. Try again in a minute."),
 				["ERROR", "busy"] => new(null, "The server for codes is full. Try again later, or join by IP address."),
 				_ => new(null, "The server for codes didn't understand the game. One of them may be too old.")
@@ -275,7 +275,7 @@ public partial class RelayClient : Node
 		catch (Exception error) when (IsBroken(error))
 		{
 			GD.Print($"No answer from the relay server: {error.Message}");
-			return new(null, $"The server for codes ({Server}) doesn't answer. Joining by IP address still works.");
+			return new(null, Words.T($"The server for codes ({Server}) doesn't answer. Joining by IP address still works."));
 		}
 	}
 

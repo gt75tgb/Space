@@ -32,7 +32,7 @@ public partial class FactionBar : StatBar
 		int before = Factions.GetTotalXp(level);
 		int cost = Factions.GetTotalXp(level + 1) - before;
 
-		Show($"{xp - before} / {cost} XP", cost, (xp - before, Factions.GetColor(_faction)));
+		Show(Words.T($"{xp - before} / {cost} XP"), cost, (xp - before, Factions.GetColor(_faction)));
 	}
 
 	// Fills up from what there was before, at most to the end of that level

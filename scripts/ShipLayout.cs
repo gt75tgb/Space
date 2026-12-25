@@ -112,8 +112,8 @@ public partial class ShipLayout : Control
 			return;
 		}
 
-		AddText(texts, $"Hull {player.Hull}/{player.MaxHull}", 16, UiStyle.Hull.Lightened(0.25f));
-		AddText(texts, $"Armor {player.Armor}/{RunState.GetMaxArmor(player)}", 16, UiStyle.Armor);
+		AddText(texts, Words.T($"Hull {player.Hull}/{player.MaxHull}"), 16, UiStyle.Hull.Lightened(0.25f));
+		AddText(texts, Words.T($"Armor {player.Armor}/{RunState.GetMaxArmor(player)}"), 16, UiStyle.Armor);
 		AddText(texts, ship.Description, 14, UiStyle.Quiet);
 	}
 

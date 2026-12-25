@@ -22,55 +22,55 @@ public partial class FirstFightGuide : PanelContainer
 
 	// Phones can't turn it off
 	private static readonly Step ShieldStep = new(
-		() => $"The shield takes power to charge. {Key("toggle_shield")} turns that off and on",
+		() => Words.T($"The shield takes power to charge. {Key("toggle_shield")} turns that off and on"),
 		_ => FightInput.IsPressed("toggle_shield"));
 
 	private static readonly Step[] Steps =
 	{
 		new(() => FightInput.IsTouch
 				? "Fly with the left stick: up is forward, down is backward. Ships are heavy, so brake early"
-				: $"Fly with {Key("thrust_forward")} and {Key("thrust_reverse")}. Ships are heavy, so brake early",
+				: Words.T($"Fly with {Key("thrust_forward")} and {Key("thrust_reverse")}. Ships are heavy, so brake early"),
 			_ => FightInput.IsPressed("thrust_forward") || FightInput.IsPressed("thrust_reverse")),
 		new(() => FightInput.IsTouch
 				? "Push it to the left or right to turn"
-				: $"Turn with {Key("rotate_left")} and {Key("rotate_right")}",
+				: Words.T($"Turn with {Key("rotate_left")} and {Key("rotate_right")}"),
 			_ => FightInput.IsPressed("rotate_left") || FightInput.IsPressed("rotate_right")),
 		new(() => "Red arrows point at enemies that you can't see yet", null),
 		new(() => "Small weapons aim and fire by themselves", null),
 		new(() => FightInput.IsTouch
 				? "Tap FOCUS and aim at an enemy: all small weapons fire at it. Tap it again to stop"
-				: $"Hold {Key("focus")} and point at an enemy: all small weapons fire at it",
+				: Words.T($"Hold {Key("focus")} and point at an enemy: all small weapons fire at it"),
 			_ => FightInput.IsPressed("focus")),
 		new(() => FightInput.IsTouch
 				? Settings.AimsByTouch
 					? "Move a finger around your ship to turn the aim. Tap to fire the big weapon, or hold FIRE"
 					: "The right stick aims. Push it to its outer ring to fire the big weapon"
-				: $"Fire the big weapon with {Key("fire")}. The thin line shows where it points",
+				: Words.T($"Fire the big weapon with {Key("fire")}. The thin line shows where it points"),
 			_ => FightInput.IsPressed("fire")),
 		ShieldStep,
 		new(() => FightInput.IsTouch
 				? "Tap the squares below to use utility items, or to change the weapon"
-				: $"Utility items are on {Key("utility_1")} to {Key("utility_4")}",
+				: Words.T($"Utility items are on {Key("utility_1")} to {Key("utility_4")}"),
 			ship => Array.TrueForAll(ship.Utilities, slot => slot == null) ||
 				FightInput.IsPressed("utility_1") || FightInput.IsPressed("utility_2") ||
 				FightInput.IsPressed("utility_3") || FightInput.IsPressed("utility_4")),
 		new(() => FightInput.IsTouch
 				? "Your fighters follow orders: tap a hangar or WINGS, and then an enemy or a friend"
-				: $"Your fighters follow orders: {Key("wing_order")} on an enemy or on a friend",
+				: Words.T($"Your fighters follow orders: {Key("wing_order")} on an enemy or on a friend"),
 			ship => !ship.Mounts.Exists(mount => mount.Gun is Hangar) || FightInput.IsPressed("wing_order")),
 		new(() => FightInput.IsTouch
 				? Settings.AimsByTouch
 					? "Hold a finger on things that lie around to see what they are. Good luck!"
 					: "Tap things that lie around to see what they are. Good luck!"
-				: $"{Key("help")} shows all keys again. Good luck!", null)
+				: Words.T($"{Key("help")} shows all keys again. Good luck!"), null)
 	};
 
 	// For whoever flies the Wraith and has never hidden, also long after the first fight
 	private static readonly Step[] CloakSteps =
 	{
-		new(() => $"Cloak with {Key("ship_special")}: your guns are off, and after 3 s enemies lose sight of you",
+		new(() => Words.T($"Cloak with {Key("ship_special")}: your guns are off, and after 3 s enemies lose sight of you"),
 			_ => FightInput.IsPressed("ship_special")),
-		new(() => $"Press {Key("ship_special")} again and fire your big weapon right away: double damage",
+		new(() => Words.T($"Press {Key("ship_special")} again and fire your big weapon right away: double damage"),
 			_ => FightInput.IsPressed("ship_special"))
 	};
 
@@ -79,7 +79,7 @@ public partial class FirstFightGuide : PanelContainer
 	{
 		new(() => FightInput.IsTouch
 				? "Hold a finger on another gun below: both fire together. A tap uses only one"
-				: $"{Key("link_weapons")} links your big guns: all of them fire together. Again for only one",
+				: Words.T($"{Key("link_weapons")} links your big guns: all of them fire together. Again for only one"),
 			ship => ship.Run.HasLinkedGuns)
 	};
 

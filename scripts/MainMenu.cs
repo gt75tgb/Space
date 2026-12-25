@@ -8,9 +8,13 @@ public partial class MainMenu : Control, ILooks
 
 	private NetworkManager _network;
 
+	// What the scene says, in English
+	private string[] _texts;
+
 	public override void _Ready()
 	{
 		_network = GetNode<NetworkManager>("/root/NetworkManager");
+		_texts = System.Array.ConvertAll(Buttons, name => GetNode<Button>(name).Text);
 
 		Backdrop.Tint = Sectors.GetColor(0);
 
@@ -21,6 +25,13 @@ public partial class MainMenu : Control, ILooks
 		}
 
 		News.ShowNew(this);
+	}
+
+	// With the empty space in front of it a text isn't one that a button can translate itself
+	public override void _Notification(int what)
+	{
+		if (what == NotificationTranslationChanged && _texts != null && !UiLook.IsPlain)
+			RefreshLook();
 	}
 
 	// On a PC the buttons are on the left, and there is something to look at beside them
@@ -39,7 +50,7 @@ public partial class MainMenu : Control, ILooks
 			button.Position = first.Position + new Vector2(0f, step * i);
 			button.Size = first.Size;
 			button.Alignment = HorizontalAlignment.Left;
-			button.Text = $"   {button.Text.Trim()}";
+			button.Text = $"   {Words.T(_texts[i])}";
 		}
 
 		GetNode<Button>(Buttons[0]).ThemeTypeVariation = UiLook.IsGunmetal ? "MainButton" : "";

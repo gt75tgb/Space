@@ -45,7 +45,7 @@ public partial class PartyHulls : VBoxContainer
 		{
 			var (name, color, hull, maxHull, armor, shield) = party[i];
 
-			_rows[i].Name.Text = hull > 0 ? name : $"{name}, destroyed";
+			_rows[i].Name.Text = hull > 0 ? name : Words.T($"{name:raw}, destroyed");
 			_rows[i].Name.Modulate = hull > 0 ? color : UiStyle.Quiet;
 			_rows[i].Bar.Show(
 				"",

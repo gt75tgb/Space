@@ -21,7 +21,7 @@ public partial class BlockadeEncounter : CombatEncounter
 	public override string GetStatus()
 	{
 		int across = Run.Ships.Count(IsAcross);
-		return $"{base.GetStatus()} ({across} of {Run.Ships.Count} are there)";
+		return Words.T($"{base.GetStatus()} ({across} of {Run.Ships.Count} are there)");
 	}
 
 	public override void _Draw()

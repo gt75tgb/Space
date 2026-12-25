@@ -39,7 +39,7 @@ public partial class BlackBoxEncounter : CombatEncounter
 	public override string GetStatus()
 	{
 		return Progress > 0f
-			? $"{Data.EncounterName}: Carry the box into the green circle in the west"
+			? Words.T($"{Data.EncounterName}: Carry the box into the green circle in the west")
 			: base.GetStatus();
 	}
 

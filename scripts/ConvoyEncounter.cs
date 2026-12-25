@@ -54,6 +54,6 @@ public partial class ConvoyEncounter : CombatEncounter
 
 	public override string GetStatus()
 	{
-		return $"{base.GetStatus()} ({Progress} of {ProgressMax} destroyed)";
+		return Words.T($"{base.GetStatus()} ({Progress} of {ProgressMax} destroyed)");
 	}
 }

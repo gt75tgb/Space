@@ -117,7 +117,7 @@ public static class LostShips
 		rows.AddThemeConstantOverride("separation", 10);
 		rows.AddChild(story);
 
-		Label count = Popup.CreateLabel($"One of the forty-one. You have found {found} of them, see the logbook", 14, UiStyle.Quiet);
+		Label count = Popup.CreateLabel(Words.T($"One of the forty-one. You have found {found} of them, see the logbook"), 14, UiStyle.Quiet);
 
 		count.HorizontalAlignment = HorizontalAlignment.Center;
 		rows.AddChild(count);

@@ -61,10 +61,10 @@ public partial class ShipOffer : VBoxContainer
 		ShipData ship = _ships[_index];
 		int missing = ship.Price - _player.Credits;
 
-		_buy.Text = $"New ship: {ship.ShipName}, {ship.Price} credits\n" +
+		_buy.Text = Words.T($"New ship: {ship.ShipName}, {ship.Price} credits\n") +
 			(missing > 0
-				? $"You need {missing} more credits"
-				: $"Empty, but with {RunState.NewShipCredits} credits and a shop");
+				? Words.T($"You need {missing} more credits")
+				: Words.T($"Empty, but with {RunState.NewShipCredits} credits and a shop"));
 		_buy.TooltipText = "What was on your old ship is gone. Upgrades and an opened large mount stay";
 		_buy.Disabled = missing > 0;
 	}

@@ -38,7 +38,7 @@ public partial class PlayerEntry : Button
 		ShipData ship = GameData.GetShip(player.ShipId);
 		row.AddChild(UiStyle.CreatePicture(ship.Icon, PictureSize));
 
-		AddText(row, (isLeader ? "♛ " : "") + player.Name + (isYou ? " (you)" : ""), color)
+		AddText(row, (isLeader ? "♛ " : "") + player.Name + (isYou ? Words.T(" (you)") : ""), color)
 			.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 
 		// Who gets their XP
@@ -47,7 +47,7 @@ public partial class PlayerEntry : Button
 
 		AddText(
 			row,
-			player.Ready ? "Ready" : "Not ready",
+			Words.T(player.Ready ? "Ready" : "Not ready"),
 			player.Ready ? UiStyle.Good : UiStyle.Quiet
 		);
 	}
@@ -58,7 +58,10 @@ public partial class PlayerEntry : Button
 		{
 			Text = text,
 			SizeFlagsVertical = SizeFlags.ShrinkCenter,
-			MouseFilter = MouseFilterEnum.Ignore
+			MouseFilter = MouseFilterEnum.Ignore,
+
+			// Somebody can be called like a button
+			AutoTranslateMode = AutoTranslateModeEnum.Disabled
 		};
 
 		UiStyle.SetTextColor(label, color);

@@ -269,7 +269,7 @@ public partial class StationEncounter : CombatEncounter
 	public override string GetStatus()
 	{
 		// Nothing has been counted before the fight starts
-		string left = ProgressMax > 0f ? $", {ProgressMax:0} left" : "";
-		return $"{base.GetStatus()} (station {Mathf.CeilToInt(Progress)}%{left})";
+		string left = ProgressMax > 0f ? Words.T($", {ProgressMax:0} left") : "";
+		return Words.T($"{base.GetStatus()} (station {Mathf.CeilToInt(Progress)}%{left})");
 	}
 }

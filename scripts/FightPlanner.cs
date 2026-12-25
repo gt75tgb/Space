@@ -19,6 +19,11 @@ public class FightPlanner
 	private const float BudgetPerRow = 0.065f;
 	private const int EasierStart = 2;
 
+	// The first stop of a run has only this much of the normal threat. It gets closer to all
+	// of it with every stop, until the first boss.
+	private const float FirstStopThreat = 0.8f;
+	private const int FullThreatRow = Sectors.Steps - 1;
+
 	// All rows below are steps of the depth. From here on fights that only happen late are picked more often
 	public const int HardRow = 12;
 	private const double VariantChance = 0.35;
@@ -258,11 +263,20 @@ public class FightPlanner
 		return 1f + BudgetPerRow * (hardness - EasierStart * Sectors.Get((int)hardness));
 	}
 
+	// Not in an arena, where every wave is meant to be hard
+	private float GetStartFactor()
+	{
+		return _rules.Mode == RunMode.Arena
+			? 1f
+			: Mathf.Lerp(FirstStopThreat, 1f, Mathf.Min(_hardness / FullThreatRow, 1f));
+	}
+
 	private void SpendBudget(float difficulty)
 	{
 		// Fights that only happen later are already made for those rows
 		float budget =
-			_data.Threat * difficulty * GetRowFactor(_hardness) / GetRowFactor(_data.FirstRow);
+			_data.Threat * difficulty * GetStartFactor() *
+			GetRowFactor(_hardness) / GetRowFactor(_data.FirstRow);
 
 		if (_data.Type != NodeType.Boss)
 			budget *= MoreShips;

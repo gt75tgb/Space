@@ -83,7 +83,7 @@ public partial class OwnStatus : Control
 		QueueRedraw();
 
 		PowerBar.Show(
-			$"Power {Mathf.FloorToInt(ship.Power.Current)}/{ship.Power.Max:0}",
+			Words.T($"Power {Mathf.FloorToInt(ship.Power.Current)}/{ship.Power.Max:0}"),
 			ship.Power.Max,
 			(ship.Power.Current, UiStyle.Power)
 		);
@@ -169,15 +169,15 @@ public partial class OwnStatus : Control
 		Vector2 right = middle + new Vector2(beside, 0f);
 
 		if (_maxShield > 0f)
-			Write($"{Mathf.CeilToInt(_shield)}/{_maxShield:0}", left, TextWidth, NormalFont, HorizontalAlignment.Right);
+			Write(Words.T($"{Mathf.CeilToInt(_shield)}/{_maxShield:0}"), left, TextWidth, NormalFont, HorizontalAlignment.Right);
 
-		Write(_shieldNote, left + new Vector2(0f, 16f), TextWidth, SmallFont, HorizontalAlignment.Right);
-		Write($"{_armor}/{_maxArmor}", right, TextWidth, NormalFont, HorizontalAlignment.Left);
+		Write(Words.T(_shieldNote), left + new Vector2(0f, 16f), TextWidth, SmallFont, HorizontalAlignment.Right);
+		Write(Words.T($"{_armor}/{_maxArmor}"), right, TextWidth, NormalFont, HorizontalAlignment.Left);
 
 		if (_cruise != 0)
 		{
 			Write(
-				_cruise > 0 ? "flying ▲" : "flying ▼",
+				Words.T(_cruise > 0 ? "flying ▲" : "flying ▼"),
 				right + new Vector2(0f, 16f),
 				TextWidth,
 				SmallFont,

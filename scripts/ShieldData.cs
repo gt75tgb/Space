@@ -28,15 +28,15 @@ public partial class ShieldData : ItemData
 	{
 		float power = GameData.GetPower(itemId);
 
-		return $"{Capacity * power:0} shield  ·  stops {FlatBlock:0.#} + {BlockShare * 100f:0}% of a hit";
+		return Words.T($"{Capacity * power:0} shield  ·  stops {FlatBlock:0.#} + {BlockShare * 100f:0}% of a hit");
 	}
 
 	public override Color CategoryColor => UiStyle.Shield;
 
 	public override string FullDescription =>
-		$"{base.FullDescription}\nCharges {RechargeRate:0.#} per second, " +
+		Words.T($"{base.FullDescription}\nCharges {RechargeRate:0.#} per second, " +
 		$"full after {Capacity / RechargeRate:0} s\n" +
-		$"Takes {RechargeRate * PowerPerPoint:0.##} power per second";
+		$"Takes {RechargeRate * PowerPerPoint:0.##} power per second");
 
 	// A hit that the popup uses as an example
 	private const float ExampleHit = 10f;
@@ -48,10 +48,10 @@ public partial class ShieldData : ItemData
 		stopped += (ExampleHit - stopped) * BlockShare;
 
 		yield return new ItemStat("Shield", $"{Capacity * power:0}", "what it can stop before it breaks");
-		yield return new ItemStat("Stops", $"{FlatBlock:0.#} + {BlockShare * 100f:0}%", "of every hit, the rest goes to armor and hull");
-		yield return new ItemStat("For example", $"{stopped:0.#} of {ExampleHit:0}", $"so {ExampleHit - stopped:0.#} damage gets through");
-		yield return new ItemStat("Charges", $"{RechargeRate * power:0.#} per second", $"from empty to full in {Capacity / RechargeRate:0} s");
-		yield return new ItemStat("Power", $"{RechargeRate * PowerPerPoint * power:0.##} per second", $"of the {ship.PowerPerSecond:0.#} your ship makes, while charging");
+		yield return new ItemStat("Stops", Words.T($"{FlatBlock:0.#} + {BlockShare * 100f:0}%"), "of every hit, the rest goes to armor and hull");
+		yield return new ItemStat("For example", Words.T($"{stopped:0.#} of {ExampleHit:0}"), Words.T($"so {ExampleHit - stopped:0.#} damage gets through"));
+		yield return new ItemStat("Charges", Words.T($"{RechargeRate * power:0.#} per second"), Words.T($"from empty to full in {Capacity / RechargeRate:0} s"));
+		yield return new ItemStat("Power", Words.T($"{RechargeRate * PowerPerPoint * power:0.##} per second"), Words.T($"of the {ship.PowerPerSecond:0.#} your ship makes, while charging"));
 		yield return new ItemStat("Broken", "back at 25%", "until then it stops nothing");
 	}
 }

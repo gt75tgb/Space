@@ -62,6 +62,6 @@ public partial class StrandedEncounter : CombatEncounter
 
 	public override string GetStatus()
 	{
-		return $"{base.GetStatus()} (its hull: {Mathf.CeilToInt(Progress)}%)";
+		return Words.T($"{base.GetStatus()} (its hull: {Mathf.CeilToInt(Progress)}%)");
 	}
 }

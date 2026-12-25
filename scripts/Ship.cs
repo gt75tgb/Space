@@ -210,6 +210,7 @@ public partial class Ship : RigidBody2D, IDamageable
 
 		_nameLabel = GetNode<Label>("NameLabel");
 		_nameLabel.Text = ownerName;
+		_nameLabel.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
 		_nameLabel.ThemeTypeVariation = "SpaceLabel";
 		_nameLabel.Modulate = PlayerColor;
 		_nameLabel.AddThemeConstantOverride("outline_size", 8);
@@ -769,6 +770,13 @@ public partial class Ship : RigidBody2D, IDamageable
 		}
 
 		_bumps.Clear();
+	}
+
+	// Host only, for Bumped: as if nothing had been in the way
+	public void FlyOn()
+	{
+		LinearVelocity = _lastVelocity;
+		_slidesFor = 0.0;
 	}
 
 	private bool IsSilent => Data.CanHide && _input.Special;

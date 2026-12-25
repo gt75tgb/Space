@@ -329,7 +329,7 @@ public partial class ItemBar : HBoxContainer, ILooks
 			{
 				Wing wing = ship.Run.Wings.Find(ship.OwnerId, pair.Key);
 
-				pair.Value.Text.Text = $"{DescribeOrder(wing)}\n{wing?.Count ?? 0} +{gun.Ammo}";
+				pair.Value.Text.Text = Words.T($"{DescribeOrder(wing)}\n{wing?.Count ?? 0} +{gun.Ammo}");
 				pair.Value.Text.AddThemeFontSizeOverride("font_size", GetFontSize(12));
 				pair.Value.Text.Modulate = Colors.White;
 				continue;
@@ -357,7 +357,7 @@ public partial class ItemBar : HBoxContainer, ILooks
 	private static string DescribeState(Gun gun)
 	{
 		if (gun is SalvoGun { Loaded: > 0 } salvo)
-			return $"{salvo.Loaded}/{salvo.MaxLoaded}";
+			return Words.T($"{salvo.Loaded}/{salvo.MaxLoaded}");
 
 		if (gun is GrowingBeamGun { IsFiring: true } beam)
 			return $"{beam.Strength * 100f:0}%";
@@ -367,7 +367,7 @@ public partial class ItemBar : HBoxContainer, ILooks
 
 		// Faster ones would only flicker
 		if (gun.FireRate <= 1f && gun.CooldownLeft > 0.05)
-			return $"{gun.CooldownLeft:0.0} s";
+			return Words.T($"{gun.CooldownLeft:0.0} s");
 
 		return gun.MaxAmmo > 0 ? gun.Ammo.ToString() : "";
 	}
@@ -425,7 +425,7 @@ public partial class ItemBar : HBoxContainer, ILooks
 		switch (slot.Data.Kind)
 		{
 			case UtilityKind.DirectedShield when ship.Projector.IsUp:
-				text = $"{Mathf.CeilToInt(ship.Projector.Charge)} left";
+				text = Words.T($"{Mathf.CeilToInt(ship.Projector.Charge)} left");
 				isReady = true;
 				break;
 
@@ -446,7 +446,7 @@ public partial class ItemBar : HBoxContainer, ILooks
 		}
 
 		if (slot.CooldownLeft > 0.0 && !isReady)
-			text = ship.IsJammed ? "jammed" : $"{Mathf.CeilToInt(slot.CooldownLeft)} s";
+			text = ship.IsJammed ? "jammed" : Words.T($"{Mathf.CeilToInt(slot.CooldownLeft)} s");
 
 		square.Text.Text = text;
 

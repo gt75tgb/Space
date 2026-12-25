@@ -194,7 +194,7 @@ public partial class NetworkManager : Node
 		if (error != Error.Ok)
 		{
 			GD.PrintErr($"Failed to create server: {error}");
-			return $"Could not host. Is another game already using port {Port}?";
+			return Words.T($"Could not host. Is another game already using port {Port}?");
 		}
 
 		_peer = peer;
@@ -396,8 +396,8 @@ public partial class NetworkManager : Node
 			{
 				FailJoin(hasCode
 					? "The host doesn't answer. Check with them that the game is still open, and try again."
-					: $"No answer from {address}. Check the address, that the host " +
-						$"is in the lobby, and that UDP port {Port} is allowed through."
+					: Words.T($"No answer from {address}. Check the address, that the host " +
+						$"is in the lobby, and that UDP port {Port} is allowed through.")
 				);
 			}
 		};
@@ -444,7 +444,7 @@ public partial class NetworkManager : Node
 		if (error != Error.Ok)
 		{
 			GD.PrintErr($"Failed to create client: {error}");
-			FailJoin($"\"{address}\" is not a valid address.");
+			FailJoin(Words.T($"\"{address}\" is not a valid address."));
 			return false;
 		}
 
@@ -551,9 +551,9 @@ public partial class NetworkManager : Node
 			if (message == Accepted)
 				Net.CompleteAuth((int)id);
 			else if (message.StartsWith(NotYet))
-				Callable.From(() => WaitToJoin(message[NotYet.Length..])).CallDeferred();
+				Callable.From(() => WaitToJoin(Words.Read(message[NotYet.Length..]))).CallDeferred();
 			else
-				FailJoinDeferred(message);
+				FailJoinDeferred(Words.Read(message));
 
 			return;
 		}

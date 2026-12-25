@@ -46,7 +46,16 @@ public static class DailyRun
 	public static string Describe(int date)
 	{
 		return new DateTime(date / 10000, date / 100 % 100, date % 100)
-			.ToString("d MMMM yyyy", CultureInfo.InvariantCulture);
+			.ToString(Words.T("d MMMM yyyy"), GetCulture());
+	}
+
+	// For the names of the months. English has none of its own here, because that writes dates
+	// in many ways.
+	private static CultureInfo GetCulture()
+	{
+		return Words.Language == Words.English
+			? CultureInfo.InvariantCulture
+			: CultureInfo.GetCultureInfo(Words.Language);
 	}
 
 	// Until the next one, for example "5 h 12 min"
@@ -55,7 +64,7 @@ public static class DailyRun
 		DateTime now = DateTime.UtcNow;
 		TimeSpan left = now.Date.AddDays(1) - now;
 
-		return left.TotalHours >= 1.0 ? $"{(int)left.TotalHours} h {left.Minutes} min" : $"{left.Minutes + 1} min";
+		return left.TotalHours >= 1.0 ? Words.T($"{(int)left.TotalHours} h {left.Minutes} min") : Words.T($"{left.Minutes + 1} min");
 	}
 
 	// One number out of several, which looks random. Never use GetHashCode for this, because

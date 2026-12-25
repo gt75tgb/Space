@@ -95,7 +95,7 @@ public partial class UnlockPopup : CanvasLayer
 		};
 		_shaken.AddChild(_sign);
 
-		AddLine($"{Factions.GetName(faction)}, level {level}", 18, color, 60f, 0.1f);
+		AddLine(Words.T($"{Factions.GetName(faction)}, level {level}"), 18, color, 60f, 0.1f);
 		AddLine(unlock.Headline, 34, Colors.White, 82f, 0.2f);
 		AddLine(unlock.Name, 28, unlock.Color, 330f, 0.35f);
 		AddLine(unlock.Kind, 15, unlock.KindColor, 370f, 0.45f);

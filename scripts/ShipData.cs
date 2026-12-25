@@ -149,7 +149,7 @@ public partial class ShipData : Resource
 	// What its own key does, empty when it has none
 	public string SpecialName => CanHide ? "silent running on/off" : "";
 
-	// The normal price. Markets go a bit above or below it.
+	// What markets ask for it, minus the price of the own ship
 	[Export]
 	public int Price { get; set; }
 
@@ -157,20 +157,20 @@ public partial class ShipData : Resource
 	// both have theirs.
 	public IEnumerable<ItemStat> GetDetails(ShipData now, bool hasLargeMount)
 	{
-		string Compare(string number) => $"Your {now.ShipName} has {number}";
+		string Compare(string number) => Words.T($"Your {now.ShipName} has {number}");
 
 		yield return new ItemStat("Hull", $"{MaxHull}", Compare($"{now.MaxHull}"));
 		yield return new ItemStat(
 			"Flying",
-			$"{MaxSpeed:0} speed, {TurnSpeed:0}°/s",
-			Compare($"{now.MaxSpeed:0} and {now.TurnSpeed:0}°/s")
+			Words.T($"{MaxSpeed:0} speed, {TurnSpeed:0}°/s"),
+			Compare(Words.T($"{now.MaxSpeed:0} and {now.TurnSpeed:0}°/s"))
 		);
 		yield return new ItemStat("Weapons", DescribeGuns(hasLargeMount), Compare(now.DescribeGuns(hasLargeMount)));
 		yield return new ItemStat("Utility slots", $"{UtilitySlots}", Compare($"{now.UtilitySlots}"));
 		yield return new ItemStat(
 			"Power",
-			$"{MaxPower:0}, {PowerPerSecond:0.#} per second",
-			Compare($"{now.MaxPower:0} and {now.PowerPerSecond:0.#}")
+			Words.T($"{MaxPower:0}, {PowerPerSecond:0.#} per second"),
+			Compare(Words.T($"{now.MaxPower:0} and {now.PowerPerSecond:0.#}"))
 		);
 
 		string special = DescribeSpecial();
@@ -189,7 +189,7 @@ public partial class ShipData : Resource
 			.GroupBy(type => type)
 			.OrderBy(group => group.Key == SlotType.Hangar)
 			.ThenByDescending(group => group.Key)
-			.Select(group => $"{group.Count()} {UiStyle.GetShortName(group.Key)}"));
+			.Select(group => Words.T($"{group.Count()} {UiStyle.GetShortName(group.Key)}")));
 	}
 
 	private string DescribeSpecial()
@@ -200,40 +200,40 @@ public partial class ShipData : Resource
 			parts.Add("Big weapons fire together, each to its own side");
 
 		if (Fighters > 0)
-			parts.Add($"A wing of {Fighters} fighters that needs no mount and no spare craft");
+			parts.Add(Words.T($"A wing of {Fighters} fighters that needs no mount and no spare craft"));
 
 		int hangars = GameData.GetMounts(ShipId).Values.Count(type => type == SlotType.Hangar);
 
 		if (hangars > WingsOut)
 		{
-			parts.Add($"Only {WingsOut} of its {hangars} wings can be out at once");
+			parts.Add(Words.T($"Only {WingsOut} of its {hangars} wings can be out at once"));
 			parts.Add("An order for one that is inside calls it, and another lands");
 		}
 
 		foreach (var items in ComesWith.GroupBy(itemId => itemId))
-			parts.Add($"Comes with {items.Count()} × {GameData.GetItem(items.Key).ItemName}");
+			parts.Add(Words.T($"Comes with {items.Count()} × {GameData.GetItem(items.Key).ItemName}"));
 
 		if (ProjectorShare > 0f)
 		{
 			parts.Add("A directed shield that is always up, also for who is behind it");
-			parts.Add($"It has {ProjectorShare:P0} of the main shield, and is back {ProjectorSeconds:0.#} s after it breaks");
+			parts.Add(Words.T($"It has {ProjectorShare:P0} of the main shield, and is back {ProjectorSeconds:0.#} s after it breaks"));
 		}
 
 		if (CanHide)
 			parts.Add("Can switch everything off to hide. The first shot then hits twice as hard");
 
 		if (StartingArmor > 0)
-			parts.Add($"Comes with {StartingArmor} armor");
+			parts.Add(Words.T($"Comes with {StartingArmor} armor"));
 
 		if (CooldownFactor < 1f)
-			parts.Add($"Utility items are ready {1f - CooldownFactor:P0} sooner");
+			parts.Add(Words.T($"Utility items are ready {1f - CooldownFactor:P0} sooner"));
 
 		if (AmmoUse < 1f)
-			parts.Add($"Shots take {1f - AmmoUse:P0} less ammo");
+			parts.Add(Words.T($"Shots take {1f - AmmoUse:P0} less ammo"));
 		else if (AmmoUse > 1f)
-			parts.Add($"Shots take {AmmoUse:0.#} times the ammo");
+			parts.Add(Words.T($"Shots take {AmmoUse:0.#} times the ammo"));
 
 		// The popup doesn't break lines by itself
-		return string.Join(".\n", parts);
+		return string.Join(".\n", parts.Select(part => Words.T(part)));
 	}
 }

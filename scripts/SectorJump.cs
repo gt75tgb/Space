@@ -319,11 +319,11 @@ public partial class SectorJump : Control
 		Font font = GetThemeDefaultFont();
 		float width = Size.X;
 
-		_front.DrawString(font, new Vector2(0f, Size.Y * 0.79f), $"Sector {_sector + 1}", HorizontalAlignment.Center, width, 20,
+		_front.DrawString(font, new Vector2(0f, Size.Y * 0.79f), Words.T($"Sector {_sector + 1}"), HorizontalAlignment.Center, width, 20,
 			new Color(Sectors.GetColor(_sector), alpha));
-		_front.DrawString(font, new Vector2(0f, Size.Y * 0.79f + 58f), Sectors.GetName(_sector), HorizontalAlignment.Center, width, 54,
+		_front.DrawString(font, new Vector2(0f, Size.Y * 0.79f + 58f), Words.T(Sectors.GetName(_sector)), HorizontalAlignment.Center, width, 54,
 			new Color(1f, 1f, 1f, alpha));
-		_front.DrawString(font, new Vector2(0f, Size.Y * 0.79f + 94f), Sectors.GetLine(_sector), HorizontalAlignment.Center, width, 18,
+		_front.DrawString(font, new Vector2(0f, Size.Y * 0.79f + 94f), Words.T(Sectors.GetLine(_sector)), HorizontalAlignment.Center, width, 18,
 			new Color(0.82f, 0.88f, 1f, alpha * 0.9f));
 	}
 }

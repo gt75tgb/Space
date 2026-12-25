@@ -76,7 +76,7 @@ public partial class ComingUp : HBoxContainer
 	private void AddGroup(int stop, IEnumerable<WeaponData> weapons)
 	{
 		var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-		var title = new Label { Text = GetChildCount() == 0 ? $"From stop {stop}" : $"Stop {stop}" };
+		var title = new Label { Text = GetChildCount() == 0 ? Words.T($"From stop {stop}") : Words.T($"Stop {stop}") };
 		var squares = new GridContainer
 		{
 			Columns = GetColumns(weapons.Count(), _squareSize),

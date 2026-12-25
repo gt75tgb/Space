@@ -145,6 +145,9 @@ public partial class MusicPlayer : Node
 	{
 		switch (_run.CurrentPhase)
 		{
+			case RunManager.Phase.Map when _run.IsLocalBack:
+				return Mood.Stop;
+
 			case RunManager.Phase.Loadout or RunManager.Phase.Loading or RunManager.Phase.Map:
 				return Mood.Travel;
 

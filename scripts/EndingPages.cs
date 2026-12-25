@@ -83,7 +83,7 @@ public partial class EndingPages : Control
 		_age = 0.0;
 		_text.Text = _pages[index].Text;
 		_text.Modulate = Colors.Transparent;
-		_count.Text = $"{index + 1} of {_pages.Length}";
+		_count.Text = Words.T($"{index + 1} of {_pages.Length}");
 		_back.Visible = index > 0;
 		_skip.Visible = index < _pages.Length - 1;
 		_next.Text = index == _pages.Length - 1 ? "Done" : "Next";

@@ -21,6 +21,8 @@ public partial class PauseMenu : CanvasLayer
 		Layer = 50;
 		Visible = false;
 
+		Words.Apply(GetWindow());
+
 		// First, because everything that is made in code asks for its colors
 		if (Settings.Style == VisualStyle.Classic)
 			UiLook.Apply(GetWindow());
@@ -138,7 +140,7 @@ public partial class PauseMenu : CanvasLayer
 	private void Refresh()
 	{
 		_codeLabel.Visible = _network.IsInGame && _network.Code != "";
-		_codeLabel.Text = $"Code of this party: {_network.Code}";
+		_codeLabel.Text = Words.T($"Code of this party: {_network.Code}");
 		_leaveButton.Visible = _network.IsInGame;
 
 		string leave = _network.IsAlone ? "Leave to the main menu"

@@ -62,7 +62,7 @@ public partial class BossBars : VBoxContainer
 		if (enemy.IsProtected)
 		{
 			float whole = enemy.Hull + enemy.Armor + shield;
-			bar.Show($"{enemy.DisplayName}, protected", max, (whole, ProtectedColor));
+			bar.Show(Words.T($"{enemy.DisplayName}, protected"), max, (whole, ProtectedColor));
 			return;
 		}
 
