@@ -5,7 +5,7 @@ using Godot;
 
 // Stays open for a whole run. The host simulates everything here and sends
 // snapshots. Clients send their input and show what the host reports.
-public partial class Run : Node2D
+public partial class Run : Node2D, ILooks
 {
 	// Counted in physics ticks, of which there are 60 per second
 	private const int SnapshotInterval = 3;
@@ -74,6 +74,9 @@ public partial class Run : Node2D
 	// For every bit of speed, when a ship as heavy as the Hauler hits a wall
 	private const float DamagePerBumpSpeed = 0.5f;
 
+	// How much of that a ship takes from what gives way, see Enemy.GivesWay
+	private const float GivesWayDamagePart = 0.1f;
+
 	// When the place a teleport goes to is taken, it looks for a free one in
 	// steps of this length: first behind it, then in front of it. These are
 	// parts of the normal distance.
@@ -125,6 +128,9 @@ public partial class Run : Node2D
 	private Control _arrows;
 	private PartyHulls _partyHulls;
 	private Label _creditsLabel;
+
+	// The pages of the story are dark in every look
+	private bool _isTellingStory;
 	private HullLeaks _leaks;
 	private FirstFightGuide _guide;
 	private RadioLine _radio;
@@ -531,6 +537,7 @@ public partial class Run : Node2D
 	// What pays credits in a run repairs this much hull instead, because an arena has no shops
 	private const int CreditsPerHull = 10;
 
+	// In English, for a sentence that the host sends
 	public string DescribePay(int credits) => IsArena ? $"{credits / CreditsPerHull} hull" : $"{credits} credits";
 	public FactionLevels Unlocks => _runManager.State.Unlocks;
 	public bool KnowsBoss => _runManager.State.KnowsBoss;
@@ -546,7 +553,7 @@ public partial class Run : Node2D
 	public void ShowLostShip(LostShip ship)
 	{
 		_foundShip = ship;
-		_radio.Add($"The {ship.Name}. One of the forty-one", false);
+		_radio.Add(Words.T($"The {ship.Name}. One of the forty-one"), false);
 		FightSounds.Play(FightSound.Found, ViewCenter);
 	}
 	public DamageKind NemesisKind => _runManager.State.NemesisKind;
@@ -574,7 +581,7 @@ public partial class Run : Node2D
 
 	public void ShowRadio(string text, bool isWarning)
 	{
-		_radio.Add(text, isWarning);
+		_radio.Add(Words.Read(text), isWarning);
 
 		if (isWarning)
 			MusicPlayer.MakeTense();
@@ -738,6 +745,7 @@ public partial class Run : Node2D
 	{
 		_runManager.RunChanged -= OnRunChanged;
 		KeyBindings.Changed -= ShowHelp;
+		Pointer.IsAiming = false;
 		_runManager.OnRunClosed();
 	}
 
@@ -811,12 +819,33 @@ public partial class Run : Node2D
 		}
 	}
 
+	// The map stays the phase of the party while somebody is back at the last stop. Null is
+	// the map again.
+	public void ShowStop(RunManager.Phase? stop)
+	{
+		ClearContent();
+		OpenScreen(stop switch
+		{
+			RunManager.Phase.Market => "res://MarketScreen.tscn",
+			RunManager.Phase.Event => "res://EventScreen.tscn",
+			RunManager.Phase.Reward => "res://RewardScreen.tscn",
+			_ => "res://MapScreen.tscn"
+		});
+	}
+
 	// Only once for every player. The party waits for them, because it can't leave the map
 	// without their vote.
 	private void ShowOpening()
 	{
 		Progress.HasSeenOpening = true;
-		_screens.AddChild(Opening.Create(null));
+		SetStory(true);
+		_screens.AddChild(Opening.Create(() => SetStory(false)));
+	}
+
+	private void SetStory(bool isTold)
+	{
+		_isTellingStory = isTold;
+		RefreshLook();
 	}
 
 	// The story comes before the numbers, so that nobody misses what is counted there
@@ -837,10 +866,15 @@ public partial class Run : Node2D
 			Progress.CalledShip = called;
 
 		Progress.SetSeen(ending);
+		SetStory(true);
 		_screens.AddChild(new EndingPages(
 			Endings.GetTitle(ending),
 			Endings.GetPages(ending, LostShips.GetName(called)),
-			() => OpenScreen(Result)
+			() =>
+			{
+				SetStory(false);
+				OpenScreen(Result);
+			}
 		));
 	}
 
@@ -858,6 +892,7 @@ public partial class Run : Node2D
 		SetFrozen(true);
 		SetFightHud(false);
 		_backdrop.Visible = false;
+		RefreshLook();
 		_statusLabel.Text = "";
 		_radio.Clear();
 		_sounds.Stop();
@@ -934,8 +969,23 @@ public partial class Run : Node2D
 		_creditsLabel.Visible = _runManager.State?.IsArena != true;
 		_countdownLabel.Visible = false;
 
+		RefreshLook();
+
 		// Don't start the next fight with red edges
 		_hurtOverlay.Show(-1f, 0f, 1f);
+	}
+
+	// These two are over space in a fight, and over a menu everywhere else
+	public void RefreshLook()
+	{
+		bool isOverMenu = _backdrop.Visible && !_isTellingStory;
+
+		_statusLabel.AddThemeColorOverride("font_color", isOverMenu ? UiStyle.Ink(UiLook.SpaceText) : UiLook.SpaceText);
+		_statusLabel.AddThemeColorOverride(
+			"font_outline_color",
+			isOverMenu && !UiLook.IsPlain ? Colors.Transparent : new Color(0f, 0f, 0f, 0.8f)
+		);
+		_creditsLabel.AddThemeColorOverride("font_color", isOverMenu ? UiStyle.Ink(UiStyle.Credits) : UiStyle.Credits);
 	}
 
 	// Every part grows from the edge of the screen that it belongs to
@@ -1211,7 +1261,7 @@ public partial class Run : Node2D
 		_isHelpShown = false;
 		Settings.KnowsControls = true;
 		_guide.Stop();
-		_statusLabel.Text = text;
+		_statusLabel.Text = Words.Read(text);
 
 		_hasBeatenBoss = won && Encounter.Data.Type == NodeType.Boss;
 
@@ -1225,7 +1275,7 @@ public partial class Run : Node2D
 	{
 		// Not in there yet when this player is just coming back
 		if (_runManager.State.Players.TryGetValue(Multiplayer.GetUniqueId(), out var player))
-			_creditsLabel.Text = $"{player.Credits} credits";
+			_creditsLabel.Text = Words.T($"{player.Credits} credits");
 	}
 
 	private void OnMenuButtonPressed()
@@ -1325,8 +1375,20 @@ public partial class Run : Node2D
 
 		Flash(point, 30f + damage * 1.5f, BumpColor, BlastKind.Bump);
 
-		ship.TakeImpact(damage);
-		(body as Enemy)?.TakeImpact(damage, new Attacker(ship.OwnerId, Attacker.Ramming));
+		var enemy = body as Enemy;
+
+		if (enemy is { GivesWay: true })
+		{
+			ship.FlyOn();
+			ship.TakeImpact(damage * GivesWayDamagePart);
+		}
+		else
+			ship.TakeImpact(damage);
+
+		enemy?.TakeImpact(
+			enemy.IsCrushed ? Mathf.Max(damage, enemy.Hull) : damage,
+			new Attacker(ship.OwnerId, Attacker.Ramming)
+		);
 	}
 
 	// How much mass is behind a collision. What can't move, such as a rock or a
@@ -2304,6 +2366,8 @@ public partial class Run : Node2D
 
 	public override void _Process(double delta)
 	{
+		ShowPointer();
+
 		if (_isFrozen)
 			return;
 
@@ -2327,6 +2391,34 @@ public partial class Run : Node2D
 		ScaleHud();
 		ShowFightStatus();
 		ListenToFight(delta);
+	}
+
+	// Of linked guns the largest one decides, and one with a ring is enough
+	private void ShowPointer()
+	{
+		// Whoever watches has nothing to aim
+		Ship ship = CanControl ? OwnShip : null;
+
+		Pointer.IsAiming = ship != null;
+
+		if (ship == null)
+			return;
+
+		bool isLarge = false;
+		bool hasRing = false;
+
+		for (int i = 0; i < ship.Mounts.Count; i++)
+		{
+			GunMountScript mount = ship.Mounts[i];
+
+			if (!IsChosen(i) || !IsFired(mount))
+				continue;
+
+			isLarge |= mount.SlotType == SlotType.Large;
+			hasRing |= mount.Weapon.FiringType == FiringType.Missile || mount.Gun.FansOut;
+		}
+
+		Pointer.SetDot(isLarge, hasRing);
 	}
 
 	private void ListenToFight(double delta)
@@ -2477,24 +2569,24 @@ public partial class Run : Node2D
 		if (_hasResult)
 			return;
 
-		_statusLabel.Text = (IsArena ? $"Wave {_runManager.State.Wave}  ·  " : "") + Encounter.GetStatus();
+		_statusLabel.Text = (IsArena ? Words.T($"Wave {_runManager.State.Wave}  ·  ") : "") + Encounter.GetStatus();
 
 		if (Encounter.Hint != "")
-			_statusLabel.Text += $"\n{Encounter.Hint}";
+			_statusLabel.Text += $"\n{Words.T(Encounter.Hint)}";
 
 		if (Condition != TwistKind.None)
-			_statusLabel.Text += $"\n{Twists.Get(Condition).Name}";
+			_statusLabel.Text += $"\n{Words.T(Twists.Get(Condition).Name)}";
 
 		if (Goal != BonusGoal.None)
 		{
-			string state = Encounter.Goal.IsLost ? "lost" : $"{FightGoal.GetCredits(Goal)} credits";
-			_statusLabel.Text += $"\nBonus: {FightGoal.Describe(Goal)} ({state})";
+			string state = Encounter.Goal.IsLost ? "lost" : Words.T($"{FightGoal.GetCredits(Goal)} credits");
+			_statusLabel.Text += Words.T($"\nBonus: {FightGoal.Describe(Goal)} ({state})");
 		}
 
 		if (!_runManager.State.Players[Multiplayer.GetUniqueId()].HasShip)
 		{
 			_statusLabel.Text +=
-				(IsArena
+				Words.T(IsArena
 					? "\nYour ship was destroyed. If the others win, it comes back with half of its hull."
 					: "\nYour ship was destroyed. If the others win, you can buy a new one right after.");
 		}
@@ -2552,8 +2644,14 @@ public partial class Run : Node2D
 			ChangeZoom(ZoomStep);
 	}
 
-	// Not on phones, the user doesn't want it there
-	private void ToggleShield() => _chargesShield = !_chargesShield;
+	// Not on phones, the user doesn't want it there, and not for a shield that
+	// takes no power
+	private void ToggleShield()
+	{
+		if (OwnShip?.ShieldItem is not { NeedsPower: false })
+			_chargesShield = !_chargesShield;
+	}
+
 	public void ToggleSpecial() => _special = !_special;
 	public void OpenMenu() => _menu.Open();
 
@@ -2699,23 +2797,23 @@ public partial class Run : Node2D
 		ShipData ship = GameData.GetShip(player.ShipId);
 		string special = ship.SpecialName == ""
 			? ""
-			: $"{Key("ship_special")}  {ship.SpecialName}\n";
+			: Words.T($"{Key("ship_special")}  {ship.SpecialName}\n");
 
 		_helpLabel.Text =
-			$"{Key("thrust_forward")}/{Key("thrust_reverse")}  thrust{(Settings.HasCruise ? ", twice: keep going" : "")}\n" +
+			Words.T($"{Key("thrust_forward")}/{Key("thrust_reverse")}  thrust{(Settings.HasCruise ? ", twice: keep going" : "")}\n" +
 			$"{Key("rotate_left")}/{Key("rotate_right")}  turn\n" +
 			$"{Key("fire")}  fire at the cursor\n" +
 			$"{Key("previous_weapon")}/{Key("next_weapon")}  change weapon, {Key("link_weapons")} links them\n" +
-			"Small weapons fire alone\n" +
+			$"Small weapons fire alone\n" +
 			$"{Key("focus")}  hold: all of them at the cursor\n" +
 			$"{Key("ping")}  mark for the others\n" +
 			$"{Key("wing_order")}  orders for your wings, {Key("next_wing")} picks one\n" +
 			$"{string.Join(" ", Enumerable.Range(1, ship.UtilitySlots).Select(i => Key($"utility_{i}")))}  utility items\n" +
-			$"{Key("toggle_shield")}  shield charging on/off\n" +
+			$"{Key("toggle_shield")}  shield charging on/off\n") +
 			special +
-			$"{Key("zoom_in")}/{Key("zoom_out")}  zoom\n" +
-			"Esc  menu\n" +
-			$"{Key("help")}  hide this";
+			Words.T($"{Key("zoom_in")}/{Key("zoom_out")}  zoom\n" +
+			$"Esc  menu\n" +
+			$"{Key("help")}  hide this");
 	}
 
 	private void ToggleHelp()

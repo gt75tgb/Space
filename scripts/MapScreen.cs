@@ -4,7 +4,7 @@ using Godot;
 
 // The map between encounters. Everyone votes for the next stop by clicking it, and the
 // host's vote breaks a tie. The run goes from left to right.
-public partial class MapScreen : Control
+public partial class MapScreen : Control, ILooks
 {
 	// Every stop is a round sign with its name below
 	private static readonly float NodeSize = FightInput.IsTouch ? 36f : 44f;
@@ -95,6 +95,12 @@ public partial class MapScreen : Control
 		Refresh();
 	}
 
+	public void RefreshLook()
+	{
+		if (IsInsideTree())
+			Refresh();
+	}
+
 	public override void _ExitTree()
 	{
 		_run.RunChanged -= Refresh;
@@ -126,26 +132,29 @@ public partial class MapScreen : Control
 	private void Refresh()
 	{
 		var players = _run.State.Players;
-		int votes = players.Keys.Count(_run.Suggestions.ContainsKey);
+		int votes = players.Keys.Count(_run.HasVoted);
 
 		_titleLabel.Text = players.Count > 1
-			? $"Vote for the next stop: {votes} of {players.Count} voted, the host breaks ties"
+			? Words.T($"Vote for the next stop: {votes} of {players.Count} voted, the host breaks ties")
 			: "Choose where to go next";
 
-		string where = $"Sector {_run.State.Sector + 1} of {Sectors.Count}: {Sectors.GetPlace(_run.State.Depth)}";
+		string where = Words.T($"Sector {_run.State.Sector + 1} of {Sectors.Count}: {Sectors.GetPlace(_run.State.Depth)}");
 
 		if (_run.State.Level > 0)
 			where += $"  ·  {_run.State.Rules.Name}";
 
 		if (_run.State.CanSkipRow)
-			where += "  ·  You can skip a row";
+			where += Words.T("  ·  You can skip a row");
 
 		if (_run.State.HasMechanic)
-			where += "  ·  Your mechanic repairs 5% at every stop";
+			where += Words.T("  ·  Your mechanic repairs 5% at every stop");
+
+		if (CanGoBackTo(_run.State.Position))
+			where += FightInput.Adapt("  ·  Click your stop to go back to it");
 
 		// Every run starts on the same day
 		if (_run.State.Stop == 0 && _run.State.CurrentNode == null)
-			where += $"  ·  {Opening.Greeting}";
+			where += $"  ·  {Words.T(Opening.Greeting)}";
 
 		ShowWhere(where);
 
@@ -156,6 +165,13 @@ public partial class MapScreen : Control
 			AddNode(pair.Key, pair.Value);
 
 		RefreshParty();
+	}
+
+	// The stop where the party is, as long as this player has something to do there
+	private bool CanGoBackTo(int index)
+	{
+		return index == _run.State.Position &&
+			_run.State.FindOpenStop(Multiplayer.GetUniqueId()) != null;
 	}
 
 	private void AddNode(int index, MapNode node)
@@ -175,24 +191,41 @@ public partial class MapScreen : Control
 			IconAlignment = HorizontalAlignment.Center,
 			Size = Vector2.One * size,
 			Position = center - Vector2.One * size / 2f,
-			TooltipText = Explain(node),
-			Disabled = !isOpen,
+			TooltipText = CanGoBackTo(index) ? "You are here. Click to go back in." : Explain(node),
+			Disabled = !isOpen && !CanGoBackTo(index),
 			MouseFilter = FightInput.IsTouch ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop
 		};
 
 		// Open stops are bright, and the rest steps back
 		float strength = isOpen || isCurrent ? 1f : isVisited ? 0.75f : 0.5f;
 		Color front = isOpen ? Colors.White : new Color(color, strength);
-		StyleBoxFlat style = CreateStyle(color, strength, isOpen || isCurrent ? 2 : 1, size);
+		StyleBox style = UiLook.IsPlain
+			? CreateStyle(color, strength, isOpen || isCurrent ? 2 : 1, size)
+			: CreateSign(color, isOpen, isVisited, size);
+		StyleBox pointed = UiLook.IsPlain ? CreateStyle(Colors.White, 1f, 3, size) : CreatePointed(size);
 
 		foreach (string state in new[] { "normal", "disabled" })
 			button.AddThemeStyleboxOverride(state, style);
 
 		foreach (string state in new[] { "hover", "pressed" })
-			button.AddThemeStyleboxOverride(state, CreateStyle(Colors.White, 1f, 3, size));
+			button.AddThemeStyleboxOverride(state, pointed);
+
+		// The signs themselves already have the right color in the looks of the PC
+		if (!UiLook.IsPlain)
+		{
+			front = isOpen || isVisited ? Colors.White : UiStyle.Quiet;
+
+			if (node.Type == NodeType.Boss)
+				front = color;
+		}
+
+		Color sign = UiLook.IsPlain ? front : Colors.White;
 
 		foreach (string state in new[] { "icon_normal_color", "icon_hover_color", "icon_disabled_color" })
-			button.AddThemeColorOverride(state, front);
+			button.AddThemeColorOverride(state, sign);
+
+		if (!UiLook.IsPlain && isVisited)
+			AddInvertedSign(button, size);
 
 		button.AddThemeConstantOverride("icon_max_width", (int)(size * 0.55f));
 		button.Pressed += () => _run.SelectNode(index);
@@ -205,7 +238,7 @@ public partial class MapScreen : Control
 		name.Size = new Vector2(NameWidth, NameHeight);
 		name.Position = center + new Vector2(-NameWidth / 2f, size / 2f);
 		name.AddThemeConstantOverride("outline_size", 5);
-		name.AddThemeColorOverride("font_outline_color", new Color(0.02f, 0.03f, 0.055f));
+		name.AddThemeColorOverride("font_outline_color", NameHalo);
 		_nodes.AddChild(name);
 
 		AddVotes(index, center + new Vector2(0f, size / 2f + NameHeight - 2f));
@@ -232,6 +265,8 @@ public partial class MapScreen : Control
 		AddChild(area);
 	}
 
+	private bool CanPick(int index) => _run.State.CanTravelTo(index) || CanGoBackTo(index);
+
 	private void Tap(Vector2 place)
 	{
 		int closest = -1;
@@ -239,7 +274,7 @@ public partial class MapScreen : Control
 
 		foreach (int index in _run.State.Map.Nodes.Keys)
 		{
-			float reach = TouchReach * (_run.State.CanTravelTo(index) ? 1f : ClosedReach);
+			float reach = TouchReach * (CanPick(index) ? 1f : ClosedReach);
 			float distance = Layout.GetPlace(index).DistanceTo(place) / reach;
 
 			if (distance >= best)
@@ -252,7 +287,7 @@ public partial class MapScreen : Control
 		Sounds.Play(Sound.Click);
 
 		// Nothing can be pointed at with a finger, so the first tap only says what is there
-		if (closest >= 0 && closest == _asked && _run.State.CanTravelTo(closest))
+		if (closest >= 0 && closest == _asked && CanPick(closest))
 		{
 			_asked = -1;
 			_run.SelectNode(closest);
@@ -270,25 +305,25 @@ public partial class MapScreen : Control
 
 		_where = where;
 		_whereLabel.Text = hasAsked
-			? ExplainShort(node) + (_run.State.CanTravelTo(_asked) ? "  ·  Tap again to go there" : "")
+			? ExplainShort(node) + (CanGoBackTo(_asked) ? Words.T("  ·  Tap again to go back in") : CanPick(_asked) ? Words.T("  ·  Tap again to go there") : "")
 			: where;
-		_whereLabel.AddThemeColorOverride("font_color", hasAsked ? Colors.White : Sectors.GetColor(_run.State.Sector));
+		UiStyle.SetTextColor(_whereLabel, hasAsked ? Colors.White : Sectors.GetColor(_run.State.Sector));
 	}
 
 	// In one line
 	private static string ExplainShort(MapNode node)
 	{
 		if (node.EncounterId < 0)
-			return $"{node.Type}: {Explanations[node.Type]}";
+			return Words.T($"{GetTypeName(node.Type)}: {Explanations[node.Type]}");
 
 		EncounterData fight = GameData.GetEncounter(node.EncounterId);
-		string text = $"{fight.EncounterName}: {fight.Objective}";
+		string text = Words.T($"{fight.EncounterName}: {fight.Objective}");
 
 		if (!node.IsDanger)
 			return text;
 
 		Twists.Twist twist = Twists.Get(node.Condition);
-		return $"{text}  ·  DANGER, pays double. {twist.Name}: {twist.Text}";
+		return Words.T($"{text}  ·  DANGER, pays double. {twist.Name}: {twist.Text}");
 	}
 
 	// Who votes for this stop, in their own colors
@@ -312,7 +347,7 @@ public partial class MapScreen : Control
 			label.Size = new Vector2(VoteWidth, NameHeight);
 			label.Position = top - new Vector2(VoteWidth / 2f, 0f);
 			label.AddThemeConstantOverride("outline_size", 5);
-			label.AddThemeColorOverride("font_outline_color", new Color(0.02f, 0.03f, 0.055f));
+			label.AddThemeColorOverride("font_outline_color", NameHalo);
 
 			// Above the stops that are added later
 			label.ZIndex = 1;
@@ -323,6 +358,9 @@ public partial class MapScreen : Control
 
 	private static readonly Color DangerColor = new(1f, 0.25f, 0.75f);
 
+	// Everywhere else a shop is called a market
+	private static string GetTypeName(NodeType type) => type == NodeType.Shop ? "Market" : type.ToString();
+
 	// Normal fights say which one it is
 	private string GetName(MapNode node)
 	{
@@ -330,10 +368,11 @@ public partial class MapScreen : Control
 			return GameData.GetEncounter(_run.State.BossId).EncounterName;
 
 		if (node.EncounterId < 0)
-			return node.Type.ToString();
+			return GetTypeName(node.Type);
 
 		string name = GameData.GetEncounter(node.EncounterId).EncounterName;
-		return node.IsDanger ? $"! {name}" : name;
+		// With the sign it is no key any more
+		return node.IsDanger ? $"! {Words.T(name)}" : name;
 	}
 
 	private static string Explain(MapNode node)
@@ -342,13 +381,197 @@ public partial class MapScreen : Control
 			return Explanations[node.Type];
 
 		EncounterData fight = GameData.GetEncounter(node.EncounterId);
-		string text = $"{fight.EncounterName}: {fight.Objective}\n{Explanations[node.Type]}";
+		string text = Words.T($"{fight.EncounterName}: {fight.Objective}\n{Explanations[node.Type]}");
 
 		if (!node.IsDanger)
 			return text;
 
 		Twists.Twist twist = Twists.Get(node.Condition);
-		return $"{text}\nDANGER, pays double. {twist.Name}: {twist.Text}";
+		return Words.T($"{text}\nDANGER, pays double. {twist.Name}: {twist.Text}");
+	}
+
+	// =========================
+	// LOOKS OF THE PC
+	// =========================
+
+	// Paths must not run through the names
+	private static Color NameHalo => UiLook.IsLogbook ? UiLook.Paper : UiLook.IsGunmetal ? UiLook.Well : new Color(0.02f, 0.03f, 0.055f);
+
+	// Everything that isn't text straight on the map
+	private static readonly Rect2 MapPlace = new(20f, 74f, 1112f, 446f);
+
+	private static StyleBox CreateSign(Color color, bool isOpen, bool isVisited, float size)
+	{
+		if (UiLook.IsLogbook)
+		{
+			var circle = new StyleBoxFlat
+			{
+				BgColor = isVisited ? UiLook.Ink : UiLook.Card,
+				BorderColor = isOpen || isVisited ? UiLook.Ink : UiStyle.Ink(color)
+			};
+
+			circle.SetBorderWidthAll(isOpen ? 3 : 2);
+			circle.SetCornerRadiusAll((int)(size / 2f));
+			return circle;
+		}
+
+		float cut = size * 0.29f;
+
+		if (isVisited)
+			return new PlateBox(UiLook.DarkEdge, UiLook.LitTop, new Color("c9bfae"), Colors.Transparent, cut, 2f);
+
+		return isOpen
+			? new PlateBox(color, UiLook.SlotPlate, UiLook.SlotPlate, Colors.Transparent, cut, 2.5f)
+			: new PlateBox(UiLook.SlotEdge, UiLook.Plate, UiLook.Plate, Colors.Transparent, cut, 2f);
+	}
+
+	private static StyleBox CreatePointed(float size)
+	{
+		if (UiLook.IsGunmetal)
+			return new PlateBox(Colors.White, new Color("6b635c"), new Color("6b635c"), Colors.Transparent, size * 0.29f, 3f);
+
+		var circle = new StyleBoxFlat { BgColor = Colors.White, BorderColor = UiLook.Ink };
+
+		circle.SetBorderWidthAll(4);
+		circle.SetCornerRadiusAll((int)(size / 2f));
+		return circle;
+	}
+
+	// Where the party was, the background has the color of the signs
+	private static void AddInvertedSign(Button button, float size)
+	{
+		var sign = new TextureRect
+		{
+			Texture = button.Icon,
+			Material = new ShaderMaterial { Shader = GD.Load<Shader>("res://ui/invert.gdshader") },
+			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
+			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
+			Size = Vector2.One * size * 0.55f,
+			Position = Vector2.One * size * 0.225f,
+			MouseFilter = MouseFilterEnum.Ignore
+		};
+
+		button.Icon = null;
+		button.AddChild(sign);
+	}
+
+	private void DrawPcMap(MapLayout layout)
+	{
+		RunState state = _run.State;
+
+		if (UiLook.IsGunmetal)
+			DrawStyleBox(new PlateBox(UiLook.DarkEdge, UiLook.Well, UiLook.Well, Colors.Transparent, 12f, 2f), MapPlace);
+		else
+			DrawPaperRocks(layout);
+
+		foreach (var pair in state.Map.Nodes)
+		{
+			foreach (int next in pair.Value.Next)
+			{
+				int step = state.Visited.IndexOf(pair.Key);
+				bool wasTaken = step >= 0 && step + 1 < state.Visited.Count && state.Visited[step + 1] == next;
+
+				DrawWay(layout.GetWay(pair.Key, next), wasTaken, pair.Key == state.Position);
+			}
+		}
+
+		float pulse = 0.5f + 0.5f * Mathf.Sin(_time * PulseSpeed);
+
+		foreach (var pair in state.Map.Nodes)
+		{
+			Vector2 place = layout.GetPlace(pair.Key);
+			float radius = GetSize(pair.Value) / 2f;
+
+			if (pair.Key == state.Position)
+				DrawHere(place, radius);
+
+			if (state.CanTravelTo(pair.Key))
+				DrawOpen(place, radius, TypeColors[pair.Value.Type], pulse);
+		}
+	}
+
+	private void DrawPaperRocks(MapLayout layout)
+	{
+		foreach (MapLayout.Rock rock in layout.Rocks)
+			DrawPolyline(GetRockCorners(rock), new Color(UiLook.Pencil, 0.4f), 1f, true);
+	}
+
+	private void DrawWay(Vector2[] way, bool wasTaken, bool isOpen)
+	{
+		if (UiLook.IsGunmetal)
+		{
+			DrawPolyline(way, UiLook.DarkEdge, wasTaken || isOpen ? 9f : 5f, true);
+			DrawPolyline(way, wasTaken ? UiLook.Bone : isOpen ? UiLook.DimBone : UiLook.SlotEdge, wasTaken ? 5f : isOpen ? 3f : 1.6f, true);
+			return;
+		}
+
+		if (wasTaken || isOpen)
+		{
+			DrawPolyline(way, UiLook.Ink, wasTaken ? 4.5f : 2.4f, true);
+			return;
+		}
+
+		// Every second piece of what nobody has flown yet
+		const float Dash = 5f;
+		float along = 0f;
+
+		for (int i = 0; i + 1 < way.Length; i++)
+		{
+			float length = way[i].DistanceTo(way[i + 1]);
+
+			for (float at = 0f; at < length; at += Dash)
+			{
+				if ((int)((along + at) / Dash) % 2 == 0)
+					DrawLine(way[i].Lerp(way[i + 1], at / length), way[i].Lerp(way[i + 1], Mathf.Min(at + Dash, length) / length), UiLook.FaintPencil, 1.2f, true);
+			}
+
+			along += Mathf.Round(length / Dash) * Dash;
+		}
+	}
+
+	private void DrawHere(Vector2 place, float radius)
+	{
+		if (UiLook.IsLogbook)
+		{
+			DrawArc(place, radius + 5f, 0f, Mathf.Tau, 48, UiLook.Ink, 1.6f, true);
+			return;
+		}
+
+		DrawOctagon(place, radius + 5f, UiLook.Bone, 1.8f);
+	}
+
+	private void DrawOpen(Vector2 place, float radius, Color color, float pulse)
+	{
+		if (UiLook.IsGunmetal)
+		{
+			var box = new Rect2(place, Vector2.Zero).Grow(radius + 4f + 3f * pulse);
+			DrawColoredPolygon(PlateBox.GetCorners(box, box.Size.X * 0.29f), new Color(color, 0.18f + 0.2f * pulse));
+			return;
+		}
+
+		// Somebody has circled it with a red pencil, and didn't quite meet the start
+		var circle = new Vector2[41];
+
+		for (int i = 0; i < circle.Length; i++)
+		{
+			float part = i / (circle.Length - 1f);
+			float angle = -1.1f + part * 6.05f;
+			float wide = 7f + 2.5f * part;
+
+			circle[i] = place + new Vector2(Mathf.Cos(angle) * (radius + wide), Mathf.Sin(angle) * (radius + wide - 2f)).Rotated(-0.24f);
+		}
+
+		DrawPolyline(circle, new Color(UiLook.RedPencil, 0.6f + 0.4f * pulse), 2.4f, true);
+	}
+
+	private void DrawOctagon(Vector2 place, float radius, Color color, float width)
+	{
+		Vector2[] corners = PlateBox.GetCorners(new Rect2(place, Vector2.Zero).Grow(radius), radius * 0.58f);
+		var line = new Vector2[corners.Length + 1];
+
+		corners.CopyTo(line, 0);
+		line[^1] = corners[0];
+		DrawPolyline(line, color, width, true);
 	}
 
 	// Solid, so the paths don't run through the text
@@ -385,19 +608,19 @@ public partial class MapScreen : Control
 		panel.AddChild(list);
 		list.AddChild(top);
 
-		top.AddChild(new Label
+		var name = new Label
 		{
 			Text = (id == _lobby.LeaderId ? "♛ " : "") + player.Name,
-			Modulate = UiStyle.GetPlayerColor(_run.State.Players.Keys, id),
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			ClipText = true
-		});
-		top.AddChild(new Label
-		{
-			Text = player.Credits.ToString(),
-			Modulate = UiStyle.Credits,
-			TooltipText = "Credits"
-		});
+			ClipText = true,
+			AutoTranslateMode = AutoTranslateModeEnum.Disabled
+		};
+		var credits = new Label { Text = player.Credits.ToString(), TooltipText = "Credits" };
+
+		UiStyle.SetTextColor(name, UiStyle.GetPlayerColor(_run.State.Players.Keys, id));
+		UiStyle.SetTextColor(credits, UiStyle.Credits);
+		top.AddChild(name);
+		top.AddChild(credits);
 
 		var bar = new StatBar { CustomMinimumSize = new Vector2(0f, 18f) };
 		list.AddChild(bar);
@@ -405,8 +628,8 @@ public partial class MapScreen : Control
 		if (player.HasShip)
 		{
 			bar.Show(
-				$"Hull {player.Hull}/{player.MaxHull}" +
-					(player.Armor > 0 ? $", armor {player.Armor}" : ""),
+				Words.T($"Hull {player.Hull}/{player.MaxHull}") +
+					(player.Armor > 0 ? Words.T($", armor {player.Armor}") : ""),
 				player.MaxHull + RunState.GetMaxArmor(player),
 				(player.Hull, UiStyle.Hull),
 				(player.Armor, UiStyle.Armor)
@@ -451,6 +674,12 @@ public partial class MapScreen : Control
 	{
 		RunState state = _run.State;
 		MapLayout layout = Layout;
+
+		if (!UiLook.IsPlain)
+		{
+			DrawPcMap(layout);
+			return;
+		}
 
 		DrawBackground(layout);
 
@@ -513,15 +742,24 @@ public partial class MapScreen : Control
 
 		foreach (MapLayout.Rock rock in layout.Rocks)
 		{
-			var points = new Vector2[rock.Corners];
-
-			for (int i = 0; i < points.Length; i++)
-			{
-				points[i] = rock.Place + Vector2.FromAngle(rock.Turn + i * Mathf.Tau / points.Length) *
-					rock.Size * (0.75f + 0.25f * Mathf.Sin(i * 2.3f + rock.Turn));
-			}
-
-			DrawColoredPolygon(points, RockColor);
+			Vector2[] corners = GetRockCorners(rock);
+			DrawColoredPolygon(corners[..^1], RockColor);
 		}
+	}
+
+	// The last one is the first one again, for lines around it
+	private static Vector2[] GetRockCorners(MapLayout.Rock rock)
+	{
+		var points = new Vector2[rock.Corners + 1];
+
+		for (int i = 0; i < points.Length; i++)
+		{
+			int corner = i % rock.Corners;
+
+			points[i] = rock.Place + Vector2.FromAngle(rock.Turn + corner * Mathf.Tau / rock.Corners) *
+				rock.Size * (0.75f + 0.25f * Mathf.Sin(corner * 2.3f + rock.Turn));
+		}
+
+		return points;
 	}
 }

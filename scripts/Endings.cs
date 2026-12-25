@@ -32,7 +32,7 @@ public static class Endings
 	{
 		Ending.Capital => "Win a run against the Capital ship",
 		Ending.Ring => "Win a run against the Ring",
-		_ => $"Win a run with NG+{RunRules.MaxLevel}"
+		_ => Words.T($"Win a run with NG+{RunRules.MaxLevel}")
 	};
 
 	// Every run ends in the same morning. For the whole party the same one of them.
@@ -121,21 +121,21 @@ public static class Endings
 				() => new LoomPicture()
 			),
 			new(
-				"The Loom has light for nine seconds. You take the microphone, and notice that you know the words already. Every " +
+				Words.T("The Loom has light for nine seconds. You take the microphone, and notice that you know the words already. Every " +
 				"refugee knows them.\n\n" +
-				"\"Leave the city. Take the children first. Don't wait for us, we are going to be late.\" " +
+				"\"Leave the city. Take the children first. Don't wait for us, we are going to be late.\" ") +
 				(calledShip == null
-					? "There is time for one name, and you don't have one. So you say: \"All of you. Please.\""
-					: $"There is time for one name, and you have read it on a wreck. \"{calledShip}, turn around. You don't have to stay.\""),
-				() => new VoicePicture(calledShip ?? "All of you")
+					? Words.T("There is time for one name, and you don't have one. So you say: \"All of you. Please.\"")
+					: Words.T($"There is time for one name, and you have read it on a wreck. \"{calledShip}, turn around. You don't have to stay.\"")),
+				() => new VoicePicture(Words.T(calledShip ?? "All of you"))
 			),
 			new(
-				"Day 4,018. The city has fallen, and forty-one ships stayed behind to hold the door.\n\n" +
-				"\"Welcome home,\" says Slow Rain, and then nothing for a long time. \"Something is different. " +
+				Words.T("Day 4,018. The city has fallen, and forty-one ships stayed behind to hold the door.\n\n" +
+				"\"Welcome home,\" says Slow Rain, and then nothing for a long time. \"Something is different. ") +
 				(calledShip == null
-					? "Somebody out there is humming.\"\n\n"
-					: "There is one ship more at the gate than there was in the song.\"\n\n") +
-				"So that is how it is done, you think. One at a time. And you turn your ship around.",
+					? Words.T("Somebody out there is humming.\"\n\n")
+					: Words.T("There is one ship more at the gate than there was in the song.\"\n\n")) +
+				Words.T("So that is how it is done, you think. One at a time. And you turn your ship around."),
 				() => new GatePicture(calledShip == null ? 0 : 1)
 			)
 		}

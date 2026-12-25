@@ -34,7 +34,7 @@ public partial class AssaultGunship : Bulwark
 		float side = Id % 2 == 0 ? LookAhead : -LookAhead;
 		float angle = center.AngleToPoint(GlobalPosition) + side;
 
-		FlyToward(Run.Encounter.KeepInside(center + Vector2.FromAngle(angle) * HoldDistance), delta);
+		FlyToFight(Run.Encounter.KeepInside(center + Vector2.FromAngle(angle) * HoldDistance), delta);
 		TurnToward(center - GlobalPosition, delta);
 	}
 }

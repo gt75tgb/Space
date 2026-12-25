@@ -56,9 +56,14 @@ public partial class EventScreen : Control
 		}
 
 		// Was done here before the connection was lost
-		_continueButton.Disabled = _lobby.IsLocalReady;
+		_continueButton.Disabled = _run.HasFinishedHere;
 
-		Sounds.Play(Sound.EventOpens);
+		// Nothing happens a second time for whoever only comes back
+		_hasHeardResult = _run.IsLocalBack;
+
+		if (!_run.IsLocalBack)
+			Sounds.Play(Sound.EventOpens);
+
 		_run.RunChanged += Refresh;
 		_lobby.LobbyUpdated += Refresh;
 		Refresh();
@@ -119,7 +124,7 @@ public partial class EventScreen : Control
 		// What the last choice did comes before the next page
 		_text.Text = state.EventNote == ""
 			? data.GetDescription(state.EventPage)
-			: $"{state.EventNote}\n\n{data.GetDescription(state.EventPage)}";
+			: Words.T($"{state.EventNote}\n\n{data.GetDescription(state.EventPage)}");
 		_waitingLabel.Text = _lobby.IsLeader
 			? "You decide for the party"
 			: FightInput.Adapt("Click to suggest, the leader decides");
@@ -181,23 +186,23 @@ public partial class EventScreen : Control
 				.Select(pair => _lobby.Players[pair.Key].Name)
 		);
 
-		string text = choice.Text;
+		string text = Words.T(choice.Text);
 
 		if (choice.ForOnePlayer && state.Players.Count > 1)
-			text = $"{state.Players[playerId].Name}: {text}";
+			text = Words.T($"{state.Players[playerId].Name:raw}: {text}");
 
 		if (choice.FightChance is > 0f and < 1f)
-			text += $"  ({choice.FightChance * 100f:0}%: a fight)";
+			text += Words.T($"  ({choice.FightChance * 100f:0}%: a fight)");
 
 		if (choice.FailChance > 0f)
-			text += $"  ({choice.FailChance * 100f:0}%: it goes wrong)";
+			text += Words.T($"  ({choice.FailChance * 100f:0}%: it goes wrong)");
 
 		string next = isSmall ? "   " : "\n";
 
 		if (problem != null)
-			text += $"{next}{(isSmall ? $"({problem})" : problem)}";
+			text += Words.T($"{next}{(isSmall ? $"({problem})" : problem)}");
 		else if (suggestedBy != "")
-			text += $"{next}▲ {suggestedBy}";
+			text += Words.T($"{next}▲ {suggestedBy:raw}");
 
 		var button = new Button
 		{
@@ -221,12 +226,11 @@ public partial class EventScreen : Control
 		int itemId = state.Players[Multiplayer.GetUniqueId()].EventItem;
 
 		if (itemId >= 0)
-			_text.Text += $"\n\nYou got: {GameData.GetItemName(itemId)}";
+			_text.Text += Words.T($"\n\nYou got: {GameData.GetItemName(itemId)}");
 
 		ShowUpgrades(state.Players[Multiplayer.GetUniqueId()]);
 
-		int ready = _lobby.Players.Values.Count(player => player.Ready);
-		_waitingLabel.Text = $"{ready} of {_lobby.Players.Count} players ready";
+		_waitingLabel.Text = _run.DescribeWaiting("ready");
 
 		if (_hasHeardResult)
 			return;
@@ -270,7 +274,7 @@ public partial class EventScreen : Control
 			int level = WeaponUpgrades.CountLevels(player.Upgrades.GetValueOrDefault(weaponId));
 			var button = new Button
 			{
-				Text = $"{item.ItemName} +{level + 1}",
+				Text = Words.T($"{item.ItemName} +{level + 1}"),
 				Icon = UiStyle.GetIcon(item.Icon),
 				ExpandIcon = true,
 				CustomMinimumSize = new Vector2(260f, 60f)
@@ -289,6 +293,6 @@ public partial class EventScreen : Control
 	private void OnContinueButtonPressed()
 	{
 		_continueButton.Disabled = true;
-		_lobby.SetLocalReady(true);
+		_run.FinishHere();
 	}
 }

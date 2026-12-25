@@ -191,7 +191,10 @@ public class RunLog
 
 			if (item is not WeaponData)
 			{
-				entry.Gear.Add(GameData.GetItemName(itemId));
+				int level = GameData.GetLevel(itemId);
+
+				// Always in English, so that the files of all players fit together
+				entry.Gear.Add(level > 0 ? $"{item.ItemName} +{level}" : item.ItemName);
 				continue;
 			}
 

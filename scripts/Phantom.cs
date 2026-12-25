@@ -44,7 +44,7 @@ public partial class Phantom : OrbitingEnemy
 
 	private void Wait(double delta)
 	{
-		Circle(OrbitDistance, delta);
+		Circle(OrbitDistance, delta, false);
 		_pauseLeft -= delta;
 
 		if (_pauseLeft > 0.0 ||
@@ -108,7 +108,7 @@ public partial class Phantom : OrbitingEnemy
 		Run.Flash(place, 80f, JumpColor, BlastKind.Jump);
 	}
 
-	// Behind the ship if there is room, otherwise beside it
+	// Behind the ship if there is room, otherwise beside it. Never behind a wall.
 	private Vector2? FindPlace()
 	{
 		foreach (float angle in new[] { 0f, 0.7f, -0.7f, 1.5f, -1.5f })
@@ -116,8 +116,12 @@ public partial class Phantom : OrbitingEnemy
 			Vector2 back = Vector2.Down.Rotated(Target.GlobalRotation + angle);
 			Vector2 place = Target.GlobalPosition + back * StrikeDistance;
 
-			if (Run.Encounter.IsInside(place) && IsFree(place))
+			if (Run.Encounter.IsInside(place) &&
+				IsFree(place) &&
+				Run.Encounter.HasClearView(place, Target.GlobalPosition))
+			{
 				return place;
+			}
 		}
 
 		return null;

@@ -27,9 +27,11 @@ public partial class ItemCard : Button
 	// Godot creates one of these without arguments when it loads the script
 	public ItemCard()
 	{
+		// Pressed ones stay light, because their texts keep their colors
+		ThemeTypeVariation = "CardButton";
 	}
 
-	public ItemCard(Vector2 size, Texture2D picture, string title, Color? frame = null, bool isCompact = false)
+	public ItemCard(Vector2 size, Texture2D picture, string title, Color? frame = null, bool isCompact = false) : this()
 	{
 		_isCompact = isCompact;
 		_isTile = size == TileSize;
@@ -47,7 +49,7 @@ public partial class ItemCard : Button
 			TooltipText = item.FullDescription
 		};
 
-		card._title.AddThemeColorOverride("font_color", Rarities.GetColor(item.Rarity));
+		UiStyle.SetTextColor(card._title, Rarities.GetColor(item.Rarity));
 		card.SetCategory(item.Category, item.CategoryColor);
 		string upgrades = GameData.DescribeUpgrades(itemId);
 
@@ -102,8 +104,17 @@ public partial class ItemCard : Button
 		var margin = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
 		margin.SetAnchorsPreset(LayoutPreset.FullRect);
 
+		int edge = _isTile ? 6 : _isCompact ? 4 : 8;
+
 		foreach (string side in new[] { "left", "top", "right", "bottom" })
-			margin.AddThemeConstantOverride($"margin_{side}", _isTile ? 6 : _isCompact ? 4 : 8);
+			margin.AddThemeConstantOverride($"margin_{side}", edge);
+
+		// The lines and edges of the PC looks need some room
+		if (!UiLook.IsPlain)
+		{
+			margin.AddThemeConstantOverride("margin_left", edge + 6);
+			margin.AddThemeConstantOverride("margin_right", edge + 7);
+		}
 
 		AddChild(margin);
 		_content = margin;
@@ -126,7 +137,7 @@ public partial class ItemCard : Button
 			Alignment = BoxContainer.AlignmentMode.Center,
 			MouseFilter = MouseFilterEnum.Ignore
 		};
-		lines.AddThemeConstantOverride("separation", 0);
+		lines.AddThemeConstantOverride("separation", UiLook.IsPlain ? 0 : -1);
 		row.AddChild(lines);
 
 		var top = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -162,7 +173,7 @@ public partial class ItemCard : Button
 		};
 
 		label.AddThemeFontSizeOverride("font_size", fontSize);
-		label.AddThemeColorOverride("font_color", color);
+		UiStyle.SetTextColor(label, color);
 		parent.AddChild(label);
 
 		// The title is always there
@@ -186,7 +197,7 @@ public partial class ItemCard : Button
 	public void SetCategory(string text, Color color)
 	{
 		SetLine(_category, text);
-		_category.AddThemeColorOverride("font_color", color);
+		UiStyle.SetTextColor(_category, color);
 	}
 
 	public void SetText(string stats, string text)
@@ -213,7 +224,7 @@ public partial class ItemCard : Button
 		if (_isTile && text != "")
 			_stats.Visible = false;
 
-		_note.AddThemeColorOverride("font_color", color);
+		UiStyle.SetTextColor(_note, color);
 	}
 
 	public void SetPrice(int price)

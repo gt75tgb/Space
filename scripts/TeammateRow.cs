@@ -58,7 +58,7 @@ public partial class TeammateRow : HBoxContainer
 			RunState.PlayerState player = _run.State.Players[pair.Key];
 
 			pair.Value.Label.Text =
-				player.Name + (player.HasShip ? "" : " (no ship)") + $"\n{player.Credits}{(PanelWidth < NarrowPanel ? "" : " credits")}";
+				player.Name + (player.HasShip ? "" : Words.T(" (no ship)")) + Words.T($"\n{player.Credits}{(PanelWidth < NarrowPanel ? "" : " credits")}");
 			pair.Value.Button.Disabled = credits <= 0;
 		}
 	}
@@ -84,17 +84,17 @@ public partial class TeammateRow : HBoxContainer
 		var label = new Label
 		{
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
-			ClipText = true,
-			Modulate = UiStyle.GetPlayerColor(_run.State.Players.Keys, id)
+			ClipText = true
 		};
 		var button = new Button
 		{
 			Text = $"+{RunState.SendAmount}",
-			TooltipText = $"Give {RunState.SendAmount} of your credits",
+			TooltipText = Words.T($"Give {RunState.SendAmount} of your credits"),
 			SizeFlagsVertical = SizeFlags.ShrinkCenter
 		};
 
 		label.AddThemeFontSizeOverride("font_size", 14);
+		UiStyle.SetTextColor(label, UiStyle.GetPlayerColor(_run.State.Players.Keys, id));
 		button.Pressed += () =>
 		{
 			Sounds.Play(Sound.Sell);

@@ -47,9 +47,6 @@ public static class Sectors
 	// Below 1, so that it rises faster in the first half of a run
 	private const float AggressionCurve = 0.65f;
 
-	// And how much more everything costs
-	private static readonly float[] Prices = { 1f, 1.15f, 1.3f };
-
 	// An arena goes on after the last sector. What every further round adds.
 	private const float StrengthPerRound = 0.15f;
 	private const float DamagePerRound = 0.05f;
@@ -77,8 +74,6 @@ public static class Sectors
 	public static float GetAggression(float hardness) =>
 		Mathf.Pow(Mathf.Clamp(hardness / (Depth - 1), 0f, 1f), AggressionCurve);
 
-	public static float GetPrices(int sector) => Prices[Mathf.Min(sector, Count - 1)];
-
 	// Always 0 in a run
 	private static int GetLateRounds(int depth) => Mathf.Max(depth / Steps - (Count - 1), 0);
 
@@ -88,5 +83,5 @@ public static class Sectors
 	public static bool IsAtBlackHole(int depth) => depth >= Depth - Steps / 2;
 
 	// For example "stop 4 of 36"
-	public static string DescribeStop(int stop) => $"stop {stop + 1} of {Count * RunMap.Rows}";
+	public static string DescribeStop(int stop) => Words.T($"stop {stop + 1} of {Count * RunMap.Rows}");
 }

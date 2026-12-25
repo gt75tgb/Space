@@ -25,6 +25,7 @@ public partial class TorpedoBomber : Enemy
 	public override float WarningWidth => 30f;
 
 	protected override bool WantsToLaunch => _hasAimed;
+	protected override float AttackReach => AimRange;
 
 	protected override void Move(double delta)
 	{
@@ -53,7 +54,12 @@ public partial class TorpedoBomber : Enemy
 		float distance = isReloading ? RetreatDistance : AttackDistance;
 		Vector2 place = Target.GlobalPosition - way.Normalized() * distance;
 
-		FlyToward(Run.Encounter.KeepInside(place), delta);
+		place = Run.Encounter.KeepInside(place);
+
+		if (isReloading)
+			FlyToward(place, delta);
+		else
+			FlyToFight(place, delta);
 
 		if (isReloading ||
 			_hasAimed ||

@@ -27,9 +27,13 @@ public partial class OptionsMenu : CanvasLayer
 	private Button _cancelButton;
 	private Action _swap;
 
-	public static void Open(Node parent)
+	private const int ScreenTab = 1;
+
+	private int _firstTab;
+
+	public static void Open(Node parent, int firstTab = 0)
 	{
-		parent.AddChild(new OptionsMenu { Layer = MenuLayer });
+		parent.AddChild(new OptionsMenu { Layer = MenuLayer, _firstTab = firstTab });
 		Sounds.Play(Sound.PopupOpen);
 	}
 
@@ -43,7 +47,7 @@ public partial class OptionsMenu : CanvasLayer
 		AddChild(center);
 
 		var panel = new PanelContainer { CustomMinimumSize = new Vector2(Width, 0f) };
-		panel.AddThemeStyleboxOverride("panel", UiStyle.CreatePopupStyle());
+		panel.ThemeTypeVariation = "PopupBox";
 		center.AddChild(panel);
 
 		var rows = new VBoxContainer();
@@ -64,7 +68,7 @@ public partial class OptionsMenu : CanvasLayer
 		AddTab(tabs, pages, "Sound", CreateSoundPage());
 		AddTab(tabs, pages, "Screen", CreateScreenPage());
 		AddTab(tabs, pages, "Controls", FightInput.IsTouch ? CreateTouchPage() : CreateKeyPage());
-		ShowTab(0);
+		ShowTab(_firstTab);
 
 		Button close = CreateButton("Close", 160f);
 		close.SizeFlagsHorizontal = Control.SizeFlags.ShrinkEnd;
@@ -83,7 +87,11 @@ public partial class OptionsMenu : CanvasLayer
 		var label = new Label { Text = text };
 
 		label.AddThemeFontSizeOverride("font_size", size);
-		label.AddThemeColorOverride("font_color", color);
+
+		if (size >= UiLook.TitleSize)
+			label.ThemeTypeVariation = "TitleLabel";
+
+		UiStyle.SetTextColor(label, color);
 		return label;
 	}
 
@@ -245,6 +253,7 @@ public partial class OptionsMenu : CanvasLayer
 		if (!FightInput.IsTouch)
 			page.AddChild(fullscreen);
 
+		page.AddChild(CreateLanguageRow());
 		page.AddChild(CreateStyleRow());
 
 		var row = new HBoxContainer();
@@ -293,6 +302,44 @@ public partial class OptionsMenu : CanvasLayer
 		return page;
 	}
 
+	// Changes right away. This page is opened again, and the screens behind it write their
+	// texts again.
+	private Control CreateLanguageRow()
+	{
+		var row = new HBoxContainer();
+		Label label = CreateLabel("Language", 16, Colors.White);
+		var group = new ButtonGroup();
+
+		label.CustomMinimumSize = new Vector2(NameWidth, 0f);
+		row.AddThemeConstantOverride("separation", 14);
+		row.AddChild(label);
+
+		foreach (var (code, name) in Words.Languages)
+		{
+			Button button = CreateButton(name, 110f);
+
+			button.ToggleMode = true;
+			button.ButtonGroup = group;
+			button.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
+			button.SetPressedNoSignal(Words.Language == code);
+			button.Pressed += () =>
+			{
+				if (Words.Language == code)
+					return;
+
+				Settings.Language = code;
+				Words.Apply(GetWindow());
+				GetNode<LobbyManager>("/root/LobbyManager").RefreshTexts();
+				GetNode<RunManager>("/root/RunManager").RefreshTexts();
+				Open(GetParent(), ScreenTab);
+				QueueFree();
+			};
+			row.AddChild(button);
+		}
+
+		return row;
+	}
+
 	private static readonly (string Style, string Name)[] Styles =
 	{
 		(VisualStyle.Classic, "Classic"),
@@ -303,7 +350,7 @@ public partial class OptionsMenu : CanvasLayer
 	private Control CreateStyleRow()
 	{
 		var row = new HBoxContainer();
-		Label label = CreateLabel("Style of the pictures", 16, Colors.White);
+		Label label = CreateLabel(FightInput.IsTouch ? "Style of the pictures" : "Style", 16, Colors.White);
 		var group = new ButtonGroup();
 
 		label.CustomMinimumSize = new Vector2(NameWidth, 0f);
@@ -376,15 +423,15 @@ public partial class OptionsMenu : CanvasLayer
 
 	private static string DescribeTouch()
 	{
-		return "Left stick: up and down flies, left and right turns.\n" +
+		return Words.T("Left stick: up and down flies, left and right turns.\n") +
 			(Settings.AimsByTouch
-				? "Aim: move a finger anywhere. The aim turns with it, from where it was.\n" +
-					"Fire: tap, also with another finger while you aim. Hold it or FIRE to keep firing.\n"
-				: "Right stick: aims. Its outer ring fires.\n") +
-			"Tap the squares below to use an item or only that gun. Hold a gun to link it.\n" +
+				? Words.T("Aim: move a finger anywhere. The aim turns with it, from where it was.\n" +
+					"Fire: tap, also with another finger while you aim. Hold it or FIRE to keep firing.\n")
+				: Words.T("Right stick: aims. Its outer ring fires.\n")) +
+			Words.T("Tap the squares below to use an item or only that gun. Hold a gun to link it.\n" +
 			"Zoom: move two fingers apart or together.\n" +
 			"MARK, WINGS and hangars: tap it, and then what it is about.\n" +
-			"In menus, hold a finger on something to read about it.";
+			"In menus, hold a finger on something to read about it.");
 	}
 
 	private static Control CreateAimRow(Label help)
@@ -538,7 +585,7 @@ public partial class OptionsMenu : CanvasLayer
 			bool isWaiting = pair.Key == _waitingFor;
 
 			pair.Value.Key.Text = isWaiting ? "Press a key..." : KeyBindings.GetName(pair.Key);
-			pair.Value.Key.Modulate = isWaiting ? UiStyle.Credits : Colors.White;
+			UiStyle.SetTextColor(pair.Value.Key, isWaiting ? UiStyle.Credits : Colors.White);
 			pair.Value.Reset.Disabled = KeyBindings.IsNormal(pair.Key);
 		}
 	}
@@ -546,7 +593,7 @@ public partial class OptionsMenu : CanvasLayer
 	private void ShowMessage(string text, Color color, Action swap)
 	{
 		_message.Text = text;
-		_message.AddThemeColorOverride("font_color", color);
+		UiStyle.SetTextColor(_message, color);
 		_swap = swap;
 		_swapButton.Visible = swap != null;
 		_cancelButton.Visible = swap != null || _waitingFor != null;
@@ -556,7 +603,7 @@ public partial class OptionsMenu : CanvasLayer
 	{
 		_waitingFor = action;
 		ShowMessage(
-			$"Press a key or mouse button for \"{KeyBindings.GetLabel(action)}\". Esc cancels.",
+			Words.T($"Press a key or mouse button for \"{KeyBindings.GetLabel(action)}\". Esc cancels."),
 			UiStyle.Credits,
 			null
 		);
@@ -587,7 +634,7 @@ public partial class OptionsMenu : CanvasLayer
 		{
 			KeyBindings.Set(other, before);
 			ShowMessage(
-				$"\"{KeyBindings.GetLabel(other)}\" had that key, so it got the old one",
+				Words.T($"\"{KeyBindings.GetLabel(other)}\" had that key, so it got the old one"),
 				UiStyle.Credits,
 				null
 			);
@@ -608,9 +655,9 @@ public partial class OptionsMenu : CanvasLayer
 		{
 			_waitingFor = null;
 			ShowKeys();
-			_keys[other].Key.Modulate = UiStyle.Bad;
+			UiStyle.SetTextColor(_keys[other].Key, UiStyle.Bad);
 			ShowMessage(
-				$"{KeyBindings.GetName(key)} is already used for \"{KeyBindings.GetLabel(other)}\".",
+				Words.T($"{KeyBindings.GetName(key)} is already used for \"{KeyBindings.GetLabel(other)}\"."),
 				UiStyle.Bad,
 				() =>
 				{

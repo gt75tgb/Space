@@ -13,7 +13,7 @@ public partial class ApproachingEnemy : Enemy
 
 		Vector2 away = (GlobalPosition - Target.GlobalPosition).Normalized();
 
-		FlyToward(
+		FlyToFight(
 			Run.Encounter.KeepInside(Target.GlobalPosition + away * HoldDistance),
 			delta
 		);

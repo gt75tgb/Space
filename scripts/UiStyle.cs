@@ -3,7 +3,7 @@ using System.Linq;
 using Godot;
 
 // Colors that mean the same thing on every screen. The look of panels and
-// buttons is in ui/theme.tres.
+// buttons is in ui/theme.tres, and in UiLook on a PC.
 public static class UiStyle
 {
 	public static readonly Color Shield = new(0.3f, 0.6f, 1f);
@@ -61,50 +61,19 @@ public static class UiStyle
 	// A picture in the middle of a lighter square
 	public static PanelContainer CreatePicture(Texture2D picture, float size, Color? frame = null)
 	{
-		var style = new StyleBoxFlat { BgColor = SlotBack };
-		style.SetCornerRadiusAll(4);
-
-		if (frame is { } color)
-		{
-			style.BorderColor = color;
-			style.SetBorderWidthAll(2);
-		}
-
-		var panel = new PanelContainer
-		{
-			CustomMinimumSize = Vector2.One * size,
-			SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
-			MouseFilter = Control.MouseFilterEnum.Ignore
-		};
-
-		panel.AddThemeStyleboxOverride("panel", style);
-		panel.AddChild(new TextureRect
-		{
-			Texture = GetIcon(picture),
-			CustomMinimumSize = Vector2.One * (size - 10f),
-			SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter,
-			SizeFlagsVertical = Control.SizeFlags.ShrinkCenter,
-			ExpandMode = TextureRect.ExpandModeEnum.IgnoreSize,
-			StretchMode = TextureRect.StretchModeEnum.KeepAspectCentered,
-			MouseFilter = Control.MouseFilterEnum.Ignore
-		});
-
-		return panel;
+		return new PictureBox(picture, size, frame);
 	}
 
-	// Like other panels, but the screen behind it doesn't shine through
-	public static StyleBoxFlat CreatePopupStyle()
-	{
-		var style = new StyleBoxFlat
-		{
-			BgColor = new Color(0.065f, 0.09f, 0.13f),
-			BorderColor = new Color(0.25f, 0.5f, 0.75f)
-		};
+	// Colors are written for a dark screen. Whatever is on a panel or straight on a menu has
+	// to go through here, and what is over space must not. Phones always get the same color.
+	public static Color Ink(Color color) => UiLook.Adapt(color);
 
-		style.SetBorderWidthAll(1);
-		style.SetCornerRadiusAll(5);
-		style.SetContentMarginAll(10f);
-		return style;
+	// The color of a text on a panel or a menu. Modulate can only make it darker, which
+	// doesn't work for dark letters on paper.
+	public static void SetTextColor(Control text, Color color)
+	{
+		text.SetMeta(UiLook.TextColor, color);
+		text.AddThemeColorOverride("font_color", Ink(color));
 	}
 
 	// A line around a picture, for example around the ship of a player

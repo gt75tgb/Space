@@ -65,7 +65,7 @@ public partial class Mirror : Enemy
 
 		Vector2 away = (GlobalPosition - Target.GlobalPosition).Normalized();
 
-		FlyToward(
+		FlyToFight(
 			Run.Encounter.KeepInside(Target.GlobalPosition + away.Rotated(0.25f) * KeepDistance),
 			delta
 		);

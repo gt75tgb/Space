@@ -256,7 +256,7 @@ public partial class LetterPicture : EndingPicture
 
 			DrawSetTransform(place, turn + stampTurn, Vector2.One * (1f + 0.7f * fall));
 			DrawRect(new Rect2(-42f, -17f, 84f, 34f), color, false, 3f);
-			DrawString(font, new Vector2(-42f, 9f), "SOON", HorizontalAlignment.Center, 84f, 24, color);
+			DrawString(font, new Vector2(-42f, 9f), Words.T("SOON"), HorizontalAlignment.Center, 84f, 24, color);
 		}
 
 		DrawSetTransform(Vector2.Zero);

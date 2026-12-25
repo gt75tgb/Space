@@ -16,6 +16,7 @@
 [ext_resource type="Texture2D" path="res://sprites/Efficient_shield.png" id="104_icon"]
 [ext_resource type="Texture2D" path="res://sprites/Deflector_shield.png" id="105_icon"]
 [ext_resource type="Texture2D" path="res://sprites/Fortress_shield.png" id="106_icon"]
+[ext_resource type="Texture2D" path="res://sprites/Subspace_shield.png" id="107_icon"]
 [ext_resource type="Texture2D" path="res://sprites/Afterburner.png" id="200_icon"]
 [ext_resource type="Texture2D" path="res://sprites/Emp_pulse.png" id="201_icon"]
 [ext_resource type="Texture2D" path="res://sprites/Decoy.png" id="202_icon"]
@@ -135,6 +136,21 @@ Rarity = 2
 Description = "The strongest one"
 Price = 1100
 Icon = ExtResource("106_icon")
+SlotType = 3
+
+[sub_resource type="Resource" id="Item_107"]
+script = ExtResource("ShieldData")
+Capacity = 50.0
+FlatBlock = 4.0
+BlockShare = 0.5
+RechargeRate = 2.0
+PowerPerPoint = 0.0
+ItemId = 107
+ItemName = "Subspace shield"
+Rarity = 1
+Description = "Charges even without any power"
+Price = 550
+Icon = ExtResource("107_icon")
 SlotType = 3
 
 [sub_resource type="Resource" id="Item_200"]
@@ -661,4 +677,4 @@ FirstRow = 9
 
 [resource]
 script = ExtResource("db")
-Items = Array[ExtResource("item")]([SubResource("Item_100"), SubResource("Item_101"), SubResource("Item_102"), SubResource("Item_104"), SubResource("Item_105"), SubResource("Item_106"), SubResource("Item_200"), SubResource("Item_201"), SubResource("Item_202"), SubResource("Item_203"), SubResource("Item_204"), SubResource("Item_205"), SubResource("Item_206"), SubResource("Item_207"), SubResource("Item_208"), SubResource("Item_209"), SubResource("Item_210"), SubResource("Item_211"), SubResource("Item_212"), SubResource("Item_213"), SubResource("Item_214"), SubResource("Item_215"), SubResource("Item_216"), SubResource("Item_217"), SubResource("Item_219"), SubResource("Item_220"), SubResource("Item_221"), SubResource("Item_222"), SubResource("Item_300"), SubResource("Item_301"), SubResource("Item_302"), SubResource("Item_303"), SubResource("Item_304"), SubResource("Item_305"), SubResource("Item_310"), SubResource("Item_311"), SubResource("Item_312"), SubResource("Item_313"), SubResource("Item_314"), SubResource("Item_315"), SubResource("Item_400"), SubResource("Item_401"), SubResource("Item_402"), SubResource("Item_403")])
+Items = Array[ExtResource("item")]([SubResource("Item_100"), SubResource("Item_101"), SubResource("Item_102"), SubResource("Item_104"), SubResource("Item_105"), SubResource("Item_106"), SubResource("Item_107"), SubResource("Item_200"), SubResource("Item_201"), SubResource("Item_202"), SubResource("Item_203"), SubResource("Item_204"), SubResource("Item_205"), SubResource("Item_206"), SubResource("Item_207"), SubResource("Item_208"), SubResource("Item_209"), SubResource("Item_210"), SubResource("Item_211"), SubResource("Item_212"), SubResource("Item_213"), SubResource("Item_214"), SubResource("Item_215"), SubResource("Item_216"), SubResource("Item_217"), SubResource("Item_219"), SubResource("Item_220"), SubResource("Item_221"), SubResource("Item_222"), SubResource("Item_300"), SubResource("Item_301"), SubResource("Item_302"), SubResource("Item_303"), SubResource("Item_304"), SubResource("Item_305"), SubResource("Item_310"), SubResource("Item_311"), SubResource("Item_312"), SubResource("Item_313"), SubResource("Item_314"), SubResource("Item_315"), SubResource("Item_400"), SubResource("Item_401"), SubResource("Item_402"), SubResource("Item_403")])

@@ -19,7 +19,12 @@ public partial class Logbook : VBoxContainer
 	private const float NameHeight = 25f;
 
 	private static readonly Color UnknownColor = new(0f, 0f, 0f, 0.85f);
-	private static readonly Color PickedColor = new(0.45f, 0.92f, 1f);
+
+	// On paper it is a marker, and metal gets more light
+	private static Color PickedColor => UiLook.IsLogbook
+		? new Color(1f, 0.88f, 0.52f)
+		: UiLook.IsGunmetal ? new Color(1.9f, 1.8f, 1.65f) : new Color(0.45f, 0.92f, 1f);
+
 
 	private readonly MarginContainer _page = new() { CustomMinimumSize = new Vector2(PageWidth, PageHeight) };
 	private readonly Button[] _tabs;
@@ -41,7 +46,7 @@ public partial class Logbook : VBoxContainer
 		{
 			< 0 => "No run won yet",
 			0 => "Highest level beaten: without NG+",
-			_ => $"Highest level beaten: NG+{Progress.BeatenLevel}"
+			_ => Words.T($"Highest level beaten: NG+{Progress.BeatenLevel}")
 		};
 
 		AddThemeConstantOverride("separation", 8);
@@ -58,7 +63,7 @@ public partial class Logbook : VBoxContainer
 		foreach (Button tab in _tabs)
 			top.AddChild(tab);
 
-		Label runs = Popup.CreateLabel($"Won runs: {Progress.WonRuns}      {level}", 14, UiStyle.Quiet);
+		Label runs = Popup.CreateLabel(Words.T($"Won runs: {Progress.WonRuns}      {level}"), 14, UiStyle.Quiet);
 		var factions = new Button { Text = "Factions", CustomMinimumSize = new Vector2(110f, 32f) };
 
 		runs.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -110,6 +115,15 @@ public partial class Logbook : VBoxContainer
 		return rows;
 	}
 
+	private static void Mark(Button button, Color color)
+	{
+		// Only the line around it, or the picture too
+		if (UiLook.IsPlain)
+			button.SelfModulate = color;
+		else
+			button.Modulate = color;
+	}
+
 	// Picture is null for what has none
 	private void Explain(Button button, Control picture, string title, string quiet, string text)
 	{
@@ -117,10 +131,10 @@ public partial class Logbook : VBoxContainer
 			child.QueueFree();
 
 		if (IsInstanceValid(_picked))
-			_picked.SelfModulate = Colors.White;
+			Mark(_picked, Colors.White);
 
 		_picked = button;
-		_picked.SelfModulate = PickedColor;
+		Mark(_picked, PickedColor);
 
 		var lines = new VBoxContainer { SizeFlagsVertical = SizeFlags.ShrinkCenter };
 		Label story = Popup.CreateLabel(text, 16, Colors.White);
@@ -162,7 +176,7 @@ public partial class Logbook : VBoxContainer
 			box.AddThemeConstantOverride("separation", 2);
 			cells.AddThemeConstantOverride("h_separation", Gap);
 			cells.AddThemeConstantOverride("v_separation", Gap);
-			box.AddChild(Popup.CreateLabel($"{group.Name}  {known}/{group.Entries.Length}", 13, UiStyle.Quiet));
+			box.AddChild(Popup.CreateLabel(Words.T($"{group.Name}  {known}/{group.Entries.Length}"), 13, UiStyle.Quiet));
 			box.AddChild(cells);
 
 			// The short groups fit next to each other
@@ -198,7 +212,7 @@ public partial class Logbook : VBoxContainer
 
 	private static Button CreateCell(EnemyBook.Entry entry)
 	{
-		var cell = new Button { CustomMinimumSize = Vector2.One * PictureSize };
+		var cell = new Button { CustomMinimumSize = Vector2.One * PictureSize, ThemeTypeVariation = "CardButton" };
 		PanelContainer picture = CreatePicture(entry, PictureSize);
 
 		picture.SetAnchorsPreset(LayoutPreset.FullRect);
@@ -236,10 +250,10 @@ public partial class Logbook : VBoxContainer
 			return;
 		}
 
-		string count = entry.IsLeader ? $"Beaten {destroyed}×" : $"{destroyed} destroyed";
+		string count = entry.IsLeader ? Words.T($"Beaten {destroyed}×") : Words.T($"{destroyed} destroyed");
 		string tip = GameData.GetEnemy(entry.Load()).Tip;
 
-		Explain(button, picture, EnemyBook.GetName(entry), $"{count}  ·  {tip}", entry.Lore);
+		Explain(button, picture, EnemyBook.GetName(entry), Words.T($"{count}  ·  {tip}"), entry.Lore);
 	}
 
 	// =========================
@@ -251,8 +265,8 @@ public partial class Logbook : VBoxContainer
 		VBoxContainer rows = StartPage();
 		int found = Enumerable.Range(0, LostShips.All.Length).Count(Progress.HasFound);
 		Label intro = Popup.CreateLabel(
-			"The night that Meridian fell, forty-one ships stayed behind so that the others could get away. A piece of one of them " +
-				$"drifts through every run. Whoever knows her name can call her. Found: {found} of {LostShips.All.Length}",
+			Words.T($"The night that Meridian fell, forty-one ships stayed behind so that the others could get away. A piece of one of them " +
+				$"drifts through every run. Whoever knows her name can call her. Found: {found} of {LostShips.All.Length}"),
 			14,
 			UiStyle.Quiet
 		);

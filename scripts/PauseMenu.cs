@@ -20,6 +20,15 @@ public partial class PauseMenu : CanvasLayer
 		_network = GetNode<NetworkManager>("/root/NetworkManager");
 		Layer = 50;
 		Visible = false;
+
+		Words.Apply(GetWindow());
+
+		// First, because everything that is made in code asks for its colors
+		if (Settings.Style == VisualStyle.Classic)
+			UiLook.Apply(GetWindow());
+		else
+			VisualStyle.Apply(GetWindow());
+
 		Build();
 
 		if (FightInput.IsTouch)
@@ -33,8 +42,6 @@ public partial class PauseMenu : CanvasLayer
 		if (Settings.IsFullscreen)
 			OptionsMenu.ApplyFullscreen(GetWindow());
 
-		if (Settings.Style != VisualStyle.Classic)
-			VisualStyle.Apply(GetWindow());
 	}
 
 	private void Build()
@@ -57,6 +64,7 @@ public partial class PauseMenu : CanvasLayer
 		var title = new Label
 		{
 			Text = "Menu",
+			ThemeTypeVariation = "TitleLabel",
 			HorizontalAlignment = HorizontalAlignment.Center
 		};
 		title.AddThemeFontSizeOverride("font_size", 24);
@@ -132,7 +140,7 @@ public partial class PauseMenu : CanvasLayer
 	private void Refresh()
 	{
 		_codeLabel.Visible = _network.IsInGame && _network.Code != "";
-		_codeLabel.Text = $"Code of this party: {_network.Code}";
+		_codeLabel.Text = Words.T($"Code of this party: {_network.Code}");
 		_leaveButton.Visible = _network.IsInGame;
 
 		string leave = _network.IsAlone ? "Leave to the main menu"

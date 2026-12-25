@@ -210,6 +210,8 @@ public partial class Ship : RigidBody2D, IDamageable
 
 		_nameLabel = GetNode<Label>("NameLabel");
 		_nameLabel.Text = ownerName;
+		_nameLabel.AutoTranslateMode = AutoTranslateModeEnum.Disabled;
+		_nameLabel.ThemeTypeVariation = "SpaceLabel";
 		_nameLabel.Modulate = PlayerColor;
 		_nameLabel.AddThemeConstantOverride("outline_size", 8);
 		_nameLabel.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0.8f));
@@ -464,15 +466,18 @@ public partial class Ship : RigidBody2D, IDamageable
 	}
 
 	// Host only, called every tick. Takes the power that it needs, but only
-	// while the owner wants that. Never takes charge away.
+	// while the owner wants that. One that needs no power can't be turned off.
+	// Never takes charge away.
 	public void ChargeShield(double delta, float speed)
 	{
 		if (Shield == null)
 			return;
 
-		if (!_input.ChargesShield || IsJammed)
+		bool isOn = _input.ChargesShield || !ShieldItem.NeedsPower;
+
+		if (!isOn || IsJammed)
 		{
-			ShieldMode = _input.ChargesShield ? ShieldMode.Jammed : ShieldMode.Off;
+			ShieldMode = isOn ? ShieldMode.Jammed : ShieldMode.Off;
 			return;
 		}
 
@@ -485,7 +490,8 @@ public partial class Ship : RigidBody2D, IDamageable
 
 		speed *= boost;
 
-		float most = Power.Current / cost;
+		// One that needs no power is never held back by it
+		float most = ShieldItem.NeedsPower ? Power.Current / cost : float.MaxValue;
 
 		ShieldMode = Shield.GetWanted(delta, speed) > most
 			? ShieldMode.NoPower
@@ -768,6 +774,13 @@ public partial class Ship : RigidBody2D, IDamageable
 		}
 
 		_bumps.Clear();
+	}
+
+	// Host only, for Bumped: as if nothing had been in the way
+	public void FlyOn()
+	{
+		LinearVelocity = _lastVelocity;
+		_slidesFor = 0.0;
 	}
 
 	private bool IsSilent => Data.CanHide && _input.Special;

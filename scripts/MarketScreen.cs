@@ -56,7 +56,7 @@ public partial class MarketScreen : Control
 		if (Player.MarketGift > 0)
 		{
 			GetNode<Label>("GiftLabel").Text =
-				$"{Factions.GetName(Faction.Skarn)} gave you {Player.MarketGift} credits";
+				Words.T($"{Factions.GetName(Faction.Skarn)} gave you {Player.MarketGift} credits");
 		}
 
 		_run.RunChanged += RefreshItems;
@@ -65,7 +65,7 @@ public partial class MarketScreen : Control
 		RefreshWaiting();
 
 		// Was done here before the connection was lost
-		_doneButton.Disabled = _lobby.IsLocalReady;
+		_doneButton.Disabled = _run.HasFinishedHere;
 	}
 
 	public override void _ExitTree()
@@ -82,7 +82,7 @@ public partial class MarketScreen : Control
 		// could swallow a click.
 		string current =
 			$"{player.ShipId}|{string.Join(",", player.ShipsForSale)}|{player.MaxHull}|{player.Credits}|{player.Hull}|{player.Armor}|{string.Join(",", player.Equipped)}|{player.MarketUpgrade}|{string.Join(",", player.Market)}|" +
-			$"{string.Join(",", player.Storage)}|{_run.State.Players.Count}";
+			$"{string.Join(",", player.Storage)}|{_run.State.Players.Count}|{Words.Language}";
 
 		if (current == _shown)
 			return;
@@ -136,7 +136,7 @@ public partial class MarketScreen : Control
 
 		// Say why something can't be bought instead of only graying it out
 		if (!canAfford)
-			card.SetNote($"You need {offer.Price - player.Credits} more credits", UiStyle.Bad);
+			card.SetNote(Words.T($"You need {offer.Price - player.Credits} more credits"), UiStyle.Bad);
 
 		card.Pressed += () => OpenOffer(offerIndex);
 		_offerGrid.AddChild(card);
@@ -148,15 +148,15 @@ public partial class MarketScreen : Control
 		int level = WeaponUpgrades.CountLevels(player.Upgrades.GetValueOrDefault(item.ItemId));
 		var (first, second) = RunState.GetOffer(player, item.ItemId);
 		int missing = player.MarketUpgradePrice - player.Credits;
-		var card = new ItemCard(CardSize, item.Icon, $"{item.ItemName} +{level + 1}", UiStyle.GetFrame(item), true);
+		var card = new ItemCard(CardSize, item.Icon, Words.T($"{item.ItemName} +{level + 1}"), UiStyle.GetFrame(item), true);
 
 		card.SetCategory("Upgrade", UiStyle.Good);
-		card.SetText($"{ItemUpgrades.Get(item, first).Name} or {ItemUpgrades.Get(item, second).Name}", "");
+		card.SetText(Words.T($"{ItemUpgrades.Get(item, first).Name} or {ItemUpgrades.Get(item, second).Name}"), "");
 		card.SetPrice(player.MarketUpgradePrice);
 		card.SetBright(missing <= 0);
 
 		if (missing > 0)
-			card.SetNote($"You need {missing} more credits", UiStyle.Bad);
+			card.SetNote(Words.T($"You need {missing} more credits"), UiStyle.Bad);
 		else
 			card.SetNote("For all of these that you have", UiStyle.Quiet);
 
@@ -175,14 +175,14 @@ public partial class MarketScreen : Control
 		int missing = price - player.Credits;
 
 		card.SetCategory("Ship", UiStyle.Good);
-		card.SetText($"{ship.MaxHull} hull  ·  {ship.DescribeGuns(player.HasLargeMount)}", ship.Description);
+		card.SetText(Words.T($"{ship.MaxHull} hull  ·  {ship.DescribeGuns(player.HasLargeMount)}"), ship.Description);
 		card.SetPrice(price);
 		card.SetBright(missing <= 0);
 
 		if (missing > 0)
-			card.SetNote($"You need {missing} more credits", UiStyle.Bad);
+			card.SetNote(Words.T($"You need {missing} more credits"), UiStyle.Bad);
 		else if (player.HasShip && !FightInput.IsTouch)
-			card.SetPlace($"replaces your {Ship.ShipName}");
+			card.SetPlace(Words.T($"replaces your {Ship.ShipName}"));
 
 		card.Pressed += () => OpenShip(ship);
 		_offerGrid.AddChild(card);
@@ -199,8 +199,8 @@ public partial class MarketScreen : Control
 			Ship,
 			Player.HasLargeMount,
 			missing > 0
-				? new PopupAction($"You need {missing} more credits", null, false)
-				: new PopupAction(price > 0 ? $"Buy for {price}" : "Swap for free", () => _run.BuyShip(ship.ShipId), true, Sound.Buy)
+				? new PopupAction(Words.T($"You need {missing} more credits"), null, false)
+				: new PopupAction(price > 0 ? Words.T($"Buy for {price}") : "Swap for free", () => _run.BuyShip(ship.ShipId), true, Sound.Buy)
 		);
 	}
 
@@ -214,8 +214,8 @@ public partial class MarketScreen : Control
 			offer.ItemId,
 			Ship,
 			missing > 0
-				? new PopupAction($"You need {missing} more credits", null, false)
-				: new PopupAction($"Buy for {offer.Price}", () => _run.BuyFromMarket(offerIndex), true, Sound.Buy)
+				? new PopupAction(Words.T($"You need {missing} more credits"), null, false)
+				: new PopupAction(Words.T($"Buy for {offer.Price}"), () => _run.BuyFromMarket(offerIndex), true, Sound.Buy)
 		);
 	}
 
@@ -237,7 +237,7 @@ public partial class MarketScreen : Control
 
 		AddService(
 			list,
-			$"Armor {player.Armor}/{RunState.GetMaxArmor(player)}",
+			Words.T($"Armor {player.Armor}/{RunState.GetMaxArmor(player)}"),
 			UiStyle.Armor,
 			RunState.GetArmorPrice(player),
 			player.Credits,
@@ -245,7 +245,7 @@ public partial class MarketScreen : Control
 		);
 		AddService(
 			list,
-			$"Hull {player.Hull}/{player.MaxHull}",
+			Words.T($"Hull {player.Hull}/{player.MaxHull}"),
 			UiStyle.Hull,
 			RunState.GetRepairPrice(player),
 			player.Credits,
@@ -299,18 +299,18 @@ public partial class MarketScreen : Control
 		string offer = price <= 0
 			? "full"
 			: what != ""
-			? $"{what} {price} credits"
-			: $"+{RunState.ServiceAmount} for {price} credits";
+			? Words.T($"{what} {price} credits")
+			: Words.T($"+{RunState.ServiceAmount} for {price} credits");
 
 		var button = new Button
 		{
 			CustomMinimumSize = ServiceSize,
-			Text = $"{text}   {offer}",
+			Text = Words.T($"{text}   {offer}"),
 			TooltipText = tip,
 			Disabled = price <= 0 || credits < price
 		};
 
-		button.AddThemeColorOverride("font_color", color.Lightened(0.25f));
+		UiStyle.SetTextColor(button, color.Lightened(0.25f));
 		button.AddThemeFontSizeOverride("font_size", 14);
 		button.Pressed += () =>
 		{
@@ -362,7 +362,7 @@ public partial class MarketScreen : Control
 
 		if (price > 0)
 		{
-			actions.Add(new PopupAction($"Sell for {price}", () =>
+			actions.Add(new PopupAction(Words.T($"Sell for {price}"), () =>
 			{
 				if (place.IsStored)
 					_run.SellStored(itemId);
@@ -377,12 +377,11 @@ public partial class MarketScreen : Control
 	private void OnDoneButtonPressed()
 	{
 		_doneButton.Disabled = true;
-		_lobby.SetLocalReady(true);
+		_run.FinishHere();
 	}
 
 	private void RefreshWaiting()
 	{
-		int ready = _lobby.Players.Values.Count(player => player.Ready);
-		_waitingLabel.Text = $"{ready} of {_lobby.Players.Count} players done";
+		_waitingLabel.Text = _run.DescribeWaiting("done");
 	}
 }

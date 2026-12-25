@@ -23,10 +23,10 @@ public partial class ReactorData : ItemData
 		var changes = new List<string>();
 
 		if (Capacity != 1f)
-			changes.Add($"{Capacity - 1f:+0%;-0%} max power");
+			changes.Add(Words.T($"{Capacity - 1f:+0%;-0%} max power"));
 
 		if (Recharge != 1f)
-			changes.Add($"{Recharge - 1f:+0%;-0%} recharge");
+			changes.Add(Words.T($"{Recharge - 1f:+0%;-0%} recharge"));
 
 		return changes.Count == 0 ? "Changes nothing" : string.Join(", ", changes);
 	}
@@ -39,6 +39,6 @@ public partial class ReactorData : ItemData
 
 	private static string Compare(float ship, float factor)
 	{
-		return factor == 1f ? $"{ship:0.#}" : $"{ship:0.#} → {ship * factor:0.#}  ({factor - 1f:+0%;-0%})";
+		return factor == 1f ? $"{ship:0.#}" : Words.T($"{ship:0.#} → {ship * factor:0.#}  ({factor - 1f:+0%;-0%})");
 	}
 }

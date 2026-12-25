@@ -16,6 +16,6 @@ public partial class DeadZoneEncounter : CombatEncounter
 	public override string GetStatus()
 	{
 		int left = Run.Enemies.Count(enemy => enemy is Jammer && enemy.IsAlive);
-		return $"{base.GetStatus()} ({left} left)";
+		return Words.T($"{base.GetStatus()} ({left} left)");
 	}
 }

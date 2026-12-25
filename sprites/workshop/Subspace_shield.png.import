@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b25f0sjrh37tn"
+path="res://.godot/imported/Subspace_shield.png-cd4c8c876bdc0af963e2315c70129b0b.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Subspace_shield.png"
+dest_files=["res://.godot/imported/Subspace_shield.png-cd4c8c876bdc0af963e2315c70129b0b.image"]
+
+[params]
+

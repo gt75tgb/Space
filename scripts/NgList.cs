@@ -31,7 +31,7 @@ public static class NgList
 			Color color = counts ? Colors.White : isOpen ? UiStyle.Quiet : WaitingColor;
 			var (name, text, line) = RunRules.Levels[i];
 
-			grid.AddChild(Popup.CreateLabel($"NG+{number}", 16, counts ? UiStyle.Credits : color));
+			grid.AddChild(Popup.CreateLabel(Words.T($"NG+{number}"), 16, counts ? UiStyle.Credits : color));
 			grid.AddChild(Popup.CreateLabel(name, 16, color));
 
 			var texts = new VBoxContainer();

@@ -58,7 +58,7 @@ public partial class GameMenu : RunChoices
 		ShipData ship = Lobby.LocalShip;
 
 		GetNode<Label>("ShipPanel/ShipLabel").Text =
-			$"{ship.ShipName}\n{ship.MaxHull + Lobby.Unlocks.ExtraHull} hull\n{ship.Description}";
+			Words.T($"{ship.ShipName}\n{ship.MaxHull + Lobby.Unlocks.ExtraHull} hull\n{ship.Description}");
 	}
 
 
@@ -139,14 +139,14 @@ public partial class GameMenu : RunChoices
 		// With a code nobody needs an open port, and in a mobile network there is none to open
 		_openPortButton.Visible = !hasCode && !FightInput.IsTouch;
 
-		string addresses = string.Join("  or  ", NetworkManager.GetLocalAddresses());
+		string addresses = string.Join(Words.T("  or  "), NetworkManager.GetLocalAddresses());
 
 		if (addresses == "")
-			addresses = "no network found";
+			addresses = Words.T("no network found");
 
 		_addressLabel.Text = hasCode
-			? $"They type this code. In the same home the address works, too:\n{addresses}"
-			: $"{addresses}\n{Network.PortStatus}";
+			? Words.T($"They type this code. In the same home the address works, too:\n{addresses}")
+			: $"{addresses}\n{Words.Read(Network.PortStatus)}";
 
 		// One attempt at a time, and no second one after it worked
 		_openPortButton.Disabled =

@@ -16,9 +16,10 @@ public partial class PackageCard : Button
 	// Godot creates one of these without arguments when it loads the script
 	public PackageCard()
 	{
+		ThemeTypeVariation = "CardButton";
 	}
 
-	public PackageCard(Package package, RunState.PlayerState player)
+	public PackageCard(Package package, RunState.PlayerState player) : this()
 	{
 		CustomMinimumSize = CardSize;
 		ClipContents = true;
@@ -29,6 +30,13 @@ public partial class PackageCard : Button
 
 		foreach (string side in new[] { "left", "top", "right", "bottom" })
 			_content.AddThemeConstantOverride($"margin_{side}", 8);
+
+		// The lines and edges of the PC looks need some room
+		if (!UiLook.IsPlain)
+		{
+			_content.AddThemeConstantOverride("margin_left", 14);
+			_content.AddThemeConstantOverride("margin_right", 15);
+		}
 
 		AddChild(_content);
 
@@ -86,15 +94,23 @@ public partial class PackageCard : Button
 
 		if (item != null)
 		{
-			first.AddChild(Popup.CreateLabel(
+			Label place = CreateLabel(
 				RunState.FindFreeMount(player, item) != null
 					? item.Category
-					: RunState.FindReplaced(player, item) != null
+					: RunState.GetFittingMounts(player, item).Length > 0
 					? "replaces yours"
 					: "to storage",
 				12,
 				UiStyle.Quiet
-			));
+			);
+
+			// When both are too long, the name is what matters
+			title.ClipText = false;
+			title.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
+			title.SizeFlagsHorizontal = SizeFlags.Fill;
+			place.HorizontalAlignment = HorizontalAlignment.Right;
+			place.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+			first.AddChild(place);
 		}
 
 		texts.AddChild(CreateLabel(text, 12, UiStyle.Quiet));
@@ -124,7 +140,7 @@ public partial class PackageCard : Button
 				ItemData owned = GameData.GetItem(part.Value / 10);
 				var (name, text) = ItemUpgrades.Get(owned, part.Value % 10);
 
-				return (owned.Icon, $"{owned.ItemName}: {name}", text, $"{name}\n{text}\nFor all you have, also later ones");
+				return (owned.Icon, Words.T($"{owned.ItemName}: {name}"), text, Words.T($"{name}\n{text}\nFor all you have, also later ones"));
 
 			case RewardKind.Ship:
 				ShipData ship = GameData.GetShip(part.Value);
@@ -132,27 +148,27 @@ public partial class PackageCard : Button
 				return (
 					ship.Icon,
 					ship.ShipName,
-					$"{ship.MaxHull} hull  ·  {ship.DescribeGuns(player.HasLargeMount)}",
-					$"{ship.ShipName}\n{ship.Description}\n{ship.MaxHull} hull, {ship.DescribeGuns(player.HasLargeMount)}, " +
-						$"{ship.UtilitySlots} utility slots\nEverything that you own moves to it, and it is whole"
+					Words.T($"{ship.MaxHull} hull  ·  {ship.DescribeGuns(player.HasLargeMount)}"),
+					Words.T($"{ship.ShipName}\n{ship.Description}\n{ship.MaxHull} hull, {ship.DescribeGuns(player.HasLargeMount)}, " +
+						$"{ship.UtilitySlots} utility slots\nEverything that you own moves to it, and it is whole")
 				);
 
 			case RewardKind.LargeMount:
 				return (Load("Reward_mount"), "Large weapon mount", "Opens the one on your ship", "Counts for all your ships in this arena");
 
 			case RewardKind.Repair:
-				return (Load("Repair_kit"), $"Repairs {part.Value} hull", $"You have {player.Hull} of {player.MaxHull}", "");
+				return (Load("Repair_kit"), Words.T($"Repairs {part.Value} hull"), Words.T($"You have {player.Hull} of {player.MaxHull}"), "");
 
 			case RewardKind.Armor:
 				return (
 					GameData.GetItem(ArmorPlating).Icon,
-					$"{part.Value} armor",
-					$"You have {player.Armor} of {RunState.GetMaxArmor(player)}",
+					Words.T($"{part.Value} armor"),
+					Words.T($"You have {player.Armor} of {RunState.GetMaxArmor(player)}"),
 					"Armor takes damage before the hull does"
 				);
 
 			default:
-				return (Load("Reward_hull"), $"{part.Value} more maximum hull", $"You have {player.MaxHull}", "Lasts for the whole arena");
+				return (Load("Reward_hull"), Words.T($"{part.Value} more maximum hull"), Words.T($"You have {player.MaxHull}"), "Lasts for the whole arena");
 		}
 	}
 

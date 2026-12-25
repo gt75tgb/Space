@@ -115,24 +115,32 @@ public static class KeyBindings
 	public static string GetName(string action, bool isShort = false)
 	{
 		if (FightInput.IsTouch)
-			return FightInput.GetTouchName(action);
+			return Words.T(FightInput.GetTouchName(action));
 
-		string[] names = Get(action).Select(GetName).ToArray();
+		string[] names = Get(action).Select(key => Words.T(GetName(key))).ToArray();
 
 		if (names.Length == 0)
 			return "–";
 
-		return isShort ? names[0] : string.Join(" or ", names);
+		return isShort ? names[0] : string.Join(Words.T(" or "), names);
 	}
 
 	// For the squares of the weapon bar, which are small
 	public static string GetShortName(string action)
 	{
-		return GetName(action, true)
-			.Replace("Left mouse", "LMB")
-			.Replace("Right mouse", "RMB")
-			.Replace("Middle mouse", "MMB")
-			.Replace("Mouse ", "M");
+		if (FightInput.IsTouch)
+			return Words.T(FightInput.GetTouchName(action));
+
+		return Get(action).FirstOrDefault() switch
+		{
+			null => "–",
+			InputEventMouseButton { ButtonIndex: MouseButton.Left } => Words.T("LMB"),
+			InputEventMouseButton { ButtonIndex: MouseButton.Right } => Words.T("RMB"),
+			InputEventMouseButton { ButtonIndex: MouseButton.Middle } => Words.T("MMB"),
+			InputEventMouseButton { ButtonIndex: not (MouseButton.WheelUp or MouseButton.WheelDown) } mouse =>
+				$"M{(int)mouse.ButtonIndex}",
+			InputEvent key => Words.T(GetName(key))
+		};
 	}
 
 	public static string GetName(InputEvent @event)
@@ -147,7 +155,7 @@ public static class KeyBindings
 					MouseButton.Middle => "Middle mouse",
 					MouseButton.WheelUp => "Wheel up",
 					MouseButton.WheelDown => "Wheel down",
-					_ => $"Mouse {(int)mouse.ButtonIndex}"
+					_ => Words.T($"Mouse {(int)mouse.ButtonIndex}")
 				};
 
 			case InputEventKey key:

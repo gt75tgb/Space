@@ -29,19 +29,14 @@ public partial class GrowingBeam : Node2D
 	[Export]
 	public float StartPower = 0.12f;
 
-	// Once it is as strong as it gets, the power it takes keeps growing by this part of
-	// what it takes at the end, every second, for as long as it is on. That way a big
-	// reactor doesn't keep it on forever.
+	// After GrowTime, damage and power keep growing by this part of what they are then,
+	// every second, until both stop at MostGrowth
 	[Export]
 	public float PowerGrowth = 0f;
 
-	// Against bosses, as a part of the normal damage and power. Boss fights are so long that
-	// power decides the damage, so it has to take much less there to stay on.
+	// Against bosses, as a part of the normal damage
 	[Export]
 	public float BossDamage = 1f;
-
-	[Export]
-	public float BossPower = 1f;
 
 	// How fast the weapon still turns at the end, as a part of its normal speed
 	[Export]
@@ -60,6 +55,13 @@ public partial class GrowingBeam : Node2D
 
 	[Export]
 	public Color FireflyColor = new(3.2f, 0.25f, 0.2f);
+
+	// How many times its Damage and power the beam of a player reaches when it stays on long enough
+	public const float MostGrowth = 2f;
+
+	// From this width on it leaves BeamEmbers when it ends, 0 for never
+	[Export]
+	public float EmberWidth = 0f;
 
 	// Seconds between two hits, so that they are heard as single ones
 	private const float HitInterval = 0.1f;
@@ -89,24 +91,24 @@ public partial class GrowingBeam : Node2D
 
 	public bool IsOn { get; private set; }
 
-	// From 0 to 1
+	// From 0 to 1 during GrowTime
 	public float Strength { get; private set; }
 
+	// From 1 to MostGrowth after that. Enemies with a weapon of the players stay at 1,
+	// because they never run out of power.
+	public float Growth => _gun?.OwnerId > 0
+		? Mathf.Min(1f + PowerGrowth * _strongFor, MostGrowth)
+		: 1f;
+
 	public float Turning => Mathf.Lerp(1f, EndTurning, Strength);
-	public float PowerPart => (IsOnBoss ? BossPower : 1f) * (Strength < 1f
+	public float PowerPart => Strength < 1f
 		? Mathf.Lerp(StartPower, 1f, Strength)
-		: 1f + PowerGrowth * _strongFor);
+		: Growth;
 
-	// Host only. Bosses move and have many parts, so it stays cheap for a moment after it
-	// slips off one.
-	private const float BossMoment = 1.5f;
-	private float _bossLeft;
-	private bool IsOnBoss => _bossLeft > 0f;
-
-	// Seconds since it got as strong as it gets
+	// Seconds since GrowTime was over
 	private float _strongFor;
 
-	private float WidthNow => Mathf.Lerp(StartWidth, Width, Strength);
+	private float WidthNow => Mathf.Lerp(StartWidth, Width, Strength) * Mathf.Sqrt(Growth);
 
 	// Starts it, or keeps it on for this many seconds more
 	public void Pulse(Gun gun, Node parent, bool dealsDamage, uint mask, double seconds)
@@ -131,7 +133,6 @@ public partial class GrowingBeam : Node2D
 		IsOn = true;
 		Strength = 0f;
 		_strongFor = 0f;
-		_bossLeft = 0f;
 		_length = 0f;
 		_pending = 0f;
 		_hitIn = HitInterval;
@@ -147,11 +148,20 @@ public partial class GrowingBeam : Node2D
 		if (_pending > 0f)
 			Cast(_pending);
 
+		float width = WidthNow;
+
 		IsOn = false;
 		Strength = 0f;
 
-		if (IsInstanceValid(_parent))
-			_parent.AddChild(new Fireflies(GlobalPosition, ToGlobal(new Vector2(_length, 0f)), FireflyColor));
+		if (!IsInstanceValid(_parent))
+			return;
+
+		Vector2 end = ToGlobal(new Vector2(_length, 0f));
+
+		_parent.AddChild(new Fireflies(GlobalPosition, end, FireflyColor));
+
+		if (EmberWidth > 0f && width >= EmberWidth)
+			_parent.AddChild(new BeamEmbers(GlobalPosition, end, width, FireflyColor));
 	}
 
 	public override void _PhysicsProcess(double delta)
@@ -169,15 +179,13 @@ public partial class GrowingBeam : Node2D
 
 		float growTime = _gun.Upgrades.HasFlag(Upgrade.QuickStart) ? GrowTime / 2f : GrowTime;
 
-		_pending += Mathf.Lerp(StartDamage, Damage, Strength) * _power * Rate * (float)delta;
+		_pending += Mathf.Lerp(StartDamage, Damage, Strength) * Growth * _power * Rate * (float)delta;
 
-		// Or it could never stay on for a whole boss
-		if (Strength >= 1f && !(IsOnBoss && BossPower < 1f))
+		if (Strength >= 1f)
 			_strongFor += (float)delta;
 
 		Strength = Mathf.Min(Strength + (float)delta / growTime, 1f);
 		_focusedFor += (float)delta;
-		_bossLeft -= (float)delta;
 		_hitIn -= (float)delta;
 
 		bool hits = _hitIn <= 0f;
@@ -254,10 +262,7 @@ public partial class GrowingBeam : Node2D
 			damage *= 1f + FocusFactor * Mathf.Min(_focusedFor / FocusTime, 1f);
 
 		if (body is Enemy { IsBoss: true })
-		{
-			_bossLeft = BossMoment;
 			damage *= BossDamage;
-		}
 
 		target.TakeDamage(damage, _gun.Kind, new Attacker(_gun.OwnerId, _gun.ItemId));
 	}

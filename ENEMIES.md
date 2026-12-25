@@ -68,7 +68,7 @@ The newest ones:
 | Assault gunship | 80 | 50 (the plate) | – | 70 | Three shells in a burst | 19 |
 | Swarm frigate | 60 | 25 | – | 58 | Ten tiny missiles in a fan | 22 |
 | Tether pair (each of two) | 45 | – | – | 80 | A beam between them, or a light gun when one is left | 26 |
-| Battle carrier (rare) | 240 | 110 | – | 48 | Six fighters and a Kinetic of the players, and four turrets against missiles and craft (30 hull each) | 19 |
+| Battle carrier (rare) | 240 | 110 | – | 48 | Six fighters and a Mass driver of the players, and four turrets against missiles and craft (30 hull each) | 19 |
 
 Two fleets only belong to one sector each, see [The two fleets](#the-two-fleets). The lithoids are in the second one and the insectoids in the third. They are stronger than what else is there and cost more:
 
@@ -108,7 +108,7 @@ The newer elites. Sector 1 has the Minefield captain, The Warden, The Aces, The 
 
 ## How a fight is put together
 
-**Threat budget.** Every fight has points to spend on enemies. More players, later map rows and a higher difficulty give it more.
+**Threat budget.** Every fight has points to spend on enemies. More players, later map rows and a higher difficulty give it more. The first stop of a run has 20% less than normal, and that fades out until the first boss.
 
 **Squads.** The points buy squads, which are enemies with a job. Nearly all of them are there when the fight starts. What is left over makes them bigger.
 
@@ -248,7 +248,7 @@ Damage goes through the shield first, then the armor, then the hull. This counts
 
 | Type | Weapons | Shield | Armor | Hull |
 |---|---|---|---|---|
-| Kinetic | Kinetic, scatter cannon, gatling gun, flak gun, point defense turret, light flak cannon, needle gun, rocket launcher, swarm launcher, micro missile rack, salvo cannon, harpoon, railgun, torpedo tube, main battery, own drones and fighters | ×1.25 | ×1.5 | ×0.75 |
+| Kinetic | Mass driver, scatter cannon, gatling gun, flak gun, point defense turret, light flak cannon, needle gun, rocket launcher, swarm launcher, micro missile rack, salvo cannon, harpoon, railgun, torpedo tube, main battery, own drones and fighters | ×1.25 | ×1.5 | ×0.75 |
 | Plasma | Plasma caster, plasma mortar, plasma spitter, mine launcher, sun cannon, nova cannon, proton torpedo | ×0.5 | ×1.5 | ×1.25 |
 | Energy | Laser, pulse blaster, ion blaster, arc emitter, static coil, cryo projector, beam lance, storm array, rift launcher, rift battery, lightning of the nova cannon | ×1.5 | ×0.5 | ×1 |
 | Normal | Enemy guns, shield wave, power wave | ×1 | ×1 | ×1 |
@@ -268,6 +268,8 @@ Enemy missiles and mines are kinetic, so they are dangerous to your shield and a
 - **Armor (yellowish bar):** takes damage after the shield. It never comes back.
 - **Protected (gold ring):** can't be hurt at all right now. Something else has to be destroyed first.
 - **The way:** they plan a way around rocks, walls and wrecks, also long ones, and take shortcuts as soon as they can see further. They turn early to fly past your ship instead of into it. Those that circle use three different circles, and turn around at the edge of the map.
+- **Finding a shot:** whoever attacks you wants a place that it can fire from. Behind a wall, or too far away, it flies to the best place with a free line to you: a short way, in range, and where no other one is going. Those that circle turn around or come closer when a rock would get in between, and those that keep their distance come closer too. Phantoms and Aces only jump to places with a free line. A frigate that reloads, a Gunship that backs off and a bomber without a torpedo still stay away.
+- **Spreading out:** with a free line they fly to where there is the most room between them, but only as far as they can still hit you. In a narrow corridor they stay together. Drones have their own places around you, and an Aegis or a Husk stays with the others.
 - **Obstacles:** they fly around rocks and walls, but their shots and missiles are stopped by them. Use rocks as cover.
 - **Small weapons:** do double damage to everything that flies at you like a missile (missiles, torpedoes, Spikes, Stingers and the bombs of a Trebuchet), and four times as much with the upgrade Interceptor. They do 20% less damage to enemies that are as big as a medium ship (`Enemy.Size` from 65 on, such as the Ace, Monitor, Aegis, Corsair and Freighter), and 30% less to big ones (from 140 on, such as the Cruiser, Carrier, Warden, Reaver and bosses). Blasts and lightning of small weapons too.
 - **Sight:** they only fire when nothing solid is between them and their target: rocks, walls, wrecks, blocks that break and closed doors all count, gas doesn't.
@@ -278,14 +280,15 @@ Enemy missiles and mines are kinetic, so they are dangerous to your shield and a
 - **Clouds hide them too:** an enemy ship or craft in a cloud, further than 350 px from the edge of it to every ship of the party, fades out in 1 second: no picture, bars or arrow, and nothing can be aimed at it. Firing, launching or an attack warning shows it for a moment. Small weapons shoot at it whenever it can be seen. Your wings that were sent at it come back to defend you once it is gone. This goes for every cloud: nebula, coolant, cables, your smoke screen and the smoke of a Veil. Missiles and mines are always seen.
 - **Slowing and stunning:** the cryo projector halves their speed. An EMP pulse stops them for 3 seconds and destroys missiles and mines.
 - **Shocked (yellow shield bar):** the arc emitter, ion blaster and EMP pulse stop the shield from recharging for a few seconds.
-- **Collisions:** go right to the hull, for both sides. Shields and armor don't help. Below a speed of 25 nothing happens, above it the whole speed counts. Both always get the same damage, and the heavier they are, the more it is. How heavy something is, is the `Mass` in its scene. Only something with a gold ring takes none.
+- **Collisions:** go right to the hull, for both sides. Shields and armor don't help. Below a speed of 25 nothing happens, above it the whole speed counts. Both always get the same damage, and the heavier they are, the more it is. How heavy something is, is the `Mass` in its scene. Only something with a gold ring takes none. Drones are the exception (`Enemy.IsCrushed`): one bump above a speed of 25 destroys them. One that dives hurts the ship as usual, one that circles only does a tenth, and the ship flies on without losing speed (`Enemy.GivesWay`).
 
 | The Hauler hits | Speed | Damage to each |
 |---|---|---|
 | A rock, a wall or a part of a boss | 55 | 28 |
 | A teammate in the same ship, head-on | 110 | 28 |
 | Gunship | 126 | 20 |
-| Drone that dives | 231 | 21 |
+| Drone that dives | 231 | 21 to the ship, and the drone is destroyed |
+| Drone that circles | 231 | 2 to the ship, and the drone is destroyed |
 | The Warden while it charges | 196 to 251 | 53 to 68 |
 
 ## What they fire
@@ -339,7 +342,7 @@ Weak alone, dangerous in a group.
 - Drones spread out around you at about 400 px, so some are always behind you. They fire in short bursts.
 - Every 3.5 to 7 seconds a drone dives past you, faster than normal and firing all the way. Usually only one or two dive at the same time.
 
-**How to beat it:** shoot the one that is diving, because it comes close and flies straight. Weapons that hit an area or several targets work well, such as the scatter cannon, flak gun and arc emitter.
+**How to beat it:** shoot the one that is diving, because it comes close and flies straight. Weapons that hit an area or several targets work well, such as the scatter cannon, flak gun and arc emitter. Or fly right into those that circle, which break and hardly hurt you. One that dives hurts a lot when it hits you.
 
 ### Gunship
 
@@ -355,7 +358,7 @@ A careful duellist.
 Dangerous from far away, helpless up close.
 
 - Stays about 800 px away and fires two missiles every 12 seconds.
-- Between salvos it moves, and waits behind a rock if it finds one. It only fires with a free line to you.
+- Between salvos it moves, and waits behind a rock if it finds one. 3 seconds before the next one it comes out and looks for a free line to you.
 - Flees when a ship comes closer than 550 px, but every ship is faster.
 
 **How to beat it:** shoot down the missiles or hide behind a rock, then attack while it reloads.
@@ -561,7 +564,7 @@ The Reavers are scavengers, and their ships are made out of wrecks. The Dart is 
 
 ### Battle carrier
 
-- As big as you, and circles at about 720 px. Six fighters, and a Kinetic like that of the players, which is the only thing on it that hurts ships.
+- As big as you, and circles at about 720 px. Six fighters, and a Mass driver like that of the players, which is the only thing on it that hurts ships.
 - Two turrets on each side shoot down missiles and craft within 330 px. They have a hull of their own and never fire at ships.
 - Lost fighters come back for as long as it is there.
 

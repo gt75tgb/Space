@@ -59,7 +59,7 @@ public partial class EngineData : ItemData
 		get
 		{
 			string more = List(("reverse", Reverse), ("brakes", Braking), ("power", Power));
-			return more == "" ? base.FullDescription : $"{base.FullDescription}\n{more}";
+			return more == "" ? base.FullDescription : Words.T($"{base.FullDescription}\n{more}");
 		}
 	}
 
@@ -69,7 +69,7 @@ public partial class EngineData : ItemData
 		return string.Join(", ", parts
 			.Select(part => (part.Name, Percent: Mathf.RoundToInt((part.Factor - 1f) * 100f)))
 			.Where(part => part.Percent != 0)
-			.Select(part => $"{part.Percent:+0;-0}% {part.Name}"));
+			.Select(part => Words.T($"{part.Percent:+0;-0}% {part.Name}")));
 	}
 
 	public override IEnumerable<ItemStat> GetDetails(int itemId, ShipData ship)
@@ -91,6 +91,6 @@ public partial class EngineData : ItemData
 
 		return percent == 0
 			? new ItemStat(name, $"{ship:0.#}", text)
-			: new ItemStat(name, $"{ship:0.#} → {ship * factor:0.#}  ({percent:+0;-0}%)", text);
+			: new ItemStat(name, Words.T($"{ship:0.#} → {ship * factor:0.#}  ({percent:+0;-0}%)"), text);
 	}
 }

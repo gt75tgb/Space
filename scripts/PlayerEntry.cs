@@ -22,6 +22,13 @@ public partial class PlayerEntry : Button
 		foreach (string side in new[] { "left", "top", "right", "bottom" })
 			margin.AddThemeConstantOverride($"margin_{side}", 8);
 
+		// The lines and edges of the PC looks need some room
+		if (!UiLook.IsPlain)
+		{
+			margin.AddThemeConstantOverride("margin_left", 14);
+			margin.AddThemeConstantOverride("margin_right", 16);
+		}
+
 		AddChild(margin);
 
 		var row = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
@@ -31,7 +38,7 @@ public partial class PlayerEntry : Button
 		ShipData ship = GameData.GetShip(player.ShipId);
 		row.AddChild(UiStyle.CreatePicture(ship.Icon, PictureSize));
 
-		AddText(row, (isLeader ? "♛ " : "") + player.Name + (isYou ? " (you)" : ""), color)
+		AddText(row, (isLeader ? "♛ " : "") + player.Name + (isYou ? Words.T(" (you)") : ""), color)
 			.SizeFlagsHorizontal = SizeFlags.ExpandFill;
 
 		// Who gets their XP
@@ -40,7 +47,7 @@ public partial class PlayerEntry : Button
 
 		AddText(
 			row,
-			player.Ready ? "Ready" : "Not ready",
+			Words.T(player.Ready ? "Ready" : "Not ready"),
 			player.Ready ? UiStyle.Good : UiStyle.Quiet
 		);
 	}
@@ -50,11 +57,14 @@ public partial class PlayerEntry : Button
 		var label = new Label
 		{
 			Text = text,
-			Modulate = color,
 			SizeFlagsVertical = SizeFlags.ShrinkCenter,
-			MouseFilter = MouseFilterEnum.Ignore
+			MouseFilter = MouseFilterEnum.Ignore,
+
+			// Somebody can be called like a button
+			AutoTranslateMode = AutoTranslateModeEnum.Disabled
 		};
 
+		UiStyle.SetTextColor(label, color);
 		row.AddChild(label);
 		return label;
 	}

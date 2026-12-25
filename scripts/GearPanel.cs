@@ -133,7 +133,7 @@ public partial class GearPanel : Control
 	{
 		var label = new Label { Position = place, Size = new Vector2(width, 24f) };
 
-		label.AddThemeColorOverride("font_color", UiStyle.Quiet);
+		UiStyle.SetTextColor(label, UiStyle.Quiet);
 		AddChild(label);
 		return label;
 	}
@@ -165,7 +165,7 @@ public partial class GearPanel : Control
 		ShipData ship = GameData.GetShip(player.ShipId);
 
 		// Without a ship all of this waits for the next one
-		_title.Text = player.HasShip ? $"On your {ship.ShipName}" : "Your ship was destroyed";
+		_title.Text = player.HasShip ? Words.T($"On your {ship.ShipName}") : "Your ship was destroyed";
 		_layout.ShowShip(player, playerColor);
 		_comingUp?.ShowAfter(depth, RunState.GetMounts(player).Values, ship, unlocks);
 
@@ -207,10 +207,10 @@ public partial class GearPanel : Control
 		_page = Mathf.Min(_page, pages - 1);
 
 		_pageButton.Visible = pages > 1;
-		_pageButton.Text = $"Page {_page + 1}/{pages}";
+		_pageButton.Text = Words.T($"Page {_page + 1}/{pages}");
 		_storageTitle.Text = player.Storage.Count == 0
 			? "Your storage is empty"
-			: $"In your storage: {player.Storage.Count}";
+			: Words.T($"In your storage: {player.Storage.Count}");
 
 		int first = _page * StoragePage;
 

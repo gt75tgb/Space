@@ -24,6 +24,9 @@ public partial class Cruiser : Enemy
 	[Export]
 	public PackedScene Engine;
 
+	// Its turrets fire, a bit further than that
+	protected override float AttackReach => 900f;
+
 	private ShipParts _parts;
 	private CruiserPart _engine;
 	private float _side;
@@ -41,7 +44,7 @@ public partial class Cruiser : Enemy
 		Vector2 center = Target.GlobalPosition;
 		float angle = center.AngleToPoint(GlobalPosition) + LookAhead * _side;
 
-		FlyToward(
+		FlyToFight(
 			Run.Encounter.KeepInside(center + Vector2.FromAngle(angle) * FightDistance),
 			delta
 		);

@@ -318,10 +318,11 @@ public static class GameData
 				Bullets: hangar.WingSize
 			),
 			GrowingBeam growing => new WeaponStats(
-				growing.Damage,
+				growing.Damage * (growing.PowerGrowth > 0f ? GrowingBeam.MostGrowth : 1f),
 				growing.Range,
 				StartDamage: growing.StartDamage * gun.DamageFactor,
-				GrowTime: upgrades.HasFlag(Upgrade.QuickStart) ? growing.GrowTime / 2f : growing.GrowTime,
+				GrowTime: (upgrades.HasFlag(Upgrade.QuickStart) ? growing.GrowTime / 2f : growing.GrowTime) +
+					(growing.PowerGrowth > 0f ? (GrowingBeam.MostGrowth - 1f) / growing.PowerGrowth : 0f),
 				PowerGrowth: growing.PowerGrowth
 			),
 			Beam beam => new WeaponStats(
@@ -357,7 +358,7 @@ public static class GameData
 			Damage = stats.Damage * gun.DamageFactor,
 			PerShot = stats.PerShot * gun.DamageFactor,
 			Range = stats.Range * gun.NormalReach,
-			PowerCost = gun.PowerCost,
+			PowerCost = gun.PowerCost * (stats.PowerGrowth > 0f ? GrowingBeam.MostGrowth : 1f),
 			AutoRange = weapon.AutoRange * gun.NormalReach,
 			ShieldBoost = gun is ShieldCharger charger ? charger.Boost * gun.DamageFactor : 0f,
 			MarkPart = 0.15f * gun.DamageFactor,
@@ -452,20 +453,20 @@ public static class GameData
 		return WithAmmo(changed, Mathf.RoundToInt(GetAmmo(itemId) * (float)GetMaxAmmo(changed) / max));
 	}
 
-	// The name with the ammo, for example "Kinetic +1 (120/400)"
+	// The name with the ammo, for example "Mass driver +1 (120/400)"
 	public static string GetItemLabel(int itemId)
 	{
 		int max = GetMaxAmmo(itemId);
 		string name = GetItemName(itemId);
 
-		return max > 0 ? $"{name} ({GetAmmo(itemId)}/{max})" : name;
+		return max > 0 ? Words.T($"{name} ({GetAmmo(itemId)}/{max})") : name;
 	}
 
 	// For example "Laser +1"
 	public static string GetItemName(int itemId)
 	{
 		string name = GetItem(itemId).ItemName;
-		return GetLevel(itemId) > 0 ? $"{name} +{GetLevel(itemId)}" : name;
+		return GetLevel(itemId) > 0 ? Words.T($"{name} +{GetLevel(itemId)}") : name;
 	}
 
 	// How much better an item is for its level: 1 is normal. Weapons and utility items

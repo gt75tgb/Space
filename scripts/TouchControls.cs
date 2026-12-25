@@ -1158,6 +1158,7 @@ public partial class TouchControls : Control
 		if (text == "")
 			return;
 
+		text = Words.T(text);
 		Font font = GetThemeDefaultFont();
 		float width = font.GetStringSize(text, fontSize: size).X;
 		Vector2 place = middle + new Vector2(-width / 2f, (font.GetAscent(size) - font.GetDescent(size)) / 2f);

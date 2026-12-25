@@ -141,11 +141,12 @@ public partial class EnemyStatus : Node2D
 	private void DrawTitle()
 	{
 		Font font = ThemeDB.FallbackFont;
-		Vector2 size = font.GetStringSize(_enemy.Title, fontSize: TitleSize);
+		string title = Words.T(_enemy.Title);
+		Vector2 size = font.GetStringSize(title, fontSize: TitleSize);
 		var place = new Vector2(-size.X / 2f, -_enemy.Size - LifeBars.Gap - 62f);
 
-		DrawStringOutline(font, place, _enemy.Title, fontSize: TitleSize, size: 5, modulate: Colors.Black);
-		DrawString(font, place, _enemy.Title, fontSize: TitleSize, modulate: new Color(1f, 0.8f, 0.7f));
+		DrawStringOutline(font, place, title, fontSize: TitleSize, size: 5, modulate: Colors.Black);
+		DrawString(font, place, title, fontSize: TitleSize, modulate: new Color(1f, 0.8f, 0.7f));
 	}
 
 	// Four corners around it, from a target painter

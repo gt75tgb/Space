@@ -35,8 +35,8 @@ public partial class WingOrderPicture : NewsPicture
 		DrawIcon(_ship, OwnPlace, ShipSize);
 		DrawIcon(_enemy, EnemyPlace, ShipSize);
 
-		Write($"{key} on a friend: defend", new Vector2(OwnPlace.X, 26f), 18, UiStyle.Good);
-		Write($"{key} on an enemy: attack", new Vector2(EnemyPlace.X - 30f, 26f), 18, UiStyle.Bad);
+		Write(Words.T($"{key} on a friend: defend"), new Vector2(OwnPlace.X, 26f), 18, UiStyle.Good);
+		Write(Words.T($"{key} on an enemy: attack"), new Vector2(EnemyPlace.X - 30f, 26f), 18, UiStyle.Bad);
 		Write("They stop missiles and other craft", new Vector2(OwnPlace.X, 290f), 15, UiStyle.Quiet);
 		Write("They come home when it is destroyed", new Vector2(EnemyPlace.X - 30f, 290f), 15, UiStyle.Quiet);
 		DrawLine(new Vector2(430f, 20f), new Vector2(430f, 296f), new Color(UiStyle.Quiet, 0.4f), 1f);

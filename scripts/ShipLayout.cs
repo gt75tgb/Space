@@ -31,6 +31,18 @@ public partial class ShipLayout : Control
 
 	private void AddPicture(RunState.PlayerState player, ShipData ship, Color playerColor)
 	{
+		AddChild(CreatePicture(player, ship, playerColor, new Vector2(Size.X * PicturePart, Size.Y)));
+	}
+
+	// In the middle of the room. Mounts of the type that is left out stay empty, for whoever
+	// puts something else there.
+	public static Sprite2D CreatePicture(
+		RunState.PlayerState player,
+		ShipData ship,
+		Color playerColor,
+		Vector2 room,
+		SlotType? leftOut = null)
+	{
 		Node preview = ship.ShipScenePreview.Instantiate();
 
 		// Only the picture with its mounts. The rest of it is a body that could
@@ -41,7 +53,6 @@ public partial class ShipLayout : Control
 		preview.Free();
 
 		Vector2 size = picture.Texture.GetSize();
-		Vector2 room = new(Size.X * PicturePart, Size.Y);
 		Sprite2D outline = UiStyle.CreateOutline(
 			picture.Texture,
 			player.HasShip ? playerColor : playerColor.Darkened(0.6f)
@@ -52,14 +63,14 @@ public partial class ShipLayout : Control
 		picture.Position = room / 2f;
 		picture.Scale = Vector2.One * Mathf.Min(1f, Mathf.Min(room.X / size.X, room.Y / size.Y));
 		picture.Modulate = player.HasShip ? Colors.White : WreckColor;
-		AddChild(picture);
 
 		var mounts = RunState.GetMounts(player);
 
 		foreach (Node node in picture.FindChildren("*", "Node2D", true, false))
 		{
 			if (node is not GunMountScript mount ||
-				!mounts.TryGetValue(mount.MountId, out SlotType type))
+				!mounts.TryGetValue(mount.MountId, out SlotType type) ||
+				type == leftOut)
 			{
 				continue;
 			}
@@ -74,6 +85,8 @@ public partial class ShipLayout : Control
 				mount.AddChild(CreateLetter(UiStyle.GetShortName(type)));
 			}
 		}
+
+		return picture;
 	}
 
 	// Which size fits on a mount that is still empty
@@ -89,7 +102,7 @@ public partial class ShipLayout : Control
 		};
 
 		label.AddThemeFontSizeOverride("font_size", LetterSize);
-		label.AddThemeColorOverride("font_color", EmptyColor);
+		UiStyle.SetTextColor(label, EmptyColor);
 		return label;
 	}
 
@@ -112,8 +125,8 @@ public partial class ShipLayout : Control
 			return;
 		}
 
-		AddText(texts, $"Hull {player.Hull}/{player.MaxHull}", 16, UiStyle.Hull.Lightened(0.25f));
-		AddText(texts, $"Armor {player.Armor}/{RunState.GetMaxArmor(player)}", 16, UiStyle.Armor);
+		AddText(texts, Words.T($"Hull {player.Hull}/{player.MaxHull}"), 16, UiStyle.Hull.Lightened(0.25f));
+		AddText(texts, Words.T($"Armor {player.Armor}/{RunState.GetMaxArmor(player)}"), 16, UiStyle.Armor);
 		AddText(texts, ship.Description, 14, UiStyle.Quiet);
 	}
 
@@ -122,7 +135,7 @@ public partial class ShipLayout : Control
 		var label = new Label { Text = text, AutowrapMode = TextServer.AutowrapMode.WordSmart };
 
 		label.AddThemeFontSizeOverride("font_size", size);
-		label.AddThemeColorOverride("font_color", color);
+		UiStyle.SetTextColor(label, color);
 		list.AddChild(label);
 	}
 }

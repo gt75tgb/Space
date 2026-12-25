@@ -13,9 +13,9 @@ public partial class FactionPath : Control
 	private const float StartX = 6f;
 	private const int FontSize = 15;
 
-	private static readonly Color BackColor = new(0.17f, 0.23f, 0.32f);
-	private static readonly Color PointColor = new(0.065f, 0.09f, 0.13f);
-	private static readonly Color WaitingColor = new(1f, 1f, 1f, 0.6f);
+	private static Color BackColor => UiLook.IsLogbook ? UiLook.DimPaper : UiLook.IsGunmetal ? new Color("57504a") : new Color(0.17f, 0.23f, 0.32f);
+	private static Color PointColor => UiLook.IsLogbook ? UiLook.Card : UiLook.IsGunmetal ? UiLook.Well : new Color(0.065f, 0.09f, 0.13f);
+	private static Color WaitingColor => UiLook.Waiting(0.6f);
 
 	private readonly Faction _faction;
 	private readonly int _xp;
@@ -48,8 +48,8 @@ public partial class FactionPath : Control
 		columns.AddThemeConstantOverride("separation", 0);
 
 		string progress = level == Factions.MaxLevel
-			? $"Level {level}, the highest one"
-			: $"Level {level}, {Factions.GetTotalXp(level + 1) - xp} XP until level {level + 1}";
+			? Words.T($"Level {level}, the highest one")
+			: Words.T($"Level {level}, {Factions.GetTotalXp(level + 1) - xp} XP until level {level + 1}");
 
 		texts.AddChild(Popup.CreateLabel(progress, 20, Factions.GetColor(faction)));
 		texts.AddChild(Popup.CreateLabel(Factions.GetText(faction), 14, UiStyle.Quiet));
@@ -75,7 +75,7 @@ public partial class FactionPath : Control
 		};
 
 		column.AddThemeConstantOverride("separation", 4);
-		column.AddChild(CreateText($"{Factions.GetTotalXp(level)} XP", 13, UiStyle.Quiet));
+		column.AddChild(CreateText(Words.T($"{Factions.GetTotalXp(level)} XP"), 13, UiStyle.Quiet));
 
 		foreach (ItemData item in Factions.GetItems(faction, level))
 		{
@@ -98,7 +98,7 @@ public partial class FactionPath : Control
 			picture.MouseFilter = MouseFilterEnum.Stop;
 			picture.TooltipText = ship.Description;
 			column.AddChild(picture);
-			column.AddChild(CreateText($"{ship.ShipName}, a ship that markets sell", 15, Colors.White));
+			column.AddChild(CreateText(Words.T($"{ship.ShipName}, a ship that markets sell"), 15, Colors.White));
 		}
 
 		if (Factions.DescribeBonus(faction, level) is { Length: > 0 } bonus)
@@ -130,7 +130,7 @@ public partial class FactionPath : Control
 
 	public override void _Draw()
 	{
-		Color color = Factions.GetColor(_faction);
+		Color color = UiStyle.Ink(Factions.GetColor(_faction));
 		Font font = GetThemeDefaultFont();
 		int level = Factions.GetLevel(_xp);
 		float here = GetX(level);
@@ -157,7 +157,7 @@ public partial class FactionPath : Control
 				DrawCircle(place, PointRadius - 2.5f, PointColor, antialiased: true);
 
 			DrawText(font, i.ToString(), place.X, LineY + (font.GetAscent(FontSize) - font.GetDescent(FontSize)) / 2f,
-				isOpen ? PointColor : UiStyle.Quiet);
+				isOpen ? PointColor : UiStyle.Ink(UiStyle.Quiet));
 		}
 
 		// Where this player is
@@ -166,8 +166,8 @@ public partial class FactionPath : Control
 		DrawColoredPolygon(new Vector2[]
 		{
 			new(here, tip), new(here - 6f, tip - 8f), new(here + 6f, tip - 8f)
-		}, Colors.White);
-		DrawText(font, $"{_xp} XP", here, tip - 11f, Colors.White);
+		}, UiStyle.Ink(Colors.White));
+		DrawText(font, Words.T($"{_xp} XP"), here, tip - 11f, UiStyle.Ink(Colors.White));
 	}
 
 	// Around that place, but never over the left edge

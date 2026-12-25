@@ -44,7 +44,7 @@ public partial class Gunship : OrbitingEnemy
 
 		UpdateRetreat(delta);
 		SpeedFactor = _retreatLeft > 0.0 ? RetreatSpeed : 1f;
-		Circle(_retreatLeft > 0.0 ? RetreatDistance : OrbitDistance, delta);
+		Circle(_retreatLeft > 0.0 ? RetreatDistance : OrbitDistance, delta, _retreatLeft <= 0.0);
 	}
 
 	private void UpdateRetreat(double delta)

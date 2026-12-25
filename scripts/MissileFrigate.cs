@@ -12,14 +12,17 @@ public partial class MissileFrigate : Enemy
 	// Seconds before it fires when it starts to look for a free line
 	private const double AimTime = 3.0;
 
-	// How many places it compares before it moves
+	// How many places it compares before it hides
 	private const int Choices = 8;
 
 	[Export]
 	public float StayDistance = 800f;
 
+	// Its missiles fly further than that
+	protected override float AttackReach => StayDistance * 1.4f;
+
+	// Where it hides, null while it doesn't
 	private Vector2? _goal;
-	private bool _isHiding;
 
 	// Missiles don't find their way around rocks
 	protected override bool WantsToLaunch => !HasCover(GlobalPosition);
@@ -39,19 +42,20 @@ public partial class MissileFrigate : Enemy
 			return;
 		}
 
-		bool wantsCover = LaunchIn > AimTime;
-
-		if (_goal == null || wantsCover != _isHiding)
+		// Out of its cover, to where it can fire
+		if (LaunchIn <= AimTime)
 		{
-			_isHiding = wantsCover;
-			_goal = PickPlace(wantsCover);
+			_goal = null;
+			FlyToFight(Run.Encounter.KeepInside(Target.GlobalPosition + away * StayDistance), delta);
+			return;
 		}
 
+		_goal ??= PickCover();
 		FlyToward(_goal.Value, delta);
 	}
 
 	// Compares some places around the ship it fights
-	private Vector2 PickPlace(bool wantsCover)
+	private Vector2 PickCover()
 	{
 		float start = Target.GlobalPosition.AngleToPoint(GlobalPosition);
 		Vector2 best = GlobalPosition;
@@ -66,7 +70,7 @@ public partial class MissileFrigate : Enemy
 			);
 
 			// Cover matters most, after that not being too far away
-			float score = (HasCover(place) == wantsCover ? 1000f : 0f) -
+			float score = (HasCover(place) ? 1000f : 0f) -
 				GlobalPosition.DistanceTo(place);
 
 			if (score <= bestScore)

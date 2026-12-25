@@ -41,6 +41,7 @@ offset_left = 326.0
 offset_top = 40.0
 offset_right = 826.0
 offset_bottom = 96.0
+theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 40
 text = "Singleplayer"
 horizontal_alignment = 1
@@ -66,7 +67,7 @@ offset_left = 16.0
 offset_top = 10.0
 offset_right = 344.0
 offset_bottom = 34.0
-theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_type_variation = &"QuietLabel"
 text = "Mode"
 
 [node name="ModeButton" type="OptionButton" parent="UI"]
@@ -83,7 +84,7 @@ offset_left = 598.0
 offset_top = 203.0
 offset_right = 926.0
 offset_bottom = 225.0
-theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_type_variation = &"QuietLabel"
 theme_override_font_sizes/font_size = 13
 
 [node name="DifficultyPanel" type="Panel" parent="UI"]
@@ -99,7 +100,7 @@ offset_left = 16.0
 offset_top = 10.0
 offset_right = 344.0
 offset_bottom = 34.0
-theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_type_variation = &"QuietLabel"
 text = "Difficulty"
 
 [node name="DifficultyButton" type="OptionButton" parent="UI/DifficultyPanel"]
@@ -123,7 +124,7 @@ offset_left = 16.0
 offset_top = 10.0
 offset_right = 344.0
 offset_bottom = 34.0
-theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_type_variation = &"QuietLabel"
 text = "NG+ (comes on top of that)"
 
 [node name="NgButton" type="OptionButton" parent="UI/NgPanel"]
@@ -163,6 +164,7 @@ offset_left = 446.0
 offset_top = 512.0
 offset_right = 706.0
 offset_bottom = 560.0
+theme_type_variation = &"MainButton"
 theme_override_font_sizes/font_size = 20
 text = "Start game"
 
@@ -181,7 +183,7 @@ offset_left = 326.0
 offset_top = 608.0
 offset_right = 826.0
 offset_bottom = 632.0
-theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_type_variation = &"QuietLabel"
 horizontal_alignment = 1
 
 [node name="BackButton" type="Button" parent="UI"]

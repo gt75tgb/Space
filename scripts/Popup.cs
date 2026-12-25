@@ -37,7 +37,7 @@ public partial class Popup : CanvasLayer
 		var panel = new PanelContainer();
 		var rows = new VBoxContainer();
 
-		panel.AddThemeStyleboxOverride("panel", UiStyle.CreatePopupStyle());
+		panel.ThemeTypeVariation = "PopupBox";
 		rows.AddThemeConstantOverride("separation", 12);
 		center.AddChild(panel);
 		panel.AddChild(rows);
@@ -68,6 +68,20 @@ public partial class Popup : CanvasLayer
 		var label = new Label { Text = text };
 
 		label.AddThemeFontSizeOverride("font_size", size);
+
+		if (size >= UiLook.TitleSize)
+			label.ThemeTypeVariation = "TitleLabel";
+
+		UiStyle.SetTextColor(label, color);
+		return label;
+	}
+
+	// For pages that are dark in every look, because they show space
+	public static Label CreateSpaceLabel(string text, int size, Color color)
+	{
+		Label label = CreateLabel(text, size, color);
+
+		label.RemoveMeta(UiLook.TextColor);
 		label.AddThemeColorOverride("font_color", color);
 		return label;
 	}

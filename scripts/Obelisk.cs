@@ -36,7 +36,7 @@ public partial class Obelisk : Enemy
 		if (_rail.IsBusy)
 			Fly(Vector2.Zero, delta);
 		else
-			FlyToward(Run.Encounter.KeepInside(Target.GlobalPosition - way.Normalized() * StayDistance), delta);
+			FlyToFight(Run.Encounter.KeepInside(Target.GlobalPosition - way.Normalized() * StayDistance), delta);
 	}
 
 	private bool CanAim(Vector2 way)

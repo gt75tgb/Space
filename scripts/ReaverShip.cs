@@ -17,7 +17,7 @@ public abstract partial class ReaverShip : OrbitingEnemy
 		// Plasma spitter
 		[SlotType.Small] = new[] { 8, 9, 16, 17, 27 },
 
-		// Kinetic, Plasma caster, Scatter cannon, Gatling gun, Flak gun
+		// Mass driver, Plasma caster, Scatter cannon, Gatling gun, Flak gun
 		[SlotType.Medium] = new[] { 1, 2, 3, 4, 7 },
 
 		// Railgun, Sun cannon, Main battery
@@ -74,7 +74,10 @@ public abstract partial class ReaverShip : OrbitingEnemy
 		GameData.WeaponStats stats = GameData.GetWeaponStats(weaponId);
 		Gun gun = weapon.WeaponScene.Instantiate<Gun>();
 
-		gun.DamageFactor = damage / stats.Damage;
+		// The beams of enemies don't grow to the end, see GrowingBeam.Growth
+		float normal = stats.PowerGrowth > 0f ? stats.Damage / GrowingBeam.MostGrowth : stats.Damage;
+
+		gun.DamageFactor = damage / normal;
 		gun.Inaccuracy = weapon.Inaccuracy;
 		mount.AddChild(gun);
 		return stats.Range;

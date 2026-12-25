@@ -147,15 +147,15 @@ public partial class CapitalShipEncounter : CombatEncounter
 		}
 
 		int left = Run.Enemies.Count(enemy => enemy.Stage == phase && enemy.IsAlive);
-		string text = $"{Data.EncounterName}, phase {phase} of {Phases.Length}: {Phases[phase - 1]}";
+		string text = Words.T($"{Data.EncounterName}, phase {phase} of {Phases.Length}: {Phases[phase - 1]}");
 
 		if (phase < Phases.Length)
-			text += $" ({left} left)";
+			text += Words.T($" ({left} left)");
 
 		if (Progress == WardenComes)
-			text += "\nThe hangar opens: the Warden is coming!";
+			text += Words.T("\nThe hangar opens: the Warden is coming!");
 		else if (Time.GetTicksMsec() < _suppliesUntil)
-			text += $"\nSupplies: +{SupplyAmmo * 100f:0}% ammo and +{SupplyHull:0} hull";
+			text += Words.T($"\nSupplies: +{SupplyAmmo * 100f:0}% ammo and +{SupplyHull:0} hull");
 
 		return text;
 	}

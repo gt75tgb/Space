@@ -58,6 +58,7 @@ public static class Radio
 		return Directions[Mathf.PosMod(eighth, Directions.Length)];
 	}
 
+	// In English, because the host sends it. Words.Read knows how it is put together.
 	public static string Describe(PlannedWave wave, IReadOnlyCollection<Arrival> arrivals, Vector2 party)
 	{
 		string who = wave.IsHeavy

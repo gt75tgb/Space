@@ -67,6 +67,6 @@ public partial class RescueEncounter : CombatEncounter
 
 	public override string GetStatus()
 	{
-		return $"{base.GetStatus()} ({Progress} of {ProgressMax} saved)";
+		return Words.T($"{base.GetStatus()} ({Progress} of {ProgressMax} saved)");
 	}
 }

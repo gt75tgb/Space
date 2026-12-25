@@ -40,7 +40,7 @@ public partial class FactionResult : Control
 		_title = AddText(0f, width, Factions.GetColor(_faction));
 
 		Label gain = AddText(0f, width, Colors.White);
-		gain.Text = $"+{earned} XP";
+		gain.Text = Words.T($"+{earned} XP");
 		gain.HorizontalAlignment = HorizontalAlignment.Right;
 
 		_bar = new FactionBar(_faction, Vector2.Zero)
@@ -67,10 +67,10 @@ public partial class FactionResult : Control
 
 	private void ShowLevel(int level)
 	{
-		_title.Text = $"{Factions.GetName(_faction)}, level {level}";
+		_title.Text = Words.T($"{Factions.GetName(_faction)}, level {level}");
 
 		if (level > _levelBefore)
-			_news.Text = "New: " + string.Join(". ", Factions.DescribeNew(_faction, _levelBefore, level));
+			_news.Text = Words.T("New: ") + string.Join(". ", Factions.DescribeNew(_faction, _levelBefore, level));
 	}
 
 	// To the next level, or as far as the XP goes

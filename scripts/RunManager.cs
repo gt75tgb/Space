@@ -34,6 +34,13 @@ public partial class RunManager : Node
 	[Signal]
 	public delegate void RunChangedEventHandler();
 
+	// After changing the language
+	public void RefreshTexts()
+	{
+		if (State != null)
+			EmitSignal(SignalName.RunChanged);
+	}
+
 	public Phase CurrentPhase { get; private set; } = Phase.Lobby;
 
 	// The NG+ level that the last won run has opened on this machine, null without
@@ -580,24 +587,85 @@ public partial class RunManager : Node
 	// MAP -> ENCOUNTER
 	// =========================
 
-	// A vote for the next stop. It can be changed until everyone has voted.
+	// Takes a vote back
+	private const int NoNode = -1;
+
+	// A vote for the next stop. It can be changed until everyone has voted. A vote for the
+	// stop where the party is means going back there, see IsBack.
 	public void SelectNode(int index)
 	{
 		RpcId(1, MethodName.RequestNode, index);
 	}
 
+	// Whether somebody has gone back from the map to the current stop, for what they have
+	// left there. The phase is still the map, and the party can't travel without them.
+	private bool IsBack(long playerId)
+	{
+		return CurrentPhase == Phase.Map &&
+			State?.CurrentNode != null &&
+			Suggestions.TryGetValue(playerId, out int vote) &&
+			vote == State.Position;
+	}
+
+	public bool IsLocalBack => IsBack(Multiplayer.GetUniqueId());
+
+	// Whether this player votes for a stop that comes next
+	public bool HasVoted(long playerId) => Suggestions.ContainsKey(playerId) && !IsBack(playerId);
+
+	// The whole party is at such a stop, or only this player has gone back to it
+	private bool IsAt(long playerId, Phase stop)
+	{
+		return CurrentPhase == stop || (IsBack(playerId) && State.FindOpenStop(playerId) == stop);
+	}
+
+	// This player is done with the screen of a stop. Whoever has gone back there sees the
+	// map again.
+	public void FinishHere()
+	{
+		if (IsLocalBack)
+			SelectNode(NoNode);
+		else
+			_lobby.SetLocalReady(true);
+	}
+
+	// The ready marks of a stop stay until the next one, so they mean nothing after going back
+	public bool HasFinishedHere => !IsLocalBack && _lobby.IsLocalReady;
+
+	// What a screen says about the others. Done is what they are, for example "ready".
+	public string DescribeWaiting(string done)
+	{
+		if (IsLocalBack)
+			return State.Players.Count > 1 ? "The others wait on the map" : "";
+
+		int ready = _lobby.Players.Values.Count(player => player.Ready);
+		return Words.T($"{ready} of {_lobby.Players.Count} players {done}");
+	}
+
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestNode(int index)
 	{
-		if (!Multiplayer.IsServer() ||
-			CurrentPhase != Phase.Map ||
-			!State.CanTravelTo(index) ||
-			!State.Players.ContainsKey(Multiplayer.GetRemoteSenderId()))
+		long id = Multiplayer.GetRemoteSenderId();
+
+		if (!Multiplayer.IsServer() || CurrentPhase != Phase.Map || !State.Players.ContainsKey(id))
+			return;
+
+		if (index == NoNode)
 		{
+			if (!IsBack(id))
+				return;
+
+			// What they did there belongs to the run
+			SavedRun.Save(State);
+			Rpc(MethodName.ReceiveSuggestion, id, NoNode);
 			return;
 		}
 
-		Rpc(MethodName.ReceiveSuggestion, Multiplayer.GetRemoteSenderId(), index);
+		bool goesBack = index == State.Position && State.FindOpenStop(id) != null;
+
+		if (!goesBack && !State.CanTravelTo(index))
+			return;
+
+		Rpc(MethodName.ReceiveSuggestion, id, index);
 		TravelWhenAllVoted();
 	}
 
@@ -606,7 +674,7 @@ public partial class RunManager : Node
 	{
 		if (CurrentPhase != Phase.Map ||
 			_arriving.Count > 0 ||
-			!State.Players.Keys.All(Suggestions.ContainsKey))
+			!State.Players.Keys.All(HasVoted))
 		{
 			return;
 		}
@@ -672,9 +740,6 @@ public partial class RunManager : Node
 	{
 		if (CurrentPhase == Phase.Event && !State.IsEventDecided)
 			return;
-
-		if (State.EndFittingOut())
-			BroadcastState();
 
 		if (State.IsPartyDestroyed)
 		{
@@ -770,8 +835,17 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
 	private void ReceiveSuggestion(long playerId, int index)
 	{
-		Suggestions[playerId] = index;
+		bool wasBack = IsLocalBack;
+
+		if (index == NoNode)
+			Suggestions.Remove(playerId);
+		else
+			Suggestions[playerId] = index;
+
 		EmitSignal(SignalName.RunChanged);
+
+		if (IsLocalBack != wasBack)
+			_run?.ShowStop(IsLocalBack ? State.FindOpenStop(playerId) : null);
 	}
 
 	// =========================
@@ -823,7 +897,7 @@ public partial class RunManager : Node
 	private void RequestLargeMount()
 	{
 		if (CanTrade(Multiplayer.GetRemoteSenderId()) &&
-			CurrentPhase == Phase.Market &&
+			IsAt(Multiplayer.GetRemoteSenderId(), Phase.Market) &&
 			State.TryOpenLargeMount(Multiplayer.GetRemoteSenderId()))
 		{
 			BroadcastState();
@@ -845,9 +919,12 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestShip(int shipId)
 	{
+		long id = Multiplayer.GetRemoteSenderId();
+		bool isMarket = IsAt(id, Phase.Market);
+
 		if (Multiplayer.IsServer() &&
-			CurrentPhase is Phase.Market or Phase.Reward &&
-			State.TryBuyShip(Multiplayer.GetRemoteSenderId(), shipId, CurrentPhase == Phase.Market, State.CreateRandom(SeedUse.NewShip)))
+			(isMarket || IsAt(id, Phase.Reward)) &&
+			State.TryBuyShip(id, shipId, isMarket, State.CreateRandom(SeedUse.NewShip)))
 		{
 			BroadcastState();
 		}
@@ -856,9 +933,11 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestSend(long playerId)
 	{
+		long id = Multiplayer.GetRemoteSenderId();
+
 		if (Multiplayer.IsServer() &&
-			CurrentPhase is Phase.Market or Phase.Reward &&
-			State.TrySendCredits(Multiplayer.GetRemoteSenderId(), playerId))
+			(IsAt(id, Phase.Market) || IsAt(id, Phase.Reward)) &&
+			State.TrySendCredits(id, playerId))
 		{
 			BroadcastState();
 		}
@@ -899,11 +978,48 @@ public partial class RunManager : Node
 		RpcId(1, MethodName.RequestEquip, itemId);
 	}
 
+	// Only in an arena
+	public void EquipStoredAt(int itemId, int place)
+	{
+		SendPlaces(new[] { place });
+		EquipStored(itemId);
+	}
+
+	// Host only: where players want what they ask for next, see SendPlaces
+	private readonly Dictionary<long, List<int>> _places = new();
+
+	// An arena has no rewards, so their message says there where things go, right before the
+	// request itself. Older builds ignore that and pick the places themselves, while another
+	// message or more values in one would break playing together with them.
+	private void SendPlaces(IReadOnlyList<int> places)
+	{
+		for (int i = 0; i < places.Count; i++)
+			PickReward(i, places[i]);
+	}
+
+	private void KeepPlace(long playerId, int index, int place)
+	{
+		// The first one starts a new list
+		if (index == 0)
+			_places[playerId] = new List<int>();
+
+		if (_places.TryGetValue(playerId, out List<int> places) && index == places.Count && index < MostPlaces)
+			places.Add(place);
+	}
+
+	private List<int> TakePlaces(long playerId)
+	{
+		return _places.Remove(playerId, out List<int> places) ? places : new List<int>();
+	}
+
+	// More items than any package has
+	private const int MostPlaces = 20;
+
 	// In a market, or right after buying a new ship
 	private bool CanTrade(long playerId)
 	{
 		return Multiplayer.IsServer() &&
-			(CurrentPhase == Phase.Market || (CurrentPhase == Phase.Reward && State.IsFittingOut(playerId)));
+			(IsAt(playerId, Phase.Market) || (IsAt(playerId, Phase.Reward) && State.IsFittingOut(playerId)));
 	}
 
 	// There is nothing to buy in an arena, but what is on the ship can be changed between waves
@@ -958,7 +1074,10 @@ public partial class RunManager : Node
 	private void RequestEquip(int itemId)
 	{
 		if (CanChangeEquipment(Multiplayer.GetRemoteSenderId()) &&
-			State.TryEquip(Multiplayer.GetRemoteSenderId(), itemId))
+			State.TryEquip(
+				Multiplayer.GetRemoteSenderId(),
+				itemId,
+				TakePlaces(Multiplayer.GetRemoteSenderId()).FirstOrDefault()))
 		{
 			BroadcastState();
 		}
@@ -1138,15 +1257,16 @@ public partial class RunManager : Node
 		_lobby.ClearReady();
 	}
 
-	// Choice is which of the two upgrades, 0 or 1
+	// Choice is which of the two upgrades, 0 or 1, or where an item goes (RunState.ToMount)
 	public void PickReward(int index, int choice = 0)
 	{
 		RpcId(1, MethodName.RequestReward, index, choice);
 	}
 
-	// The same in an arena
-	public void PickPackage(int index)
+	// The same in an arena. Places are where its items go.
+	public void PickPackage(int index, IReadOnlyList<int> places)
 	{
+		SendPlaces(places);
 		RpcId(1, MethodName.RequestPackage, index);
 	}
 
@@ -1156,7 +1276,10 @@ public partial class RunManager : Node
 		if (Multiplayer.IsServer() &&
 			CurrentPhase == Phase.Reward &&
 			State.IsArena &&
-			State.TryPickPackage(Multiplayer.GetRemoteSenderId(), index))
+			State.TryPickPackage(
+				Multiplayer.GetRemoteSenderId(),
+				index,
+				TakePlaces(Multiplayer.GetRemoteSenderId())))
 		{
 			BroadcastState();
 		}
@@ -1199,7 +1322,7 @@ public partial class RunManager : Node
 		long id = Multiplayer.GetRemoteSenderId();
 
 		if (!Multiplayer.IsServer() ||
-			CurrentPhase != Phase.Event ||
+			!IsAt(id, Phase.Event) ||
 			!State.Players.TryGetValue(id, out RunState.PlayerState player))
 		{
 			return;
@@ -1220,9 +1343,15 @@ public partial class RunManager : Node
 		long id = Multiplayer.GetRemoteSenderId();
 
 		if (!Multiplayer.IsServer() ||
-			CurrentPhase != Phase.Reward ||
+			!IsAt(id, Phase.Reward) ||
 			!State.Players.TryGetValue(id, out RunState.PlayerState player))
 		{
+			return;
+		}
+
+		if (State.IsArena)
+		{
+			KeepPlace(id, index, choice);
 			return;
 		}
 

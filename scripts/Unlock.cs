@@ -33,12 +33,12 @@ public sealed record Unlock(string Headline, string Name, string Text, string Hi
 		item is WeaponData ? "New weapon" : "New utility item",
 		item.ItemName,
 		FightInput.Adapt(item.Description),
-		$"It can turn up in shops and rewards now, {ForHosts}"
+		Words.T($"It can turn up in shops and rewards now, {ForHosts}")
 	)
 	{
 		Picture = item.Icon,
 		Color = Rarities.GetColor(item.Rarity),
-		Kind = $"{item.Rarity}  ·  {item.Category}",
+		Kind = Words.T($"{item.Rarity}  ·  {item.Category}"),
 		KindColor = item.CategoryColor
 	};
 
@@ -46,7 +46,7 @@ public sealed record Unlock(string Headline, string Name, string Text, string Hi
 		"New ship",
 		ship.ShipName,
 		ship.Description,
-		$"Markets can sell it now, {ForHosts}"
+		Words.T($"Markets can sell it now, {ForHosts}")
 	)
 	{
 		Picture = ship.Icon,
@@ -58,7 +58,7 @@ public sealed record Unlock(string Headline, string Name, string Text, string Hi
 	{
 		var (value, color) = Factions.GetBonus(faction, level);
 
-		return new Unlock("New bonus", Factions.DescribeBonus(faction, level), "", $"From now on, {ForHosts}")
+		return new Unlock("New bonus", Factions.DescribeBonus(faction, level), "", Words.T($"From now on, {ForHosts}"))
 		{
 			Value = value,
 			Color = color

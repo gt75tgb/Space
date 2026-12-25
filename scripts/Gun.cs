@@ -187,6 +187,9 @@ public partial class Gun : Node2D
 	// Whether it can fire together with others. Not when something happens as it is let go.
 	public virtual bool CanBeLinked => true;
 
+	// Several shells at once, which go apart
+	public virtual bool FansOut => WeaponUpgrades.CountShells(this) > 1;
+
 	public bool HasAmmo => MaxAmmo == 0 || Ammo > 0;
 
 	public override void _Process(double delta)

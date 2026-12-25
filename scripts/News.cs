@@ -20,9 +20,9 @@ public static class News
 		new(
 			"shield_switch",
 			"Turning off the shield charging",
-			() => $"Pressing {KeyBindings.GetName("toggle_shield")} stops shield regeneration. " +
-				"This can be useful in situations where you need all power for your weapons. " +
-				"Press it again to charge the shield.",
+			() => Words.T($"Pressing {KeyBindings.GetName("toggle_shield")} stops shield regeneration. " +
+				$"This can be useful in situations where you need all power for your weapons. " +
+				$"Press it again to charge the shield."),
 			() => new ShieldSwitchPicture()
 		)
 		{
@@ -39,11 +39,11 @@ public static class News
 		new(
 			"wings",
 			"Hangars and wings",
-			() => "Hangars have small fighters or bombers that fly by themselves. " +
-				$"With {KeyBindings.GetName("wing_order", true)} you tell them whom to attack or defend. " +
+			() => Words.T($"Hangars have small fighters or bombers that fly by themselves. " +
+				$"With {KeyBindings.GetName("wing_order", true)} you tell them whom to attack or defend. ") +
 				(FightInput.IsTouch
 					? "Tap a hangar instead, and the order is only for that one."
-					: $"With more than one, {KeyBindings.GetName("next_wing", true)} picks the wing for the next order."),
+					: Words.T($"With more than one, {KeyBindings.GetName("next_wing", true)} picks the wing for the next order.")),
 			() => new WingOrderPicture()
 		)
 	};

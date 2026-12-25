@@ -22,6 +22,7 @@ offset_left = 24.0
 offset_top = 28.0
 offset_right = 664.0
 offset_bottom = 68.0
+theme_type_variation = &"TitleLabel"
 theme_override_font_sizes/font_size = 32
 text = "Victory!"
 horizontal_alignment = 1
@@ -32,7 +33,7 @@ offset_left = 24.0
 offset_top = 74.0
 offset_right = 664.0
 offset_bottom = 126.0
-theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_type_variation = &"QuietLabel"
 horizontal_alignment = 1
 
 [node name="RewardCenter" type="CenterContainer" parent="."]
@@ -61,7 +62,7 @@ offset_left = 24.0
 offset_top = 508.0
 offset_right = 534.0
 offset_bottom = 534.0
-theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_type_variation = &"QuietLabel"
 horizontal_alignment = 1
 
 [node name="TeammateTitle" type="Label" parent="."]
@@ -70,7 +71,7 @@ offset_left = 24.0
 offset_top = 544.0
 offset_right = 664.0
 offset_bottom = 568.0
-theme_override_colors/font_color = Color(0.58, 0.66, 0.77, 1)
+theme_type_variation = &"QuietLabel"
 text = "Give credits to a teammate"
 horizontal_alignment = 1
 

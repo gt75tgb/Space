@@ -63,18 +63,15 @@ public partial class Shop : Control
 		ShowItems();
 
 		_partyLabel = GetNode<Label>("PartyLabel");
-		GetNode<Label>("HelpLabel").Text = FightInput.Adapt(GetNode<Label>("HelpLabel").Text);
-		ShipData ship = _lobby.LocalShip;
+		_helpText = GetNode<Label>("HelpLabel").Text;
 
 		var shipButton = GetNode<Button>("ShipButton");
 
 		// Only a title when there is nothing to choose
-		shipButton.Text = ship.ShipName + (LobbyManager.CanChooseShip ? " (click to change)" : "");
 		shipButton.Flat = !LobbyManager.CanChooseShip;
 		shipButton.MouseFilter = LobbyManager.CanChooseShip
 			? MouseFilterEnum.Stop
 			: MouseFilterEnum.Ignore;
-		GetNode<Label>("ShipLabel").Text = $"{ship.MaxHull + _lobby.Unlocks.ExtraHull} hull. {ship.Description}";
 
 		// Alone there is nobody to wait for
 		bool isAlone = GetNode<NetworkManager>("/root/NetworkManager").IsAlone;
@@ -83,8 +80,26 @@ public partial class Shop : Control
 		GetNode<Button>("ReadyToggle").Visible = !isAlone;
 		_partyLabel.Visible = !isAlone;
 
+		ShowTexts();
 		_lobby.LobbyUpdated += UpdatePartyLabel;
 		UpdatePartyLabel();
+	}
+
+	private string _helpText;
+
+	// Which language the texts are in
+	private string _language;
+
+	private void ShowTexts()
+	{
+		ShipData ship = _lobby.LocalShip;
+
+		_language = Words.Language;
+		GetNode<Label>("HelpLabel").Text = FightInput.Adapt(_helpText);
+		GetNode<Button>("ShipButton").Text =
+			Words.T(ship.ShipName) + (LobbyManager.CanChooseShip ? Words.T(" (click to change)") : "");
+		GetNode<Label>("ShipLabel").Text =
+			Words.T($"{ship.MaxHull + _lobby.Unlocks.ExtraHull} hull. {ship.Description}");
 	}
 
 	public override void _ExitTree()
@@ -94,6 +109,19 @@ public partial class Shop : Control
 
 	private void UpdatePartyLabel()
 	{
+		// Changed in the options
+		if (_language != Words.Language)
+		{
+			ShowTexts();
+
+			foreach (var (_, card) in _cards)
+				card.QueueFree();
+
+			_cards.Clear();
+			CreateItemList();
+			ShowItems();
+		}
+
 		int ready = 0;
 
 		foreach (LobbyManager.PlayerInfo player in _lobby.Players.Values)
@@ -102,7 +130,7 @@ public partial class Shop : Control
 				ready++;
 		}
 
-		_partyLabel.Text = $"{ready} of {_lobby.Players.Count} players ready";
+		_partyLabel.Text = Words.T($"{ready} of {_lobby.Players.Count} players ready");
 	}
 	
 	// Opens the screen again, which also gives back what was bought
@@ -415,9 +443,9 @@ public partial class Shop : Control
 	{
 		ShipData ship = _lobby.LocalShip;
 
-		return $"{ship.MaxSpeed * engine.Speed:0} speed  ·  " +
+		return Words.T($"{ship.MaxSpeed * engine.Speed:0} speed  ·  " +
 			$"{ship.Acceleration * engine.Acceleration:0.#} accel  ·  " +
-			$"{ship.TurnSpeed * engine.Turning:0}°/s turn";
+			$"{ship.TurnSpeed * engine.Turning:0}°/s turn");
 	}
 
 	private EngineData BuiltInEngine => GameData.GetBuiltInEngine(_lobby.LocalShip.ShipId);
@@ -458,9 +486,9 @@ public partial class Shop : Control
 		card.SetBright(isOwned || _money >= item.Price);
 
 		if (isOwned)
-			card.SetNote(IsSmall(item) ? $"{CountOwned(item)} on your ship" : "On your ship", UiStyle.Good);
+			card.SetNote(IsSmall(item) ? Words.T($"{CountOwned(item)} on your ship") : "On your ship", UiStyle.Good);
 		else if (_money < item.Price)
-			card.SetNote($"You need {item.Price - _money} more credits", UiStyle.Bad);
+			card.SetNote(Words.T($"You need {item.Price - _money} more credits"), UiStyle.Bad);
 		else if (item is ShieldData)
 			ShowNote(card, ItemComparison.Describe(item.ItemId, new[] { RunState.StartingShieldId }));
 		else if (item is EngineData)
@@ -510,7 +538,7 @@ public partial class Shop : Control
 			int mountId = _lobby.LocalItems.Last(pair => pair.Value == weapon).Key;
 
 			actions.Add(new PopupAction(
-				$"Give one back for {weapon.Price}",
+				Words.T($"Give one back for {weapon.Price}"),
 				() => ReturnItem(mountId),
 				true,
 				Sound.Sell
@@ -523,9 +551,9 @@ public partial class Shop : Control
 	private PopupAction CreateBuyAction(ItemData item)
 	{
 		if (_money < item.Price)
-			return new PopupAction($"You need {item.Price - _money} more credits", null, false);
+			return new PopupAction(Words.T($"You need {item.Price - _money} more credits"), null, false);
 
-		string buy = $"Buy for {item.Price}";
+		string buy = Words.T($"Buy for {item.Price}");
 
 		switch (item)
 		{
@@ -577,7 +605,7 @@ public partial class Shop : Control
 			}
 
 			actions.Add(new PopupAction(
-				$"Give back for {item.Price}",
+				Words.T($"Give back for {item.Price}"),
 				() => ReturnItem(mountId),
 				true,
 				Sound.Sell
@@ -656,7 +684,7 @@ public partial class Shop : Control
 
 		_engineSlot.ShowItem(engine.ItemId, "");
 		GetNode<Label>("EngineLabel").Text =
-			$"{engine.ItemName}\n{DescribeFlying((EngineData)engine)}\n{engine.Description}";
+			Words.T($"{engine.ItemName}\n{DescribeFlying((EngineData)engine)}\n{engine.Description}");
 
 		_utilitySquares.Update(slot =>
 			_lobby.LocalItems.GetValueOrDefault(GameData.UtilityMount + slot));
@@ -694,7 +722,7 @@ public partial class Shop : Control
 
 	private void UpdateMoneyDisplay()
 	{
-		_moneyLabel.Text = $"Credits: {_money}";
+		_moneyLabel.Text = Words.T($"Credits: {_money}");
 	}
 
 

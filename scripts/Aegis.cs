@@ -14,6 +14,9 @@ public partial class Aegis : Enemy
 	protected override Vector2 BubbleSize => Vector2.One * DomeSize;
 	protected override bool HasDome => true;
 
+	// It has to stay with the others
+	public override bool SpreadsOut => false;
+
 	protected override void Move(double delta)
 	{
 		if (Target == null)
@@ -34,7 +37,7 @@ public partial class Aegis : Enemy
 		Vector2 away = (center - Target.GlobalPosition).Normalized();
 		float distance = Mathf.Max(center.DistanceTo(Target.GlobalPosition), HoldDistance);
 
-		FlyToward(
+		FlyToFight(
 			Run.Encounter.KeepInside(Target.GlobalPosition + away * distance),
 			delta
 		);

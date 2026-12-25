@@ -14,13 +14,13 @@ public readonly record struct RunRules(Difficulty Difficulty, int Level, RunMode
 			"The best of them have trained against your guns."),
 		("Less help", "Repairs only fill 75%, and only 15% of the ammo comes back",
 			"The stations are tired, and can't say why."),
-		("Stronger bosses", "25% more hull, armor and shield", "Something very big has practised."),
+		("Stronger bosses", "25% more hull, armor and shield", "Something very big has practiced."),
 		("More twists", "More surprises and conditions, also both at once",
 			"This day has been used so often that it tears."),
 		("Heavier weapons", "Enemies do 15% more damage", "They fire your own shells at you, only bigger."),
 		("The worst come early", "Special and rare enemies from stop 3 on",
 			"This time they don't wait for you."),
-		("Hard times", "Markets cost 20% more, and you start with 80% hull",
+		("Hard times", "You start with 80% hull",
 			"Your ships come home older than they left."),
 		("The end of the line", "Two bosses, one after the other",
 			"Somebody has put all the wrecks into one row, and counted them.")
@@ -64,11 +64,10 @@ public readonly record struct RunRules(Difficulty Difficulty, int Level, RunMode
 	public int FirstVariantRow => Has(8) ? 2 : Sectors.Steps;
 	public int RareRowsEarlier => Has(8) ? 9 : 0;
 
-	public float PriceFactor => Has(9) ? 1.2f : 1f;
 	public int StartingHull => Has(9) ? 80 : 100;
 
 	public bool HasTwoBosses => Has(10);
 
 	// For example "Hard, NG+3"
-	public string Name => Level > 0 ? $"{Difficulty}, NG+{Level}" : Difficulty.ToString();
+	public string Name => Level > 0 ? Words.T($"{Difficulty}, NG+{Level}") : Difficulty.ToString();
 }

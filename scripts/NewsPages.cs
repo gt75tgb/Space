@@ -74,7 +74,7 @@ public partial class NewsPages : VBoxContainer
 		_index = index;
 		_title.Text = page.Title;
 		_text.Text = page.Text();
-		_count.Text = _pages.Length > 1 ? $"{index + 1} of {_pages.Length}" : "";
+		_count.Text = _pages.Length > 1 ? Words.T($"{index + 1} of {_pages.Length}") : "";
 		_back.Visible = index > 0;
 		_next.Text = isLast ? "Got it" : "Next";
 

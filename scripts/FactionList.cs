@@ -7,7 +7,7 @@ public static class FactionList
 	private const float RowHeight = 44f;
 	private const float SlotSize = 42f;
 
-	private static readonly Color WaitingColor = new(1f, 1f, 1f, 0.45f);
+	private static Color WaitingColor => UiLook.Waiting(0.45f);
 
 	public static void Open(Node parent)
 	{
@@ -17,9 +17,9 @@ public static class FactionList
 		rows.AddThemeConstantOverride("separation", 14);
 		columns.AddThemeConstantOverride("separation", 40);
 		rows.AddChild(Popup.CreateLabel(
-			$"Every finished stop of a run gives {Factions.XpPerStop} XP, and every wave of an arena {Factions.XpPerStop * RunMap.StopsPerWave}, " +
-				"to the faction that you picked. " +
-				"The levels of the host count for the whole party.",
+			Words.T($"Every finished stop of a run gives {Factions.XpPerStop} XP, and every wave of an arena {Factions.XpPerStop * RunMap.StopsPerWave}, " +
+				$"to the faction that you picked. " +
+				$"The levels of the host count for the whole party."),
 			15,
 			UiStyle.Quiet
 		));
@@ -48,7 +48,7 @@ public static class FactionList
 		head.AddChild(new FactionEmblem(faction, 54f));
 		head.AddChild(texts);
 		texts.AddChild(Popup.CreateLabel(
-			$"{Factions.GetName(faction)}, level {level}",
+			Words.T($"{Factions.GetName(faction)}, level {level}"),
 			20,
 			Factions.GetColor(faction)
 		));

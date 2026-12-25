@@ -58,7 +58,7 @@ public partial class BeaconEncounter : CombatEncounter
 
 	public override string GetStatus()
 	{
-		return $"{base.GetStatus()} ({Mathf.CeilToInt(Progress)} s left)";
+		return Words.T($"{base.GetStatus()} ({Mathf.CeilToInt(Progress)} s left)");
 	}
 
 	public override void _Draw()

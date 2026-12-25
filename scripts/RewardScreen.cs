@@ -43,9 +43,14 @@ public partial class RewardScreen : Control
 
 	// What the offers of ships were last built from
 	private string _shown;
+
+	// Which language the texts are in
+	private string _language = Words.Language;
 	private int _lastCredits;
 
 	private RunState.PlayerState Player => _run.State.Players[Multiplayer.GetUniqueId()];
+
+	private Color PlayerColor => UiStyle.GetPlayerColor(_run.State.Players.Keys, Multiplayer.GetUniqueId());
 
 	public override void _Ready()
 	{
@@ -56,7 +61,7 @@ public partial class RewardScreen : Control
 		_waitingLabel = GetNode<Label>("WaitingLabel");
 
 		// Those two only when the connection was lost here
-		_isDone = _lobby.IsLocalReady;
+		_isDone = _run.HasFinishedHere;
 		bool isFittingOut = Player.IsFittingOut && !_isDone;
 
 		_wasDestroyed = !Player.HasShip || isFittingOut;
@@ -98,20 +103,20 @@ public partial class RewardScreen : Control
 		{
 			// Right after a boss the party isn't anywhere yet
 			null => (
-				$"Sector {_run.State.Sector} is done!",
-				$"Everyone gets {credits} credits, and all ships are repaired\nPick one of the best items"
+				Words.T($"Sector {_run.State.Sector} is done!"),
+				Words.T($"Everyone gets {credits} credits, and all ships are repaired\nPick one of the best items")
 			),
 			NodeType.Repair => ("Repair station", "Pick one: repairs or an upgrade"),
 			NodeType.Salvage => ("Salvage", "Pick one thing to take with you"),
-			_ when credits > 0 => ("Victory!", $"Everyone gets {credits} credits\nPick one more reward"),
+			_ when credits > 0 => ("Victory!", Words.T($"Everyone gets {credits} credits\nPick one more reward")),
 			_ => ("The fight is over", "There is no reward this time")
 		};
 
 		if (_run.State.EarnedBonus > 0)
-			text = $"Everyone gets {credits} credits, and {_run.State.EarnedBonus} for the bonus goal\nPick one more reward";
+			text = Words.T($"Everyone gets {credits} credits, and {_run.State.EarnedBonus} for the bonus goal\nPick one more reward");
 
 		if (_wasDestroyed)
-			text = (credits > 0 ? $"Everyone gets {credits} credits\n" : "") + "Your ship was destroyed";
+			text = (credits > 0 ? Words.T($"Everyone gets {credits} credits\n") : "") + Words.T("Your ship was destroyed");
 
 		GetNode<Label>("TitleLabel").Text = title;
 		GetNode<Label>("RewardLabel").Text = text;
@@ -145,7 +150,7 @@ public partial class RewardScreen : Control
 			: player.Rewards.Count > MaxInColumn ? 2 : 1;
 		_cardSize = _rewardList.Columns > 1 ? NarrowCard : WideCard;
 		_pageButton.Visible = pages > 1;
-		_pageButton.Text = $"Page {_page + 1}/{pages}";
+		_pageButton.Text = Words.T($"Page {_page + 1}/{pages}");
 
 		for (int i = first; i < last; i++)
 			AddReward(player, i);
@@ -166,6 +171,8 @@ public partial class RewardScreen : Control
 		{
 			if (reward.Kind == RewardKind.Upgrade)
 				UpgradePicker.Open(this, Player, reward.Value, choice => Pick(index, choice));
+			else if (reward.Kind == RewardKind.Item && MountPicker.IsNeeded(Player, reward.Value))
+				MountPicker.Open(this, Player, PlayerColor, reward.Value, choice => Pick(index, choice));
 			else
 				Pick(index);
 		};
@@ -181,7 +188,7 @@ public partial class RewardScreen : Control
 	{
 		_gear.ShowPlayer(
 			Player,
-			UiStyle.GetPlayerColor(_run.State.Players.Keys, Multiplayer.GetUniqueId()),
+			PlayerColor,
 			_run.State.Depth,
 			_run.State.Unlocks
 		);
@@ -194,6 +201,16 @@ public partial class RewardScreen : Control
 			return;
 
 		ShowGear();
+
+		// Changed in the options
+		if (_language != Words.Language)
+		{
+			_language = Words.Language;
+			ShowTitle();
+
+			if (_cards.Count > 0 && !_isDone)
+				ShowRewards();
+		}
 
 		if (!_wasDestroyed || !Visible)
 			return;
@@ -221,7 +238,7 @@ public partial class RewardScreen : Control
 	private void ShowShips()
 	{
 		RunState.PlayerState player = Player;
-		string current = $"{player.HasShip}|{player.ShipId}|{player.Credits}";
+		string current = $"{player.HasShip}|{player.ShipId}|{player.Credits}|{Words.Language}";
 
 		if (current == _shown)
 			return;
@@ -268,7 +285,7 @@ public partial class RewardScreen : Control
 			foreach (Node other in _rewardList.FindChildren("*", "Button", true, false))
 				((Button)other).Disabled = true;
 
-			_lobby.SetLocalReady(true);
+			_run.FinishHere();
 		};
 
 		_rewardList.AddChild(button);
@@ -286,6 +303,14 @@ public partial class RewardScreen : Control
 				ItemCard item = ItemCard.ForItem(size, reward.Value);
 
 				ItemComparison.ShowOn(item, player, reward.Value);
+
+				// The player says which one it replaces
+				if (MountPicker.IsNeeded(player, reward.Value) &&
+					RunState.FindFreeMount(player, GameData.GetItem(reward.Value)) == null)
+				{
+					item.SetPlace("replaces");
+				}
+
 				return item;
 
 			case RewardKind.Upgrade:
@@ -307,26 +332,26 @@ public partial class RewardScreen : Control
 					"Resupply",
 					rules.RepairPart >= 100
 						? "Repairs all hull and refills all ammo"
-						: $"+{reward.Value} hull and {rules.RepairPart}% of all ammo",
-					$"You have {player.Hull} of {player.MaxHull} hull"
+						: Words.T($"+{reward.Value} hull and {rules.RepairPart}% of all ammo"),
+					Words.T($"You have {player.Hull} of {player.MaxHull} hull")
 				);
 
 			case RewardKind.Credits:
 				return CreateCard(
 					size,
 					"Reward_credits",
-					$"{reward.Value} credits",
+					Words.T($"{reward.Value} credits"),
 					"To spend at the next market",
-					$"You have {player.Credits}"
+					Words.T($"You have {player.Credits}")
 				);
 
 			default:
 				return CreateCard(
 					size,
 					"Reward_hull",
-					$"{reward.Value} more maximum hull",
+					Words.T($"{reward.Value} more maximum hull"),
 					"Lasts for the whole run",
-					$"You have {player.MaxHull}"
+					Words.T($"You have {player.MaxHull}")
 				);
 		}
 	}
@@ -349,11 +374,11 @@ public partial class RewardScreen : Control
 		ItemData item = GameData.GetItem(weaponId);
 		int level = WeaponUpgrades.CountLevels(player.Upgrades.GetValueOrDefault(weaponId));
 		var (first, second) = RunState.GetOffer(player, weaponId);
-		var card = new ItemCard(size, item.Icon, $"{item.ItemName} +{level + 1}", UiStyle.GetFrame(item));
+		var card = new ItemCard(size, item.Icon, Words.T($"{item.ItemName} +{level + 1}"), UiStyle.GetFrame(item));
 
 		card.SetCategory("Upgrade", UiStyle.Good);
 		card.SetText(
-			$"{ItemUpgrades.Get(item, first).Name} or {ItemUpgrades.Get(item, second).Name}",
+			Words.T($"{ItemUpgrades.Get(item, first).Name} or {ItemUpgrades.Get(item, second).Name}"),
 			"For all you have, also later ones"
 		);
 		card.SetNote(FightInput.Adapt("Click to look at both"), UiStyle.Good);
@@ -375,12 +400,11 @@ public partial class RewardScreen : Control
 			taken.SetNote("✔ You take this", UiStyle.Good);
 
 		_run.PickReward(index, choice);
-		_lobby.SetLocalReady(true);
+		_run.FinishHere();
 	}
 
 	private void RefreshWaiting()
 	{
-		int ready = _lobby.Players.Values.Count(player => player.Ready);
-		_waitingLabel.Text = $"{ready} of {_lobby.Players.Count} players are done";
+		_waitingLabel.Text = _run.DescribeWaiting("are done");
 	}
 }

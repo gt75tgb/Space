@@ -56,14 +56,30 @@ public static class FightInput
 		"ship_special" => "CLOAK",
 		"zoom_in" or "zoom_out" => "two fingers",
 		"help" => "the menu",
-		_ => action.StartsWith("utility_") ? $"item {action[^1]}" : action
+		_ => action.StartsWith("utility_") ? Words.T($"item {action[^1]}") : action
 	};
 
-	// Texts about items talk about the mouse
+	// The words about the mouse in each language, and what they are on a touch screen. Longer
+	// ones come first.
+	private static readonly System.Collections.Generic.Dictionary<string, (string Mouse, string Touch)[]> TouchWords = new()
+	{
+		["en"] = new[] { ("the mouse", "your aim"), ("your mouse", "your aim"), ("Click", "Tap"), ("click", "tap") },
+		["fi"] = new[] { ("hiireen", "tähtäimeen"), ("hiirtä", "tähtäintä"), ("hiiren", "tähtäimen"), ("Klikkaa", "Napauta"), ("klikkaa", "napauta") },
+		["fr"] = new[] { ("de la souris", "du viseur"), ("la souris", "le viseur"), ("Cliquez", "Touchez"), ("cliquez", "touchez") },
+		["es"] = new[] { ("del ratón", "de la mira"), ("al ratón", "a la mira"), ("el ratón", "la mira"), ("Haz clic", "Toca"), ("haz clic", "toca") }
+	};
+
+	// Texts about items talk about the mouse. Also translates it.
 	public static string Adapt(string text)
 	{
-		return IsTouch && text != null
-			? text.Replace("the mouse", "your aim").Replace("your mouse", "your aim").Replace("Click", "Tap").Replace("click", "tap")
-			: text;
+		text = Words.T(text);
+
+		if (!IsTouch || text == null)
+			return text;
+
+		foreach (var (mouse, touch) in TouchWords[Words.Language])
+			text = text.Replace(mouse, touch);
+
+		return text;
 	}
 }

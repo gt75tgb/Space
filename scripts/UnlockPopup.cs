@@ -95,7 +95,7 @@ public partial class UnlockPopup : CanvasLayer
 		};
 		_shaken.AddChild(_sign);
 
-		AddLine($"{Factions.GetName(faction)}, level {level}", 18, color, 60f, 0.1f);
+		AddLine(Words.T($"{Factions.GetName(faction)}, level {level}"), 18, color, 60f, 0.1f);
 		AddLine(unlock.Headline, 34, Colors.White, 82f, 0.2f);
 		AddLine(unlock.Name, 28, unlock.Color, 330f, 0.35f);
 		AddLine(unlock.Kind, 15, unlock.KindColor, 370f, 0.45f);
@@ -138,7 +138,7 @@ public partial class UnlockPopup : CanvasLayer
 		if (string.IsNullOrEmpty(unlock.Value))
 			return new FactionEmblem(faction, PictureSize) { Size = Vector2.One * PictureSize };
 
-		Label value = Popup.CreateLabel(unlock.Value, 104, unlock.Color);
+		Label value = Popup.CreateSpaceLabel(unlock.Value, 104, unlock.Color);
 
 		value.Size = new Vector2(StageSize.X, PictureSize);
 		value.HorizontalAlignment = HorizontalAlignment.Center;
@@ -158,7 +158,7 @@ public partial class UnlockPopup : CanvasLayer
 		if (string.IsNullOrEmpty(text))
 			return;
 
-		Label label = Popup.CreateLabel(text, size, color);
+		Label label = Popup.CreateSpaceLabel(text, size, color);
 
 		label.Size = new Vector2(StageSize.X, 0f);
 		label.HorizontalAlignment = HorizontalAlignment.Center;

@@ -129,19 +129,19 @@ public static class UtilityUpgrades
 		var changes = new List<string>();
 
 		if (data.Kind == UtilityKind.ArmorPlating && option == UtilityOption.First)
-			changes.Add($"+{RunState.PlatingPart * 100f:0}% → +{RunState.ThickPlatingPart * 100f:0}% of your hull");
+			changes.Add(Words.T($"+{RunState.PlatingPart * 100f:0}% → +{RunState.ThickPlatingPart * 100f:0}% of your hull"));
 
 		if (then.Strength != now.Strength)
-			changes.Add($"{now.Strength:0.#} → {then.Strength:0.#}{GetUnit(data.Kind)}");
+			changes.Add(Words.T($"{now.Strength:0.#} → {then.Strength:0.#}{GetUnit(data.Kind)}"));
 
 		if (then.Duration != now.Duration)
-			changes.Add($"{now.Duration:0.#} s → {then.Duration:0.#} s");
+			changes.Add(Words.T($"{now.Duration:0.#} s → {then.Duration:0.#} s"));
 
 		if (then.Radius != now.Radius)
-			changes.Add($"{now.Radius:0} px → {then.Radius:0} px");
+			changes.Add(Words.T($"{now.Radius:0} px → {then.Radius:0} px"));
 
 		if (then.Cooldown != now.Cooldown)
-			changes.Add($"{now.Cooldown:0.#} s → {then.Cooldown:0.#} s cooldown");
+			changes.Add(Words.T($"{now.Cooldown:0.#} s → {then.Cooldown:0.#} s cooldown"));
 
 		return string.Join("\n", changes);
 	}

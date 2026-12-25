@@ -34,10 +34,10 @@ public class FightGoal
 		{
 			BonusGoal.NobodyHurt => "Nobody loses any hull",
 			BonusGoal.NobodyLow => "Nobody falls below half of their hull",
-			BonusGoal.Fast => $"Win within {FastSeconds:0} seconds",
+			BonusGoal.Fast => Words.T($"Win within {FastSeconds:0} seconds"),
 			BonusGoal.AllFreighters => "No freighter escapes",
 			BonusGoal.AllCrates => "Get every crate",
-			BonusGoal.HealthyShip => $"What you protect keeps {HealthyPercent:0}% of its hull",
+			BonusGoal.HealthyShip => Words.T($"What you protect keeps {HealthyPercent:0}% of its hull"),
 			_ => ""
 		};
 	}

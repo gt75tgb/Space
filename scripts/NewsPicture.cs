@@ -46,6 +46,8 @@ public abstract partial class NewsPicture : Control
 	// Around that place
 	protected void Write(string text, Vector2 middle, int size, Color color)
 	{
+		text = Words.T(text);
+
 		Font font = GetThemeDefaultFont();
 		float width = font.GetStringSize(text, fontSize: size).X;
 		float height = (font.GetAscent(size) - font.GetDescent(size)) / 2f;

@@ -76,7 +76,7 @@ public partial class ComingUp : HBoxContainer
 	private void AddGroup(int stop, IEnumerable<WeaponData> weapons)
 	{
 		var column = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
-		var title = new Label { Text = GetChildCount() == 0 ? $"From stop {stop}" : $"Stop {stop}" };
+		var title = new Label { Text = GetChildCount() == 0 ? Words.T($"From stop {stop}") : Words.T($"Stop {stop}") };
 		var squares = new GridContainer
 		{
 			Columns = GetColumns(weapons.Count(), _squareSize),
@@ -87,7 +87,7 @@ public partial class ComingUp : HBoxContainer
 		squares.AddThemeConstantOverride("h_separation", (int)Gap);
 		squares.AddThemeConstantOverride("v_separation", (int)Gap);
 		title.AddThemeFontSizeOverride("font_size", 13);
-		title.AddThemeColorOverride("font_color", UiStyle.Quiet);
+		UiStyle.SetTextColor(title, UiStyle.Quiet);
 
 		AddChild(column);
 		column.AddChild(title);

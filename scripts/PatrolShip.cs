@@ -51,7 +51,7 @@ public partial class PatrolShip : Enemy
 		Vector2 center = Target.GlobalPosition;
 		float angle = center.AngleToPoint(GlobalPosition) + LookAhead;
 
-		FlyToward(
+		FlyToFight(
 			Run.Encounter.KeepInside(center + Vector2.FromAngle(angle) * CircleDistance),
 			delta
 		);

@@ -32,7 +32,7 @@ public partial class ItemPopup : CanvasLayer
 			CreateHeader(
 				item.Icon,
 				GameData.GetItemName(itemId),
-				$"{item.Rarity}  ·  {item.Category}",
+				Words.T($"{item.Rarity}  ·  {item.Category}"),
 				item.CategoryColor,
 				FightInput.Adapt(item.Description),
 				Rarities.GetColor(item.Rarity),
@@ -104,7 +104,7 @@ public partial class ItemPopup : CanvasLayer
 
 		rows.AddThemeConstantOverride("separation", 14);
 		center.AddChild(panel);
-		panel.AddThemeStyleboxOverride("panel", UiStyle.CreatePopupStyle());
+		panel.ThemeTypeVariation = "PopupBox";
 		panel.AddChild(margin);
 		margin.AddChild(rows);
 
@@ -161,7 +161,7 @@ public partial class ItemPopup : CanvasLayer
 		row.AddChild(text);
 
 		if (stat.IsFaint)
-			row.Modulate = new Color(1f, 1f, 1f, 0.6f);
+			row.Modulate = UiLook.Waiting(0.6f);
 
 		return row;
 	}
@@ -207,7 +207,7 @@ public partial class ItemPopup : CanvasLayer
 		var label = new Label { Text = text };
 
 		label.AddThemeFontSizeOverride("font_size", size);
-		label.AddThemeColorOverride("font_color", color);
+		UiStyle.SetTextColor(label, color);
 		return label;
 	}
 

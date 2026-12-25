@@ -49,6 +49,13 @@ public static class Settings
 	// The Workshop pictures need four times as much memory, and phones are slower
 	private static bool IsPhone => OS.HasFeature("mobile");
 
+	// One of Words.Languages
+	public static string Language
+	{
+		get => File.GetValue("screen", "language", Words.English).AsString();
+		set => Save("screen", "language", value);
+	}
+
 	// How the pictures look, see VisualStyle
 	public static string Style
 	{

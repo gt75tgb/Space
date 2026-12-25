@@ -44,7 +44,7 @@ public static class ItemUpgrades
 		for (int place = 0; place < CountPlaces(item); place++)
 		{
 			if ((bits & (1 << place)) != 0)
-				text += (text == "" ? "" : ", ") + Get(item, place).Name;
+				text += (text == "" ? "" : ", ") + Words.T(Get(item, place).Name);
 		}
 
 		return text;

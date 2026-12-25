@@ -29,7 +29,7 @@ public partial class BadShip : HangarShip
 		// Arc emitter -> Scatter cannon, Nova cannon -> Plasma caster
 		[5] = 3, [37] = 2,
 
-		// Salvo cannon, Mine launcher -> Flak gun, Harpoon, Proton torpedo -> Kinetic
+		// Salvo cannon, Mine launcher -> Flak gun, Harpoon, Proton torpedo -> Mass driver
 		[24] = 7, [25] = 7, [26] = 1, [38] = 1,
 
 		// Torpedo tube -> Railgun, Storm array -> Sun cannon

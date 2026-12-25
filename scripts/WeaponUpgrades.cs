@@ -71,7 +71,7 @@ public static class WeaponUpgrades
 	// For example "Ranging, Piercing"
 	public static string Describe(Upgrade upgrades)
 	{
-		return string.Join(", ", All.Where(info => upgrades.HasFlag(info.Upgrade)).Select(info => info.Name));
+		return string.Join(", ", All.Where(info => upgrades.HasFlag(info.Upgrade)).Select(info => Words.T(info.Name)));
 	}
 
 	// =========================

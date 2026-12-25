@@ -40,7 +40,7 @@ public abstract partial class RunChoices : Control
 
 		for (int level = 1; level <= RunRules.MaxLevel; level++)
 		{
-			_levelButton.AddItem($"NG+{level}");
+			_levelButton.AddItem(Words.T($"NG+{level}"));
 			_levelButton.SetItemDisabled(level, level > Progress.HighestLevel);
 		}
 
@@ -89,7 +89,7 @@ public abstract partial class RunChoices : Control
 		ResumeButton.Visible = saved != null;
 
 		if (saved != null)
-			ResumeButton.Text = $"Continue: {SavedRun.Describe(saved)}";
+			ResumeButton.Text = Words.T($"Continue: {SavedRun.Describe(saved)}");
 	}
 
 	// Only called when somebody picks one, not when it is changed from here
@@ -124,8 +124,8 @@ public abstract partial class RunChoices : Control
 		int best = Progress.GetBestWave(Lobby.Difficulty);
 
 		return best > 0
-			? $"Your best on {Lobby.Difficulty}: {best} waves"
-			: $"No map or shops. Won after {RunState.WavesToWin} waves";
+			? Words.T($"Your best on {Lobby.Difficulty}: {best} waves")
+			: Words.T($"No map or shops. Won after {RunState.WavesToWin} waves");
 	}
 
 	// The day changes at the same moment for everybody
@@ -134,9 +134,9 @@ public abstract partial class RunChoices : Control
 		int best = Progress.GetDailyBest(DailyRun.Today);
 		string today = best >= RunMap.Rows * Sectors.Count
 			? "You have won today's run"
-			: best > 0 ? $"Your best today: {best} stops" : DailyRun.Describe(DailyRun.Today);
+			: best > 0 ? Words.T($"Your best today: {best} stops") : DailyRun.Describe(DailyRun.Today);
 
-		return $"{today}. A new one in {DailyRun.DescribeTimeLeft()}";
+		return Words.T($"{today}. A new one in {DailyRun.DescribeTimeLeft()}");
 	}
 
 	private void OnLevelSelected(int index)
@@ -159,12 +159,12 @@ public abstract partial class RunChoices : Control
 		if (Lobby.Level > 0)
 		{
 			var (name, rule, _) = RunRules.Levels[Lobby.Level - 1];
-			text = $"{name}: {rule}" + (Lobby.Level > 1 ? ", and all before it" : "");
+			text = Words.T($"{name}: {rule}") + (Lobby.Level > 1 ? Words.T(", and all before it") : "");
 		}
 		else
 		{
 			text = Progress.HighestLevel > 0
-				? $"Open up to NG+{Progress.HighestLevel}"
+				? Words.T($"Open up to NG+{Progress.HighestLevel}")
 				: "Win a run on Normal or higher to open NG+1";
 		}
 
