@@ -23,7 +23,9 @@ public enum SeedUse
 	Waves,
 	Arrivals,
 	Twists,
-	WreckNames
+	WreckNames,
+	Augments,
+	MarketAugments
 }
 
 // A run that is the same for everybody on one day. There is no server: the day in UTC is

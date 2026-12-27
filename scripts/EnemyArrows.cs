@@ -1,7 +1,9 @@
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
-// Arrows around the middle of the screen toward everything that can't be seen:
-// enemies, teammates and what the party protects. They are on an oval, so they
+// Arrows around the middle of the screen toward everything that is outside of it:
+// enemies that the party has found, teammates and what the party protects. They are on an oval, so they
 // never cover the rest of the fight screen. What the fight is about has a bigger
 // yellow one with the distance, and a mark above it when it is on the screen.
 public partial class EnemyArrows : Control
@@ -14,11 +16,6 @@ public partial class EnemyArrows : Control
 	private static readonly Color ArrowColor = new(1f, 0.42f, 0.34f, 0.9f);
 	private static readonly Color FriendColor = new(0.8f, 0.95f, 1f, 0.95f);
 	private static readonly Vector2[] Arrow = { new(14f, 0f), new(-8f, -9f), new(-8f, 9f) };
-
-	// How much bigger the ones are that show where the first enemies come from,
-	// and the ring when that place is already on the screen
-	private const float FirstScale = 2.2f;
-	private const float RingRadius = 34f;
 
 	private const float TargetScale = 1.9f;
 
@@ -42,11 +39,104 @@ public partial class EnemyArrows : Control
 		QueueRedraw();
 	}
 
+	// =========================
+	// WHO WAS FOUND
+	// =========================
+
+	// How far a ship of the party finds an enemy that nothing solid hides, and for how many
+	// seconds everybody still knows where it is after that
+	private const float Sight = 1100f;
+	private const double Memory = 4.0;
+	private const double LookInterval = 0.25;
+
+	// The last few always have an arrow after this many seconds, so that nobody has to
+	// search a whole arena for them
+	private const int LastFew = 3;
+	private const double LastFewAfter = 20.0;
+
+	// Until when we know where it is. Every machine works it out by itself.
+	private readonly Dictionary<long, double> _found = new();
+	private double _lookIn;
+	private bool _areFew;
+
+	// After this many seconds in which no enemy was found or has fired, all of them are shown,
+	// also hidden ones, until something happens again
+	private const double QuietTime = 10.0;
+	private double _lastAction;
+	private bool _isQuiet;
+
+	public override void _PhysicsProcess(double delta)
+	{
+		_lookIn -= delta;
+
+		if (_lookIn > 0.0 || _run.Encounter == null)
+			return;
+
+		_lookIn = LookInterval;
+
+		foreach (long id in _found.Keys.Where(id => _found[id] < _run.Time || _run.FindEnemy(id) == null).ToArray())
+			_found.Remove(id);
+
+		// Nothing happens during the pause before a fight
+		bool isAction = _run.IsPaused;
+
+		foreach (Enemy enemy in _run.Enemies)
+		{
+			bool hasToBeFound = HasToBeFound(enemy);
+
+			if ((!hasToBeFound && !IsCounted(enemy)) || enemy.IsUnseen || !(enemy.HasJustFired || IsInSight(enemy)))
+				continue;
+
+			// Targets count too, because somebody may be busy with them
+			isAction = true;
+
+			if (hasToBeFound)
+				_found[enemy.Id] = _run.Time + Memory;
+		}
+
+		if (isAction)
+			_lastAction = _run.Time;
+
+		_isQuiet = _run.Time - _lastAction > QuietTime;
+
+		_areFew = _run.FightTime > LastFewAfter && _run.Enemies.Count(IsCounted) <= LastFew;
+	}
+
+	private bool IsInSight(Enemy enemy)
+	{
+		return _run.Ships.Any(ship =>
+			ship.GlobalPosition.DistanceTo(enemy.GlobalPosition) - enemy.Size < Sight &&
+			_run.Encounter.HasClearView(enemy, ship.GlobalPosition));
+	}
+
+	// What flies at somebody to hit them is always shown, and what the fight is about too
+	private bool HasToBeFound(Enemy enemy)
+	{
+		return enemy.IsAlive && !enemy.IsFriendly && (enemy.Counts || enemy is WingCraft) && !IsTarget(enemy);
+	}
+
+	private bool IsFound(Enemy enemy) => _areFew || _isQuiet || !HasToBeFound(enemy) || _found.ContainsKey(enemy.Id);
+
+	// Cloaked or in a cloud, which only helps while there is something going on
+	private bool IsHidden(Enemy enemy) => enemy.IsUnseen && !_isQuiet;
+
+	private static bool IsCounted(Enemy enemy)
+	{
+		return enemy.IsAlive && enemy.Counts && !enemy.IsFriendly && !enemy.IsObstacle;
+	}
+
+	// All enemies that are here, and how many of them nobody can point at
+	public (int All, int Lost) CountEnemies()
+	{
+		Enemy[] all = _run.Enemies.Where(IsCounted).ToArray();
+		return (all.Length, all.Count(enemy => IsHidden(enemy) || !IsFound(enemy)));
+	}
+
 	public override void _Draw()
 	{
 		foreach (Enemy enemy in _run.Enemies)
 		{
-			if (enemy.IsAlive && !enemy.IsUnseen && enemy.HasArrow && !IsTarget(enemy) && (enemy.IsFriendly || HasArrows))
+			if (enemy.IsAlive && !IsHidden(enemy) && enemy.HasArrow && !IsTarget(enemy) && IsFound(enemy) && (enemy.IsFriendly || HasArrows || _isQuiet))
 				Point(enemy, enemy.IsFriendly ? FriendColor : ArrowColor);
 		}
 
@@ -65,7 +155,6 @@ public partial class EnemyArrows : Control
 
 		ShowFocus();
 		ShowPings();
-		ShowFirstPlaces();
 		DrawSetTransform(Vector2.Zero);
 	}
 
@@ -154,25 +243,6 @@ public partial class EnemyArrows : Control
 
 		DrawSetTransform(place, Mathf.Pi / 2f, Vector2.One * TargetScale * 0.8f);
 		DrawColoredPolygon(Arrow, UiStyle.Target);
-	}
-
-	// While the game is paused before a fight
-	private void ShowFirstPlaces()
-	{
-		float pulse = 0.5f + 0.5f * Mathf.Sin(Time.GetTicksMsec() / 120f);
-		var color = new Color(ArrowColor, 0.55f + 0.45f * pulse);
-
-		foreach (Vector2 place in _run.FirstPlaces)
-		{
-			if (Point(place, color, FirstScale))
-				continue;
-
-			Vector2 position = GetViewport().GetCanvasTransform() * place;
-			float radius = RingRadius + 8f * pulse;
-
-			DrawSetTransform(Vector2.Zero);
-			DrawArc(position, radius, 0f, Mathf.Tau, 40, color, 4f);
-		}
 	}
 
 	private void Point(Node2D target, Color color)

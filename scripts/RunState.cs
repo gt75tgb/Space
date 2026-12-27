@@ -24,15 +24,13 @@ public partial class RunState
 	private const int MarketUtilities = 2;
 	private const int MarketRandom = 4;
 
-	// How often one of the random ones is an upgrade, and what it costs, as a part of
-	// the price of that weapon
+	// How often one of the random ones is an upgrade for a utility item, and what it costs,
+	// as a part of the price of that
 	private const double UpgradeChance = 0.6;
 	private const float UpgradePrice = 0.6f;
 
-	// How often an event comes with one, and between how many weapons its finder can
-	// choose
-	private const double EventUpgradeChance = 0.3;
-	private const int EventUpgradeWeapons = 2;
+	// How often an event also comes with augments to pick one of
+	private const double EventAugmentChance = 0.3;
 
 	// An elite can give something this many rows early
 	private const int EliteRowsAhead = 5;
@@ -159,20 +157,42 @@ public partial class RunState
 		// The item that the last event gave, or -1
 		public int EventItem = None;
 
-		// Weapon ID -> one bit for every upgrade that it has. For all weapons with that
-		// ID, also those that come later.
+		// The ID of a utility item -> which of its upgrades it has. For all with that ID, also
+		// those that come later. Weapons have augments instead.
 		public Dictionary<int, int> Upgrades = new();
 
-		// Weapon ID -> the two upgrades that are offered for it, the second one times
-		// ten. Stays the same until one of them is taken.
+		// The same ID -> the two upgrades that are offered for it, the second one times ten. Stays the same until one of them is taken.
 		public Dictionary<int, int> UpgradeOffers = new();
 
-		// The weapon that the market has an upgrade for, or -1
+		// The utility item that the market has an upgrade for, or -1
 		public int MarketUpgrade = None;
 		public int MarketUpgradePrice;
 
-		// The weapons that the last event can upgrade, empty once that is done
-		public List<int> EventUpgrades = new();
+		// Mount ID -> the augments of the weapon there, in the order of its slots
+		public Dictionary<int, List<Augment>> Augments = new();
+
+		// Those that aren't on any weapon. There can be more than one of a kind.
+		public List<Augment> StoredAugments = new();
+
+		// What this player can pick one of: after strong enemies, and from the last event.
+		// Empty once picked.
+		public List<Augment> AugmentOffers = new();
+		public List<Augment> EventAugments = new();
+
+		// What the current market has of them
+		public List<AugmentOffer> MarketAugments = new();
+
+		// Those that came with EventItem
+		public List<Augment> EventItemAugments = new();
+
+		public bool HasAugments(int mountId) => Augments.ContainsKey(mountId);
+
+		public bool HasAugment(int mountId, Augment augment) =>
+			Augments.TryGetValue(mountId, out List<Augment> augments) && augments.Contains(augment);
+
+		// Any that the guns don't know about, see ShipAugments
+		public bool NeedsShipAugments =>
+			Augments.Values.Any(augments => augments.Any(augment => global::Augments.GetUpgrade(augment) == Upgrade.None));
 	}
 
 	public RunMap Map { get; private set; }
@@ -521,7 +541,7 @@ public partial class RunState
 
 		state.Equipped.TryAdd(GameData.ShieldMount, StartingShieldId);
 		AddBuiltIns(state);
-		FitMagazines(state);
+		FitWeapons(state);
 		state.Armor = GameData.GetShip(player.ShipId).StartingArmor + GetPlating(state) + state.ExtraArmor;
 		return state;
 	}
@@ -631,8 +651,8 @@ public partial class RunState
 		player.Market.Clear();
 		player.ShipsForSale.Clear();
 		player.MarketUpgrade = None;
+		LeaveAugments(player);
 		player.EventItem = None;
-		player.EventUpgrades.Clear();
 		player.IsFittingOut = false;
 
 		if (isStop)
@@ -686,12 +706,12 @@ public partial class RunState
 		// Everything else ends with the reward screen, also a fight that an event has started
 		if (CurrentNode.Type != NodeType.Event || EventStartsFight)
 		{
-			return !player.HasShip || player.IsFittingOut || player.Rewards.Count > 0
+			return !player.HasShip || player.IsFittingOut || player.Rewards.Count > 0 || player.AugmentOffers.Count > 0
 				? RunManager.Phase.Reward
 				: null;
 		}
 
-		if (player.EventUpgrades.Count > 0)
+		if (player.EventAugments.Count > 0)
 			return RunManager.Phase.Event;
 
 		return MarketPrices > 0f ? RunManager.Phase.Market : null;
@@ -712,7 +732,10 @@ public partial class RunState
 
 		// Only now, because until then they can go back to the shop from the map
 		foreach (PlayerState player in Players.Values)
+		{
 			player.IsFittingOut = false;
+			LeaveAugments(player);
+		}
 
 		if (_mechanicStops <= 0)
 			return;
@@ -1094,9 +1117,16 @@ public partial class RunState
 
 		EarnedBonus = hasGoal ? FightGoal.GetCredits(Goal) : 0;
 
+		bool hasAugments = !isSmall && (isElite || CurrentNode.IsDanger);
+		Random augments = CreateRandom(SeedUse.Augments);
+
 		OfferToAll(player =>
 		{
 			player.Credits += EarnedCredits + EarnedBonus;
+
+			// Also for whoever has lost their ship, because augments belong to the player
+			if (hasAugments)
+				OfferAugments(player, augments);
 
 			if (!player.HasShip)
 			{
@@ -1129,10 +1159,15 @@ public partial class RunState
 	public void ClearRewards()
 	{
 		EarnedCredits = EarnedBonus = 0;
-		OfferToAll(player => player.Rewards.Clear());
+		OfferToAll(player =>
+		{
+			player.Rewards.Clear();
+			player.AugmentOffers.Clear();
+		});
 	}
 
-	private const int RewardCount = 4;
+	// As many as fit on one page of the reward screen
+	private const int RewardCount = 6;
 
 	private void OfferRewards(PlayerState player, bool isElite, Random random)
 	{
@@ -1153,16 +1188,19 @@ public partial class RunState
 		// Always one of them, because it also brings ammo
 		player.Rewards.Add(CreateRepair(player));
 
-		if (FindUpgradable(player, random).FirstOrDefault() is { } weapon)
-		{
-			PrepareOffer(player, weapon.ItemId, random);
-			player.Rewards.Add(new Reward(RewardKind.Upgrade, weapon.ItemId));
-		}
+		// Not those that they can pick for free before this
+		AddAugmentRewards(player, random, AugmentRules.Rewards, player.AugmentOffers.ToArray());
 
 		if (isElite && !player.HasLargeMount && GameData.GetLockedMount(player.ShipId) != null)
 			player.Rewards.Add(new Reward(RewardKind.LargeMount, 0));
 
 		player.Rewards.AddRange(others.Take(RewardCount - player.Rewards.Count));
+	}
+
+	private static void AddAugmentRewards(PlayerState player, Random random, int count, params Augment[] others)
+	{
+		player.Rewards.AddRange(DrawAugments(player, random, count, others)
+			.Select(augment => new Reward(RewardKind.Augment, (int)augment)));
 	}
 
 	private Reward CreateRepair(PlayerState player)
@@ -1174,76 +1212,65 @@ public partial class RunState
 	// UPGRADES
 	// =========================
 
-	private static int GetBits(PlayerState player, int weaponId) => player.Upgrades.GetValueOrDefault(weaponId);
+	private static int GetBits(PlayerState player, int itemId) => player.Upgrades.GetValueOrDefault(itemId);
 
 	private static int GetPlainId(int itemId) => GameData.GetItem(itemId).ItemId;
 
-	// The ID of something with what its owner has learned about that item
+	// The ID of a utility item with the upgrade that its owner has for it. Weapons get theirs
+	// from their mount, see FitAugments.
 	private static int WithUpgrades(PlayerState player, int itemId)
 	{
 		ItemData item = GameData.GetItem(itemId);
 
-		return ItemUpgrades.CanUpgrade(item)
+		return item is UtilityData
 			? GameData.AtLevel(itemId, GetBits(player, item.ItemId))
 			: itemId;
 	}
 
-	// The weapons and utility items of somebody that can still get better, in a random
-	// order with rare ones later. Every kind is only there once.
-	private static ItemData[] FindUpgradable(PlayerState player, Random random)
+	// The utility items of somebody that can still get better, in a random order with rare
+	// ones later. Every kind is only there once.
+	private static UtilityData[] FindUpgradable(PlayerState player, Random random)
 	{
 		return Rarities.Shuffle(
 			player.Equipped.Values
 				.Concat(player.Storage)
 				.Select(GameData.GetItem)
+				.OfType<UtilityData>()
 				.Distinct()
-				.Where(item => !ItemUpgrades.IsFull(item, GetBits(player, item.ItemId))),
+				.Where(item => GetBits(player, item.ItemId) == 0),
 			random
 		);
 	}
 
-	// Draws the two that somebody can choose from, unless they are there already
-	private static void PrepareOffer(PlayerState player, int weaponId, Random random)
+	// The two that somebody can choose from
+	private static void PrepareOffer(PlayerState player, int itemId)
 	{
-		if (player.UpgradeOffers.ContainsKey(weaponId))
-			return;
-
-		ItemData item = GameData.GetItem(weaponId);
-		int bits = GetBits(player, weaponId);
-		int[] places = Enumerable.Range(0, ItemUpgrades.CountPlaces(item))
-			.Where(place => (bits & (1 << place)) == 0)
-			.ToArray();
-
-		// Utility items only have these two, so they always look the same
-		if (item is WeaponData)
-			random.Shuffle(places);
-
-		player.UpgradeOffers[weaponId] = places[0] + places[1] * 10;
+		player.UpgradeOffers[itemId] = 10;
 	}
 
-	// The places of the two among the four of that type
-	public static (int First, int Second) GetOffer(PlayerState player, int weaponId)
+	// Which of its options they are, counted from 0
+	public static (int First, int Second) GetOffer(PlayerState player, int itemId)
 	{
-		int offer = player.UpgradeOffers.GetValueOrDefault(weaponId, 10);
+		int offer = player.UpgradeOffers.GetValueOrDefault(itemId, 10);
 		return (offer % 10, offer / 10);
 	}
 
-	// Choice is 0 or 1. False when that weapon isn't offered.
-	private static bool TryUpgrade(PlayerState player, int weaponId, int choice)
+	// Choice is 0 or 1. False when that item isn't offered.
+	private static bool TryUpgrade(PlayerState player, int itemId, int choice)
 	{
-		if (!player.UpgradeOffers.ContainsKey(weaponId) || choice is < 0 or > 1)
+		if (!player.UpgradeOffers.ContainsKey(itemId) || choice is < 0 or > 1)
 			return false;
 
-		var (first, second) = GetOffer(player, weaponId);
+		var (first, second) = GetOffer(player, itemId);
 
-		AddUpgrade(player, weaponId, choice == 0 ? first : second);
+		AddUpgrade(player, itemId, choice == 0 ? first : second);
 		return true;
 	}
 
-	private static void AddUpgrade(PlayerState player, int weaponId, int place)
+	private static void AddUpgrade(PlayerState player, int itemId, int place)
 	{
-		player.Upgrades[weaponId] = GetBits(player, weaponId) | (1 << place);
-		player.UpgradeOffers.Remove(weaponId);
+		player.Upgrades[itemId] = GetBits(player, itemId) | (1 << place);
+		player.UpgradeOffers.Remove(itemId);
 
 		// Everything that they have of it gets better at once
 		foreach (int mountId in player.Equipped.Keys.ToArray())
@@ -1255,32 +1282,32 @@ public partial class RunState
 		for (int i = 0; i < player.Market.Count; i++)
 			player.Market[i] = player.Market[i] with { ItemId = WithUpgrades(player, player.Market[i].ItemId) };
 
-		FitMagazines(player);
+		FitWeapons(player);
 	}
 
-	// Somebody finds an item that is better than normal. Returns its ID.
-	private static int GiveBetterItem(PlayerState player, ItemData item, int level, Random random)
+	// Somebody finds an item that is better than normal: a weapon with as many augments, a
+	// utility item with an upgrade, and everything else at that level
+	private static void GiveBetterItem(PlayerState player, ItemData item, int level, Random random)
 	{
-		if (!ItemUpgrades.CanUpgrade(item))
+		int itemId = item is WeaponData or UtilityData ? item.ItemId : GameData.AtLevel(item.ItemId, level);
+
+		if (item is UtilityData && level > 0 && GetBits(player, item.ItemId) == 0)
+			AddUpgrade(player, item.ItemId, random.Next(2));
+
+		int? mountId = AddItem(player, itemId);
+
+		player.EventItem = WithUpgrades(player, itemId);
+		player.EventItemAugments.Clear();
+
+		if (item is not WeaponData weapon)
+			return;
+
+		foreach (Augment augment in global::Augments.Shuffle(random).Where(augment => global::Augments.Fits(augment, weapon)).Take(level))
 		{
-			int itemId = GameData.AtLevel(item.ItemId, level);
-
-			AddItem(player, itemId);
-			return itemId;
+			// The ones of the weapon that was there before could still fill the slots
+			AddAugment(player, augment, mountId is int place ? ToMount(place) : ToStorage);
+			player.EventItemAugments.Add(augment);
 		}
-
-		AddItem(player, item.ItemId);
-
-		for (int i = 0; i < level; i++)
-		{
-			if (ItemUpgrades.IsFull(item, GetBits(player, item.ItemId)))
-				break;
-
-			PrepareOffer(player, item.ItemId, random);
-			TryUpgrade(player, item.ItemId, random.Next(2));
-		}
-
-		return WithUpgrades(player, item.ItemId);
 	}
 
 	// Weapons come up more often, because a ship has room for more of them.
@@ -1295,8 +1322,7 @@ public partial class RunState
 		return Rarities.Shuffle(options, random)[0];
 	}
 
-	// Each player either repairs or upgrades something, and can choose anything of their
-	// own
+	// Each player either repairs, takes an augment or upgrades any of their utility items
 	public void OfferRepairs(Random random)
 	{
 		EarnedCredits = EarnedBonus = 0;
@@ -1310,12 +1336,11 @@ public partial class RunState
 
 			player.Rewards.Add(CreateRepair(player));
 
-			// Big weapons first, and utility items last
-			foreach (ItemData item in FindUpgradable(player, random)
-				.OrderBy(item => item is UtilityData)
-				.ThenByDescending(item => item.SlotType))
+			AddAugmentRewards(player, random, AugmentRules.AtStations);
+
+			foreach (UtilityData item in FindUpgradable(player, random))
 			{
-				PrepareOffer(player, item.ItemId, random);
+				PrepareOffer(player, item.ItemId);
 				player.Rewards.Add(new Reward(RewardKind.Upgrade, item.ItemId));
 			}
 		});
@@ -1348,7 +1373,7 @@ public partial class RunState
 	public static int ToMount(int mountId) => mountId + 1;
 
 	// False when the player has nothing like that to pick. Choice is which of the two
-	// upgrades, 0 or 1, and for items where they go.
+	// upgrades, 0 or 1, and for items and augments where they go.
 	public bool TryPickReward(long playerId, int index, int choice)
 	{
 		if (!Players.TryGetValue(playerId, out PlayerState player) ||
@@ -1359,6 +1384,10 @@ public partial class RunState
 		}
 
 		Reward reward = player.Rewards[index];
+
+		if (reward.Kind == RewardKind.Augment && IsRefused(player, choice))
+			return false;
+
 		player.Rewards.Clear();
 
 		switch (reward.Kind)
@@ -1386,6 +1415,10 @@ public partial class RunState
 
 			case RewardKind.Upgrade:
 				return TryUpgrade(player, reward.Value, choice);
+
+			case RewardKind.Augment:
+				GiveAugment(player, (Augment)reward.Value, choice);
+				break;
 		}
 
 		return true;
@@ -1406,43 +1439,23 @@ public partial class RunState
 		EventFailed = false;
 		_eventFight = None;
 
-		_hasEventUpgrade = random.NextDouble() < EventUpgradeChance;
+		_hasEventAugment = random.NextDouble() < EventAugmentChance;
 
 		foreach (PlayerState player in Players.Values)
 		{
 			player.EventItem = None;
-			player.EventUpgrades.Clear();
+			player.EventAugments.Clear();
 		}
 	}
 
-	// Whether parts for a weapon come on top of what this event does. Only known on
+	// Whether an augment comes on top of what this event does. Only known on
 	// the host before it is decided.
-	private bool _hasEventUpgrade;
+	private bool _hasEventAugment;
 
-	private void OfferEventUpgrades(Random random)
+	private void OfferEventAugments(Random random)
 	{
 		foreach (PlayerState player in Players.Values.Where(player => player.HasShip))
-		{
-			foreach (ItemData item in FindUpgradable(player, random).Take(EventUpgradeWeapons))
-			{
-				PrepareOffer(player, item.ItemId, random);
-				player.EventUpgrades.Add(item.ItemId);
-			}
-		}
-	}
-
-	// False when the event doesn't offer that
-	public bool TryTakeEventUpgrade(long playerId, int weaponId, int choice)
-	{
-		if (!Players.TryGetValue(playerId, out PlayerState player) ||
-			!player.EventUpgrades.Contains(weaponId) ||
-			!TryUpgrade(player, weaponId, choice))
-		{
-			return false;
-		}
-
-		player.EventUpgrades.Clear();
-		return true;
+			player.EventAugments = DrawAugments(player, random, AugmentRules.InEvents);
 	}
 
 	// Events are only about those who still have a ship.
@@ -1532,8 +1545,8 @@ public partial class RunState
 		else
 			EventChoice = index;
 
-		if (IsEventDecided && _hasEventUpgrade)
-			OfferEventUpgrades(random);
+		if (IsEventDecided && _hasEventAugment)
+			OfferEventAugments(random);
 
 		return true;
 	}
@@ -1564,7 +1577,7 @@ public partial class RunState
 		if (!choice.GivesItem)
 			return;
 
-		player.EventItem = GiveBetterItem(player, PickItem(player, random), choice.ItemLevel, random);
+		GiveBetterItem(player, PickItem(player, random), choice.ItemLevel, random);
 	}
 
 	// What the winner of a duel gets on top
@@ -1573,7 +1586,7 @@ public partial class RunState
 		if (!Players.TryGetValue(DuelistId, out PlayerState player))
 			return;
 
-		player.EventItem = GiveBetterItem(player, PickItem(player, random), 1, random);
+		GiveBetterItem(player, PickItem(player, random), 1, random);
 	}
 
 	public void EndDuel() => DuelistId = 0;
@@ -1623,10 +1636,13 @@ public partial class RunState
 
 		EarnedCredits = BossCredits;
 
+		Random augments = CreateRandom(SeedUse.Augments);
+
 		OfferToAll(player =>
 		{
 			player.Credits += BossCredits;
 			player.Rewards.Clear();
+			OfferAugments(player, augments);
 
 			if (!player.HasShip)
 				return;
@@ -1655,6 +1671,8 @@ public partial class RunState
 	{
 		_marketPart = part;
 
+		Random augments = CreateRandom(SeedUse.MarketAugments);
+
 		OfferToAll(player =>
 		{
 			player.LastShip = ShipCopy.Take(player, false);
@@ -1662,6 +1680,7 @@ public partial class RunState
 			player.MarketGift = player.HasSeenMarket ? 0 : Unlocks.MarketCredits;
 			player.HasSeenMarket = true;
 			player.Credits += player.MarketGift;
+			OfferMarketAugments(player, augments);
 			OpenMarket(player, random);
 		});
 	}
@@ -1680,7 +1699,7 @@ public partial class RunState
 		// Always a small weapon, because ships have many mounts for them, and a bigger
 		// one. An offer can be bought again and again.
 		WeaponData[] small = items.OfType<WeaponData>()
-			.OrderBy(weapon => weapon is { SlotType: SlotType.Small, NeedsTeammate: false } ? 0 : 1)
+			.OrderBy(weapon => weapon.SlotType == SlotType.Small ? 0 : 1)
 			.Take(1)
 			.ToArray();
 		IEnumerable<ItemData> weapons = small.Concat(items.OfType<WeaponData>()
@@ -1694,7 +1713,8 @@ public partial class RunState
 
 		// When there aren't enough of one kind, others take their place
 		int left = MarketWeapons + MarketUtilities + MarketRandom - always.Length -
-			(player.MarketUpgrade != None ? 1 : 0);
+			(player.MarketUpgrade != None ? 1 : 0) -
+			player.MarketAugments.Count;
 		IEnumerable<ItemData> offers = always.Concat(items.Except(always).Take(left));
 
 		foreach (ItemData item in offers)
@@ -1736,13 +1756,13 @@ public partial class RunState
 	{
 		player.MarketUpgrade = None;
 
-		if (random.NextDouble() >= UpgradeChance || FindUpgradable(player, random).FirstOrDefault() is not { } weapon)
+		if (random.NextDouble() >= UpgradeChance || FindUpgradable(player, random).FirstOrDefault() is not { } item)
 			return;
 
-		PrepareOffer(player, weapon.ItemId, random);
-		player.MarketUpgrade = weapon.ItemId;
+		PrepareOffer(player, item.ItemId);
+		player.MarketUpgrade = item.ItemId;
 		player.MarketUpgradePrice =
-			(int)(weapon.Price * UpgradePrice * _marketPart) / 10 * 10;
+			(int)(item.Price * UpgradePrice * _marketPart) / 10 * 10;
 	}
 
 	// False when there is none or the player can't pay
@@ -1847,6 +1867,7 @@ public partial class RunState
 		player.Rewards.Clear();
 		player.ShipsForSale.Clear();
 		player.MarketUpgrade = None;
+		player.MarketAugments.Clear();
 		player.Market.Clear();
 
 		foreach (ItemData item in StartingOffers.Pick(random, ship.ShipId, false, Unlocks))
@@ -1858,9 +1879,10 @@ public partial class RunState
 		return true;
 	}
 
-	// What was on a wreck is gone. An opened large mount stays, like the upgrades.
+	// What was on a wreck is gone. An opened large mount stays, like upgrades and augments.
 	private static void LoseEverything(PlayerState player)
 	{
+		StoreAllAugments(player);
 		player.Equipped.Clear();
 		player.Storage.Clear();
 		player.FullPlatings = 0;
@@ -1905,13 +1927,24 @@ public partial class RunState
 
 			player.Equipped.Remove(pair.Key);
 
+			// Augments go with their weapon
+			player.Augments.Remove(pair.Key, out List<Augment> augments);
+
 			if (FindFreeMount(player, item) is int mountId)
+			{
 				player.Equipped[mountId] = pair.Value;
+
+				if (augments != null)
+					player.Augments[mountId] = augments;
+			}
 			else
+			{
 				player.Storage.Add(pair.Value);
+				player.StoredAugments.AddRange(augments ?? new List<Augment>());
+			}
 		}
 
-		FitMagazines(player);
+		FitWeapons(player);
 	}
 
 	// A ship without any other engine or reactor has the one it comes with
@@ -2157,8 +2190,8 @@ public partial class RunState
 
 	// Goes on the ship when there is a free mount. With only one mount of that
 	// kind it replaces what is there, otherwise it goes into the storage. Unless the player
-	// has said where they want it (ToMount, ToStorage).
-	private static void AddItem(PlayerState player, int itemId, int choice = 0)
+	// has said where they want it (ToMount, ToStorage). Returns its mount, null in the storage.
+	private static int? AddItem(PlayerState player, int itemId, int choice = 0)
 	{
 		itemId = WithUpgrades(player, itemId);
 
@@ -2179,17 +2212,22 @@ public partial class RunState
 		}
 		else
 		{
+			mountId = null;
 			player.Storage.Add(itemId);
 			player.FullPlatings += IsPlating(itemId) ? 1 : 0;
 		}
 
-		FitMagazines(player);
+		FitWeapons(player);
+		return mountId;
 	}
 
-	// How much ammo everything of a player can hold, also what is stored. Has to be called
-	// after every change of what is on the ship. Only the best magazine counts.
-	private static void FitMagazines(PlayerState player)
+	// Has to be called after every change of what is on the ship. Which augments its weapons
+	// have, and how much ammo everything can hold, also what is stored. Only the best magazine
+	// counts.
+	private static void FitWeapons(PlayerState player)
 	{
+		FitAugments(player);
+
 		float factor = player.Equipped.Values
 			.Select(itemId => GameData.GetItem(itemId) is UtilityData { Kind: UtilityKind.ExtradimensionalMagazine } magazine
 				? UtilityUpgrades.GetNumbers(magazine, GameData.GetUtilityOption(itemId)).Strength
@@ -2237,7 +2275,7 @@ public partial class RunState
 
 		player.Equipped[mountId] = itemId;
 		LimitArmor(player);
-		FitMagazines(player);
+		FitWeapons(player);
 	}
 
 	// False when there is nothing on that mount.
@@ -2259,10 +2297,11 @@ public partial class RunState
 		if (!player.Equipped.TryGetValue(mountId, out itemId) || IsBuiltIn(itemId))
 			return false;
 
+		itemId = WithoutAugments(itemId);
 		player.Equipped.Remove(mountId);
 		LimitArmor(player);
 		AddBuiltIns(player);
-		FitMagazines(player);
+		FitWeapons(player);
 		return true;
 	}
 
@@ -2384,7 +2423,7 @@ public partial class RunState
 
 	private static Godot.Collections.Dictionary WritePlayer(PlayerState player)
 	{
-		return new Godot.Collections.Dictionary
+		var data = new Godot.Collections.Dictionary
 		{
 			["name"] = player.Name,
 			["ship"] = player.ShipId,
@@ -2406,7 +2445,6 @@ public partial class RunState
 			["offers"] = player.UpgradeOffers.Values.ToArray(),
 			["market_upgrade"] = player.MarketUpgrade,
 			["market_upgrade_price"] = player.MarketUpgradePrice,
-			["event_upgrades"] = player.EventUpgrades.ToArray(),
 			["reward_kinds"] = player.Rewards.Select(reward => (int)reward.Kind).ToArray(),
 			["reward_values"] = player.Rewards.Select(reward => reward.Value).ToArray(),
 			["package_kinds"] = player.Packages.Select(package => (int)package.Kind).ToArray(),
@@ -2426,6 +2464,9 @@ public partial class RunState
 			["blocked"] = player.DamageBlocked,
 			["shield_given"] = player.ShieldGiven
 		};
+
+		WriteAugments(player, data);
+		return data;
 	}
 
 	public static RunState FromDictionary(Godot.Collections.Dictionary data)
@@ -2586,7 +2627,6 @@ public partial class RunState
 		}
 
 		player.Storage.AddRange(data["storage"].AsInt32Array().Where(IsKnown));
-		player.EventUpgrades.AddRange(data["event_upgrades"].AsInt32Array());
 
 		void ReadPairs(Dictionary<int, int> pairs, string keys, string values)
 		{
@@ -2618,6 +2658,8 @@ public partial class RunState
 
 		if (player.EventItem != None && !IsKnown(player.EventItem))
 			player.EventItem = None;
+
+		ReadAugments(player, data);
 
 		// Older saves don't have any engines or reactors, and hangars where guns are now
 		MoveWhatDoesNotFit(player);

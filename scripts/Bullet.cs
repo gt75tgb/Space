@@ -13,6 +13,9 @@ public partial class Bullet : Area2D, IShot
 	[Export]
 	public float MaxSpeed = 700.0f;
 
+	// How much faster time runs for it: it does everything sooner, and ends at the same place
+	public float Pace { get; set; } = 1.0f;
+
 	// Speed that a rocket gains every second, without an end: MaxSpeed doesn't count
 	// then. 0 for the normal ones, which gain their first speed again every second.
 	[Export]
@@ -147,7 +150,7 @@ public partial class Bullet : Area2D, IShot
 
 	public override void _PhysicsProcess(double delta)
 	{
-		float dt = (float)delta;
+		float dt = (float)delta * Pace;
 
 		Lifetime -= dt;
 
@@ -184,7 +187,7 @@ public partial class Bullet : Area2D, IShot
 
 		_slowFactor = 1f;
 
-		if (Acceleration <= 0f || !HitsOnTheWay(step))
+		if ((Acceleration <= 0f && Pace <= 1f) || !HitsOnTheWay(step))
 			GlobalPosition += step;
 	}
 

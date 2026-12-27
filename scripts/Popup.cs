@@ -12,12 +12,23 @@ public partial class Popup : CanvasLayer
 	// Puts the content into a new one and opens that
 	public static Popup Open(Node parent, string title, Control content, Control buttons = null)
 	{
-		var popup = new Popup { Layer = PopupLayer };
+		// One that opens from another one has to be above it. With the same layer, the order
+		// would depend on where they are among their siblings.
+		var popup = new Popup { Layer = GetLayer(parent) };
 
 		popup.Build(title, content, buttons);
 		parent.AddChild(popup);
 		Sounds.Play(Sound.PopupOpen);
 		return popup;
+	}
+
+	// Also for ItemPopup
+	public static int GetLayer(Node parent)
+	{
+		while (parent is not null and not Popup and not ItemPopup)
+			parent = parent.GetParent();
+
+		return parent is CanvasLayer below ? below.Layer + 1 : PopupLayer;
 	}
 
 	private void Build(string title, Control content, Control buttons)

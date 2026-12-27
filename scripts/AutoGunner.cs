@@ -31,6 +31,8 @@ public class AutoGunner
 	private readonly GameData.WeaponStats _stats;
 	private readonly float _range;
 
+	private float ShotSpeed => _stats.Speed * _mount.Gun.Pace;
+
 	private double _lookIn;
 	private Node2D _target;
 
@@ -88,7 +90,7 @@ public class AutoGunner
 	private bool SendsBack(Node2D target)
 	{
 		Vector2 from = _mount.GlobalPosition;
-		float seconds = _stats.Speed > 0f ? from.DistanceTo(target.GlobalPosition) / _stats.Speed : 0f;
+		float seconds = ShotSpeed > 0f ? from.DistanceTo(target.GlobalPosition) / ShotSpeed : 0f;
 
 		return target is Enemy enemy && enemy.SendsBack(from, seconds);
 	}
@@ -194,7 +196,7 @@ public class AutoGunner
 	private Vector2 AimAhead(Node2D target)
 	{
 		// Beams are there right away
-		if (_stats.Speed <= 0f || target is not CharacterBody2D body)
+		if (ShotSpeed <= 0f || target is not CharacterBody2D body)
 			return target.GlobalPosition;
 
 		Vector2 way = target.GlobalPosition - _mount.GlobalPosition;
@@ -206,8 +208,8 @@ public class AutoGunner
 		// After t seconds the target is at way + velocity * t and the shot has
 		// come barrel + speed * t far. Both are the same when they meet, which
 		// is a quadratic equation for t.
-		float a = velocity.LengthSquared() - _stats.Speed * _stats.Speed;
-		float b = 2f * (way.Dot(velocity) - barrel * _stats.Speed);
+		float a = velocity.LengthSquared() - ShotSpeed * ShotSpeed;
+		float b = 2f * (way.Dot(velocity) - barrel * ShotSpeed);
 		float c = way.LengthSquared() - barrel * barrel;
 
 		// Faster than the shot, or already at the barrel

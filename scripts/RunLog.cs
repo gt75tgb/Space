@@ -42,6 +42,9 @@ public class RunLog
 
 		public List<FightEntry> Fights { get; set; } = new();
 		public List<UpgradeEntry> Upgrades { get; set; } = new();
+
+		// Older files don't have it
+		public List<AugmentEntry> Augments { get; set; } = new();
 	}
 
 	private class FightEntry
@@ -94,6 +97,9 @@ public class RunLog
 		public string Name { get; set; }
 		public string Size { get; set; }
 		public int Count { get; set; }
+
+		// The augments of all of them together. The same name comes once for each weapon that
+		// has it.
 		public List<string> Upgrades { get; set; } = new();
 
 		// What it has really taken away, so nothing on top of what was left
@@ -113,10 +119,21 @@ public class RunLog
 		public string Source { get; set; }
 		public string Item { get; set; }
 
-		// The firing type of a weapon, or the name of a utility item
+		// The name of the item. In older files also the firing type of a weapon.
 		public string Type { get; set; }
 		public string Picked { get; set; }
 		public string Refused { get; set; }
+	}
+
+	private class AugmentEntry
+	{
+		public int Stop { get; set; }
+		public string Player { get; set; }
+
+		// "free", "reward", "station", "market" or "event"
+		public string Source { get; set; }
+		public string Picked { get; set; }
+		public List<string> Offered { get; set; } = new();
 	}
 
 	private readonly RunEntry _run;
@@ -185,7 +202,7 @@ public class RunLog
 		_players[id] = entry;
 		_fight.Players.Add(entry);
 
-		foreach (int itemId in player.Equipped.OrderBy(pair => pair.Key).Select(pair => pair.Value))
+		foreach (var (mountId, itemId) in player.Equipped.OrderBy(pair => pair.Key))
 		{
 			ItemData item = GameData.GetItem(itemId);
 
@@ -201,16 +218,8 @@ public class RunLog
 			WeaponEntry weapon = FindWeapon(new Attacker(id, item.ItemId));
 
 			weapon.Count++;
-			weapon.Upgrades = GetUpgradeNames(item, GameData.GetLevel(itemId));
+			weapon.Upgrades.AddRange(RunState.GetAugments(player, mountId).Select(AugmentTexts.GetName));
 		}
-	}
-
-	private static List<string> GetUpgradeNames(ItemData item, int bits)
-	{
-		return Enumerable.Range(0, ItemUpgrades.CountPlaces(item))
-			.Where(place => (bits & (1 << place)) != 0)
-			.Select(place => ItemUpgrades.Get(item, place).Name)
-			.ToList();
 	}
 
 	// Null for enemies, and for somebody who doesn't fight
@@ -218,6 +227,8 @@ public class RunLog
 	{
 		if (_fight == null || !_players.TryGetValue(attacker.PlayerId, out PlayerEntry player))
 			return null;
+
+		attacker = attacker with { ItemId = Attacker.WithoutMount(attacker.ItemId) };
 
 		if (_weapons.TryGetValue(attacker, out WeaponEntry weapon))
 			return weapon;
@@ -230,6 +241,7 @@ public class RunLog
 			{
 				Attacker.Ramming => "Ramming",
 				Attacker.OwnFighters => "Own fighters",
+				Attacker.Augment => "Augments",
 				_ => "Other"
 			},
 			Size = item is WeaponData ? item.SlotType.ToString() : ""
@@ -321,9 +333,22 @@ public class RunLog
 			Player = state.Players[playerId].Name,
 			Source = source,
 			Item = item.ItemName,
-			Type = item is WeaponData weapon ? weapon.FiringType.ToString() : item.ItemName,
+			Type = item.ItemName,
 			Picked = choice == 0 ? first : second,
 			Refused = choice == 0 ? second : first
+		});
+		Save();
+	}
+
+	public void AddAugment(RunState state, long playerId, string source, IEnumerable<Augment> offered, Augment picked)
+	{
+		_run.Augments.Add(new AugmentEntry
+		{
+			Stop = state.Stop + 1,
+			Player = state.Players[playerId].Name,
+			Source = source,
+			Picked = AugmentTexts.GetName(picked),
+			Offered = offered.Select(AugmentTexts.GetName).ToList()
 		});
 		Save();
 	}

@@ -9,7 +9,7 @@
 [node name="MortarShell" type="Node2D"]
 z_index = 2
 script = ExtResource("1_shell")
-Damage = 80.0
+Damage = 130.0
 
 [node name="Smoke" type="CPUParticles2D" parent="."]
 amount = 24

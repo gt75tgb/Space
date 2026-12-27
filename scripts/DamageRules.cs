@@ -6,17 +6,16 @@ public static class DamageRules
 {
 	public static float VersusShield(DamageKind kind) => kind switch
 	{
-		DamageKind.Energy => 1.5f,
+		DamageKind.Energy => 0.75f,
 		DamageKind.Kinetic => 1.25f,
 		DamageKind.Plasma => 0.5f,
 		_ => 1f
 	};
 
+	// Nothing is strong against armor, because it is rarer than shields and hull
 	public static float VersusArmor(DamageKind kind) => kind switch
 	{
-		DamageKind.Energy => 0.5f,
-		DamageKind.Kinetic => 1.5f,
-		DamageKind.Plasma => 1.5f,
+		DamageKind.Kinetic => 0.5f,
 		_ => 1f
 	};
 
@@ -58,9 +57,9 @@ public static class DamageRules
 	// For the market and the loadout, empty when there is nothing special
 	public static string Describe(DamageKind kind) => kind switch
 	{
-		DamageKind.Energy => "Energy: strong against shields",
-		DamageKind.Kinetic => "Kinetic: strong against shields and armor",
-		DamageKind.Plasma => "Plasma: strong against armor and hull",
+		DamageKind.Energy => "Energy: weak against shields",
+		DamageKind.Kinetic => "Kinetic: strong against shields, not armor",
+		DamageKind.Plasma => "Plasma: strong against hull",
 		_ => ""
 	};
 }

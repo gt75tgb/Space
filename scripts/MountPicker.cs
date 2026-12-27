@@ -51,7 +51,10 @@ public static class MountPicker
 		texts.AddThemeConstantOverride("separation", 12);
 
 		if (isOnHull)
-			content.AddChild(CreateShip(player, playerColor, item.SlotType, Choose));
+		{
+			content.AddChild(CreateShip(player, playerColor, item.SlotType, (mountId, slot) =>
+				slot.Pressed += () => Choose(RunState.ToMount(mountId))));
+		}
 
 		content.AddChild(texts);
 
@@ -82,21 +85,17 @@ public static class MountPicker
 		popup = Popup.Open(parent, "Where does it go?", content, buttons);
 	}
 
-	private static Control CreateShip(
+	// The ship with a square on every mount of that type. With null it is every mount that has
+	// a weapon. Prepare gets each of them with its mount.
+	public static Control CreateShip(
 		RunState.PlayerState player,
 		Color playerColor,
-		SlotType type,
-		Action<int> choose)
+		SlotType? type,
+		Action<int, ItemSlot> prepare)
 	{
 		var room = new Control { CustomMinimumSize = ShipRoom };
-		Sprite2D ship = ShipLayout.CreatePicture(player, GameData.GetShip(player.ShipId), playerColor, ShipRoom, type);
+		Sprite2D ship = ShipLayout.CreatePicture(player, GameData.GetShip(player.ShipId), playerColor, ShipRoom, other => type == null || other == type);
 		var mounts = RunState.GetMounts(player);
-		float size = type switch
-		{
-			SlotType.Small => SmallSlot,
-			SlotType.Hangar => HangarSlot,
-			_ => BigSlot
-		};
 
 		room.AddChild(ship);
 
@@ -104,12 +103,20 @@ public static class MountPicker
 		{
 			if (node is not GunMountScript mount ||
 				!mounts.TryGetValue(mount.MountId, out SlotType mountType) ||
-				mountType != type)
+				(type == null ? !player.Equipped.ContainsKey(mount.MountId) : mountType != type))
 			{
 				continue;
 			}
 
-			ItemSlot slot = CreateSlot(player, mount.MountId, type, size, choose);
+			float size = mountType switch
+			{
+				SlotType.Small => SmallSlot,
+				SlotType.Hangar => HangarSlot,
+				_ => BigSlot
+			};
+			ItemSlot slot = CreateSlot(player, mount.MountId, mountType, size);
+
+			prepare(mount.MountId, slot);
 
 			// Beside the ship and not on it, so that they are never smaller
 			slot.Position = ship.Position + mount.Position * ship.Scale - Vector2.One * size / 2f;
@@ -127,7 +134,12 @@ public static class MountPicker
 		row.AddThemeConstantOverride("separation", 8);
 
 		foreach (int mountId in mounts)
-			row.AddChild(CreateSlot(player, mountId, types[mountId], BigSlot, choose));
+		{
+			ItemSlot slot = CreateSlot(player, mountId, types[mountId], BigSlot);
+
+			slot.Pressed += () => choose(RunState.ToMount(mountId));
+			row.AddChild(slot);
+		}
 
 		return row;
 	}
@@ -136,8 +148,7 @@ public static class MountPicker
 		RunState.PlayerState player,
 		int mountId,
 		SlotType type,
-		float size,
-		Action<int> choose)
+		float size)
 	{
 		int? itemId = player.Equipped.TryGetValue(mountId, out int id) ? id : null;
 		var slot = new ItemSlot(size) { Size = Vector2.One * size };
@@ -146,7 +157,6 @@ public static class MountPicker
 			? (mountId - GameData.UtilityMount + 1).ToString()
 			: UiStyle.GetShortName(type));
 		slot.ShowAmmo(itemId);
-		slot.Pressed += () => choose(RunState.ToMount(mountId));
 		return slot;
 	}
 

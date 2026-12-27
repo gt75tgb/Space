@@ -34,14 +34,14 @@ public partial class ShipLayout : Control
 		AddChild(CreatePicture(player, ship, playerColor, new Vector2(Size.X * PicturePart, Size.Y)));
 	}
 
-	// In the middle of the room. Mounts of the type that is left out stay empty, for whoever
-	// puts something else there.
+	// In the middle of the room. Mounts that are left out stay empty, for whoever puts
+	// something else there.
 	public static Sprite2D CreatePicture(
 		RunState.PlayerState player,
 		ShipData ship,
 		Color playerColor,
 		Vector2 room,
-		SlotType? leftOut = null)
+		System.Func<SlotType, bool> leavesOut = null)
 	{
 		Node preview = ship.ShipScenePreview.Instantiate();
 
@@ -70,7 +70,7 @@ public partial class ShipLayout : Control
 		{
 			if (node is not GunMountScript mount ||
 				!mounts.TryGetValue(mount.MountId, out SlotType type) ||
-				type == leftOut)
+				leavesOut?.Invoke(type) == true)
 			{
 				continue;
 			}

@@ -127,15 +127,6 @@ public partial class CombatEncounter : Node2D
 	// Seconds of peace before a wave that comes when everything is clear
 	private const double Breather = 5.0;
 
-	// Everything that comes this many seconds after the first enemies is part
-	// of the first group. When that takes too long nobody needs to know yet
-	// where it comes from.
-	private const float FirstGroupTime = 2.5f;
-	private const float LatestFirstGroup = 8f;
-
-	// Arrows to places that are closer together than this would overlap
-	private const float PlaceDistance = 450f;
-
 	// Seconds that flashes warn of somebody who jumps in, and between them
 	private const double JumpTime = 1.3;
 	private const double JumpFlashInterval = 0.4;
@@ -470,10 +461,10 @@ public partial class CombatEncounter : Node2D
 			Run.Depth,
 			Run.Hardness,
 			Run.Rules,
-			(1f - GetThreatShare(Run.Surprise) - GetThreatShare(Run.Condition)) * Run.EventThreat,
+			(1f - GetThreatShare(Run.Surprise) - GetThreatShare(Run.Condition)) * Run.EventThreat * StartThreat,
 			ArenaSize,
 			_arrivals.HasRocks,
-			!BringsEnemies(Run.Surprise) && !BringsEnemies(Run.Condition),
+			!NeverRunsOut && !BringsEnemies(Run.Surprise) && !BringsEnemies(Run.Condition),
 			MostAtOnce,
 			Run.CreateRandom(SeedUse.Waves),
 			Run.IsDaily
@@ -514,8 +505,7 @@ public partial class CombatEncounter : Node2D
 		return new FightPreview(
 			kinds.Select(kind => kind.Key.ResourcePath).ToArray(),
 			kinds.Select(kind => kind.Sum(member => member.Count)).ToArray(),
-			kinds.Select(kind => kind.Key.IsPrime ? 1 : 0).ToArray(),
-			FindFirstPlaces()
+			kinds.Select(kind => kind.Key.IsPrime ? 1 : 0).ToArray()
 		);
 	}
 
@@ -600,43 +590,6 @@ public partial class CombatEncounter : Node2D
 		Run.SpawnEnemy(Effects.Load($"res://enemies/{thing}.tscn"), place, Run.Luck.Randf() * Mathf.Tau);
 	}
 
-	// Where the first ones are, or where they are going to appear
-	private Vector2[] FindFirstPlaces()
-	{
-		var places = new List<Vector2>();
-
-		void Add(PlannedWave wave)
-		{
-			foreach (Arrival arrival in wave.Arrivals)
-			{
-				if (places.All(place => place.DistanceTo(arrival.Position) > PlaceDistance))
-					places.Add(arrival.Position);
-			}
-		}
-
-		foreach (PlannedWave wave in _waves.Take(_nextWave).Where(wave => !wave.IsFixed))
-			Add(wave);
-
-		if (places.Count > 0)
-			return places.ToArray();
-
-		List<PlannedWave> waves = _waves.Skip(_nextWave).ToList();
-
-		if (waves.Count == 0 || waves[0].Time > LatestFirstGroup)
-			return places.ToArray();
-
-		foreach (PlannedWave wave in waves)
-		{
-			if (wave.Time > waves[0].Time + FirstGroupTime)
-				break;
-
-			wave.Arrivals = _arrivals.Place(wave, false);
-			Add(wave);
-		}
-
-		return places.ToArray();
-	}
-
 	// =========================
 	// HOST: DURING THE FIGHT
 	// =========================
@@ -651,6 +604,7 @@ public partial class CombatEncounter : Node2D
 		_waveTime += delta;
 		_clearTime = IsClear ? _clearTime + delta : 0.0;
 
+		SendSleepers(delta);
 		TickJumps(delta);
 
 		while (_waiting.Count > 0 && HasRoom && IsExitFree)
@@ -790,6 +744,37 @@ public partial class CombatEncounter : Node2D
 			buoy.GiveToClosest();
 	}
 
+	// Enemies keep coming until the party has done what it is here for, see SendMore. They
+	// take the place of the reinforcements, and nobody flees at the end.
+	protected virtual bool NeverRunsOut => false;
+
+	// How much of the normal threat is planned before the fight
+	protected virtual float StartThreat => 1f;
+
+	// Host only. Another squad for this much of the normal threat. False when the arena is full.
+	protected bool SendMore(float share)
+	{
+		if (_waiting.Count > 0 || !HasRoom)
+			return false;
+
+		PlannedWave wave = FightPlanner.PlanMore(
+			Data,
+			Run.PlayerCount,
+			Run.Depth,
+			Run.Hardness,
+			Run.Rules,
+			share * Run.EventThreat,
+			ArenaSize,
+			MostAtOnce,
+			new System.Random((int)(Run.Luck.Randi() >> 1))
+		);
+
+		if (wave != null)
+			Send(wave);
+
+		return true;
+	}
+
 	private void Send(PlannedWave wave)
 	{
 		IReadOnlyCollection<Arrival> arrivals = wave.Arrivals ?? _arrivals.Place(wave, false);
@@ -813,6 +798,30 @@ public partial class CombatEncounter : Node2D
 			_jumping.Add(new Jump { Arrival = _arrivals.Update(arrival), TimeLeft = JumpTime });
 		else
 			SpawnOne(arrival);
+	}
+
+	// In a built arena those that wait don't do that forever. The closest group wakes up every
+	// few seconds and comes, one after the other, so that it is never quiet for long.
+	private const double SleeperPause = 12.0;
+	private double _sleepersIn = SleeperPause;
+
+	private void SendSleepers(double delta)
+	{
+		if (Built == null || Run.Ships.Count == 0)
+			return;
+
+		_sleepersIn -= delta;
+
+		if (_sleepersIn > 0.0)
+			return;
+
+		_sleepersIn = SleeperPause;
+
+		// The others around it wake up with it
+		Run.Enemies
+			.Where(enemy => enemy.IsAlive && !enemy.IsAwake)
+			.MinBy(enemy => Run.Ships.Min(ship => ship.Position.DistanceSquaredTo(enemy.Position)))
+			?.WakeUp();
 	}
 
 	private void TickJumps(double delta)
@@ -868,7 +877,7 @@ public partial class CombatEncounter : Node2D
 	// Nobody has to chase the last drones
 	private void LetStragglersFlee()
 	{
-		if (!AllWavesCame)
+		if (!AllWavesCame || NeverRunsOut)
 			return;
 
 		Enemy[] left = Run.Enemies

@@ -5,6 +5,377 @@ msgstr "Language: fr\nContent-Type: text/plain; charset=UTF-8\nContent-Transfer-
 msgid "The Commander is calling: {0}. Destroy the blinking antenna to stop it"
 msgstr "Le Commandant appelle : {0}. Détruisez l'antenne qui clignote pour l'arrêter"
 
+#: scripts/AugmentCard.cs
+msgid "Two augments  ·  {0}"
+msgstr "Deux augments  ·  {0}"
+
+msgid "Augment  ·  {0}"
+msgstr "Augment  ·  {0}"
+
+#: scripts/AugmentPicker.cs
+msgid "You get two. The other one goes on another weapon with room, or into your storage"
+msgstr "Vous en recevez deux. L'autre va sur une autre arme qui a de la place, ou dans votre réserve"
+
+msgid "Click the weapon that should get it"
+msgstr "Cliquez sur l'arme qui doit le recevoir"
+
+msgid "No weapon has a free slot for it. You can swap augments later"
+msgstr "Aucune arme n'a de place libre. Vous pourrez échanger vos augments plus tard"
+
+msgid "Your storage for augments is full. You can make room on the page of your ship"
+msgstr "Votre réserve d'augments est pleine. Vous pouvez faire de la place sur la page de votre vaisseau"
+
+msgid "Put in storage"
+msgstr "Mettre en réserve"
+
+msgid "It costs {0} credits"
+msgstr "Cela coûte {0} crédits"
+
+msgid "You need {0} more credits"
+msgstr "Il vous manque {0} crédits"
+
+msgid "Which weapon gets it?"
+msgstr "Quelle arme le reçoit ?"
+
+msgid "Back"
+msgstr "Retour"
+
+msgid "Take it out"
+msgstr "Retirer"
+
+msgid "In this slot: {0}. {1}"
+msgstr "À cette place : {0}. {1}"
+
+msgid "Nothing else in your storage fits. You find augments after fights, at repair stations and in markets"
+msgstr "Rien d'autre ne convient dans votre réserve. On trouve des augments après les combats, aux stations de réparation et aux marchés"
+
+msgid "Augments for: {0}"
+msgstr "Augments pour : {0}"
+
+msgid "Page {0}/{1}"
+msgstr "Page {0}/{1}"
+
+#: scripts/AugmentScreen.cs
+msgid "Your ship"
+msgstr "Votre vaisseau"
+
+msgid "Storage: {0} of {1}"
+msgstr "Réserve : {0} sur {1}"
+
+msgid "Drag augments between the slots and your storage. Or click one, and then where it should go"
+msgstr "Faites glisser les augments entre les places et votre réserve. Ou cliquez sur un augment, puis sur sa nouvelle place"
+
+#: scripts/AugmentTexts.cs
+msgid "Plasma fire"
+msgstr "Feu de plasma"
+
+msgid "Electrified"
+msgstr "Électrifié"
+
+msgid "High velocity"
+msgstr "Haute vitesse"
+
+msgid "Deep frost"
+msgstr "Grand froid"
+
+msgid "Siphon"
+msgstr "Siphon"
+
+msgid "Grudge"
+msgstr "Rancune"
+
+msgid "Point blank"
+msgstr "Bout portant"
+
+msgid "Ambush"
+msgstr "Embuscade"
+
+msgid "Overkill"
+msgstr "Surpuissance"
+
+msgid "Chain reaction"
+msgstr "En chaîne"
+
+msgid "Undertow"
+msgstr "Ressac"
+
+msgid "Recycler"
+msgstr "Recycleur"
+
+msgid "Heavy rounds"
+msgstr "Obus lourds"
+
+msgid "Piercing"
+msgstr "Perforant"
+
+msgid "Ranging"
+msgstr "Réglage du tir"
+
+msgid "Stopping power"
+msgstr "Pouvoir d'arrêt"
+
+msgid "Big blast"
+msgstr "Grande explosion"
+
+msgid "Direct hit"
+msgstr "Coup direct"
+
+msgid "More shells"
+msgstr "Plus d'obus"
+
+msgid "Cloud"
+msgstr "Nuage"
+
+msgid "Big warheads"
+msgstr "Grosses ogives"
+
+msgid "Homing"
+msgstr "Autoguidé"
+
+msgid "Fast loading"
+msgstr "Chargement rapide"
+
+msgid "Fast start"
+msgstr "Départ rapide"
+
+msgid "Quick start"
+msgstr "Allumage rapide"
+
+msgid "Focus"
+msgstr "Concentration"
+
+msgid "Sweep"
+msgstr "Balayage"
+
+msgid "Efficient"
+msgstr "Économe"
+
+msgid "High voltage"
+msgstr "Haute tension"
+
+msgid "More bolts"
+msgstr "Plus d'éclairs"
+
+msgid "Discharge"
+msgstr "Décharge"
+
+msgid "Paralysis"
+msgstr "Paralysie"
+
+msgid "Hot loads"
+msgstr "Charges chaudes"
+
+msgid "Sharp eyes"
+msgstr "Œil de lynx"
+
+msgid "Interceptor"
+msgstr "Intercepteur"
+
+msgid "Rapid fire"
+msgstr "Tir rapide"
+
+msgid "Strong beam"
+msgstr "Rayon puissant"
+
+msgid "Long arm"
+msgstr "Long bras"
+
+msgid "Two at once"
+msgstr "Deux à la fois"
+
+msgid "Afterglow"
+msgstr "Rémanence"
+
+msgid "Bigger wing"
+msgstr "Escadrille élargie"
+
+msgid "Dogfighters"
+msgstr "Duellistes"
+
+msgid "First strike"
+msgstr "Première frappe"
+
+msgid "Quick deck"
+msgstr "Pont rapide"
+
+msgid "{0}% of the damage that gets past the shield burns on, right on the hull"
+msgstr "{0} % des dégâts passés sous le bouclier brûlent la coque"
+
+msgid "{0}% of the damage jumps to each of {1} enemies close by, every {2} s"
+msgstr "{0} % des dégâts sautent sur {1} ennemis toutes les {2} s"
+
+msgid "Shots are twice as fast and do {0}% more damage"
+msgstr "Tirs deux fois plus rapides, {0} % de dégâts en plus"
+
+msgid "Hits slow enemies by {0}%, and cold ones burst when they are destroyed"
+msgstr "Ralentit de {0} %. Les ennemis gelés éclatent en mourant"
+
+msgid "Your shield gets {0}% of the damage to shields, and {1}% of the rest"
+msgstr "Votre bouclier reçoit {0} % des dégâts aux boucliers, {1} % du reste"
+
+msgid "{0}% more damage for every second on the same enemy, up to {1}%"
+msgstr "{0} % de dégâts en plus par seconde sur un ennemi, max. {1} %"
+
+msgid "Up to {0}% more damage, the closer the enemy is"
+msgstr "Jusqu'à {0} % de dégâts en plus, selon la proximité de l'ennemi"
+
+msgid "{0}% more damage to enemies that are still almost whole"
+msgstr "{0} % de dégâts en plus aux ennemis encore presque intacts"
+
+msgid "{0}% of the damage that was too much goes on into the next enemy"
+msgstr "{0} % des dégâts en trop passent à l'ennemi suivant"
+
+msgid "Enemies that are destroyed blow up, for {0}% of their hull and armor"
+msgstr "Les ennemis détruits explosent (coque et blindage : {0} %)"
+
+msgid "Pulls other enemies to the one that was hit"
+msgstr "Attire les autres ennemis vers celui qui est touché"
+
+msgid "{0} power for each destroyed missile or craft, and ammo for every {1}"
+msgstr "{0} d'énergie par missile ou appareil, munitions tous les {1}"
+
+msgid "50% more damage"
+msgstr "50 % de dégâts en plus"
+
+msgid "Shots fly on through the first enemy"
+msgstr "Les tirs traversent le premier ennemi"
+
+msgid "Every hit in a row adds 10%, up to 60%"
+msgstr "Chaque coup au but d'affilée ajoute 10 %, jusqu'à 60 %"
+
+msgid "Hits push small enemies back and slow them"
+msgstr "Les coups repoussent et ralentissent les petits ennemis"
+
+msgid "The blast reaches 50% further"
+msgstr "L'explosion porte 50 % plus loin"
+
+msgid "Double damage in the middle of the blast"
+msgstr "Dégâts doublés au centre de l'explosion"
+
+msgid "Two more shells at the sides, but each is a bit weaker"
+msgstr "Deux obus de plus, mais chacun un peu plus faible"
+
+msgid "Leaves a cloud that hurts, and destroys missiles and craft"
+msgstr "Laisse un nuage qui blesse, et détruit missiles et appareils"
+
+msgid "Turns toward enemies in front of it"
+msgstr "Tourne vers les ennemis devant lui"
+
+msgid "Loads 30% faster, and half of the shots are free"
+msgstr "Recharge 30 % plus vite, et la moitié des tirs est gratuite"
+
+msgid "At full speed right away, and can't be shot down"
+msgstr "À pleine vitesse tout de suite, et impossible à abattre"
+
+msgid "The beam grows twice as fast"
+msgstr "Le rayon grandit deux fois plus vite"
+
+msgid "Up to 80% stronger the longer it stays on one enemy"
+msgstr "Jusqu'à 80 % plus fort s'il reste longtemps sur un ennemi"
+
+msgid "Goes through everything in its line"
+msgstr "Traverse tout ce qui est sur sa ligne"
+
+msgid "30% less power"
+msgstr "30 % de puissance en moins"
+
+msgid "Hits two more enemies"
+msgstr "Touche deux ennemis de plus"
+
+msgid "Bolts without a target hit the closest enemy"
+msgstr "Les éclairs sans cible frappent l'ennemi le plus proche"
+
+msgid "Small enemies can't fire for a second"
+msgstr "Les petits ennemis ne tirent plus pendant une seconde"
+
+msgid "Aims exactly, and reaches 25% further"
+msgstr "Vise juste, et porte 25 % plus loin"
+
+msgid "Double damage to missiles and craft"
+msgstr "Dégâts doublés aux missiles et appareils"
+
+msgid "Fires 50% faster"
+msgstr "Tire 50 % plus vite"
+
+msgid "Works 50% better"
+msgstr "Marche 50 % mieux"
+
+msgid "Reaches 50% further"
+msgstr "Porte 50 % plus loin"
+
+msgid "Also works on whoever is closest to the first one"
+msgstr "Marche aussi sur le plus proche du premier"
+
+msgid "Goes on for 4 seconds after the beam is gone"
+msgstr "Continue 4 secondes après la fin du rayon"
+
+msgid "40% more craft"
+msgstr "40 % d'appareils en plus"
+
+msgid "Double damage to craft and missiles"
+msgstr "Dégâts doublés aux appareils et missiles"
+
+msgid "The first run on every new target does double damage"
+msgstr "Le premier passage sur une cible fait le double de dégâts"
+
+msgid "Builds craft twice as fast, and half of them cost no spare"
+msgstr "Deux fois plus vite, et la moitié sans prendre de réserve"
+
+msgid "All styles"
+msgstr "Tous les styles"
+
+msgid "Styles: {0}"
+msgstr "Styles : {0}"
+
+msgid "no steady beams"
+msgstr "sauf rayons continus"
+
+msgid "only kinetic weapons and missiles"
+msgstr "armes cinétiques et missiles seulement"
+
+msgid "only medium and large"
+msgstr "moyens et grands seulement"
+
+msgid "only steady beams"
+msgstr "rayons continus seulement"
+
+msgid "only lightning"
+msgstr "foudre seulement"
+
+msgid "only small"
+msgstr "petites seulement"
+
+msgid "only weapons that help others"
+msgstr "armes qui aident seulement"
+
+msgid "Fits on nothing that you have right now"
+msgstr "Ne va sur rien de ce que vous avez"
+
+msgid "Fits: {0}"
+msgstr "Va sur : {0}"
+
+msgid "Takes the place of another one: {0}"
+msgstr "Prend la place d'un autre : {0}"
+
+msgid "Beam"
+msgstr "Rayon"
+
+msgid "Missile"
+msgstr "Missile"
+
+msgid "Bullet"
+msgstr "Balle"
+
+msgid "Artillery"
+msgstr "Artillerie"
+
+msgid "Craft"
+msgstr "Appareils"
+
+#: scripts/AugmentWaste.cs
+msgid "Throw away"
+msgstr "Jeter"
+
 #: scripts/BeaconEncounter.cs
 msgid "{0} ({1} s left)"
 msgstr "{0} (encore {1} s)"
@@ -105,23 +476,20 @@ msgid "{0} min"
 msgstr "{0} min"
 
 #: scripts/DamageRules.cs
-msgid "Energy: strong against shields"
-msgstr "Énergie : forte contre les boucliers"
+msgid "Energy: weak against shields"
+msgstr "Énergie : faible contre les boucliers"
 
-msgid "Kinetic: strong against shields and armor"
-msgstr "Cinétique : forte contre boucliers et blindage"
+msgid "Kinetic: strong against shields, not armor"
+msgstr "Cinétique : forte contre boucliers, pas blindage"
 
-msgid "Plasma: strong against armor and hull"
-msgstr "Plasma : forte contre blindage et coque"
+msgid "Plasma: strong against hull"
+msgstr "Plasma : forte contre la coque"
 
 #: scripts/DeadZoneEncounter.cs
 msgid "{0} ({1} left)"
 msgstr "{0} ({1} restants)"
 
 #: scripts/EndingPages.cs
-msgid "Back"
-msgstr "Retour"
-
 msgid "Next"
 msgstr "Suivant"
 
@@ -135,9 +503,6 @@ msgid "Done"
 msgstr "Terminé"
 
 #: scripts/EndingPicture.cs
-msgid "Interceptor"
-msgstr "Intercepteur"
-
 msgid "Maw"
 msgstr "Gueule"
 
@@ -555,8 +920,11 @@ msgstr "  ({0} % : ça tourne mal)"
 msgid "\n\nYou got: {0}"
 msgstr "\n\nVous recevez : {0}"
 
-msgid "You also found parts for an upgrade. Pick one:"
-msgstr "Vous avez aussi trouvé de quoi faire une amélioration. Choisissez :"
+msgid "\nWith: {0}"
+msgstr "\nAvec : {0}"
+
+msgid "You also found augments. Pick one:"
+msgstr "Vous avez aussi trouvé des augments. Choisissez-en un :"
 
 #: scripts/FactionBar.cs
 msgid "Highest level"
@@ -734,8 +1102,8 @@ msgstr "Poussez-le à gauche ou à droite pour tourner"
 msgid "Turn with {0} and {1}"
 msgstr "Tournez avec {0} et {1}"
 
-msgid "Red arrows point at enemies that you can't see yet"
-msgstr "Les flèches rouges montrent les ennemis que vous ne voyez pas encore"
+msgid "Red arrows point at enemies that were found. The others can be anywhere"
+msgstr "Les flèches rouges montrent les ennemis repérés. Les autres peuvent être partout"
 
 msgid "Small weapons aim and fire by themselves"
 msgstr "Les petites armes visent et tirent seules"
@@ -856,14 +1224,14 @@ msgstr "Sur votre {0}"
 msgid "Your ship was destroyed"
 msgstr "Votre vaisseau a été détruit"
 
-msgid "Page {0}/{1}"
-msgstr "Page {0}/{1}"
-
 msgid "Your storage is empty"
 msgstr "Votre réserve est vide"
 
 msgid "In your storage: {0}"
 msgstr "Dans votre réserve : {0}"
+
+msgid "Stored augments: {0}"
+msgstr "Augments en réserve : {0}"
 
 #: scripts/Harvester.cs
 msgid "It is choking! Hit it now"
@@ -887,6 +1255,10 @@ msgstr "{0} ({1} restants{2})"
 #: scripts/ItemBar.cs
 msgid "{0} left"
 msgstr "reste {0}"
+
+#: scripts/ItemCard.cs
+msgid "Augment"
+msgstr "Augment"
 
 #: scripts/ItemComparison.cs
 msgid "free slot"
@@ -914,6 +1286,18 @@ msgid "Flies the same as yours"
 msgstr "Vole comme le vôtre"
 
 #: scripts/ItemPopup.cs
+msgid "Augments: {0} of {1}"
+msgstr "Augments : {0} sur {1}"
+
+msgid "Empty slot"
+msgstr "Place vide"
+
+msgid "In your storage that fit: {0}"
+msgstr "Dans votre réserve, conviennent : {0}"
+
+msgid "Nothing in your storage fits"
+msgstr "Rien ne convient dans votre réserve"
+
 msgid "Ship"
 msgstr "Vaisseau"
 
@@ -938,6 +1322,9 @@ msgstr "Tirer"
 
 msgid "Hold: small weapons at the mouse"
 msgstr "Maintenir : petites armes"
+
+msgid "Hold: look toward the mouse"
+msgstr "Maintenir : voir vers la souris"
 
 msgid "Mark something for the others"
 msgstr "Signaler aux autres"
@@ -1034,9 +1421,6 @@ msgstr "Blindage"
 
 msgid "Shield"
 msgstr "Bouclier"
-
-msgid "Your ship"
-msgstr "Votre vaisseau"
 
 msgid "Enemies and other players"
 msgstr "Ennemis et autres joueurs"
@@ -1414,9 +1798,6 @@ msgstr "Équipez votre nouveau vaisseau"
 msgid "{0} gave you {1} credits"
 msgstr "{0} vous a donné {1} crédits"
 
-msgid "You need {0} more credits"
-msgstr "Il vous manque {0} crédits"
-
 msgid "Upgrade"
 msgstr "Amélioration"
 
@@ -1467,9 +1848,6 @@ msgstr "Installer"
 
 msgid "Doesn't fit your ship"
 msgstr "Ne va pas sur ce vaisseau"
-
-msgid "Put in storage"
-msgstr "Mettre en réserve"
 
 msgid "Sell for {0}"
 msgstr "Vendre : {0}"
@@ -1834,8 +2212,8 @@ msgstr "Petites armes"
 msgid "Ship systems"
 msgstr "Systèmes du vaisseau"
 
-msgid "Upgrades"
-msgstr "Améliorations"
+msgid "Augments"
+msgstr "Augments"
 
 msgid "Another ship"
 msgstr "Autre vaisseau"
@@ -1849,6 +2227,12 @@ msgstr "remplace le vôtre"
 
 msgid "{0}\n{1}\nFor all you have, also later ones"
 msgstr "{0}\n{1}\nPour tous les vôtres, même les futurs"
+
+msgid "{0} augments: {1}"
+msgstr "{0} augments : {1}"
+
+msgid "Augment: {0}"
+msgstr "Augment : {0}"
 
 msgid "{0}\n{1}\n{2} hull, {3}, {4} utility slots\nEverything that you own moves to it, and it is whole"
 msgstr "{0}\n{1}\n{2} de coque, {3}, {4} places d'objets\nTout ce que vous avez y passe, et il est intact"
@@ -2265,8 +2649,8 @@ msgstr "Chacun reçoit {0} crédits, et tous les vaisseaux sont réparés\nChois
 msgid "Repair station"
 msgstr "Station de réparation"
 
-msgid "Pick one: repairs or an upgrade"
-msgstr "Choisissez : réparations ou amélioration"
+msgid "Pick one: repairs, an augment or an upgrade"
+msgstr "Choisissez : réparations, augment ou amélioration"
 
 msgid "Salvage"
 msgstr "Récupération"
@@ -2291,6 +2675,9 @@ msgstr "Chacun reçoit {0} crédits, et {1} pour l'objectif bonus\nChoisissez un
 
 msgid "Everyone gets {0} credits\n"
 msgstr "Chacun reçoit {0} crédits\n"
+
+msgid "First pick an augment for one of your weapons"
+msgstr "Choisissez d'abord un augment pour une de vos armes"
 
 msgid "Go on without a ship\nYou can buy one after the next fight or at a market"
 msgstr "Continuer sans vaisseau\nVous pourrez en acheter un après le prochain combat ou au marché"
@@ -2351,6 +2738,9 @@ msgstr "Le {0}. L'un des quarante et un"
 msgid "Wave {0}  ·  "
 msgstr "Vague {0}  ·  "
 
+msgid "\nEnemies: {0} ({1} not found)"
+msgstr "\nEnnemis : {0} ({1} non repérés)"
+
 msgid "\nBonus: {0} ({1})"
 msgstr "\nBonus : {0} ({1})"
 
@@ -2362,6 +2752,9 @@ msgstr "\nVotre vaisseau a été détruit. Si les autres gagnent, vous pourrez e
 
 msgid "{0}/{1}  thrust{2}\n{3}/{4}  turn\n{5}  fire at the cursor\n{6}/{7}  change weapon, {8} links them\nSmall weapons fire alone\n{9}  hold: all of them at the cursor\n{10}  mark for the others\n{11}  orders for your wings, {12} picks one\n{13}  utility items\n{14}  shield charging on/off\n"
 msgstr "{0}/{1}  voler{2}\n{3}/{4}  tourner\n{5}  tirer vers le curseur\n{6}/{7}  changer d'arme, {8} les lie\nLes petites armes tirent seules\n{9}  maintenir : toutes vers le curseur\n{10}  signaler aux autres\n{11}  ordres aux escadrilles, {12} choisit\n{13}  objets utilitaires\n{14}  charge du bouclier oui/non\n"
+
+msgid "{0}  hold: look toward the cursor\n"
+msgstr "{0}  maintenir : regarder vers le curseur\n"
 
 msgid "{0}/{1}  zoom\nEsc  menu\n{2}  hide this"
 msgstr "{0}/{1}  zoom\nÉchap  menu\n{2}  cacher ceci"
@@ -2750,6 +3143,10 @@ msgstr "Charge du bouclier coupée"
 msgid "Weapons"
 msgstr "Armes"
 
+#: scripts/ShipButton.cs
+msgid "An augment in your storage fits on one of your weapons"
+msgstr "Un augment de votre réserve va sur une de vos armes"
+
 #: scripts/ShipCopy.cs
 msgid "Bad {0}"
 msgstr "{0} le Maléfique"
@@ -3029,6 +3426,9 @@ msgid "From now on, {0}"
 msgstr "Désormais, {0}"
 
 #: scripts/UpgradePicker.cs
+msgid "All of these that you have get better, also later ones"
+msgstr "Tous les vôtres s'améliorent, même les futurs"
+
 msgid "Either one costs {0} credits"
 msgstr "Chacune coûte {0} crédits"
 
@@ -3046,12 +3446,6 @@ msgstr "S'améliore : {0}, et {1} en réserve"
 
 msgid "Gets better: {0}"
 msgstr "S'améliore : {0}"
-
-msgid "All of these that you have get better, also later ones"
-msgstr "Tous les vôtres s'améliorent, même les futurs"
-
-msgid "Has {0}"
-msgstr "A déjà : {0}"
 
 msgid "Something new"
 msgstr "Quelque chose de nouveau"
@@ -3608,6 +4002,9 @@ msgstr "{0}, {1}, {2} px"
 msgid "Aims and fires by itself"
 msgstr "Vise et tire seule"
 
+msgid "decides which augments fit"
+msgstr "décide quels augments conviennent"
+
 msgid "Wing"
 msgstr "Escadrille"
 
@@ -3773,184 +4170,6 @@ msgstr "par impulsion, {0} par seconde"
 msgid "it never runs out"
 msgstr "elle ne s'épuise jamais"
 
-#: scripts/WeaponUpgrades.cs
-msgid "Heavy rounds"
-msgstr "Obus lourds"
-
-msgid "50% more damage"
-msgstr "50 % de dégâts en plus"
-
-msgid "Piercing"
-msgstr "Perforant"
-
-msgid "Shots fly on through the first enemy"
-msgstr "Les tirs traversent le premier ennemi"
-
-msgid "Ranging"
-msgstr "Réglage du tir"
-
-msgid "Every hit in a row adds 10%, up to 60%"
-msgstr "Chaque coup au but d'affilée ajoute 10 %, jusqu'à 60 %"
-
-msgid "Stopping power"
-msgstr "Pouvoir d'arrêt"
-
-msgid "Hits push small enemies back and slow them"
-msgstr "Les coups repoussent et ralentissent les petits ennemis"
-
-msgid "Big blast"
-msgstr "Grande explosion"
-
-msgid "The blast reaches 50% further"
-msgstr "L'explosion porte 50 % plus loin"
-
-msgid "Direct hit"
-msgstr "Coup direct"
-
-msgid "Double damage in the middle of the blast"
-msgstr "Dégâts doublés au centre de l'explosion"
-
-msgid "More shells"
-msgstr "Plus d'obus"
-
-msgid "Two more shells at the sides, but each is a bit weaker"
-msgstr "Deux obus de plus sur les côtés, mais chacun un peu plus faible"
-
-msgid "Cloud"
-msgstr "Nuage"
-
-msgid "Leaves a cloud that hurts, and destroys missiles and craft"
-msgstr "Laisse un nuage qui blesse, et détruit missiles et appareils"
-
-msgid "Big warheads"
-msgstr "Grosses ogives"
-
-msgid "Homing"
-msgstr "Autoguidé"
-
-msgid "Turns toward enemies in front of it"
-msgstr "Tourne vers les ennemis devant lui"
-
-msgid "Fast loading"
-msgstr "Chargement rapide"
-
-msgid "Loads 30% faster, and half of the shots are free"
-msgstr "Recharge 30 % plus vite, et la moitié des tirs est gratuite"
-
-msgid "Fast start"
-msgstr "Départ rapide"
-
-msgid "At full speed right away, and can't be shot down"
-msgstr "À pleine vitesse tout de suite, et impossible à abattre"
-
-msgid "Quick start"
-msgstr "Allumage rapide"
-
-msgid "The beam grows twice as fast"
-msgstr "Le rayon grandit deux fois plus vite"
-
-msgid "Focus"
-msgstr "Concentration"
-
-msgid "Up to 80% stronger the longer it stays on one enemy"
-msgstr "Jusqu'à 80 % plus fort s'il reste longtemps sur un ennemi"
-
-msgid "Sweep"
-msgstr "Balayage"
-
-msgid "Goes through everything in its line"
-msgstr "Traverse tout ce qui est sur sa ligne"
-
-msgid "Efficient"
-msgstr "Économe"
-
-msgid "30% less power"
-msgstr "30 % de puissance en moins"
-
-msgid "High voltage"
-msgstr "Haute tension"
-
-msgid "More bolts"
-msgstr "Plus d'éclairs"
-
-msgid "Hits two more enemies"
-msgstr "Touche deux ennemis de plus"
-
-msgid "Discharge"
-msgstr "Décharge"
-
-msgid "Bolts without a target hit the closest enemy"
-msgstr "Les éclairs sans cible frappent l'ennemi le plus proche"
-
-msgid "Paralysis"
-msgstr "Paralysie"
-
-msgid "Small enemies can't fire for a second"
-msgstr "Les petits ennemis ne tirent plus pendant une seconde"
-
-msgid "Sharp eyes"
-msgstr "Œil de lynx"
-
-msgid "Aims exactly, and reaches 25% further"
-msgstr "Vise juste, et porte 25 % plus loin"
-
-msgid "Double damage to missiles and craft"
-msgstr "Dégâts doublés aux missiles et appareils"
-
-msgid "Rapid fire"
-msgstr "Tir rapide"
-
-msgid "Fires 50% faster"
-msgstr "Tire 50 % plus vite"
-
-msgid "Strong beam"
-msgstr "Rayon puissant"
-
-msgid "Works 50% better"
-msgstr "Marche 50 % mieux"
-
-msgid "Long arm"
-msgstr "Long bras"
-
-msgid "Reaches 50% further"
-msgstr "Porte 50 % plus loin"
-
-msgid "Two at once"
-msgstr "Deux à la fois"
-
-msgid "Also works on whoever is closest to the first one"
-msgstr "Marche aussi sur le plus proche du premier"
-
-msgid "Afterglow"
-msgstr "Rémanence"
-
-msgid "Goes on for 4 seconds after the beam is gone"
-msgstr "Continue 4 secondes après la fin du rayon"
-
-msgid "Bigger wing"
-msgstr "Escadrille élargie"
-
-msgid "40% more craft"
-msgstr "40 % d'appareils en plus"
-
-msgid "Dogfighters"
-msgstr "Duellistes"
-
-msgid "Double damage to craft and missiles"
-msgstr "Dégâts doublés aux appareils et missiles"
-
-msgid "First strike"
-msgstr "Première frappe"
-
-msgid "The first run on every new target does double damage"
-msgstr "Le premier passage sur chaque nouvelle cible fait le double de dégâts"
-
-msgid "Quick deck"
-msgstr "Pont rapide"
-
-msgid "Builds craft twice as fast, and half of them cost no spare"
-msgstr "Construit deux fois plus vite, et la moitié ne coûte pas de réserve"
-
 #: scripts/WingOrderPicture.cs
 msgid "{0} on a friend: defend"
 msgstr "{0} sur un ami : défendre"
@@ -4060,8 +4279,8 @@ msgstr "Protégez le transport jusqu'à ce qu'il soit en haut"
 msgid "Blockade run"
 msgstr "Forcer le blocus"
 
-msgid "Get to the green area at the top"
-msgstr "Atteignez la zone verte en haut"
+msgid "Get to the green area at the top, they never stop coming"
+msgstr "Atteignez la zone verte en haut, ils ne cessent d'arriver"
 
 msgid "Dead zone"
 msgstr "Zone morte"
@@ -5804,8 +6023,8 @@ msgstr "Un rayon qui grandit pendant le tir"
 msgid "Mass driver"
 msgstr "Accélérateur de masse"
 
-msgid "Strong against shields and armor"
-msgstr "Fort contre boucliers et blindage"
+msgid "Strong against shields, not armor"
+msgstr "Fort contre boucliers, pas blindage"
 
 msgid "Plasma caster"
 msgstr "Lance-plasma"
@@ -5954,8 +6173,8 @@ msgstr "Attire les petits ennemis vers vous"
 msgid "Plasma spitter"
 msgstr "Cracheur de plasma"
 
-msgid "Slow drops, strong against armor"
-msgstr "Gouttes lentes, fortes contre blindage"
+msgid "Slow drops, strong against hull"
+msgstr "Gouttes lentes, fortes contre coque"
 
 msgid "Micro missile rack"
 msgstr "Râtelier de micro-missiles"
@@ -6157,8 +6376,8 @@ msgid "Gas field: energy weapons make the gas explode"
 msgstr "Champ de gaz : les armes à énergie le font exploser"
 
 #: encounters/layouts/hulk.tscn
-msgid "Inside a dead ship. Enemies wait until they see you"
-msgstr "Dans un vaisseau mort. Les ennemis attendent de vous voir"
+msgid "Inside a dead ship. They wake up one group after the other"
+msgstr "Dans un vaisseau mort. Ils se réveillent groupe après groupe"
 
 #: encounters/layouts/nebula.tscn
 msgid "Nebula: clouds hide ships from far away, until somebody fires"
@@ -6345,8 +6564,8 @@ msgid "Protected by its forges"
 msgstr "Protégé par ses forges"
 
 #: enemies/freighter.tscn
-msgid "Armored, use kinetic or plasma"
-msgstr "Blindé, utilisez cinétique ou plasma"
+msgid "Armored, use plasma or energy"
+msgstr "Blindé, utilisez plasma ou énergie"
 
 #: enemies/fuel_tank.tscn
 msgid "Explodes when it is shot"

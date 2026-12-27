@@ -13,6 +13,10 @@
 
 ## APPROVED DEVELOPMENT
 
+**Augments** (branch `augmentations`, described in [AUGMENTS.md](concepts/augments/AUGMENTS.md))
+
+- **Playtest:** play a few runs and read them with `python tools/read_runs.py`. Done when the numbers are changed and the user says that it is fun
+
 ## IDEAS
 
 **Playing together**
@@ -36,7 +40,6 @@
 
 **Items and upgrades**
 
-- **Modules:** passive items from elites that change how one plays, such as a stronger first shot after switching weapons
 - **Combos between players:** for example, slowed enemies take more kinetic damage
 - **Ricochet:** a shot that jumps to another enemy for half damage, instead of Stopping power
 - **Upgrades for shields and engines, and more upgrades in a run.** The user doesn't want to think about these yet

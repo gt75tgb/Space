@@ -1343,12 +1343,10 @@ script = ExtResource("2_encounterdata")
 EncounterId = 12
 EncounterName = "Blockade run"
 HasSurprises = false
-Objective = "Get to the green area at the top"
+Objective = "Get to the green area at the top, they never stop coming"
 FirstRow = 7
 EncounterScene = ExtResource("30_blockadeencounter")
 Threat = 12
-FirstSquadDelay = 10.0
-SquadDelay = 18.0
 Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Patrol"), SubResource("Squad_Bombers"), SubResource("Squad_Raiders"), SubResource("Squad_Strike_wing"), SubResource("Squad_Fire_ships")])
 Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_12_0"), SubResource("Wave_12_1"), SubResource("Wave_12_2"), SubResource("Wave_12_3"), SubResource("Wave_12_4")])
 

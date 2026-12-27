@@ -11,9 +11,12 @@ public enum RewardKind
 	// picked already. That one is the item ID times ten, plus which of its upgrades.
 	Armor,
 	Ship,
-	KnownUpgrade
+	KnownUpgrade,
+
+	// For one weapon, or for the storage
+	Augment
 }
 
 // One of the things a player can pick. Value is the item ID, how much hull or
-// how many credits, or the mount of the weapon that gets upgraded.
+// how many credits, or which augment.
 public readonly record struct Reward(RewardKind Kind, int Value);

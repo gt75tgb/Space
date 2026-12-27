@@ -6,9 +6,18 @@
 [ext_resource type="PackedScene" path="res://enemies/weak_plate.tscn" id="4_block"]
 [ext_resource type="PackedScene" path="res://enemies/hulk_core.tscn" id="5_core"]
 [ext_resource type="PackedScene" path="res://enemies/wall_gun.tscn" id="6_gun"]
-[ext_resource type="PackedScene" path="res://enemies/blast_door.tscn" id="7_door"]
 [ext_resource type="PackedScene" path="res://enemies/salvage_cache.tscn" id="8_cache"]
 [ext_resource type="PackedScene" path="res://enemies/cargo_stack.tscn" id="9_cargo"]
+[ext_resource type="Texture2D" path="res://sprites/Cruiser.png" id="w_cruiser"]
+[ext_resource type="Texture2D" path="res://sprites/Freighter.png" id="w_freighter"]
+[ext_resource type="Texture2D" path="res://sprites/Carrier.png" id="w_carrier"]
+[ext_resource type="Texture2D" path="res://sprites/Gunship.png" id="w_gunship"]
+[ext_resource type="Texture2D" path="res://sprites/Transport.png" id="w_transport"]
+[ext_resource type="Texture2D" path="res://sprites/Stranded_ship.png" id="w_stranded_ship"]
+[ext_resource type="Texture2D" path="res://sprites/Broadside.png" id="w_broadside"]
+[ext_resource type="Texture2D" path="res://sprites/Missile_frigate.png" id="w_missile_frigate"]
+[ext_resource type="Texture2D" path="res://sprites/Corsair.png" id="w_corsair"]
+[ext_resource type="Texture2D" path="res://sprites/Wreck_large.png" id="w_wreck_large"]
 
 [node name="Hulk" type="Node2D"]
 script = ExtResource("1_script")
@@ -19,7 +28,7 @@ RimColor = Color(0.62, 0.56, 0.52, 1)
 BlockScene = ExtResource("4_block")
 CoreScene = ExtResource("5_core")
 GunScene = ExtResource("6_gun")
-DoorScene = ExtResource("7_door")
 CacheScene = ExtResource("8_cache")
 CargoScene = ExtResource("9_cargo")
-Hint = "Inside a dead ship. Enemies wait until they see you"
+WreckTextures = Array[Texture2D]([ExtResource("w_cruiser"), ExtResource("w_freighter"), ExtResource("w_carrier"), ExtResource("w_gunship"), ExtResource("w_transport"), ExtResource("w_stranded_ship"), ExtResource("w_broadside"), ExtResource("w_missile_frigate"), ExtResource("w_corsair"), ExtResource("w_wreck_large")])
+Hint = "Inside a dead ship. They wake up one group after the other"

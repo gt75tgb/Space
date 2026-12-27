@@ -158,7 +158,7 @@ There is only one rare squad in a fight, or two from three players on, and one m
 
 Drones are at most a third of the threat, except in Drone swarm. When three or fewer drones are the last ones, they flee.
 
-**How they arrive.** In most fights all enemies are already there when you arrive, more than 1,000 px away: on one side, on two sides, all around, or behind rocks. The list and the big arrows show them.
+**How they arrive.** In most fights all enemies are already there when you arrive, more than 1,000 px away: on one side, on two sides, all around, or behind rocks. The list shows how many of each kind there are, but not where.
 
 **Reinforcements** come once at the most, in 70% of those fights and with about a third of the enemies. They come when only 40% of the first ones are left (60% at the end of a run) or after 60 seconds, but never in the first 15. If a surprise or a jump gate already brings enemies, there are none.
 
@@ -167,7 +167,7 @@ Drones are at most a third of the threat, except in Drone swarm. When three or f
 
 **Fights that keep coming** still get one squad after the other, because the party has to hold out or protect something: Hold the beacon, Escort, Stranded, Hold out, Salvage race, Rescue, and the bosses.
 
-**Before a fight** the game is paused for 3 seconds. A list shows every kind of enemy, and big arrows show where the first ones come from.
+**Before a fight** the game is paused for 3 seconds. A list shows every kind of enemy and how many there are, but not where they are. Red arrows only point at enemies that were found: a ship of the party is within 1,100 px with nothing solid in between, or the enemy has just fired. After 4 seconds without that the arrow is gone. The top of the screen says how many are left and how many were not found. The last three always have an arrow after 20 seconds. When no enemy was found or has fired for 10 seconds, all of them get an arrow until something happens again, also cloaked ones and in Dark space. They always know where you are and come for you. Targets, missiles and mines are not affected.
 
 | | |
 |---|---|
@@ -207,8 +207,8 @@ Leaders, boss parts, freighters and other fixed parts of a fight always come and
 
 **Variants.** From the second sector on, some waves are special. A colored diamond above the enemy shows it:
 
-- **Plated (yellowish):** extra armor, so use kinetic or plasma.
-- **Charged (blue):** extra shield, so use energy or kinetic.
+- **Plated (yellowish):** extra armor, so use plasma or energy.
+- **Charged (blue):** extra shield, so use kinetic.
 - **Volatile (orange):** explodes when it is destroyed. It also hurts other enemies, so destroy it next to them.
 
 **Prime enemies.** From the seventh stop on, 30% of fights (60% of elites) have one enemy that is a stronger version of its kind (in an arena every fight where one fits, from the first wave on). That grows to 75% (90%) at the end of a run, and from three players on, or in the third sector, there can be a second. It is red all over, with a red line around it and a red diamond above it, and the list before the fight names it, for example "Prime Gunship". It has 80% more hull, armor and shield, its guns do 25% more damage, and it releases missiles and mines 25% more often. It costs twice the threat, so there are fewer others. Never drones, leaders or bosses, and never also plated, charged or volatile. Damage that doesn't come from guns or launched things, such as rams and beams of its own, is as usual.
@@ -248,9 +248,9 @@ Damage goes through the shield first, then the armor, then the hull. This counts
 
 | Type | Weapons | Shield | Armor | Hull |
 |---|---|---|---|---|
-| Kinetic | Mass driver, scatter cannon, gatling gun, flak gun, point defense turret, light flak cannon, needle gun, rocket launcher, swarm launcher, micro missile rack, salvo cannon, harpoon, railgun, torpedo tube, main battery, own drones and fighters | ×1.25 | ×1.5 | ×0.75 |
-| Plasma | Plasma caster, plasma mortar, plasma spitter, mine launcher, sun cannon, nova cannon, proton torpedo | ×0.5 | ×1.5 | ×1.25 |
-| Energy | Laser, pulse blaster, ion blaster, arc emitter, static coil, cryo projector, beam lance, storm array, rift launcher, rift battery, lightning of the nova cannon | ×1.5 | ×0.5 | ×1 |
+| Kinetic | Mass driver, scatter cannon, gatling gun, flak gun, point defense turret, light flak cannon, needle gun, rocket launcher, swarm launcher, micro missile rack, salvo cannon, harpoon, railgun, torpedo tube, main battery, own drones and fighters | ×1.25 | ×0.5 | ×0.75 |
+| Plasma | Plasma caster, plasma mortar, plasma spitter, mine launcher, sun cannon, nova cannon, proton torpedo | ×0.5 | ×1 | ×1.25 |
+| Energy | Laser, pulse blaster, ion blaster, arc emitter, static coil, cryo projector, beam lance, storm array, rift launcher, rift battery, lightning of the nova cannon | ×0.75 | ×1 | ×1 |
 | Normal | Enemy guns, shield wave, power wave | ×1 | ×1 | ×1 |
 
 Shields of enemies stop everything until they are empty. Yours only stop a part of every hit: a fixed amount first, and then a percentage of the rest. So many small hits hurt less than one big hit.
@@ -259,7 +259,7 @@ Shots, beams and missiles stop at the edge of a shield bubble. Torpedoes, theirs
 
 Your shield charges all the time and takes power for it, also while you are being hit. C turns that off and on. When it breaks, it comes back at 25%.
 
-Enemy missiles and mines are kinetic, so they are dangerous to your shield and armor.
+Enemy missiles and mines are kinetic, so they are dangerous to your shield, but your armor stops them well.
 
 ## Rules for all of them
 
@@ -273,7 +273,7 @@ Enemy missiles and mines are kinetic, so they are dangerous to your shield and a
 - **Obstacles:** they fly around rocks and walls, but their shots and missiles are stopped by them. Use rocks as cover.
 - **Small weapons:** do double damage to everything that flies at you like a missile (missiles, torpedoes, Spikes, Stingers and the bombs of a Trebuchet), and four times as much with the upgrade Interceptor. They do 20% less damage to enemies that are as big as a medium ship (`Enemy.Size` from 65 on, such as the Ace, Monitor, Aegis, Corsair and Freighter), and 30% less to big ones (from 140 on, such as the Cruiser, Carrier, Warden, Reaver and bosses). Blasts and lightning of small weapons too.
 - **Sight:** they only fire when nothing solid is between them and their target: rocks, walls, wrecks, blocks that break and closed doors all count, gas doesn't.
-- **Waiting:** in the built arenas (The Hulk, Wreck field) those that are there from the start wait where they are. They wake up when they see a ship within 1,300 px, when one comes within 450 px, when something hits them, or when another one within 900 px wakes up. Those that come later are awake.
+- **Waiting:** in the built arenas (The Hulk, Wreck field) those that are there from the start wait where they are. They wake up when they see a ship within 1,300 px, when one comes within 450 px, when something hits them, or when another one within 900 px wakes up. Every 12 seconds the closest group also wakes up by itself and comes for you. Those that come later are awake.
 - **Guards:** in Rescue the squads circle around the Trebuchets until a ship comes within 1,100 px of the Trebuchet or 800 px of one of them, or something is hit. After 8 seconds without that they go back.
 - **Gas:** only energy weapons make it explode, yours, the shot of a Lancer and the laser of The Hive. That does 25 damage to everyone nearby and sets off other gas. All other shots and ships fly through it.
 - **Nebula:** they can't see you in a cloud unless you are within 350 px or have fired in the last 2 seconds.
@@ -307,7 +307,7 @@ Enemy missiles and mines are kinetic, so they are dangerous to your shield and a
 | Laser of a Bandit | 1 to 9 per second | Grows for 2.5 seconds, reaches 650 px |
 | Bomb of a Trebuchet | 45 | Everything within 170 px. 26 hull, and can only be hit in the last 1.5 seconds |
 | Spike of the lithoids | 26 | Flies slowly at first and up to 270, and turns badly. No explosion: it only hurts the ship that it hits, and pushes it. 22 hull |
-| Cannon of the lithoids | 6.5 | Kinetic, so it is good against armor and shields |
+| Cannon of the lithoids | 6.5 | Kinetic, so it is good against shields and bad against armor |
 | Slug of an Obelisk or the Colossus | 11 | Kinetic. Several fly along the line that was shown |
 | Laser of the insectoids | 1.2 to 9 per second | Grows for 2.2 seconds, reaches 760 px. A thin red line shows it 0.6 seconds before |
 | Laser of a Spindle or the Maw | 3 to 20 per second | Grows for 1.6 seconds, reaches 1,500 px. The line is there for more than 2 seconds |
@@ -351,7 +351,7 @@ A careful duellist.
 - Circles you at about 520 px, fires bursts of 1.3 seconds and changes direction every 4 to 8 seconds. It aims ahead of you.
 - When its shield is almost gone, it backs off to about 950 px to recharge. It comes back when the shield is at 70%, or after 12 seconds. At the end of a run it is already back at 35% or after 5 seconds.
 
-**How to beat it:** break the shield with an energy or kinetic weapon and keep hitting it while it retreats. Any hit stops the shield from recharging.
+**How to beat it:** break the shield with a kinetic weapon and keep hitting it while it retreats. Any hit stops the shield from recharging.
 
 ### Missile frigate
 
@@ -390,14 +390,14 @@ Flies straight ahead and jumps away when the countdown of 30 seconds is over.
 - Glows brighter and brighter in the last 5 seconds.
 - A hit makes it 60% faster for 3 seconds. That can happen again after 12 more seconds.
 
-**How to beat it:** go for the freighters before the escorts, with kinetic or plasma weapons because of their armor. Your credits depend on how many of the three you destroy.
+**How to beat it:** go for the freighters before the escorts, with plasma or energy weapons because of their armor. Your credits depend on how many of the three you destroy.
 
 ### Bulwark
 
 - Slow tank with a thick plate in front that stops every shot. The plate is its armor.
 - Turns very slowly, and others hide behind it.
 
-**How to beat it:** fly around it and shoot it from behind, or break the plate with kinetic or plasma weapons.
+**How to beat it:** fly around it and shoot it from behind, or break the plate with plasma or energy weapons.
 
 ### Lancer
 
@@ -533,7 +533,7 @@ The Reavers are scavengers, and their ships are made out of wrecks. The Dart is 
 
 - Its shield bubble reaches about 330 px and covers the whole group. Shots from outside stop at it.
 
-**How to beat it:** fly into the bubble, use torpedoes, or break it with energy weapons.
+**How to beat it:** fly into the bubble, use torpedoes, or break it with kinetic weapons.
 
 ### Monitor
 
@@ -576,7 +576,7 @@ Ships that belong together and only come in one sector: the lithoids in the seco
 
 ### Lithoids
 
-Heavy ships of stone with crystals in them. Nearly all of them have more armor than others, so plasma and kinetic weapons are good and energy is bad. All they fire is kinetic, which is good against your shield and armor, and their missiles are Spikes.
+Heavy ships of stone with crystals in them. Nearly all of them have more armor than others, so plasma and energy weapons are good and kinetic is bad. All they fire is kinetic, which is good against your shield and bad against your armor, and their missiles are Spikes.
 
 - **Shard:** the fighter. As fast as a craft, and can't be outrun. They come with a Geode or in groups of their own.
 - **Flint:** the most common one. Comes for you in runs and fires its cannon from close by, then stays away for a while and only uses its small guns.
@@ -841,7 +841,7 @@ What a fight is about has yellow arrows with the distance, and a yellow mark abo
 | Hold the beacon | Stay in the circle. Four players have two circles to hold. | Full |
 | Carrier hunt | Destroy the carrier | Full |
 | Escort | Keep the transport alive while it flies from the bottom to the top, which takes about a minute. Four waves come on the way, the last one about 18 seconds before the end. They fly in from ahead or from the sides, only an ambush can come from behind. When too many enemies are planned to fit in, mostly with several players, stronger ones come instead of many small ones: Splitter, Torpedo bomber, Escort carrier, Corsair, Phantom, Assault gunship and at most two Cruisers. | Depends on its hull. Only a few credits when it is lost. |
-| Blockade run | Everyone who is left reaches the green area at the top | Full |
+| Blockade run | Everyone who is left reaches the green area at the top. New squads never stop coming: the first after 10 seconds, the next 12 seconds later, and then faster and faster, down to every 5 seconds. Each is worth about 20% of the normal threat, and the start has 25% less. | Full |
 | Dead zone | Destroy the three big jammers | Full |
 | Siege | Destroy the platform. It shells you from far away, but can't hit anybody within 450 px, and from further away it only takes 30% of the damage | Full |
 | Stranded | Keep a friendly ship without engines alive until it can jump | Depends on its hull |
@@ -861,19 +861,17 @@ Most walls can't be destroyed. Blocks of 2 × 2 squares next to a corridor can (
 
 | | The Hulk | Wreck field |
 |---|---|---|
-| 1 player | 5 sections, 7,360 × 2,720 | 2 paths, 5,120 × 5,120, 3 pods |
-| 2 players | 6 sections, 8,800 × 2,720 | 3 paths, 5,760 × 6,720, 4 pods |
-| 3 players | 6 sections, 8,800 × 3,360, wider corridors | 3 paths, 6,400 × 6,880, wider paths, 5 pods |
-| 4 players | 7 sections, 10,240 × 3,360, wider corridors | 4 paths, 7,040 × 8,320, wider paths, 6 pods |
+| 1 player | 5 sections, 7,360 × 1,920 | 2 paths, 5,120 × 5,120, 3 pods |
+| 2 players | 6 sections, 8,800 × 1,920 | 3 paths, 5,760 × 6,720, 4 pods |
+| 3 players | 6 sections, 8,800 × 2,240, wider corridor | 3 paths, 6,400 × 6,880, wider paths, 5 pods |
+| 4 players | 7 sections, 10,240 × 2,240, wider corridor | 4 paths, 7,040 × 8,320, wider paths, 6 pods |
 
-**The Hulk** starts in the hangar at the stern and ends on the bridge, where the core (380 hull, 120 armor, 60% more for each further player, two cannons) waits with two wall guns, four from three players on. Between them come, never the same one twice in a row:
+**The Hulk** is one straight corridor, 960 px wide (1,280 from three players on), without doors. Pieces of broken ships lie in the background and are only pictures. It starts in the hangar at the stern and ends on the bridge, where the core (380 hull, 120 armor, 60% more for each further player, two cannons) waits with two wall guns, four from three players on. Between them come, never the same one twice in a row. Each has small vents in its walls that leak coolant all the time, and inside those clouds (170 px) the rules of a nebula count:
 
-- **Engine room:** a big room around the reactor. Two vents blow coolant for 6 of every 15 seconds, and inside the cloud the rules of a nebula count.
-- **Cargo hold:** stacks of cargo in the middle (250 hull, 60 armor) that can be shot away, lanes around them, and sometimes a cache with spare parts (60 credits and 20% ammo for everyone).
-- **Crew decks:** two long corridors and one way between them. Cables hang across most of them, and inside them the rules of a nebula count too.
-- **Tunnel:** one narrow way with a bend. Two live cables flicker for 1.2 seconds and then spark for 0.6 seconds every 8 seconds, which does 15 energy damage to everyone who touches them, enemies too.
-
-Bulkheads between the sections have one or two doorways. Ways between sections are always as wide as a corridor (480 px, 640 from three players on), so that no ship gets stuck. Where there are two, a blast door shuts one of them for 7 of every 18 seconds. Its lights blink 2 seconds before, and it waits while something is in the way.
+- **Engine room:** four vents instead of two.
+- **Cargo hold:** stacks of cargo along the walls (250 hull, 60 armor) that can be shot away, two or four from three players on, and a cache with spare parts (60 credits and 20% ammo for everyone).
+- **Crew decks:** loose cables hang across the corridor in two places, and inside them the rules of a nebula count too.
+- **Live cables:** two of them across the corridor. They flicker for 1.2 seconds and then spark for 0.6 seconds every 11.2 seconds, which does 15 energy damage to everyone who touches them, enemies too.
 
 **Wreck field:** a few winding paths lead from the left side through debris that fills everything else, with 200 px or more of it between two paths. They are mostly 1,100 px wide or more, with a short narrow place now and then (never below 480 px). Side ways end in pockets where the lifepods wait. A pod can only be seen from within 500 px, but every 15 seconds it calls, and a faint green ring grows somewhere within 300 px of it. Once found it has an arrow, and enemies attack it (60 hull). When the time is up the pods that are left are lost.
 

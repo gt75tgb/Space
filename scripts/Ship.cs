@@ -42,6 +42,9 @@ public partial class Ship : RigidBody2D, IDamageable
 	// Host only: hit something solid, with the place and how fast
 	public event Action<Node2D, Vector2, float> Bumped;
 
+	// Host only, null when its weapons have none that needs it
+	public ShipAugments Augments { get; set; }
+
 	// Null without a shield
 	public ShieldCharge Shield { get; private set; }
 
@@ -390,7 +393,7 @@ public partial class Ship : RigidBody2D, IDamageable
 		}
 
 		mount.Gun.OwnerId = OwnerId;
-		mount.Gun.ItemId = weapon.ItemId;
+		mount.Gun.ItemId = Attacker.WithMount(weapon.ItemId, mountId);
 		mount.Gun.DamageFactor = power;
 		mount.Gun.FireRate *= fireRateFactor;
 		mount.Gun.MaxAmmo = GameData.GetMaxAmmo(itemId);

@@ -6,7 +6,7 @@
 [node name="LanceBeam" type="Node2D"]
 z_index = 1
 script = ExtResource("1_beam")
-Range = 900.0
+Range = 2000.0
 GrowTime = 3.0
 StartDamage = 15.0
 Damage = 240.0
@@ -14,7 +14,6 @@ StartWidth = 1.5
 Width = 22.0
 StartPower = 0.12
 PowerGrowth = 0.35
-EmberWidth = 12.0
 BeamColor = Color(1.8, 0.5, 0.12, 1)
 FireflyColor = Color(3, 1.2, 0.4, 1)
 TargetEffect = ExtResource("effect")

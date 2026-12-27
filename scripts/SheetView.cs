@@ -107,7 +107,7 @@ public partial class SheetView : Control
 		{
 			Moved = new()
 			{
-				["TitleLabel"] = Box(6f, 20f, MapScreen.TouchWidth, 36f),
+				["TitleLabel"] = Box(6f, 20f, MapScreen.TouchTitleWidth, 36f),
 				["PartyList"] = Box(6f, 528f, MapScreen.TouchWidth, 62f)
 			}
 		},

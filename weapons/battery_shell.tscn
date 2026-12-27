@@ -10,7 +10,7 @@
 [node name="BatteryShell" type="Node2D"]
 z_index = 2
 script = ExtResource("1_shell")
-Damage = 155.0
+Damage = 240.0
 Speed = 520.0
 MaxDistance = 1300.0
 ExplosionRadius = 150.0

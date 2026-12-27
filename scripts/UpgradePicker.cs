@@ -3,8 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-// The choice between two upgrades for one item. The same page after fights, at
-// stations, in markets and in events.
+// The choice between the two upgrades of a utility item, at stations and in markets.
 public static class UpgradePicker
 {
 	private static readonly Vector2 CardSize = new(354f, 232f);
@@ -14,7 +13,7 @@ public static class UpgradePicker
 	private const int MostInRow = 20;
 	private static readonly Color OtherColor = new(1f, 1f, 1f, 0.35f);
 
-	// For a weapon or a utility item. Pick gets 0 or 1. Price is only for markets, 0 when
+	// Pick gets 0 or 1. Price is only for markets, 0 when
 	// it costs nothing.
 	public static void Open(
 		Node parent,
@@ -24,8 +23,6 @@ public static class UpgradePicker
 		int price = 0)
 	{
 		ItemData item = GameData.GetItem(itemId);
-		int bits = player.Upgrades.GetValueOrDefault(itemId);
-		int level = WeaponUpgrades.CountLevels(bits);
 		var (first, second) = RunState.GetOffer(player, itemId);
 
 		var content = new VBoxContainer();
@@ -39,7 +36,7 @@ public static class UpgradePicker
 
 		head.AddChild(UiStyle.CreatePicture(item.Icon, 56f, UiStyle.GetFrame(item)));
 		head.AddChild(Popup.CreateLabel(
-			Words.T($"{item.ItemName} +{level + 1}\n") + Describe(item, bits),
+			Words.T($"{item.ItemName} +{1}\n") + Words.T("All of these that you have get better, also later ones"),
 			16,
 			Colors.White
 		));
@@ -131,19 +128,9 @@ public static class UpgradePicker
 		return row;
 	}
 
-	private static string Describe(ItemData item, int bits)
-	{
-		return bits == 0
-			? Words.T("All of these that you have get better, also later ones")
-			: Words.T($"Has {ItemUpgrades.Describe(item, bits)}");
-	}
-
-	// What it does, or for utility items what number changes
+	// What number changes
 	private static Control CreatePicture(ItemData item, int place)
 	{
-		if (item is WeaponData weapon)
-			return new UpgradePicture(WeaponUpgrades.Get(weapon.FiringType, place).Upgrade);
-
 		var row = new HBoxContainer
 		{
 			Alignment = BoxContainer.AlignmentMode.Center,

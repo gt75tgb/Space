@@ -1,6 +1,6 @@
 using Godot;
 
-// A small moving picture of what an upgrade does: the own gun is on the left, and what
+// A small moving picture of what an augment does that is an Upgrade: the own gun is on the left, and what
 // it fires at on the right. Everything repeats after a moment.
 public partial class UpgradePicture : Control
 {

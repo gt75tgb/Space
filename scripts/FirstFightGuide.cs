@@ -35,7 +35,7 @@ public partial class FirstFightGuide : PanelContainer
 				? "Push it to the left or right to turn"
 				: Words.T($"Turn with {Key("rotate_left")} and {Key("rotate_right")}"),
 			_ => FightInput.IsPressed("rotate_left") || FightInput.IsPressed("rotate_right")),
-		new(() => "Red arrows point at enemies that you can't see yet", null),
+		new(() => "Red arrows point at enemies that were found. The others can be anywhere", null),
 		new(() => "Small weapons aim and fire by themselves", null),
 		new(() => FightInput.IsTouch
 				? "Tap FOCUS and aim at an enemy: all small weapons fire at it. Tap it again to stop"

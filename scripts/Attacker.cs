@@ -6,4 +6,18 @@ public readonly record struct Attacker(long PlayerId, int ItemId)
 	public const int Other = -1;
 	public const int Ramming = -2;
 	public const int OwnFighters = -3;
+
+	// What augments do besides the hits of their weapon, see ShipAugments
+	public const int Augment = -4;
+
+	// The weapons of players also say on which mount they are, because the augments are
+	// different for each. Added to their ID above everything that GameData looks at.
+	private const int MountStep = 1000;
+
+	public static int WithMount(int itemId, int mountId) => itemId + (mountId + 1) * MountStep;
+
+	// Below 0 for whatever isn't on a mount
+	public static int GetMount(int itemId) => itemId < MountStep ? -1 : itemId / MountStep - 1;
+
+	public static int WithoutMount(int itemId) => itemId < MountStep ? itemId : itemId % MountStep;
 }

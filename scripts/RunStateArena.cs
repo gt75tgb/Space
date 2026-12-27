@@ -216,26 +216,32 @@ public partial class RunState
 		bool AddUtility(bool isMain) => (isMain || CountFree(SlotType.Utility) > 0) &&
 			AddItem(items.Where(item => item is UtilityData && !Owns(player, item) && !used.Contains(item.ItemId)), isMain);
 
+		// Each one only once. They are for what the player has now, and not for what else is in
+		// the package.
+		bool AddAugment()
+		{
+			Augment[] others = parts.Where(part => part.Kind == RewardKind.Augment).Select(part => (Augment)part.Value).ToArray();
+			Augment augment = DrawFittingAugments(player, random, AugmentRules.Offers, others)
+				.FirstOrDefault(augment => global::Augments.GetPrice(augment) <= left + slack);
+
+			if (augment == Augment.None)
+				return false;
+
+			Add(RewardKind.Augment, (int)augment);
+			return true;
+		}
+
 		bool AddUpgrade()
 		{
-			foreach (ItemData item in FindUpgradable(player, random))
-			{
-				// Two for the same one could be more than it can have
-				if (GetUpgradeWorth(item) > left + slack ||
-					parts.Any(part => part.Kind == RewardKind.KnownUpgrade && part.Value / 10 == item.ItemId))
-				{
-					continue;
-				}
+			UtilityData item = FindUpgradable(player, random)
+				.FirstOrDefault(item => GetUpgradeWorth(item) <= left + slack && !parts.Any(part =>
+					part.Kind == RewardKind.KnownUpgrade && part.Value / 10 == item.ItemId));
 
-				int[] places = Enumerable.Range(0, ItemUpgrades.CountPlaces(item))
-					.Where(place => (GetBits(player, item.ItemId) & (1 << place)) == 0)
-					.ToArray();
+			if (item == null)
+				return false;
 
-				Add(RewardKind.KnownUpgrade, item.ItemId * 10 + places[random.Next(places.Length)]);
-				return true;
-			}
-
-			return false;
+			Add(RewardKind.KnownUpgrade, item.ItemId * 10 + random.Next(2));
+			return true;
 		}
 
 		switch (kind)
@@ -268,7 +274,7 @@ public partial class RunState
 				break;
 
 			case PackageKind.Upgrades:
-				while (parts.Count < MostParts - 1 && AddUpgrade())
+				while (parts.Count < MostParts - 1 && AddAugment())
 				{
 				}
 
@@ -318,7 +324,7 @@ public partial class RunState
 		// Fills it up. The last part is always hull, which can be worth anything.
 		while (parts.Count < MostParts - 1 && left >= SmallestPart)
 		{
-			var fillers = new Func<bool>[] { () => AddSmallGun(false), () => AddUtility(false), AddUpgrade };
+			var fillers = new Func<bool>[] { () => AddSmallGun(false), () => AddUtility(false), AddAugment, AddUpgrade };
 
 			random.Shuffle(fillers);
 
@@ -354,6 +360,7 @@ public partial class RunState
 	{
 		RewardKind.Item => GameData.GetItem(part.Value).Price,
 		RewardKind.KnownUpgrade => GetUpgradeWorth(GameData.GetItem(part.Value / 10)),
+		RewardKind.Augment => global::Augments.GetPrice((Augment)part.Value),
 		RewardKind.Ship => Math.Max(GetShipPrice(player, GameData.GetShip(part.Value)), LeastShipWorth),
 		RewardKind.LargeMount => LargeMountPrice,
 		RewardKind.Repair => part.Value * RepairWorth,
@@ -367,14 +374,22 @@ public partial class RunState
 		return package.Parts.Sum(part => GetWorth(player, part));
 	}
 
-	// The items of a package, in the order in which they are handed out
-	public static int[] GetItems(Package package)
-	{
-		return package.Parts.Where(part => part.Kind == RewardKind.Item).Select(part => part.Value).ToArray();
-	}
+	private static bool HasPlace(Reward part) => part.Kind is RewardKind.Item or RewardKind.Augment;
 
-	// What a player would have with that package, once as many of its items as there are
-	// places have been handed out. Nothing really changes.
+	// In the order in which they are handed out: first the items, because an augment could go
+	// on a new weapon
+	private static IEnumerable<Reward> InOrder(Package package) => package.Parts.OrderBy(part => part.Kind switch
+	{
+		RewardKind.Ship or RewardKind.LargeMount => 0,
+		RewardKind.Augment => 2,
+		_ => 1
+	});
+
+	// The items and augments of a package, in that order. Each of them goes somewhere.
+	public static Reward[] GetPlaced(Package package) => InOrder(package).Where(HasPlace).ToArray();
+
+	// What a player would have with that package, once as many of those as there are places
+	// have been handed out. Nothing really changes.
 	public PlayerState PreviewPackage(long playerId, int index, IReadOnlyList<int> places)
 	{
 		RunState copy = FromDictionary(ToDictionary());
@@ -384,8 +399,8 @@ public partial class RunState
 		return player;
 	}
 
-	// False when the player has nothing like that to pick. Places say where its items go
-	// (ToMount, ToStorage), and those without one go where the host thinks.
+	// False when the player has nothing like that to pick. Places say where its items
+	// and augments go (ToMount, ToStorage), and those without one go where the host thinks.
 	public bool TryPickPackage(long playerId, int index, IReadOnlyList<int> places)
 	{
 		if (!Players.TryGetValue(playerId, out PlayerState player) ||
@@ -406,21 +421,24 @@ public partial class RunState
 		PlayerState player,
 		Package package,
 		IReadOnlyList<int> places,
-		int mostItems)
+		int mostPlaced)
 	{
-		int items = 0;
+		int placed = 0;
 
 		// First what makes room for the rest
-		foreach (Reward part in package.Parts
-			.OrderBy(part => part.Kind is RewardKind.Ship or RewardKind.LargeMount ? 0 : 1))
+		foreach (Reward part in InOrder(package))
 		{
+			if (HasPlace(part) && placed >= mostPlaced)
+				continue;
+
 			switch (part.Kind)
 			{
 				case RewardKind.Item:
-					if (items < mostItems)
-						AddItem(player, part.Value, places.ElementAtOrDefault(items));
+					AddItem(player, part.Value, places.ElementAtOrDefault(placed++));
+					break;
 
-					items++;
+				case RewardKind.Augment:
+					RunState.GiveAugment(player, (Augment)part.Value, places.ElementAtOrDefault(placed++));
 					break;
 
 				case RewardKind.KnownUpgrade:

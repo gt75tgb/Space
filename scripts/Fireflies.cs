@@ -28,10 +28,13 @@ public partial class Fireflies : Node2D
 	private readonly Color _color;
 	private float _age;
 
-	public Fireflies(Vector2 from, Vector2 to, Color color)
+	// The amount is from 0 to 1
+	public Fireflies(Vector2 from, Vector2 to, Color color, float amount)
 	{
 		_color = color;
-		_lights = new Light[Mathf.Clamp((int)(from.DistanceTo(to) / Gap), 8, Most)];
+
+		int most = Mathf.Clamp((int)(from.DistanceTo(to) / Gap), 8, Most);
+		_lights = new Light[Mathf.CeilToInt(most * amount)];
 		ZIndex = 1;
 
 		Vector2 side = (to - from).Normalized().Orthogonal();

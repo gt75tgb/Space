@@ -11,6 +11,7 @@ public partial class ItemSlot : Button, ILooks
 	private readonly TextureRect _picture;
 	private readonly Label _corner;
 	private readonly Label _ammo;
+	private AugmentDots _dots;
 	private bool _isEmpty;
 
 	public ItemSlot()
@@ -105,6 +106,19 @@ public partial class ItemSlot : Button, ILooks
 
 		if (GameData.GetLevel(itemId.Value) is > 0 and int level)
 			_corner.Text = $"+{level}";
+	}
+
+	// Only for weapons on the ship
+	public void ShowAugments(int filled, int slots)
+	{
+		if (_dots == null)
+		{
+			_dots = new AugmentDots();
+			_dots.SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect, LayoutPresetMode.KeepSize, 3);
+			AddChild(_dots);
+		}
+
+		_dots.Show(filled, slots);
 	}
 
 	// What is left of what a weapon can carry. Nothing for those that need none.

@@ -16,6 +16,9 @@ public partial class MapScreen : Control, ILooks
 	// On a phone all of the map is on one page, and the players are in a small row below it
 	public const float TouchWidth = 1290f;
 
+	// The titles end before the button for the ship there
+	public const float TouchTitleWidth = 800f;
+
 	// A finger means the closest stop that is not further away than this. Those that are
 	// open are easier to hit.
 	private const float TouchReach = 62f;
@@ -82,7 +85,7 @@ public partial class MapScreen : Control, ILooks
 		_whereLabel = Popup.CreateLabel("", 14, Sectors.GetColor(_run.State.Sector));
 		_whereLabel.HorizontalAlignment = HorizontalAlignment.Center;
 		_whereLabel.Position = WherePlace;
-		_whereLabel.Size = new Vector2(FightInput.IsTouch ? TouchWidth : 1152f, 20f);
+		_whereLabel.Size = new Vector2(FightInput.IsTouch ? TouchTitleWidth : 1152f, 20f);
 		AddChild(_whereLabel);
 		_nodes = GetNode<Control>("Nodes");
 
@@ -613,7 +616,9 @@ public partial class MapScreen : Control, ILooks
 			Text = (id == _lobby.LeaderId ? "♛ " : "") + player.Name,
 			SizeFlagsHorizontal = SizeFlags.ExpandFill,
 			ClipText = true,
-			AutoTranslateMode = AutoTranslateModeEnum.Disabled
+			AutoTranslateMode = AutoTranslateModeEnum.Disabled,
+			TooltipText = AugmentTexts.DescribeAll(player),
+			MouseFilter = MouseFilterEnum.Pass
 		};
 		var credits = new Label { Text = player.Credits.ToString(), TooltipText = "Credits" };
 

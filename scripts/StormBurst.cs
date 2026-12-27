@@ -40,6 +40,9 @@ public partial class StormBurst : Node2D, IShot
 
 	public bool IsSmall { get; set; }
 
+	// Whom it strikes, the same on every machine. Null when it looks for the closest ones.
+	public IReadOnlyList<Enemy> Chosen { get; set; }
+
 	private readonly List<Vector2> _ends = new();
 	private readonly List<Vector2[]> _paths = new();
 	private bool _hasStruck;
@@ -85,7 +88,9 @@ public partial class StormBurst : Node2D, IShot
 
 	private void Strike()
 	{
-		Node2D[] struck = FindTargets(this, GlobalPosition, Range, CollisionMask).Take(Targets).ToArray();
+		Node2D[] struck = Chosen != null
+			? Chosen.Where(enemy => IsInstanceValid(enemy) && !enemy.IsQueuedForDeletion()).ToArray<Node2D>()
+			: FindTargets(this, GlobalPosition, Range, CollisionMask).Take(Targets).ToArray();
 
 		int spare = struck.Length > 0 && Upgrades.HasFlag(Upgrade.Discharge) ? Targets - struck.Length : 0;
 

@@ -42,6 +42,10 @@ public class UtilitySlot
 
 	private double Cooldown => Numbers.Cooldown * _cooldownFactor;
 
+	// How long it has to rest when it is used now, nothing before a free second jump. Not for
+	// items that only work once.
+	public double NextCooldown => _secondLeft > 0.0 ? 0.0 : Cooldown;
+
 	public void StartCooldown()
 	{
 		if (Data.IsOncePerFight)

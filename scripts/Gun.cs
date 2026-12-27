@@ -101,13 +101,17 @@ public partial class Gun : Node2D
 	// The player it belongs to, 0 for enemies
 	public long OwnerId;
 
-	// What it is, for the log of the run, see Attacker
+	// What it is and on which mount, for its augments and the log of the run, see Attacker
 	public int ItemId;
 
 	// How much stronger than normal it is, from upgrades
 	public float DamageFactor = 1.0f;
 
-	// Everything that its levels have given it, see WeaponUpgrades
+	// How much faster its shots live: they fly and turn faster, but not further. See
+	// ShipAugments.
+	public float Pace = 1.0f;
+
+	// What its augments have given it, see WeaponUpgrades
 	public Upgrade Upgrades;
 
 	// How often a shot costs nothing, no ammo and no power, from 0 to 1
@@ -305,6 +309,7 @@ public partial class Gun : Node2D
 			if (bullet is MortarShell shell)
 			{
 				shell.Distance = distance;
+				shell.Speed *= Pace;
 
 				// Shells of enemies always show where they land
 				shell.ShowsWarning |= OwnerId == 0;
@@ -320,6 +325,7 @@ public partial class Gun : Node2D
 			{
 				far.Lifetime *= ReachFactor;
 				far.Volley = volley;
+				far.Pace = Pace;
 			}
 
 			parent.AddChild(bullet);

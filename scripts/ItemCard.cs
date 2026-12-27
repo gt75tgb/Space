@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 // A button that shows what something is, what it can do and what it costs.
@@ -31,13 +32,64 @@ public partial class ItemCard : Button
 		ThemeTypeVariation = "CardButton";
 	}
 
-	public ItemCard(Vector2 size, Texture2D picture, string title, Color? frame = null, bool isCompact = false) : this()
+	public ItemCard(Vector2 size, Texture2D picture, string title, Color? frame = null, bool isCompact = false)
+		: this(size, pictureSize => UiStyle.CreatePicture(picture, pictureSize, frame), title, isCompact)
+	{
+	}
+
+	private ItemCard(Vector2 size, Func<float, Control> createPicture, string title, bool isCompact) : this()
 	{
 		_isCompact = isCompact;
 		_isTile = size == TileSize;
 		CustomMinimumSize = size;
-		Build(picture, frame);
+		Build(createPicture);
 		_title.Text = title;
+	}
+
+	// Note says on which weapons of the player it could go
+	public static ItemCard ForAugment(Vector2 size, RunState.PlayerState player, Augment augment, bool isCompact = false)
+	{
+		Augments.Info info = Augments.Get(augment);
+		var card = new ItemCard(
+			size,
+			pictureSize => new AugmentPicture(augment, pictureSize),
+			AugmentTexts.GetName(augment),
+			isCompact
+		)
+		{
+			TooltipText = AugmentTexts.GetTip(augment)
+		};
+		var (fit, fits) = AugmentTexts.DescribeFit(player, augment);
+
+		UiStyle.SetTextColor(card._title, Rarities.GetColor(info.Rarity));
+		card.SetCategory(size == TileSize ? "Augment" : AugmentTexts.GetStyles(augment), UiStyle.Good);
+		card.SetText(AugmentTexts.Describe(augment), "");
+		card.SetNote(fit, fits ? UiStyle.Quiet : UiStyle.Bad);
+
+		// What it does is all that matters, and there is only room for more on bigger cards
+		if (!isCompact && !card._isTile)
+		{
+			card._stats.ClipText = false;
+			card._stats.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+			card._stats.MaxLinesVisible = LinesOfAugment;
+			card._stats.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
+		}
+
+		return card;
+	}
+
+	private const int LinesOfAugment = 2;
+
+	// One that can be picked or bought, with how many of it that brings
+	public static ItemCard ForNewAugment(Vector2 size, RunState.PlayerState player, Augment augment, bool isCompact = false)
+	{
+		ItemCard card = ForAugment(size, player, augment, isCompact);
+		int copies = Augments.CountCopies(augment);
+
+		if (copies > 1)
+			card.SetPlace($"×{copies}");
+
+		return card;
 	}
 
 	// Compact cards have room for four lines
@@ -50,7 +102,12 @@ public partial class ItemCard : Button
 		};
 
 		UiStyle.SetTextColor(card._title, Rarities.GetColor(item.Rarity));
-		card.SetCategory(item.Category, item.CategoryColor);
+
+		// A tile has no room for the style, but the popup has it
+		card.SetCategory(
+			item is WeaponData weapon && size != TileSize ? Words.T($"{item.Category}  ·  {AugmentTexts.GetName(weapon.Style)}") : item.Category,
+			item.CategoryColor
+		);
 		string upgrades = GameData.DescribeUpgrades(itemId);
 
 		// What it has learned is more important than what everybody knows about it
@@ -62,7 +119,7 @@ public partial class ItemCard : Button
 	}
 
 	// The picture with the price beside it, and three lines below
-	private void BuildTile(Container margin, Texture2D picture, Color? frame)
+	private void BuildTile(Container margin, Func<float, Control> createPicture)
 	{
 		var lines = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
 
@@ -72,7 +129,7 @@ public partial class ItemCard : Button
 		var top = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
 
 		lines.AddChild(top);
-		top.AddChild(UiStyle.CreatePicture(picture, TileSlotSize, frame));
+		top.AddChild(createPicture(TileSlotSize));
 
 		var side = new VBoxContainer
 		{
@@ -97,7 +154,7 @@ public partial class ItemCard : Button
 		_text = AddLine(lines, 13, UiStyle.Quiet);
 	}
 
-	private void Build(Texture2D picture, Color? frame)
+	private void Build(Func<float, Control> createPicture)
 	{
 		ClipContents = true;
 
@@ -121,7 +178,7 @@ public partial class ItemCard : Button
 
 		if (_isTile)
 		{
-			BuildTile(margin, picture, frame);
+			BuildTile(margin, createPicture);
 			return;
 		}
 
@@ -129,7 +186,7 @@ public partial class ItemCard : Button
 		row.AddThemeConstantOverride("separation", 10);
 		margin.AddChild(row);
 
-		row.AddChild(UiStyle.CreatePicture(picture, _isCompact ? SmallSlotSize : SlotSize, frame));
+		row.AddChild(createPicture(_isCompact ? SmallSlotSize : SlotSize));
 
 		var lines = new VBoxContainer
 		{

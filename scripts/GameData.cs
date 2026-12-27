@@ -20,8 +20,8 @@ public static class GameData
 	public const int UtilitySlots = 5;
 
 	// An upgraded item has the ID of the normal one plus this for each level. For
-	// weapons and utility items it isn't a number of levels, but one bit for each
-	// upgrade that they have, see ItemUpgrades.
+	// utility items it isn't a number of levels, but which of their two options they have, and
+	// for weapons one bit for each Upgrade that the augments of their mount give them.
 	private const int LevelStep = 1000;
 
 	// And this for every shot that its ammo is missing. That way the ammo stays
@@ -383,36 +383,42 @@ public static class GameData
 	private static int GetLevelPart(int itemId) => itemId % SpentStep / LevelStep % MagazineStep;
 
 	// Above that is how much more ammo a weapon can hold, in halves of the normal amount.
-	// Its owner has an Extradimensional magazine, see RunState.FitMagazines.
+	// Its owner has an Extradimensional magazine, see RunState.FitWeapons.
 	private const int MagazineStep = 16;
 
 	private static int GetMagazine(int itemId) => itemId % SpentStep / LevelStep / MagazineStep;
 
-	public static int GetLevel(int itemId)
+	// Weapons have none. Their augments belong to the mount, see RunState.GetAugments.
+	public static int GetLevel(int itemId) => GetItem(itemId) switch
 	{
-		return ItemUpgrades.CanUpgrade(GetItem(itemId))
-			? WeaponUpgrades.CountLevels(GetLevelPart(itemId))
-			: GetLevelPart(itemId);
-	}
+		WeaponData => 0,
+		UtilityData => GetUtilityOption(itemId) == UtilityOption.None ? 0 : 1,
+		_ => GetLevelPart(itemId)
+	};
 
 	public static UtilityOption GetUtilityOption(int itemId)
 	{
 		return GetItem(itemId) is UtilityData ? (UtilityOption)GetLevelPart(itemId) : UtilityOption.None;
 	}
 
-	// The names of all upgrades that it has, empty without any
+	// The name of the option that a utility item has, empty without any
 	public static string DescribeUpgrades(int itemId)
 	{
-		return ItemUpgrades.Describe(GetItem(itemId), GetLevelPart(itemId));
+		return GetItem(itemId) is UtilityData utility && GetUtilityOption(itemId) is not UtilityOption.None and var option
+			? UtilityUpgrades.Get(utility.Kind, option).Name
+			: "";
 	}
 
 	// Only weapons have any
 	public static Upgrade GetUpgrades(int itemId)
 	{
 		return GetItem(itemId) is WeaponData weapon
-			? WeaponUpgrades.Read(weapon.FiringType, GetLevelPart(itemId))
+			? WeaponUpgrades.Read(weapon.FiringType, GetUpgradeBits(itemId))
 			: Upgrade.None;
 	}
+
+	// The same as bits, see Augments.GetBits
+	public static int GetUpgradeBits(int itemId) => GetItem(itemId) is WeaponData ? GetLevelPart(itemId) : 0;
 
 	public static int AtLevel(int itemId, int level)
 	{
@@ -462,17 +468,17 @@ public static class GameData
 		return max > 0 ? Words.T($"{name} ({GetAmmo(itemId)}/{max})") : name;
 	}
 
-	// For example "Laser +1"
+	// For example "Armor plating +1"
 	public static string GetItemName(int itemId)
 	{
 		string name = GetItem(itemId).ItemName;
 		return GetLevel(itemId) > 0 ? Words.T($"{name} +{GetLevel(itemId)}") : name;
 	}
 
-	// How much better an item is for its level: 1 is normal. Weapons and utility items
-	// have upgrades instead.
+	// How much better an item is for its level: 1 is normal. Weapons have augments
+	// and utility items options instead.
 	public static float GetPower(int itemId)
 	{
-		return ItemUpgrades.CanUpgrade(GetItem(itemId)) ? 1f : 1f + 0.25f * GetLevel(itemId);
+		return GetItem(itemId) is WeaponData or UtilityData ? 1f : 1f + 0.25f * GetLevel(itemId);
 	}
 }

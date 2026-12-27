@@ -1,7 +1,7 @@
 using Godot;
 
-// The beam of a GrowingBeamGun, along its own right side. When it ends it is gone at once
-// and leaves fireflies.
+// The beam of a GrowingBeamGun, along its own right side. When it ends it is gone at once,
+// and leaves particles if it took a lot of power.
 public partial class GrowingBeam : Node2D
 {
 	[Export]
@@ -59,9 +59,9 @@ public partial class GrowingBeam : Node2D
 	// How many times its Damage and power the beam of a player reaches when it stays on long enough
 	public const float MostGrowth = 2f;
 
-	// From this width on it leaves BeamEmbers when it ends, 0 for never
-	[Export]
-	public float EmberWidth = 0f;
+	// It leaves particles when it took more than this at the end, as a part of the power that
+	// its weapon needs after GrowTime. The more it took, the more of them, up to MostGrowth.
+	private const float ParticlePower = 1f;
 
 	// Seconds between two hits, so that they are heard as single ones
 	private const float HitInterval = 0.1f;
@@ -148,20 +148,20 @@ public partial class GrowingBeam : Node2D
 		if (_pending > 0f)
 			Cast(_pending);
 
+		// Both are gone with its Strength
 		float width = WidthNow;
+		float amount = Mathf.InverseLerp(ParticlePower, MostGrowth, PowerPart);
 
 		IsOn = false;
 		Strength = 0f;
 
-		if (!IsInstanceValid(_parent))
+		if (amount <= 0f || !IsInstanceValid(_parent))
 			return;
 
 		Vector2 end = ToGlobal(new Vector2(_length, 0f));
 
-		_parent.AddChild(new Fireflies(GlobalPosition, end, FireflyColor));
-
-		if (EmberWidth > 0f && width >= EmberWidth)
-			_parent.AddChild(new BeamEmbers(GlobalPosition, end, width, FireflyColor));
+		_parent.AddChild(new Fireflies(GlobalPosition, end, FireflyColor, amount));
+		_parent.AddChild(new BeamEmbers(GlobalPosition, end, width, FireflyColor, amount));
 	}
 
 	public override void _PhysicsProcess(double delta)

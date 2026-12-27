@@ -442,6 +442,8 @@ public partial class RunManager : Node
 
 		if (_resumed != null)
 			State.Rejoin(_lobby.Players.Values);
+		else
+			TestAugments.Give(State);
 
 		Log = new RunLog(State, _resumed != null);
 		_resumed = null;
@@ -520,6 +522,7 @@ public partial class RunManager : Node
 		if (IsBetweenStops(phase))
 		{
 			State.FinishStop();
+
 			SavedRun.Save(State);
 		}
 
@@ -785,13 +788,13 @@ public partial class RunManager : Node
 	{
 		_readyToFight.Clear();
 		_isFightWaiting = true;
-		Rpc(MethodName.ReceivePreview, preview.Enemies, preview.Counts, preview.Primes, preview.Places);
+		Rpc(MethodName.ReceivePreview, preview.Enemies, preview.Counts, preview.Primes);
 	}
 
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
-	private void ReceivePreview(string[] enemies, int[] counts, int[] primes, Vector2[] places)
+	private void ReceivePreview(string[] enemies, int[] counts, int[] primes)
 	{
-		_run.ShowPreview(new FightPreview(enemies, counts, primes, places));
+		_run.ShowPreview(new FightPreview(enemies, counts, primes));
 		RpcId(1, MethodName.ReportReadyToFight);
 	}
 
@@ -1012,7 +1015,7 @@ public partial class RunManager : Node
 		return _places.Remove(playerId, out List<int> places) ? places : new List<int>();
 	}
 
-	// More items than any package has
+	// More things than any package has
 	private const int MostPlaces = 20;
 
 	// In a market, or right after buying a new ship
@@ -1257,7 +1260,7 @@ public partial class RunManager : Node
 		_lobby.ClearReady();
 	}
 
-	// Choice is which of the two upgrades, 0 or 1, or where an item goes (RunState.ToMount)
+	// Choice is which of the two upgrades, 0 or 1, or where an item or an augment goes (RunState.ToMount)
 	public void PickReward(int index, int choice = 0)
 	{
 		RpcId(1, MethodName.RequestReward, index, choice);
@@ -1310,33 +1313,6 @@ public partial class RunManager : Node
 		BroadcastState();
 	}
 
-	// One that an event came with
-	public void TakeEventUpgrade(int weaponId, int choice)
-	{
-		RpcId(1, MethodName.RequestEventUpgrade, weaponId, choice);
-	}
-
-	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
-	private void RequestEventUpgrade(int weaponId, int choice)
-	{
-		long id = Multiplayer.GetRemoteSenderId();
-
-		if (!Multiplayer.IsServer() ||
-			!IsAt(id, Phase.Event) ||
-			!State.Players.TryGetValue(id, out RunState.PlayerState player))
-		{
-			return;
-		}
-
-		var offer = RunState.GetOffer(player, weaponId);
-
-		if (!State.TryTakeEventUpgrade(id, weaponId, choice))
-			return;
-
-		Log?.AddUpgrade(State, id, "event", weaponId, offer, choice);
-		BroadcastState();
-	}
-
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestReward(int index, int choice)
 	{
@@ -1357,17 +1333,125 @@ public partial class RunManager : Node
 
 		// Both are gone from the state afterwards
 		Reward reward = player.Rewards.ElementAtOrDefault(index);
+		Augment[] augments = player.Rewards.Where(other => other.Kind == RewardKind.Augment).Select(other => (Augment)other.Value).ToArray();
 		var offer = RunState.GetOffer(player, reward.Value);
 
 		if (!State.TryPickReward(id, index, choice))
 			return;
 
-		if (reward.Kind == RewardKind.Upgrade)
-		{
-			string source = State.CurrentNode?.Type == NodeType.Repair ? "station" : "reward";
-			Log?.AddUpgrade(State, id, source, reward.Value, offer, choice);
-		}
+		string source = State.CurrentNode?.Type == NodeType.Repair ? "station" : "reward";
 
+		if (reward.Kind == RewardKind.Upgrade)
+			Log?.AddUpgrade(State, id, source, reward.Value, offer, choice);
+		else if (reward.Kind == RewardKind.Augment)
+			Log?.AddAugment(State, id, source, augments, (Augment)reward.Value);
+
+		BroadcastState();
+	}
+
+	// =========================
+	// AUGMENTS
+	// =========================
+
+	// Any time between two fights, also while everybody picks a package in an arena
+	private bool CanChangeAugments(long playerId)
+	{
+		return Multiplayer.IsServer() &&
+			CurrentPhase is Phase.Map or Phase.Market or Phase.Event or Phase.Reward &&
+			State?.Players.ContainsKey(playerId) == true;
+	}
+
+	// On the map the run was saved before this
+	private void FinishAugments()
+	{
+		if (CurrentPhase == Phase.Map)
+			SavedRun.Save(State);
+
+		BroadcastState();
+	}
+
+	// From and to are a mount or the storage (RunState.AugmentStorage), and to can also be
+	// RunState.AugmentWaste. Without is the one whose place it takes, none for a free one.
+	public void MoveAugment(Augment augment, int from, int to, Augment without = Augment.None)
+	{
+		RpcId(1, MethodName.RequestMoveAugment, (int)augment, from, to, (int)without);
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
+	private void RequestMoveAugment(int augment, int from, int to, int without)
+	{
+		long id = Multiplayer.GetRemoteSenderId();
+
+		if (CanChangeAugments(id) && State.TryMoveAugment(id, (Augment)augment, from, to, (Augment)without))
+			FinishAugments();
+	}
+
+	// The free one after strong enemies. Place is where it goes (RunState.ToMount, ToStorage),
+	// for all of these.
+	public void PickAugment(int index, int place)
+	{
+		RpcId(1, MethodName.RequestAugment, index, place);
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
+	private void RequestAugment(int index, int place)
+	{
+		long id = Multiplayer.GetRemoteSenderId();
+
+		if (!Multiplayer.IsServer() || !IsAt(id, Phase.Reward) || !State.Players.TryGetValue(id, out RunState.PlayerState player))
+			return;
+
+		Augment[] offered = player.AugmentOffers.ToArray();
+
+		if (!State.TryPickAugment(id, index, place))
+			return;
+
+		Log?.AddAugment(State, id, "free", offered, offered[index]);
+		BroadcastState();
+	}
+
+	// One that an event came with
+	public void TakeEventAugment(int index, int place)
+	{
+		RpcId(1, MethodName.RequestEventAugment, index, place);
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
+	private void RequestEventAugment(int index, int place)
+	{
+		long id = Multiplayer.GetRemoteSenderId();
+
+		if (!Multiplayer.IsServer() || !IsAt(id, Phase.Event) || !State.Players.TryGetValue(id, out RunState.PlayerState player))
+			return;
+
+		Augment[] offered = player.EventAugments.ToArray();
+
+		if (!State.TryTakeEventAugment(id, index, place))
+			return;
+
+		Log?.AddAugment(State, id, "event", offered, offered[index]);
+		BroadcastState();
+	}
+
+	public void BuyAugment(int index, int place)
+	{
+		RpcId(1, MethodName.RequestBuyAugment, index, place);
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
+	private void RequestBuyAugment(int index, int place)
+	{
+		long id = Multiplayer.GetRemoteSenderId();
+
+		if (!CanTrade(id) || !State.Players.TryGetValue(id, out RunState.PlayerState player))
+			return;
+
+		Augment[] offered = player.MarketAugments.Select(offer => offer.Augment).ToArray();
+
+		if (!State.TryBuyAugment(id, index, place))
+			return;
+
+		Log?.AddAugment(State, id, "market", offered, offered[index]);
 		BroadcastState();
 	}
 
@@ -1465,6 +1549,19 @@ public partial class RunManager : Node
 
 		if (State.IsPartyDestroyed || State.IsDuelLost)
 			FinishFight(false);
+	}
+
+	// Host only. What it does is shown on every machine. Targets are the enemies that it is for.
+	public void SendAugment(long ownerId, Augment augment, float strength, Vector2 position, long[] targets)
+	{
+		Rpc(MethodName.ReceiveAugment, ownerId, (int)augment, strength, position, targets);
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
+	private void ReceiveAugment(long ownerId, int augment, float strength, Vector2 position, long[] targets)
+	{
+		if (CurrentPhase == Phase.Encounter)
+			_run?.ShowAugment(ownerId, (Augment)augment, strength, position, targets);
 	}
 
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]

@@ -194,6 +194,27 @@ def show_upgrades(runs):
           "Only offers where somebody took one of the two. 50% means that both are as good.")
 
 
+def show_augments(runs):
+    found = defaultdict(lambda: [0, 0])
+
+    for run in runs:
+        # Runs from before there were any don't have it
+        for augment in run.get("Augments", []):
+            found[augment["Picked"]][0] += 1
+
+            for name in augment["Offered"]:
+                found[name][1] += 1
+
+    rows = [
+        [name, few(offered), picked, share(picked, offered)]
+        for name, (picked, offered) in sorted(found.items(), key=lambda pair: (-pair[1][0] / max(pair[1][1], 1), pair[0]))
+    ]
+
+    if rows:
+        table("Augments", ["", "Offered", "Picked", "How often"], rows,
+              "Only offers where somebody took one.")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Adds up the logs of all runs.")
     parser.add_argument("folder", nargs="?", type=Path, default=default_folder())
@@ -220,6 +241,7 @@ def main():
     show_fights(fights, options.mode)
     show_weapons(fights)
     show_upgrades(runs)
+    show_augments(runs)
 
 
 if __name__ == "__main__":

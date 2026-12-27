@@ -22,7 +22,7 @@ public record Package(PackageKind Kind, List<Reward> Parts)
 		PackageKind.BigGuns => "Big guns",
 		PackageKind.SmallGuns => "Small guns",
 		PackageKind.Systems => "Ship systems",
-		PackageKind.Upgrades => "Upgrades",
+		PackageKind.Upgrades => "Augments",
 		PackageKind.Ship => "Another ship",
 		PackageKind.LargeMount => "Large mount",
 		_ => "Repairs and armor"

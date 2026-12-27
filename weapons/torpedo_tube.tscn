@@ -10,7 +10,7 @@ texture = ExtResource("1_sprite")
 offset = Vector2(0, -20)
 script = ExtResource("2_gun")
 BulletScene = ExtResource("3_shot")
-FireRate = 0.1
+FireRate = 0.12
 SlotType = 2
 FireSound = ExtResource("fire_sound")
 

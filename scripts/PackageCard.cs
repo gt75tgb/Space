@@ -86,7 +86,9 @@ public partial class PackageCard : Button
 
 		row.AddThemeConstantOverride("separation", 9);
 		texts.AddThemeConstantOverride("separation", -2);
-		row.AddChild(UiStyle.CreatePicture(picture, PictureSize, item == null ? null : UiStyle.GetFrame(item)));
+		row.AddChild(part.Kind == RewardKind.Augment
+			? new AugmentPicture((Augment)part.Value, PictureSize)
+			: UiStyle.CreatePicture(picture, PictureSize, item == null ? null : UiStyle.GetFrame(item)));
 		row.AddChild(texts);
 		texts.AddChild(first);
 		title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -141,6 +143,15 @@ public partial class PackageCard : Button
 				var (name, text) = ItemUpgrades.Get(owned, part.Value % 10);
 
 				return (owned.Icon, Words.T($"{owned.ItemName}: {name}"), text, Words.T($"{name}\n{text}\nFor all you have, also later ones"));
+
+			case RewardKind.Augment:
+				var augment = (Augment)part.Value;
+				int copies = Augments.CountCopies(augment);
+				string title = copies > 1
+					? Words.T($"{copies} augments: {AugmentTexts.GetName(augment)}")
+					: Words.T($"Augment: {AugmentTexts.GetName(augment)}");
+
+				return (null, title, AugmentTexts.Describe(augment), AugmentTexts.GetTip(augment));
 
 			case RewardKind.Ship:
 				ShipData ship = GameData.GetShip(part.Value);

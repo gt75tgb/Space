@@ -1,6 +1,6 @@
 using Godot;
 
-// What a wide beam falls apart into when it ends: single pixels everywhere it has been, that
+// What a strong beam falls apart into when it ends: single pixels everywhere it has been, that
 // are gone almost at once. The Fireflies are fewer and stay longer.
 public partial class BeamEmbers : Node2D
 {
@@ -17,9 +17,11 @@ public partial class BeamEmbers : Node2D
 	private readonly Color _color;
 	private float _age;
 
-	public BeamEmbers(Vector2 from, Vector2 to, float width, Color color)
+	// The amount is from 0 to 1
+	public BeamEmbers(Vector2 from, Vector2 to, float width, Color color, float amount)
 	{
-		int count = Mathf.Clamp((int)(from.DistanceTo(to) / Gap), 8, Most);
+		int most = Mathf.Clamp((int)(from.DistanceTo(to) / Gap), 8, Most);
+		int count = Mathf.CeilToInt(most * amount);
 
 		if (Settings.HasFewerEffects)
 			count /= 3;

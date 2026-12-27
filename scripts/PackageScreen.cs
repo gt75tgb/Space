@@ -145,7 +145,7 @@ public partial class PackageScreen : Control
 
 		RunState.PlayerState player = Player;
 		string current = $"{player.ShipId}|{player.HasLargeMount}|{player.Hull}|{player.Armor}|{player.MaxHull}|" +
-			$"{string.Join(",", player.Equipped)}|{string.Join(",", player.Storage)}|{player.Packages.Count}|{Words.Language}";
+			$"{string.Join(",", player.Equipped)}|{string.Join(",", player.Storage)}|{AugmentTexts.GetSign(player)}|{player.Packages.Count}|{Words.Language}";
 
 		// Replacing the buttons could swallow a click
 		if (current == _shown)
@@ -186,7 +186,7 @@ public partial class PackageScreen : Control
 		}
 	}
 
-	// One question after the other for the items of a package. Nothing is taken before the
+	// One question after the other for the items and augments of a package. Nothing is taken before the
 	// last answer.
 	private void AskPlaces(int index, List<int> places)
 	{
@@ -198,20 +198,24 @@ public partial class PackageScreen : Control
 
 		Package package = Player.Packages[index];
 
-		foreach (int itemId in RunState.GetItems(package).Skip(places.Count))
+		foreach (Reward part in RunState.GetPlaced(package).Skip(places.Count))
 		{
 			// With the items before it, and on the new ship when there is one
 			RunState.PlayerState player = state.PreviewPackage(id, index, places);
 
-			if (MountPicker.IsNeeded(player, itemId))
+			Color color = UiStyle.GetPlayerColor(state.Players.Keys, id);
+
+			void Answer(int place) => AskPlaces(index, places.Append(place).ToList());
+
+			if (part.Kind == RewardKind.Augment)
 			{
-				MountPicker.Open(
-					this,
-					player,
-					UiStyle.GetPlayerColor(state.Players.Keys, id),
-					itemId,
-					place => AskPlaces(index, places.Append(place).ToList())
-				);
+				AugmentPicker.OpenPlace(this, player, color, (Augment)part.Value, Answer);
+				return;
+			}
+
+			if (MountPicker.IsNeeded(player, part.Value))
+			{
+				MountPicker.Open(this, player, color, part.Value, Answer);
 				return;
 			}
 
@@ -288,7 +292,10 @@ public partial class PackageScreen : Control
 			actions.Add(new PopupAction("Put in storage", () => _run.StoreItem(place.Index), true, Sound.Equip));
 		}
 
-		ItemPopup.Open(this, itemId, GameData.GetShip(Player.ShipId), actions.ToArray());
+		if (place.IsStored)
+			ItemPopup.Open(this, itemId, GameData.GetShip(Player.ShipId), actions.ToArray());
+		else
+			ItemPopup.OpenMounted(this, _run, place.Index, actions.ToArray());
 	}
 
 	private void PutOnShip(int itemId)

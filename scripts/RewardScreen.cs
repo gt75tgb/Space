@@ -41,6 +41,9 @@ public partial class RewardScreen : Control
 	// Nothing left to do here
 	private bool _isDone;
 
+	// A free augment comes first, after strong enemies
+	private bool _picksAugment;
+
 	// What the offers of ships were last built from
 	private string _shown;
 
@@ -66,16 +69,29 @@ public partial class RewardScreen : Control
 
 		_wasDestroyed = !Player.HasShip || isFittingOut;
 
-		// Only to look at, nothing can be changed here
+		// Only augments can be changed here
 		_gear = new GearPanel(null, false) { Position = GearPlace };
 		AddChild(_gear);
 		ShowGear();
 
+		_picksAugment = !_isDone && Player.AugmentOffers.Count > 0;
 		ShowTitle();
 
+		if (_picksAugment)
+			ShowAugments();
+		else
+			ShowNext();
+
+		_run.RunChanged += OnRunChanged;
+		_lobby.LobbyUpdated += RefreshWaiting;
+		RefreshWaiting();
+	}
+
+	private void ShowNext()
+	{
 		if (_isDone)
 			ShowDone();
-		else if (isFittingOut)
+		else if (Player.IsFittingOut)
 			Callable.From(OnRunChanged).CallDeferred();
 		else if (_wasDestroyed)
 			ShowShips();
@@ -83,10 +99,6 @@ public partial class RewardScreen : Control
 			ShowRewards();
 		else
 			AddContinue("Continue");
-
-		_run.RunChanged += OnRunChanged;
-		_lobby.LobbyUpdated += RefreshWaiting;
-		RefreshWaiting();
 	}
 
 	public override void _ExitTree()
@@ -106,7 +118,7 @@ public partial class RewardScreen : Control
 				Words.T($"Sector {_run.State.Sector} is done!"),
 				Words.T($"Everyone gets {credits} credits, and all ships are repaired\nPick one of the best items")
 			),
-			NodeType.Repair => ("Repair station", "Pick one: repairs or an upgrade"),
+			NodeType.Repair => ("Repair station", "Pick one: repairs, an augment or an upgrade"),
 			NodeType.Salvage => ("Salvage", "Pick one thing to take with you"),
 			_ when credits > 0 => ("Victory!", Words.T($"Everyone gets {credits} credits\nPick one more reward")),
 			_ => ("The fight is over", "There is no reward this time")
@@ -117,6 +129,11 @@ public partial class RewardScreen : Control
 
 		if (_wasDestroyed)
 			text = (credits > 0 ? Words.T($"Everyone gets {credits} credits\n") : "") + Words.T("Your ship was destroyed");
+
+		if (_picksAugment)
+		{
+			text = Words.T(text).Split('\n')[0] + "\n" + Words.T("First pick an augment for one of your weapons");
+		}
 
 		GetNode<Label>("TitleLabel").Text = title;
 		GetNode<Label>("RewardLabel").Text = text;
@@ -130,6 +147,37 @@ public partial class RewardScreen : Control
 		{
 			_rewardList.RemoveChild(child);
 			child.QueueFree();
+		}
+	}
+
+	// =========================
+	// THE FREE AUGMENT
+	// =========================
+
+	private void ShowAugments()
+	{
+		RunState.PlayerState player = Player;
+
+		ClearList();
+		_pageButton.Visible = false;
+		_rewardList.Columns = FightInput.IsTouch ? player.AugmentOffers.Count : 2;
+
+		for (int i = 0; i < player.AugmentOffers.Count; i++)
+		{
+			int index = i;
+			Augment augment = player.AugmentOffers[i];
+			var card = new AugmentCard(player, augment, FightInput.IsTouch ? AugmentCard.High : AugmentCard.Low);
+
+			card.Pressed += () => AugmentPicker.OpenPlace(this, Player, PlayerColor, augment, place =>
+			{
+				Sounds.Play(Sound.Reward);
+
+				foreach (Button other in _rewardList.GetChildren().OfType<Button>())
+					other.Disabled = true;
+
+				_run.PickAugment(index, place);
+			});
+			_rewardList.AddChild(card);
 		}
 	}
 
@@ -171,6 +219,8 @@ public partial class RewardScreen : Control
 		{
 			if (reward.Kind == RewardKind.Upgrade)
 				UpgradePicker.Open(this, Player, reward.Value, choice => Pick(index, choice));
+			else if (reward.Kind == RewardKind.Augment)
+				AugmentPicker.OpenPlace(this, Player, PlayerColor, (Augment)reward.Value, choice => Pick(index, choice));
 			else if (reward.Kind == RewardKind.Item && MountPicker.IsNeeded(Player, reward.Value))
 				MountPicker.Open(this, Player, PlayerColor, reward.Value, choice => Pick(index, choice));
 			else
@@ -201,6 +251,25 @@ public partial class RewardScreen : Control
 			return;
 
 		ShowGear();
+
+		if (_picksAugment)
+		{
+			if (Player.AugmentOffers.Count == 0)
+			{
+				_picksAugment = false;
+				ClearList();
+				ShowTitle();
+				ShowNext();
+			}
+			else if (_language != Words.Language)
+			{
+				_language = Words.Language;
+				ShowTitle();
+				ShowAugments();
+			}
+
+			return;
+		}
 
 		// Changed in the options
 		if (_language != Words.Language)
@@ -316,6 +385,9 @@ public partial class RewardScreen : Control
 			case RewardKind.Upgrade:
 				return CreateUpgrade(player, reward.Value, size);
 
+			case RewardKind.Augment:
+				return ItemCard.ForNewAugment(size, player, (Augment)reward.Value);
+
 			case RewardKind.LargeMount:
 				return CreateCard(
 					size,
@@ -369,12 +441,11 @@ public partial class RewardScreen : Control
 		return card;
 	}
 
-	private static ItemCard CreateUpgrade(RunState.PlayerState player, int weaponId, Vector2 size)
+	private static ItemCard CreateUpgrade(RunState.PlayerState player, int itemId, Vector2 size)
 	{
-		ItemData item = GameData.GetItem(weaponId);
-		int level = WeaponUpgrades.CountLevels(player.Upgrades.GetValueOrDefault(weaponId));
-		var (first, second) = RunState.GetOffer(player, weaponId);
-		var card = new ItemCard(size, item.Icon, Words.T($"{item.ItemName} +{level + 1}"), UiStyle.GetFrame(item));
+		ItemData item = GameData.GetItem(itemId);
+		var (first, second) = RunState.GetOffer(player, itemId);
+		var card = new ItemCard(size, item.Icon, Words.T($"{item.ItemName} +{1}"), UiStyle.GetFrame(item));
 
 		card.SetCategory("Upgrade", UiStyle.Good);
 		card.SetText(

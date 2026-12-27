@@ -8,7 +8,7 @@ using Godot;
 // on the time of the fight, so every machine shows the same and nothing is sent.
 public partial class LiveCable : Node2D
 {
-	private const double Period = 8.0;
+	public const double Period = 11.2;
 	private const double WarnTime = 1.2;
 	private const double ArcTime = 0.6;
 

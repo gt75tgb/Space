@@ -12,7 +12,7 @@ collision_layer = 0
 collision_mask = 2
 script = ExtResource("1_bullet")
 Speed = 2400.0
-Damage = 220.0
+Damage = 540.0
 Lifetime = 1.0
 Pierces = true
 

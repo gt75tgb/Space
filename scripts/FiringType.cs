@@ -1,4 +1,4 @@
-// How a weapon fires. Decides which four upgrades it can get, see WeaponUpgrades.
+// How a weapon fires. Decides which of the augments fit that change how it fires, see Augments.
 // The numbers are in WeaponDatabase.tres, and the order is the one in Upgrade.
 public enum FiringType
 {

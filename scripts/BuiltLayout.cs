@@ -423,7 +423,7 @@ public abstract partial class BuiltLayout : ArenaLayout
 	}
 
 	// Below everything that shots shine on, see ShotLight
-	private const int FloorZ = -5;
+	protected const int FloorZ = -5;
 
 	private Node2D _floor;
 

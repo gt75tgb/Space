@@ -16,7 +16,7 @@ public partial class ItemData : Resource
 	[Export]
 	public string Description { get; set; }
 
-	// Does nothing without somebody to use it on, so it isn't offered alone
+	// Made for helping others, so it isn't offered to somebody alone
 	[Export]
 	public bool NeedsTeammate { get; set; }
 

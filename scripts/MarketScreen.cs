@@ -82,7 +82,7 @@ public partial class MarketScreen : Control
 		// could swallow a click.
 		string current =
 			$"{player.ShipId}|{string.Join(",", player.ShipsForSale)}|{player.MaxHull}|{player.Credits}|{player.Hull}|{player.Armor}|{string.Join(",", player.Equipped)}|{player.MarketUpgrade}|{string.Join(",", player.Market)}|" +
-			$"{string.Join(",", player.Storage)}|{_run.State.Players.Count}|{Words.Language}";
+			$"{string.Join(",", player.Storage)}|{AugmentTexts.GetSign(player)}|{_run.State.Players.Count}|{Words.Language}";
 
 		if (current == _shown)
 			return;
@@ -104,6 +104,9 @@ public partial class MarketScreen : Control
 
 			if (player.MarketUpgrade >= 0)
 				AddUpgrade(player);
+
+			for (int i = 0; i < player.MarketAugments.Count; i++)
+				AddAugment(player, i);
 		}
 
 		RefreshOwned();
@@ -142,13 +145,13 @@ public partial class MarketScreen : Control
 		_offerGrid.AddChild(card);
 	}
 
+	// For a utility item
 	private void AddUpgrade(RunState.PlayerState player)
 	{
 		ItemData item = GameData.GetItem(player.MarketUpgrade);
-		int level = WeaponUpgrades.CountLevels(player.Upgrades.GetValueOrDefault(item.ItemId));
 		var (first, second) = RunState.GetOffer(player, item.ItemId);
 		int missing = player.MarketUpgradePrice - player.Credits;
-		var card = new ItemCard(CardSize, item.Icon, Words.T($"{item.ItemName} +{level + 1}"), UiStyle.GetFrame(item), true);
+		var card = new ItemCard(CardSize, item.Icon, Words.T($"{item.ItemName} +{1}"), UiStyle.GetFrame(item), true);
 
 		card.SetCategory("Upgrade", UiStyle.Good);
 		card.SetText(Words.T($"{ItemUpgrades.Get(item, first).Name} or {ItemUpgrades.Get(item, second).Name}"), "");
@@ -165,6 +168,29 @@ public partial class MarketScreen : Control
 			if (Player.Credits >= Player.MarketUpgradePrice)
 				UpgradePicker.Open(this, Player, item.ItemId, _run.BuyUpgrade, Player.MarketUpgradePrice);
 		};
+		_offerGrid.AddChild(card);
+	}
+
+	private void AddAugment(RunState.PlayerState player, int index)
+	{
+		RunState.AugmentOffer offer = player.MarketAugments[index];
+		ItemCard card = ItemCard.ForNewAugment(CardSize, player, offer.Augment, true);
+		int missing = offer.Price - player.Credits;
+
+		card.SetPrice(offer.Price);
+		card.SetBright(missing <= 0);
+
+		if (missing > 0)
+			card.SetNote(Words.T($"You need {missing} more credits"), UiStyle.Bad);
+
+		card.Pressed += () => AugmentPicker.OpenPlace(
+			this,
+			Player,
+			UiStyle.GetPlayerColor(_run.State.Players.Keys, Multiplayer.GetUniqueId()),
+			offer.Augment,
+			place => _run.BuyAugment(index, place),
+			offer.Price
+		);
 		_offerGrid.AddChild(card);
 	}
 
@@ -371,7 +397,10 @@ public partial class MarketScreen : Control
 			}, true, Sound.Sell));
 		}
 
-		ItemPopup.Open(this, itemId, Ship, actions.ToArray());
+		if (place.IsStored)
+			ItemPopup.Open(this, itemId, Ship, actions.ToArray());
+		else
+			ItemPopup.OpenMounted(this, _run, place.Index, actions.ToArray());
 	}
 
 	private void OnDoneButtonPressed()

@@ -19,6 +19,7 @@ public static class KeyBindings
 		("rotate_right", "Turn right"),
 		("fire", "Fire"),
 		("focus", "Hold: small weapons at the mouse"),
+		("look_ahead", "Hold: look toward the mouse"),
 		("ping", "Mark something for the others"),
 		("wing_order", "Orders for your wings"),
 		("previous_weapon", "Previous weapon"),

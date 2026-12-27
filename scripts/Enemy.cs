@@ -353,7 +353,14 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	public void RevealByShot()
 	{
 		_cloudFor = Math.Min(_cloudFor, -ShownByShot);
+		_lastShot = Run.Time;
 	}
+
+	// Whoever fires shows everybody where it is, see EnemyArrows
+	private const double ShotShows = 0.5;
+	private double _lastShot = double.MinValue;
+
+	public bool HasJustFired => Run.Time - _lastShot < ShotShows;
 
 	// Close enough to any ship of the party, from its edge so that big ones
 	// don't have to be rammed
@@ -1276,13 +1283,24 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	{
 		bool wasAlive = IsAlive;
 		float before = Life;
+		float shield = Shield?.Current ?? 0f;
+		ShipAugments augments = Run.FindAugments(attacker.PlayerId);
+
+		if (augments != null)
+			damage *= augments.GetFactor(attacker.ItemId, this);
 
 		WakeUp();
 		Hurt(IsMarked ? damage * (1f + MarkPart * _markPower) : damage, kind, ignoresShields);
 		Run.CreditDamage(attacker, this, before - Life);
 
+		if (augments != null)
+		{
+			shield -= Shield?.Current ?? 0f;
+			augments.OnHit(attacker.ItemId, this, shield, before - Life - shield);
+		}
+
 		if (wasAlive && !IsAlive)
-			Run.CreditKill(attacker, this);
+			Run.CreditKill(attacker, this, kind);
 	}
 
 	// From a collision. Goes right to the hull, past shield and armor.
@@ -1305,6 +1323,12 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	// Everything that is between it and its end
 	private float Life => Hull + _armor + (Shield?.Current ?? 0f);
 
+	// The same as a part of what it has at the start
+	public float LifePart => Life / Mathf.Max(MaxHull + MaxArmor + (Shield?.Max ?? 0f), 1f);
+
+	// Host only: the damage of the last hit that was more than it needed
+	public float Overkill { get; private set; }
+
 	protected virtual void Hurt(float damage, DamageKind kind, bool ignoresShields)
 	{
 		if (!CanBeHurt)
@@ -1326,7 +1350,10 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 
 	protected void HurtHull(float damage, DamageKind kind)
 	{
-		Hull = Mathf.Max(Hull - damage * DamageRules.VersusHull(kind), 0f);
+		float factor = DamageRules.VersusHull(kind);
+
+		Overkill = Mathf.Max(damage - Hull / factor, 0f);
+		Hull = Mathf.Max(Hull - damage * factor, 0f);
 
 		if (IsAlive)
 			OnHit();

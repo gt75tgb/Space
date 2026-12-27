@@ -2,9 +2,9 @@ using System;
 using System.Linq;
 using Godot;
 
-// Everything that a player has: what is on the ship, the storage and a picture of the
-// ship. The same in markets and on the reward screen, but only markets let you do
-// something with it.
+// Everything that this player has: what is on the ship, the storage and a picture of the
+// ship. The same in markets and on the reward screen. Only markets sell and move
+// items, but the augments of a weapon can be changed everywhere, see ItemPopup.OpenMounted.
 public partial class GearPanel : Control
 {
 	public static readonly Vector2 PanelSize = new(440f, 570f);
@@ -27,6 +27,7 @@ public partial class GearPanel : Control
 	private const float GunRowGap = 5f;
 	private const float OtherRowGap = 8f;
 	private const float StorageSlotSize = 56f;
+	private const float AugmentButtonWidth = 170f;
 
 	// Two rows. More than that is on the next page.
 	private const int StoragePage = 14;
@@ -37,6 +38,7 @@ public partial class GearPanel : Control
 
 	private readonly Action<Selection> _open;
 	private readonly bool _showsComingUp;
+	private readonly bool _isWide = FightInput.IsTouch;
 
 	private Label _title;
 	private HBoxContainer _shipRow;
@@ -44,6 +46,7 @@ public partial class GearPanel : Control
 	private HBoxContainer _otherRow;
 	private Label _storageTitle;
 	private Button _pageButton;
+	private Button _augmentButton;
 	private GridContainer _storageGrid;
 	private ComingUp _comingUp;
 	private ShipLayout _layout;
@@ -54,12 +57,13 @@ public partial class GearPanel : Control
 	private FactionLevels _unlocks;
 	private int _page;
 
-	// Open is what a click on something does, null to only show what it is
+	// Open is what a click on something does, null to only show what it is. A phone always has
+	// the wide one.
 	public GearPanel(Action<Selection> open, bool showsComingUp)
 	{
 		_open = open;
 		_showsComingUp = showsComingUp;
-		Size = FightInput.IsTouch ? WideSize : PanelSize;
+		Size = CustomMinimumSize = _isWide ? WideSize : PanelSize;
 		MouseFilter = MouseFilterEnum.Ignore;
 		Build();
 	}
@@ -86,6 +90,16 @@ public partial class GearPanel : Control
 		_pageButton.AddThemeFontSizeOverride("font_size", 13);
 		_pageButton.Pressed += NextPage;
 		AddChild(_pageButton);
+
+		_augmentButton = new Button
+		{
+			Position = new Vector2(PanelSize.X - AugmentButtonWidth, 2f),
+			Size = new Vector2(AugmentButtonWidth, 28f),
+			FocusMode = FocusModeEnum.None
+		};
+		_augmentButton.AddThemeFontSizeOverride("font_size", 13);
+		_augmentButton.Pressed += () => AugmentScreen.Open(this, GetNode<RunManager>("/root/RunManager"));
+		AddChild(_augmentButton);
 
 		_storageGrid = new GridContainer
 		{
@@ -119,7 +133,7 @@ public partial class GearPanel : Control
 		};
 		AddChild(_layout);
 
-		if (!FightInput.IsTouch)
+		if (!_isWide)
 			return;
 
 		_layout.Position = WideLayout.Position;
@@ -212,6 +226,9 @@ public partial class GearPanel : Control
 			? "Your storage is empty"
 			: Words.T($"In your storage: {player.Storage.Count}");
 
+		_augmentButton.Visible = player.StoredAugments.Count > 0;
+		_augmentButton.Text = Words.T($"Stored augments: {player.StoredAugments.Count}");
+
 		int first = _page * StoragePage;
 
 		for (int i = first; i < Mathf.Min(first + StoragePage, player.Storage.Count); i++)
@@ -241,6 +258,10 @@ public partial class GearPanel : Control
 
 		slot.ShowItem(itemId, emptyText);
 		slot.ShowAmmo(itemId);
+
+		if (!place.IsStored && RunState.CountSlots(_player, place.Index) is > 0 and int slots)
+			slot.ShowAugments(RunState.GetAugments(_player, place.Index).Count, slots);
+
 		slot.Pressed += () => Open(place, itemId);
 		list.AddChild(slot);
 	}
@@ -249,6 +270,8 @@ public partial class GearPanel : Control
 	{
 		if (_open != null)
 			_open(place);
+		else if (!place.IsStored)
+			ItemPopup.OpenMounted(this, GetNode<RunManager>("/root/RunManager"), place.Index);
 		else if (itemId is int id)
 			ItemPopup.Open(this, id, GameData.GetShip(_player.ShipId));
 	}

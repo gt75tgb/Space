@@ -125,7 +125,7 @@ public partial class Run : Node2D, ILooks
 	private BossBars _bossBars;
 	private HurtOverlay _hurtOverlay;
 	private HoverInfo _hoverInfo;
-	private Control _arrows;
+	private EnemyArrows _arrows;
 	private PartyHulls _partyHulls;
 	private Label _creditsLabel;
 
@@ -368,9 +368,6 @@ public partial class Run : Node2D, ILooks
 
 	// Where the own ship is, or was the last time
 	public Vector2 ViewCenter { get; private set; }
-
-	// Where the first enemies come from, empty after the pause
-	public IReadOnlyList<Vector2> FirstPlaces { get; private set; } = new Vector2[0];
 
 	// Seconds until the pause is over, null while somebody is still loading
 	private double? _pauseLeft;
@@ -682,11 +679,13 @@ public partial class Run : Node2D, ILooks
 		_ownStatus = GetNode<OwnStatus>("HUD/Bottom/ItemBar/OwnStatus");
 		_bossBars = GetNode<BossBars>("HUD/Top/BossBars");
 		_hurtOverlay = GetNode<HurtOverlay>("HUD/HurtOverlay");
-		_arrows = GetNode<Control>("HUD/EnemyArrows");
+		_arrows = GetNode<EnemyArrows>("HUD/EnemyArrows");
 		_hoverInfo = new HoverInfo(this);
 		GetNode("HUD").AddChild(_hoverInfo);
 		_partyHulls = GetNode<PartyHulls>("HUD/PartyHulls");
 		_creditsLabel = GetNode<Label>("HUD/CreditsLabel");
+
+		GetNode("HUD").AddChild(new ShipButton(this, _runManager));
 
 		if (FightInput.IsTouch)
 			PrepareTouch();
@@ -841,6 +840,14 @@ public partial class Run : Node2D, ILooks
 		SetStory(true);
 		_screens.AddChild(Opening.Create(() => SetStory(false)));
 	}
+
+	// Not in a fight, but while one is frozen in an arena, and not in the short scenes
+	public bool CanOpenShip =>
+		_runManager.CurrentPhase is RunManager.Phase.Map or RunManager.Phase.Market or RunManager.Phase.Event or RunManager.Phase.Reward &&
+		_runManager.State?.Players.ContainsKey(Multiplayer.GetUniqueId()) == true &&
+		(Encounter == null || _isFrozen) &&
+		!_isTellingStory &&
+		!_screens.GetChildren().Any(child => child is SectorJump);
 
 	private void SetStory(bool isTold)
 	{
@@ -1098,10 +1105,9 @@ public partial class Run : Node2D, ILooks
 		_ticksOpen = 0;
 	}
 
-	// Who is in this fight, and where the first ones come from
+	// Who is in this fight. Where they are has to be found out.
 	public void ShowPreview(FightPreview preview)
 	{
-		FirstPlaces = preview.Places;
 		_intro.ShowEnemies(preview.Enemies, preview.Counts, preview.Primes, Encounter.IsTargetKind, _runManager.State.BadShip);
 		_intro.ShowRules(Condition, Goal);
 		_intro.ShowWave(IsArena ? _runManager.State.Wave : 0);
@@ -1160,7 +1166,6 @@ public partial class Run : Node2D, ILooks
 		EndEntrance();
 		IsPaused = false;
 		_pauseLeft = null;
-		FirstPlaces = new Vector2[0];
 		_intro.Visible = false;
 		_helpPanel.Visible = _isHelpShown && Encounter != null;
 	}
@@ -1337,8 +1342,14 @@ public partial class Run : Node2D, ILooks
 			shipData
 		);
 
+		if (_runManager.State.Players.TryGetValue(ownerId, out RunState.PlayerState player))
+			ShipAugments.Prepare(ship, player);
+
 		if (Multiplayer.IsServer())
 		{
+			if (player?.NeedsShipAugments == true)
+				ship.Augments = new ShipAugments(this, _runManager, ship, player);
+
 			ship.GunFired += (mountIndex) => FireGun(ownerId, ship.Mounts, mountIndex);
 			ship.Damaged += (damage, kind) => _runManager.DamageShip(ownerId, damage, kind);
 			ship.Crashed += (damage) => _runManager.DamageShip(ownerId, damage, DamageKind.Normal, true);
@@ -1741,6 +1752,16 @@ public partial class Run : Node2D, ILooks
 				_projectiles.AddChild(wave);
 				break;
 		}
+	}
+
+	// Host only
+	public ShipAugments FindAugments(long ownerId) => _ships.GetValueOrDefault(ownerId)?.Augments;
+
+	// Runs on every machine when an augment works, see ShipAugments
+	public void ShowAugment(long ownerId, Augment augment, float strength, Vector2 position, long[] targets)
+	{
+		if (_ships.TryGetValue(ownerId, out Ship ship))
+			AugmentEffects.Show(this, ship, augment, strength, position, targets);
 	}
 
 	// Whether there is anything for the Countermeasures to do
@@ -2260,7 +2281,7 @@ public partial class Run : Node2D, ILooks
 	}
 
 	// Missiles and mines don't count, except in the log
-	public void CreditKill(Attacker attacker, Enemy enemy)
+	public void CreditKill(Attacker attacker, Enemy enemy, DamageKind kind = DamageKind.Normal)
 	{
 		if (!IsOpponent(enemy))
 			return;
@@ -2271,6 +2292,7 @@ public partial class Run : Node2D, ILooks
 			_runManager.State.AddShotDown(attacker.PlayerId);
 
 		_runManager.Log?.AddKill(attacker, enemy.Counts);
+		FindAugments(attacker.PlayerId)?.OnKill(attacker.ItemId, enemy, kind);
 	}
 
 	// Host only, for the list at the end of the run: what a shield has stopped that isn't
@@ -2349,6 +2371,10 @@ public partial class Run : Node2D, ILooks
 			if (Encounter != null && !_hasResult && !IsPaused)
 			{
 				FightTime += delta;
+
+				foreach (Ship ship in _ships.Values)
+					ship.Augments?.Tick(delta);
+
 				TickEncounter(delta);
 			}
 
@@ -2475,6 +2501,25 @@ public partial class Run : Node2D, ILooks
 		_hasLostLeader = enemy.IsLeader;
 	}
 
+	// While the key is held the camera moves toward the mouse, up to this part of the way
+	// from the middle of the screen to its edge, so that the own ship can always be seen
+	private const float LookShare = 0.75f;
+	private const float LookSpeed = 7f;
+	private Vector2 _look;
+
+	// Where the mouse is on the screen decides it and not where it is in the arena, or the
+	// camera would run after itself
+	private Vector2 GetLook()
+	{
+		if (FightInput.IsTouch || !CanControl || ShowsBoss || _hasBeatenBoss || !FightInput.IsPressed("look_ahead"))
+			return Vector2.Zero;
+
+		Vector2 half = GetViewportRect().Size / 2f;
+		Vector2 mouse = (GetViewport().GetMousePosition() - half) / half;
+
+		return mouse.Clamp(-Vector2.One, Vector2.One) * half * LookShare / _camera.Zoom.X;
+	}
+
 	private void MoveCamera(Ship ship, double delta)
 	{
 		// Not slow like everything else then
@@ -2494,7 +2539,8 @@ public partial class Run : Node2D, ILooks
 			zoomOut = _entrance.GetZoomOut(_zoomOut, _closestZoom, EntranceZoomOut);
 		}
 
-		_camera.Position = view;
+		_look = _look.Lerp(GetLook(), 1f - Mathf.Exp(-LookSpeed * (float)realDelta));
+		_camera.Position = view + _look;
 
 		float zoom = Mathf.Lerp(
 			_camera.Zoom.X,
@@ -2570,6 +2616,9 @@ public partial class Run : Node2D, ILooks
 			return;
 
 		_statusLabel.Text = (IsArena ? Words.T($"Wave {_runManager.State.Wave}  ·  ") : "") + Encounter.GetStatus();
+
+		if (Encounter.Data.Type != NodeType.Boss && _arrows.CountEnemies() is { All: > 0 } enemies)
+			_statusLabel.Text += Words.T($"\nEnemies: {enemies.All} ({enemies.Lost} not found)");
 
 		if (Encounter.Hint != "")
 			_statusLabel.Text += $"\n{Words.T(Encounter.Hint)}";
@@ -2811,6 +2860,7 @@ public partial class Run : Node2D, ILooks
 			$"{string.Join(" ", Enumerable.Range(1, ship.UtilitySlots).Select(i => Key($"utility_{i}")))}  utility items\n" +
 			$"{Key("toggle_shield")}  shield charging on/off\n") +
 			special +
+			Words.T($"{Key("look_ahead")}  hold: look toward the cursor\n") +
 			Words.T($"{Key("zoom_in")}/{Key("zoom_out")}  zoom\n" +
 			$"Esc  menu\n" +
 			$"{Key("help")}  hide this");

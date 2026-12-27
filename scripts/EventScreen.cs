@@ -223,12 +223,15 @@ public partial class EventScreen : Control
 
 		_text.Text = state.EventNote;
 
-		int itemId = state.Players[Multiplayer.GetUniqueId()].EventItem;
+		RunState.PlayerState player = state.Players[Multiplayer.GetUniqueId()];
 
-		if (itemId >= 0)
-			_text.Text += Words.T($"\n\nYou got: {GameData.GetItemName(itemId)}");
+		if (player.EventItem >= 0)
+			_text.Text += Words.T($"\n\nYou got: {GameData.GetItemName(player.EventItem)}");
 
-		ShowUpgrades(state.Players[Multiplayer.GetUniqueId()]);
+		if (player.EventItem >= 0 && player.EventItemAugments.Count > 0)
+			_text.Text += Words.T($"\nWith: {string.Join(", ", player.EventItemAugments.Select(augment => Words.T(AugmentTexts.GetName(augment))))}");
+
+		ShowAugments(player);
 
 		_waitingLabel.Text = _run.DescribeWaiting("ready");
 
@@ -239,54 +242,49 @@ public partial class EventScreen : Control
 		Sounds.Play(state.EventStartsFight || state.EventFailed ? Sound.EventBad : Sound.EventGood);
 	}
 
-	// Parts for one of two weapons, on top of everything else
-	private static readonly Vector2 UpgradePlace = new(176f, 436f);
-	private const float UpgradeWidth = 800f;
+	// One of three augments, on top of everything else
+	private static readonly Vector2 AugmentPlace = new(90f, 426f);
+	private static readonly Vector2 AugmentCardSize = new(316f, 112f);
 
-	private VBoxContainer _upgrades;
+	private VBoxContainer _augments;
 
-	private void ShowUpgrades(RunState.PlayerState player)
+	private void ShowAugments(RunState.PlayerState player)
 	{
-		_upgrades?.QueueFree();
-		_upgrades = null;
+		_augments?.QueueFree();
+		_augments = null;
 
-		if (player.EventUpgrades.Count == 0)
+		if (player.EventAugments.Count == 0)
 			return;
 
 		var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
-		Label title = Popup.CreateLabel("You also found parts for an upgrade. Pick one:", 16, UiStyle.Good);
+		Label title = Popup.CreateLabel("You also found augments. Pick one:", 16, UiStyle.Good);
 
-		_upgrades = new VBoxContainer
-		{
-			Position = UpgradePlace,
-			CustomMinimumSize = new Vector2(UpgradeWidth, 0f)
-		};
+		_augments = new VBoxContainer { Position = AugmentPlace };
 		title.HorizontalAlignment = HorizontalAlignment.Center;
 		row.AddThemeConstantOverride("separation", 12);
-		_upgrades.AddThemeConstantOverride("separation", 8);
-		_upgrades.AddChild(title);
-		_upgrades.AddChild(row);
-		AddChild(_upgrades);
+		_augments.AddThemeConstantOverride("separation", 8);
+		_augments.AddChild(title);
+		_augments.AddChild(row);
+		AddChild(_augments);
 
-		foreach (int weaponId in player.EventUpgrades)
+		for (int i = 0; i < player.EventAugments.Count; i++)
 		{
-			ItemData item = GameData.GetItem(weaponId);
-			int level = WeaponUpgrades.CountLevels(player.Upgrades.GetValueOrDefault(weaponId));
-			var button = new Button
-			{
-				Text = Words.T($"{item.ItemName} +{level + 1}"),
-				Icon = UiStyle.GetIcon(item.Icon),
-				ExpandIcon = true,
-				CustomMinimumSize = new Vector2(260f, 60f)
-			};
+			int index = i;
+			Augment augment = player.EventAugments[i];
+			ItemCard card = ItemCard.ForNewAugment(AugmentCardSize, player, augment);
 
-			button.Pressed += () => UpgradePicker.Open(
+			card.Pressed += () => AugmentPicker.OpenPlace(
 				this,
 				_run.State.Players[Multiplayer.GetUniqueId()],
-				weaponId,
-				choice => _run.TakeEventUpgrade(weaponId, choice)
+				UiStyle.GetPlayerColor(_run.State.Players.Keys, Multiplayer.GetUniqueId()),
+				augment,
+				place =>
+				{
+					Sounds.Play(Sound.Reward);
+					_run.TakeEventAugment(index, place);
+				}
 			);
-			row.AddChild(button);
+			row.AddChild(card);
 		}
 	}
 

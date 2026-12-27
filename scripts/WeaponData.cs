@@ -5,9 +5,13 @@ using Godot;
 [GlobalClass]
 public partial class WeaponData : ItemData
 {
-	// Decides which upgrades it can get
+	// Decides which of the augments fit that change how it fires
 	[Export]
 	public FiringType FiringType { get; set; }
+
+	// What it fires, always exactly one. Decides which augments go with it.
+	[Export]
+	public WeaponStyle Style { get; set; }
 
 	// What its shots are good against, see DamageRules
 	[Export]
@@ -116,19 +120,13 @@ public partial class WeaponData : ItemData
 			.Where(line => !string.IsNullOrEmpty(line))
 			.Select(line => Words.T(line)));
 
-	// Its numbers, and then what it can learn
+	// Its augments are below that, see ItemPopup.OpenMounted
 	public override IEnumerable<ItemStat> GetDetails(int itemId, ShipData ship)
 	{
-		Upgrade has = GameData.GetUpgrades(itemId);
-
 		foreach (ItemStat stat in GetNumbers(itemId, ship))
 			yield return stat;
 
-		foreach (WeaponUpgrades.Info info in WeaponUpgrades.GetAll(FiringType))
-		{
-			bool isOwned = has.HasFlag(info.Upgrade);
-			yield return new ItemStat(isOwned ? "Upgrade" : "Can get", info.Name, info.Text, !isOwned, isOwned);
-		}
+		yield return new ItemStat("Style", AugmentTexts.GetName(Style), "decides which augments fit");
 	}
 
 	private IEnumerable<ItemStat> GetNumbers(int itemId, ShipData ship)

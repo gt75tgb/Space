@@ -163,6 +163,57 @@ public class FightPlanner
 		return planner.PutInOrder();
 	}
 
+	// One more squad in the middle of a fight that never runs out of enemies. Share is how
+	// much of the normal threat of the whole fight it gets. Null when nothing fits.
+	public static PlannedWave PlanMore(
+		EncounterData data,
+		int players,
+		int row,
+		float hardness,
+		RunRules rules,
+		float share,
+		Vector2 arenaSize,
+		int mostAtOnce,
+		Random random)
+	{
+		var planner = new FightPlanner(
+			data, players, row, hardness, rules, arenaSize, false, false, mostAtOnce, random);
+
+		return planner.PlanOne(planner.GetBudget(rules.Threat * share) * (1f + BudgetPerExtraPlayer * (players - 1)));
+	}
+
+	private PlannedWave PlanOne(float budget)
+	{
+		// Rare ones and disruptors would add up, because this doesn't know who came before
+		SquadData[] usual = _data.Squads
+			.Where(squad =>
+				!squad.IsRare &&
+				squad.IsUnlocked(_row) &&
+				squad.StillComes(_row) &&
+				!squad.GetCore(_row).Any(member => IsDisruptor(member.Enemy)))
+			.ToArray();
+
+		if (usual.Length == 0)
+			return null;
+
+		SquadData[] options = usual.Where(squad => GetCost(squad) <= budget).ToArray();
+		SquadData picked = options.Length > 0 ? PickStrong(options, GetCost) : usual.MinBy(GetCost);
+
+		AddMembers(1, budget - AddSquad(picked, 0, 1));
+		LimitDrones();
+
+		PlannedWave wave = _waves.FirstOrDefault();
+
+		if (wave == null)
+			return null;
+
+		// Not one of those that are there from the start
+		wave.Time = 1f;
+		wave.Kind = PickKind(wave, false);
+		_lastKind = wave.Kind;
+		return wave;
+	}
+
 	// =========================
 	// THE WAVES OF THE FIGHT
 	// =========================
@@ -271,7 +322,8 @@ public class FightPlanner
 			: Mathf.Lerp(FirstStopThreat, 1f, Mathf.Min(_hardness / FullThreatRow, 1f));
 	}
 
-	private void SpendBudget(float difficulty)
+	// For one player
+	private float GetBudget(float difficulty)
 	{
 		// Fights that only happen later are already made for those rows
 		float budget =
@@ -281,6 +333,12 @@ public class FightPlanner
 		if (_data.Type != NodeType.Boss)
 			budget *= MoreShips;
 
+		return budget;
+	}
+
+	private void SpendBudget(float difficulty)
+	{
+		float budget = GetBudget(difficulty);
 		float left = 0f;
 
 		// One player after the other, so that the later waves can leave out
