@@ -464,7 +464,7 @@ public partial class CombatEncounter : Node2D
 			(1f - GetThreatShare(Run.Surprise) - GetThreatShare(Run.Condition)) * Run.EventThreat * StartThreat,
 			ArenaSize,
 			_arrivals.HasRocks,
-			!NeverRunsOut && !BringsEnemies(Run.Surprise) && !BringsEnemies(Run.Condition),
+			More is not { WaitsForQuiet: false } && !BringsEnemies(Run.Surprise) && !BringsEnemies(Run.Condition),
 			MostAtOnce,
 			Run.CreateRandom(SeedUse.Waves),
 			Run.IsDaily
@@ -624,6 +624,7 @@ public partial class CombatEncounter : Node2D
 			_clearTime = 0.0;
 		}
 
+		TickMore(delta);
 		LetStragglersFlee();
 	}
 
@@ -631,7 +632,8 @@ public partial class CombatEncounter : Node2D
 	{
 		return _waveTime >= wave.Delay ||
 			(wave.ComesWhenClear && _clearTime >= Breather) ||
-			(wave.IsReinforcement && _waveTime >= EarliestReinforcement && ShareThere <= ReinforceShare);
+			(wave.IsReinforcement && _waveTime >= EarliestReinforcement &&
+				(ShareThere <= ReinforceShare || (More?.WaitsForQuiet == true && IsQuiet)));
 	}
 
 	// Reinforcements come when only this much of what was there is left, earlier at the
@@ -744,15 +746,55 @@ public partial class CombatEncounter : Node2D
 			buoy.GiveToClosest();
 	}
 
-	// Enemies keep coming until the party has done what it is here for, see SendMore. They
-	// take the place of the reinforcements, and nobody flees at the end.
-	protected virtual bool NeverRunsOut => false;
+	// Enemies keep coming until the party has done what it is here for, and nobody flees at
+	// the end. Those that come all the time also take the place of the reinforcements. Null
+	// when it is enough to destroy those that were planned.
+	protected virtual MoreEnemies More => null;
+
+	// How much the pause changes every time
+	private const double PauseChange = 0.88;
+
+	// Quiet is when only this much is left of what was planned
+	private const float QuietShare = 0.25f;
+
+	private double? _moreIn;
+	private double _morePause;
+
+	private void TickMore(double delta)
+	{
+		if (More is not { } more || (more.WaitsForQuiet && !AllWavesCame))
+			return;
+
+		if (_moreIn == null)
+		{
+			_moreIn = more.First;
+			_morePause = more.Longest;
+		}
+
+		_moreIn -= delta;
+
+		// When the arena is full or not quiet yet it comes as soon as it can
+		if (_moreIn > 0.0 || (more.WaitsForQuiet && !IsQuiet) || !SendMore(more.Threat))
+			return;
+
+		_moreIn = _morePause;
+		_morePause = Mathf.Max(_morePause * PauseChange, more.Shortest);
+	}
+
+	// Not many are left to fight against. What the fight is about doesn't count, because most
+	// of that only stands around.
+	protected virtual bool IsQuiet =>
+		_waiting.Count == 0 &&
+		_jumping.Count == 0 &&
+		Run.Enemies
+			.Where(enemy => enemy.Counts && enemy.IsAlive && !enemy.IsFriendly && !IsTargetKind(enemy.SceneFilePath))
+			.Sum(enemy => enemy.Cost) <= QuietShare * _plannedCost;
 
 	// How much of the normal threat is planned before the fight
 	protected virtual float StartThreat => 1f;
 
 	// Host only. Another squad for this much of the normal threat. False when the arena is full.
-	protected bool SendMore(float share)
+	protected virtual bool SendMore(float share)
 	{
 		if (_waiting.Count > 0 || !HasRoom)
 			return false;
@@ -773,6 +815,15 @@ public partial class CombatEncounter : Node2D
 			Send(wave);
 
 		return true;
+	}
+
+	// Host only. Some of one kind from an edge, for what squads don't have
+	protected void SendGroup(PackedScene enemy, int count)
+	{
+		var wave = new PlannedWave { Kind = ArrivalKind.Side, Time = 1f };
+
+		wave.Members.Add(new PlannedMember { Enemy = enemy, Count = count });
+		Send(wave);
 	}
 
 	private void Send(PlannedWave wave)
@@ -877,7 +928,7 @@ public partial class CombatEncounter : Node2D
 	// Nobody has to chase the last drones
 	private void LetStragglersFlee()
 	{
-		if (!AllWavesCame || NeverRunsOut)
+		if (!AllWavesCame || More != null)
 			return;
 
 		Enemy[] left = Run.Enemies

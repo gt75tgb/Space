@@ -44,6 +44,7 @@ public static class KeyBindings
 		"previous_weapon", "next_weapon", "link_weapons", "next_wing", "toggle_shield", "ship_special", "zoom_in", "zoom_out", "help"
 	};
 
+	// Also when a controller is used now, or isn't any more, because it has other names
 	public static event Action Changed;
 
 	private static readonly Dictionary<string, InputEvent[]> _normal = new();
@@ -62,7 +63,10 @@ public static class KeyBindings
 		}
 
 		FightInput.RemoveMouse();
+		PadBindings.Load();
 	}
+
+	public static void RefreshNames() => Changed?.Invoke();
 
 	public static InputEvent[] Get(string action) => InputMap.ActionGetEvents(action).ToArray();
 
@@ -118,6 +122,12 @@ public static class KeyBindings
 		if (FightInput.IsTouch)
 			return Words.T(FightInput.GetTouchName(action));
 
+		return FightInput.Device == InputDevice.Pad ? PadBindings.GetName(action) : GetKeyName(action, isShort);
+	}
+
+	// Always the key, for the page where they are changed
+	public static string GetKeyName(string action, bool isShort = false)
+	{
 		string[] names = Get(action).Select(key => Words.T(GetName(key))).ToArray();
 
 		if (names.Length == 0)
@@ -131,6 +141,9 @@ public static class KeyBindings
 	{
 		if (FightInput.IsTouch)
 			return Words.T(FightInput.GetTouchName(action));
+
+		if (FightInput.Device == InputDevice.Pad)
+			return PadBindings.GetName(action);
 
 		return Get(action).FirstOrDefault() switch
 		{

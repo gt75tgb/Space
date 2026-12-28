@@ -22,6 +22,8 @@ public partial class BeaconEncounter : CombatEncounter
 	// The middle of every circle
 	private Vector2[] _zones = { Vector2.Zero };
 
+	protected override MoreEnemies More => MoreEnemies.WhenQuiet;
+
 	public override bool IsWon => Progress <= 0f;
 
 	public override void _Ready()

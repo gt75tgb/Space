@@ -46,6 +46,7 @@ public static class Pointer
 	// True while the mouse aims in a fight, and false for everything that is clicked
 	public static bool IsAiming
 	{
+		get => _isAiming;
 		set
 		{
 			if (_isAiming == value || FightInput.IsTouch)
@@ -66,10 +67,20 @@ public static class Pointer
 		DrawDot();
 	}
 
+	// The same dot for a controller, which has no mouse: drawn at the aim, with this size
+	public static ImageTexture DotPicture { get; private set; }
+	public static Vector2 DotArea => (Vector2)DotSize * (_dot.IsLarge ? LargeDot : 1f);
+
+	// Bigger than it is shown, so that it stays sharp in a big window
+	private const float PictureScale = 3f;
+
 	private static void DrawDot()
 	{
+		string shapes = _dot.HasRing ? RingedDot : Dot;
+
+		DotPicture = ImageTexture.CreateFromImage(Draw(DotSize, PictureScale, shapes));
 		Set(Input.CursorShape.Cross, DotSize, DotMiddle, _scale * (_dot.IsLarge ? LargeDot : 1f),
-			_dot.HasRing ? RingedDot : Dot);
+			shapes);
 	}
 
 	// What the screen of a normal PC has. Windows makes its own cursor bigger on sharper ones,
@@ -97,10 +108,15 @@ public static class Pointer
 
 	private static void Set(Input.CursorShape shape, Vector2I size, Vector2 point, float scale, string shapes)
 	{
+		Input.SetCustomMouseCursor(Draw(size, scale, shapes), shape, point * scale);
+	}
+
+	private static Image Draw(Vector2I size, float scale, string shapes)
+	{
 		var image = new Image();
 
 		image.LoadSvgFromString(
 			$"<svg xmlns='http://www.w3.org/2000/svg' width='{size.X}' height='{size.Y}'>{shapes}</svg>", scale);
-		Input.SetCustomMouseCursor(image, shape, point * scale);
+		return image;
 	}
 }

@@ -61,6 +61,8 @@ public partial class EndingPages : Control
 		foreach (Button button in new[] { _skip, _back, _next })
 			buttons.AddChild(button);
 
+		_back.Name = "BackButton";
+		_next.AddToGroup(PadCursor.FirstGroup);
 		_skip.Pressed += Close;
 		_back.Pressed += () => ShowPage(_index - 1);
 		_next.Pressed += OnNextPressed;

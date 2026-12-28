@@ -48,7 +48,7 @@ public partial class HoverInfo : Control
 	// In the arena. With a finger it is what was tapped last, for a moment.
 	private Vector2? GetPointed()
 	{
-		return FightInput.IsTouch ? FightInput.Touch?.TipPlace : _run.GetGlobalMousePosition();
+		return FightInput.IsTouch ? FightInput.Touch?.TipPlace : FightInput.GetAim(_run);
 	}
 
 	public override void _Draw()

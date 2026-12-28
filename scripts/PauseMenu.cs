@@ -117,7 +117,9 @@ public partial class PauseMenu : CanvasLayer
 
 		if (IsOpen)
 			Close();
-		else
+
+		// B on a controller only closes, and Start opens it
+		else if (@event.Device != Gamepad.EventDevice)
 			Open();
 
 		GetViewport().SetInputAsHandled();

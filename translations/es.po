@@ -1093,6 +1093,9 @@ msgstr "Cargar el escudo gasta potencia. {0} lo apaga y lo enciende"
 msgid "Fly with the left stick: up is forward, down is backward. Ships are heavy, so brake early"
 msgstr "Vuela con el stick izquierdo: arriba avanza, abajo retrocede. Las naves pesan, frena pronto"
 
+msgid "Fly with the right stick: up is forward, down is backward. Ships are heavy, so brake early"
+msgstr "Vuela con el stick derecho: arriba avanza, abajo retrocede. Las naves pesan, frena pronto"
+
 msgid "Fly with {0} and {1}. Ships are heavy, so brake early"
 msgstr "Vuela con {0} y {1}. Las naves pesan, frena pronto"
 
@@ -1111,6 +1114,9 @@ msgstr "Las armas pequeñas apuntan y disparan solas"
 msgid "Tap FOCUS and aim at an enemy: all small weapons fire at it. Tap it again to stop"
 msgstr "Toca CENTRAR y apunta a un enemigo: todas las armas pequeñas le disparan. Toca otra vez para parar"
 
+msgid "Hold {0} and aim at an enemy: all small weapons fire at it"
+msgstr "Mantén {0} y apunta a un enemigo: todas las armas pequeñas le disparan"
+
 msgid "Hold {0} and point at an enemy: all small weapons fire at it"
 msgstr "Mantén {0} y apunta a un enemigo: todas las armas pequeñas le disparan"
 
@@ -1120,11 +1126,20 @@ msgstr "Mueve un dedo alrededor de tu nave para apuntar. Toca para disparar el a
 msgid "The right stick aims. Push it to its outer ring to fire the big weapon"
 msgstr "El stick derecho apunta. Llévalo al anillo exterior para disparar el arma grande"
 
+msgid "Aim with the left stick and fire the big weapon with {0}. The thin line shows where it points"
+msgstr "Apunta con el stick izquierdo y dispara el arma grande con {0}. La línea fina muestra adónde apunta"
+
+msgid "Aim with the right stick and fire the big weapon with {0}. The thin line shows where it points"
+msgstr "Apunta con el stick derecho y dispara el arma grande con {0}. La línea fina muestra adónde apunta"
+
 msgid "Fire the big weapon with {0}. The thin line shows where it points"
 msgstr "Dispara el arma grande con {0}. La línea fina muestra adónde apunta"
 
 msgid "Tap the squares below to use utility items, or to change the weapon"
 msgstr "Toca las casillas de abajo para usar objetos o cambiar de arma"
+
+msgid "Utility items are on {0}, {1}, {2} and {3}"
+msgstr "Los objetos de utilidad están en {0}, {1}, {2} y {3}"
 
 msgid "Utility items are on {0} to {1}"
 msgstr "Los objetos de utilidad van de {0} a {1}"
@@ -1140,6 +1155,9 @@ msgstr "Mantén el dedo sobre las cosas que haya alrededor para ver qué son. ¡
 
 msgid "Tap things that lie around to see what they are. Good luck!"
 msgstr "Toca las cosas que haya alrededor para ver qué son. ¡Suerte!"
+
+msgid "{0} shows all buttons again. Good luck!"
+msgstr "{0} vuelve a mostrar todos los botones. ¡Suerte!"
 
 msgid "{0} shows all keys again. Good luck!"
 msgstr "{0} vuelve a mostrar todas las teclas. ¡Suerte!"
@@ -2053,6 +2071,9 @@ msgstr "Pantalla"
 msgid "Controls"
 msgstr "Controles"
 
+msgid "Controller"
+msgstr "Mando"
+
 msgid "Everything"
 msgstr "Todo"
 
@@ -2303,6 +2324,97 @@ msgstr "No todo cabe en tu nave. Haz clic en tus objetos para cambiarlos"
 
 msgid "{0} of {1} players are done"
 msgstr "{0} de {1} jugadores han terminado"
+
+#: scripts/PadBindings.cs
+msgid "Keep flying, or stop that"
+msgstr "Seguir volando o parar"
+
+msgid "Hold: second set, look at aim"
+msgstr "Mantener: 2.ª serie, mirar"
+
+msgid "Right stick"
+msgstr "Stick derecho"
+
+msgid "Left stick"
+msgstr "Stick izquierdo"
+
+#: scripts/PadKeyboard.cs
+msgid "Paste"
+msgstr "Pegar"
+
+msgid "Big letters"
+msgstr "Mayúsculas"
+
+msgid "Space bar"
+msgstr "Espacio"
+
+msgid "Delete"
+msgstr "Borrar"
+
+msgid "{0} deletes the last letter"
+msgstr "{0} borra la última letra"
+
+#: scripts/PadPage.cs
+msgid "Dead zone of the sticks"
+msgstr "Zona muerta de los sticks"
+
+msgid "Swap the sticks"
+msgstr "Intercambiar los sticks"
+
+msgid "Rumble"
+msgstr "Vibración"
+
+msgid "Back to the normal button"
+msgstr "Volver al botón normal"
+
+msgid "Press a button..."
+msgstr "Pulsa un botón..."
+
+msgid "Press a button. {0} cancels."
+msgstr "Pulsa un botón. {0} cancela."
+
+msgid "Click a button to change it. Menus always have the same ones."
+msgstr "Haz clic en un botón para cambiarlo. En los menús son siempre los mismos."
+
+#: scripts/PadSigns.cs
+msgid "Cross"
+msgstr "Cruz"
+
+msgid "Circle"
+msgstr "Círculo"
+
+msgid "Square"
+msgstr "Cuadrado"
+
+msgid "Triangle"
+msgstr "Triángulo"
+
+msgid "View"
+msgstr "View"
+
+msgid "Create"
+msgstr "Create"
+
+msgid "Menu button"
+msgstr "Botón Menú"
+
+msgid "Options button"
+msgstr "Botón Options"
+
+msgid "D-pad up"
+msgstr "Cruceta arriba"
+
+msgid "D-pad down"
+msgstr "Cruceta abajo"
+
+msgid "D-pad left"
+msgstr "Cruceta izq."
+
+msgid "D-pad right"
+msgstr "Cruceta der."
+
+msgid "Touchpad"
+msgstr "Panel táctil"
 
 #: scripts/PartyHulls.cs
 msgid "{0}, destroyed"
@@ -2758,6 +2870,18 @@ msgstr "{0}  mantener: mirar hacia el cursor\n"
 
 msgid "{0}/{1}  zoom\nEsc  menu\n{2}  hide this"
 msgstr "{0}/{1}  zoom\nEsc  menú\n{2}  ocultar esto"
+
+msgid "Right stick  fly and turn\nLeft stick  aim\n"
+msgstr "Stick derecho  volar y girar\nStick izquierdo  apuntar\n"
+
+msgid "Left stick  fly and turn\nRight stick  aim\n"
+msgstr "Stick izquierdo  volar y girar\nStick derecho  apuntar\n"
+
+msgid "{0}  keep flying, or stop that\n{1}  fire\n{2}/{3}  change weapon\n{4}  link the big guns\nSmall weapons fire alone\n{5}  hold: all of them at your aim\n{6}  mark for the others\n{7}  orders for your wings\n{8}  pick a wing\n{9}  utility items\n{10}  shield charging on/off\n"
+msgstr "{0}  seguir volando o parar\n{1}  disparar\n{2}/{3}  cambiar de arma\n{4}  unir las armas grandes\nLas armas pequeñas disparan solas\n{5}  mantener: todas hacia la mira\n{6}  marcar para los demás\n{7}  órdenes a los escuadrones\n{8}  elegir un escuadrón\n{9}  objetos de utilidad\n{10}  carga del escudo sí/no\n"
+
+msgid "{0}  hold: look toward your aim\n{1}  zoom in\n{2}  zoom out\n{3}  menu\n{4}  hide this"
+msgstr "{0}  mantener: mirar hacia la mira\n{1}  acercar\n{2}  alejar\n{3}  menú\n{4}  ocultar esto"
 
 msgid ", twice: keep going"
 msgstr ", dos veces: seguir"
@@ -4363,8 +4487,8 @@ msgstr "Sobrevive hasta que el motor de salto esté listo"
 msgid "Black box"
 msgstr "Caja negra"
 
-msgid "Fetch the box in the east"
-msgstr "Recoge la caja del este"
+msgid "Fetch the box in the east, they never stop coming"
+msgstr "Recoge la caja del este, no dejan de venir"
 
 msgid "Duel"
 msgstr "Duelo"

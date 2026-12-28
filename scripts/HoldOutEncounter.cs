@@ -6,6 +6,8 @@ public partial class HoldOutEncounter : CombatEncounter
 	[Export]
 	public float Seconds = 90f;
 
+	protected override MoreEnemies More => MoreEnemies.WhenQuiet;
+
 	public override bool IsWon => TimeLeft <= 0f;
 
 	public override bool LeftoversEscape => true;

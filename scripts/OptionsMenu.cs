@@ -30,6 +30,7 @@ public partial class OptionsMenu : CanvasLayer
 	private const int ScreenTab = 1;
 
 	private int _firstTab;
+	private PadPage _padPage;
 
 	public static void Open(Node parent, int firstTab = 0)
 	{
@@ -68,6 +69,10 @@ public partial class OptionsMenu : CanvasLayer
 		AddTab(tabs, pages, "Sound", CreateSoundPage());
 		AddTab(tabs, pages, "Screen", CreateScreenPage());
 		AddTab(tabs, pages, "Controls", FightInput.IsTouch ? CreateTouchPage() : CreateKeyPage());
+
+		if (!FightInput.IsTouch)
+			AddTab(tabs, pages, "Controller", _padPage = new PadPage());
+
 		ShowTab(_firstTab);
 
 		Button close = CreateButton("Close", 160f);
@@ -82,7 +87,7 @@ public partial class OptionsMenu : CanvasLayer
 		QueueFree();
 	}
 
-	private static Label CreateLabel(string text, int size, Color color)
+	public static Label CreateLabel(string text, int size, Color color)
 	{
 		var label = new Label { Text = text };
 
@@ -96,7 +101,7 @@ public partial class OptionsMenu : CanvasLayer
 	}
 
 	// Without focus, because Space and Enter can be keys that are being chosen
-	private static Button CreateButton(string text, float width)
+	public static Button CreateButton(string text, float width)
 	{
 		return new Button
 		{
@@ -127,6 +132,8 @@ public partial class OptionsMenu : CanvasLayer
 	{
 		if (!FightInput.IsTouch)
 			StopWaiting();
+
+		_padPage?.StopWaiting();
 
 		for (int i = 0; i < _tabs.Count; i++)
 		{
@@ -378,7 +385,7 @@ public partial class OptionsMenu : CanvasLayer
 		return row;
 	}
 
-	private static void AddSwitch(VBoxContainer page, string text, bool isOn, Action<bool> change)
+	public static void AddSwitch(Container page, string text, bool isOn, Action<bool> change)
 	{
 		var button = new CheckButton
 		{
@@ -462,8 +469,8 @@ public partial class OptionsMenu : CanvasLayer
 		return row;
 	}
 
-	private static void AddSlider(
-		VBoxContainer page,
+	public static void AddSlider(
+		Container page,
 		string name,
 		double min,
 		double max,
@@ -584,7 +591,7 @@ public partial class OptionsMenu : CanvasLayer
 		{
 			bool isWaiting = pair.Key == _waitingFor;
 
-			pair.Value.Key.Text = isWaiting ? "Press a key..." : KeyBindings.GetName(pair.Key);
+			pair.Value.Key.Text = isWaiting ? "Press a key..." : KeyBindings.GetKeyName(pair.Key);
 			UiStyle.SetTextColor(pair.Value.Key, isWaiting ? UiStyle.Credits : Colors.White);
 			pair.Value.Reset.Disabled = KeyBindings.IsNormal(pair.Key);
 		}
@@ -685,7 +692,12 @@ public partial class OptionsMenu : CanvasLayer
 				return;
 
 			GetViewport().SetInputAsHandled();
-			Close();
+
+			if (_padPage?.IsWaiting == true)
+				_padPage.StopWaiting();
+			else
+				Close();
+
 			return;
 		}
 
@@ -696,7 +708,8 @@ public partial class OptionsMenu : CanvasLayer
 			return;
 		}
 
-		if (KeyBindings.Simplify(@event) is not { } key)
+		// The click of a controller is no key
+		if (@event.Device == Gamepad.EventDevice || KeyBindings.Simplify(@event) is not { } key)
 			return;
 
 		// A click on Cancel is a click, not a key

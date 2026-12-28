@@ -20,6 +20,8 @@ public partial class FirstFightGuide : PanelContainer
 
 	private static string Key(string action) => KeyBindings.GetName(action, true);
 
+	private static bool UsesPad => FightInput.Device == InputDevice.Pad;
+
 	// Phones can't turn it off
 	private static readonly Step ShieldStep = new(
 		() => Words.T($"The shield takes power to charge. {Key("toggle_shield")} turns that off and on"),
@@ -28,10 +30,12 @@ public partial class FirstFightGuide : PanelContainer
 	private static readonly Step[] Steps =
 	{
 		new(() => FightInput.IsTouch
+				|| (UsesPad && !Settings.HasPadSwapped)
 				? "Fly with the left stick: up is forward, down is backward. Ships are heavy, so brake early"
+				: UsesPad ? "Fly with the right stick: up is forward, down is backward. Ships are heavy, so brake early"
 				: Words.T($"Fly with {Key("thrust_forward")} and {Key("thrust_reverse")}. Ships are heavy, so brake early"),
 			_ => FightInput.IsPressed("thrust_forward") || FightInput.IsPressed("thrust_reverse")),
-		new(() => FightInput.IsTouch
+		new(() => FightInput.IsTouch || UsesPad
 				? "Push it to the left or right to turn"
 				: Words.T($"Turn with {Key("rotate_left")} and {Key("rotate_right")}"),
 			_ => FightInput.IsPressed("rotate_left") || FightInput.IsPressed("rotate_right")),
@@ -39,17 +43,22 @@ public partial class FirstFightGuide : PanelContainer
 		new(() => "Small weapons aim and fire by themselves", null),
 		new(() => FightInput.IsTouch
 				? "Tap FOCUS and aim at an enemy: all small weapons fire at it. Tap it again to stop"
+				: UsesPad ? Words.T($"Hold {Key("focus")} and aim at an enemy: all small weapons fire at it")
 				: Words.T($"Hold {Key("focus")} and point at an enemy: all small weapons fire at it"),
 			_ => FightInput.IsPressed("focus")),
 		new(() => FightInput.IsTouch
 				? Settings.AimsByTouch
 					? "Move a finger around your ship to turn the aim. Tap to fire the big weapon, or hold FIRE"
 					: "The right stick aims. Push it to its outer ring to fire the big weapon"
+				: UsesPad ? Settings.HasPadSwapped
+					? Words.T($"Aim with the left stick and fire the big weapon with {Key("fire")}. The thin line shows where it points")
+					: Words.T($"Aim with the right stick and fire the big weapon with {Key("fire")}. The thin line shows where it points")
 				: Words.T($"Fire the big weapon with {Key("fire")}. The thin line shows where it points"),
 			_ => FightInput.IsPressed("fire")),
 		ShieldStep,
 		new(() => FightInput.IsTouch
 				? "Tap the squares below to use utility items, or to change the weapon"
+				: UsesPad ? Words.T($"Utility items are on {Key("utility_1")}, {Key("utility_2")}, {Key("utility_3")} and {Key("utility_4")}")
 				: Words.T($"Utility items are on {Key("utility_1")} to {Key("utility_4")}"),
 			ship => Array.TrueForAll(ship.Utilities, slot => slot == null) ||
 				FightInput.IsPressed("utility_1") || FightInput.IsPressed("utility_2") ||
@@ -62,6 +71,7 @@ public partial class FirstFightGuide : PanelContainer
 				? Settings.AimsByTouch
 					? "Hold a finger on things that lie around to see what they are. Good luck!"
 					: "Tap things that lie around to see what they are. Good luck!"
+				: UsesPad ? Words.T($"{Key("help")} shows all buttons again. Good luck!")
 				: Words.T($"{Key("help")} shows all keys again. Good luck!"), null)
 	};
 

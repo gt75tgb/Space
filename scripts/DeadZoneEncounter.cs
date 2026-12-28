@@ -3,6 +3,8 @@ using System.Linq;
 // Won by destroying every jammer. The rest only defends them.
 public partial class DeadZoneEncounter : CombatEncounter
 {
+	protected override MoreEnemies More => MoreEnemies.WhenQuiet;
+
 	private bool _hasStarted;
 
 	public override bool IsWon =>

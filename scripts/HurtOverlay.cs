@@ -16,6 +16,9 @@ public partial class HurtOverlay : TextureRect
 	// A hit that takes this part of the hull shows the full color
 	private const float StrongHit = 0.12f;
 
+	// Seconds that a controller shakes
+	private const float RumbleTime = 0.18f;
+
 	private float _last = -1f;
 	private float _flash;
 	private bool _isLow;
@@ -50,7 +53,12 @@ public partial class HurtOverlay : TextureRect
 	public void Show(float life, float hull, float maxHull)
 	{
 		if (life >= 0f && _last > life)
-			_flash = Mathf.Max(_flash, Mathf.Clamp((_last - life) / maxHull / StrongHit, 0.35f, 1f));
+		{
+			float strength = Mathf.Clamp((_last - life) / maxHull / StrongHit, 0.35f, 1f);
+
+			_flash = Mathf.Max(_flash, strength);
+			Gamepad.Rumble(strength, RumbleTime);
+		}
 
 		_last = life;
 		_isLow = life >= 0f && hull < maxHull * LowHull;

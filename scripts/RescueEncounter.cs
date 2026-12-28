@@ -15,6 +15,8 @@ public partial class RescueEncounter : CombatEncounter
 
 	private static readonly Color RescueColor = new(0.6f, 1.8f, 0.8f);
 
+	protected override MoreEnemies More => MoreEnemies.WhenQuiet;
+
 	private bool _hasStarted;
 
 	public override float RewardShare => ProgressMax > 0f ? Progress / ProgressMax : 0f;

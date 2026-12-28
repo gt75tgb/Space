@@ -1093,6 +1093,9 @@ msgstr "Kilven lataaminen vie virtaa. {0} kytkee sen pois ja päälle"
 msgid "Fly with the left stick: up is forward, down is backward. Ships are heavy, so brake early"
 msgstr "Lennä vasemmalla sauvalla: ylös on eteen, alas taakse. Alukset ovat raskaita, joten jarruta ajoissa"
 
+msgid "Fly with the right stick: up is forward, down is backward. Ships are heavy, so brake early"
+msgstr "Lennä oikealla sauvalla: ylös on eteen, alas taakse. Alukset ovat raskaita, joten jarruta ajoissa"
+
 msgid "Fly with {0} and {1}. Ships are heavy, so brake early"
 msgstr "Lennä: {0} ja {1}. Alukset ovat raskaita, joten jarruta ajoissa"
 
@@ -1111,6 +1114,9 @@ msgstr "Pienet aseet tähtäävät ja ampuvat itse"
 msgid "Tap FOCUS and aim at an enemy: all small weapons fire at it. Tap it again to stop"
 msgstr "Napauta KESKITÄ ja tähtää viholliseen: kaikki pienet aseet ampuvat sitä. Napauta uudelleen, niin ne lopettavat"
 
+msgid "Hold {0} and aim at an enemy: all small weapons fire at it"
+msgstr "Pidä {0} painettuna ja tähtää viholliseen: kaikki pienet aseet ampuvat sitä"
+
 msgid "Hold {0} and point at an enemy: all small weapons fire at it"
 msgstr "Pidä {0} painettuna ja osoita vihollista: kaikki pienet aseet ampuvat sitä"
 
@@ -1120,11 +1126,20 @@ msgstr "Käännä tähtäintä liikuttamalla sormea aluksen ympärillä. Ammu is
 msgid "The right stick aims. Push it to its outer ring to fire the big weapon"
 msgstr "Oikea sauva tähtää. Työnnä se ulkoreunaan, niin iso ase ampuu"
 
+msgid "Aim with the left stick and fire the big weapon with {0}. The thin line shows where it points"
+msgstr "Tähtää vasemmalla sauvalla ja ammu isolla aseella: {0}. Ohut viiva näyttää, minne se osoittaa"
+
+msgid "Aim with the right stick and fire the big weapon with {0}. The thin line shows where it points"
+msgstr "Tähtää oikealla sauvalla ja ammu isolla aseella: {0}. Ohut viiva näyttää, minne se osoittaa"
+
 msgid "Fire the big weapon with {0}. The thin line shows where it points"
 msgstr "Ammu isolla aseella: {0}. Ohut viiva näyttää, minne se osoittaa"
 
 msgid "Tap the squares below to use utility items, or to change the weapon"
 msgstr "Napauta alla olevia ruutuja, kun haluat käyttää apuvälineitä tai vaihtaa asetta"
+
+msgid "Utility items are on {0}, {1}, {2} and {3}"
+msgstr "Apuvälineet: {0}, {1}, {2} ja {3}"
 
 msgid "Utility items are on {0} to {1}"
 msgstr "Apuvälineet: {0}–{1}"
@@ -1140,6 +1155,9 @@ msgstr "Pidä sormea ympärillä olevien asioiden päällä, niin näet mitä ne
 
 msgid "Tap things that lie around to see what they are. Good luck!"
 msgstr "Napauta ympärillä olevia asioita, niin näet mitä ne ovat. Onnea!"
+
+msgid "{0} shows all buttons again. Good luck!"
+msgstr "{0} näyttää kaikki painikkeet uudelleen. Onnea!"
 
 msgid "{0} shows all keys again. Good luck!"
 msgstr "{0} näyttää kaikki näppäimet uudelleen. Onnea!"
@@ -2053,6 +2071,9 @@ msgstr "Näyttö"
 msgid "Controls"
 msgstr "Ohjaimet"
 
+msgid "Controller"
+msgstr "Peliohjain"
+
 msgid "Everything"
 msgstr "Kaikki"
 
@@ -2303,6 +2324,97 @@ msgstr "Kaikki ei mahdu alukseesi. Klikkaa esineitäsi, niin voit vaihtaa niitä
 
 msgid "{0} of {1} players are done"
 msgstr "{0}/{1} pelaajaa on valmiina"
+
+#: scripts/PadBindings.cs
+msgid "Keep flying, or stop that"
+msgstr "Jatka lentoa tai lopeta se"
+
+msgid "Hold: second set, look at aim"
+msgstr "Pidä: toiset toiminnot, katso"
+
+msgid "Right stick"
+msgstr "Oikea sauva"
+
+msgid "Left stick"
+msgstr "Vasen sauva"
+
+#: scripts/PadKeyboard.cs
+msgid "Paste"
+msgstr "Liitä"
+
+msgid "Big letters"
+msgstr "Isot kirjaimet"
+
+msgid "Space bar"
+msgstr "Välilyönti"
+
+msgid "Delete"
+msgstr "Poista"
+
+msgid "{0} deletes the last letter"
+msgstr "{0} poistaa viimeisen kirjaimen"
+
+#: scripts/PadPage.cs
+msgid "Dead zone of the sticks"
+msgstr "Sauvojen kuollut alue"
+
+msgid "Swap the sticks"
+msgstr "Vaihda sauvat keskenään"
+
+msgid "Rumble"
+msgstr "Tärinä"
+
+msgid "Back to the normal button"
+msgstr "Palauta tavallinen painike"
+
+msgid "Press a button..."
+msgstr "Paina painiketta..."
+
+msgid "Press a button. {0} cancels."
+msgstr "Paina painiketta. {0} peruuttaa."
+
+msgid "Click a button to change it. Menus always have the same ones."
+msgstr "Vaihda painike klikkaamalla sitä. Valikoissa ne ovat aina samat."
+
+#: scripts/PadSigns.cs
+msgid "Cross"
+msgstr "Risti"
+
+msgid "Circle"
+msgstr "Ympyrä"
+
+msgid "Square"
+msgstr "Neliö"
+
+msgid "Triangle"
+msgstr "Kolmio"
+
+msgid "View"
+msgstr "View"
+
+msgid "Create"
+msgstr "Create"
+
+msgid "Menu button"
+msgstr "Menu-painike"
+
+msgid "Options button"
+msgstr "Options-painike"
+
+msgid "D-pad up"
+msgstr "Ristiohjain ylös"
+
+msgid "D-pad down"
+msgstr "Ristiohjain alas"
+
+msgid "D-pad left"
+msgstr "Ristiohjain vasen"
+
+msgid "D-pad right"
+msgstr "Ristiohjain oikea"
+
+msgid "Touchpad"
+msgstr "Kosketuslevy"
 
 #: scripts/PartyHulls.cs
 msgid "{0}, destroyed"
@@ -2758,6 +2870,18 @@ msgstr "{0}  pidä: katso kohdistinta kohti\n"
 
 msgid "{0}/{1}  zoom\nEsc  menu\n{2}  hide this"
 msgstr "{0}/{1}  zoomaus\nEsc  valikko\n{2}  piilota tämä"
+
+msgid "Right stick  fly and turn\nLeft stick  aim\n"
+msgstr "Oikea sauva  lento ja kääntyminen\nVasen sauva  tähtää\n"
+
+msgid "Left stick  fly and turn\nRight stick  aim\n"
+msgstr "Vasen sauva  lento ja kääntyminen\nOikea sauva  tähtää\n"
+
+msgid "{0}  keep flying, or stop that\n{1}  fire\n{2}/{3}  change weapon\n{4}  link the big guns\nSmall weapons fire alone\n{5}  hold: all of them at your aim\n{6}  mark for the others\n{7}  orders for your wings\n{8}  pick a wing\n{9}  utility items\n{10}  shield charging on/off\n"
+msgstr "{0}  jatka lentoa tai lopeta se\n{1}  ammu\n{2}/{3}  vaihda ase\n{4}  yhdistä isot aseet\nPienet aseet ampuvat itse\n{5}  pidä: kaikki ampuvat tähtäimeen\n{6}  merkitse muille\n{7}  käskyt laivueille\n{8}  valitse laivue\n{9}  apuvälineet\n{10}  kilven lataus päälle/pois\n"
+
+msgid "{0}  hold: look toward your aim\n{1}  zoom in\n{2}  zoom out\n{3}  menu\n{4}  hide this"
+msgstr "{0}  pidä: katso tähtäimen suuntaan\n{1}  lähennä\n{2}  loitonna\n{3}  valikko\n{4}  piilota tämä"
 
 msgid ", twice: keep going"
 msgstr ", kahdesti: jatkuu"
@@ -4363,8 +4487,8 @@ msgstr "Pysy hengissä, kunnes hyppymoottori on valmis"
 msgid "Black box"
 msgstr "Musta laatikko"
 
-msgid "Fetch the box in the east"
-msgstr "Hae laatikko idästä"
+msgid "Fetch the box in the east, they never stop coming"
+msgstr "Hae laatikko idästä, vihollisia tulee loputtomasti"
 
 msgid "Duel"
 msgstr "Kaksintaistelu"

@@ -25,6 +25,7 @@ RunManager="*res://scripts/RunManager.cs"
 Sounds="*res://scripts/Sounds.cs"
 PauseMenu="*res://scripts/PauseMenu.cs"
 MusicPlayer="*res://scripts/MusicPlayer.cs"
+Gamepad="*res://scripts/Gamepad.cs"
 
 [display]
 

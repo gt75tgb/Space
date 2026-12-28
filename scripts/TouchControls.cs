@@ -41,10 +41,6 @@ public partial class TouchControls : Control
 	private const double DoubleTapTime = 0.3;
 	private const float DoubleTapReach = 90f;
 
-	// How far away it aims without an enemy there
-	private const float NearAim = 140f;
-	private const float FarAim = 620f;
-
 	// The button that fires when the arena is touched to aim
 	private const float FireRadius = 64f;
 
@@ -116,6 +112,7 @@ public partial class TouchControls : Control
 	private readonly record struct Finger(Vector2 Start, Vector2 Place, double Time, bool HasMoved);
 
 	private readonly Run _run;
+	private readonly StickAim _aim;
 	private readonly Stick _left = new();
 	private readonly Stick _right = new();
 
@@ -169,9 +166,6 @@ public partial class TouchControls : Control
 	private Vector2 _aimWay;
 	private double _time;
 
-	// To know how fast enemies are. Clients only get their places.
-	private readonly Dictionary<long, (Vector2 Place, Vector2 Speed)> _seen = new();
-
 	// What a finger has asked about, in the arena
 	private Vector2 _tipPlace;
 	private double _tipLeft;
@@ -179,6 +173,7 @@ public partial class TouchControls : Control
 	public TouchControls(Run run)
 	{
 		_run = run;
+		_aim = new StickAim(run);
 		MouseFilter = MouseFilterEnum.Ignore;
 		SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 	}
@@ -191,8 +186,8 @@ public partial class TouchControls : Control
 	// The point in the arena that the right stick means
 	public Vector2 Aim { get; private set; }
 
-	public float Thrust => IsActive ? -Straighten(_left.Value).Y : 0f;
-	public float Turn => IsActive ? Straighten(_left.Value).X : 0f;
+	public float Thrust => IsActive ? -StickAim.Straighten(_left.Value).Y : 0f;
+	public float Turn => IsActive ? StickAim.Straighten(_left.Value).X : 0f;
 
 	// Where the name of a thing is shown, null without one
 	public Vector2? TipPlace => _tipLeft > 0.0 ? _tipPlace : null;
@@ -206,20 +201,6 @@ public partial class TouchControls : Control
 		_fingers.TryGetValue(_aimFinger, out Finger finger) && (finger.HasMoved || _time - finger.Time >= TapTime);
 
 	private bool IsActive => _run?.CanControl == true;
-
-	// Nobody can push a stick exactly up, so a bit of the other direction doesn't count
-	private static Vector2 Straighten(Vector2 way)
-	{
-		const float slack = 0.22f;
-		float length = way.Length();
-
-		if (length <= 0f)
-			return way;
-
-		float Without(float part) => Mathf.Sign(part) * Mathf.Max(Mathf.Abs(part) - slack * length, 0f) / (1f - slack);
-
-		return new Vector2(Without(way.X), Without(way.Y));
-	}
 
 	public override void _EnterTree() => FightInput.Touch = this;
 
@@ -254,7 +235,7 @@ public partial class TouchControls : Control
 		_aimWay = Vector2.Zero;
 		_aimPlace = null;
 		_tipLeft = 0.0;
-		_seen.Clear();
+		_aim.Reset();
 	}
 
 	public bool IsPressed(string action)
@@ -634,7 +615,7 @@ public partial class TouchControls : Control
 
 	private void WaitForShot(double delta)
 	{
-		if (_shotLeft <= 0.0 || _run.OwnShip is not { } ship || GetActiveMount(ship) is not { Gun: not (null or Hangar) })
+		if (_shotLeft <= 0.0 || _run.OwnShip is not { } ship || _aim.GetActiveMount(ship) is not { Gun: not (null or Hangar) })
 		{
 			_shotLeft = _shotTime = 0.0;
 			return;
@@ -697,11 +678,6 @@ public partial class TouchControls : Control
 		float wanted = mount.GlobalPosition.AngleToPoint(Aim) + Mathf.Pi / 2f;
 
 		return mount.Gun.CooldownLeft <= 0.0 && Mathf.Abs(Mathf.AngleDifference(mount.GlobalRotation, wanted)) < AimedAt;
-	}
-
-	private GunMountScript GetActiveMount(Ship ship)
-	{
-		return _run.ActiveMount < ship.Mounts.Count ? ship.Mounts[_run.ActiveMount] : null;
 	}
 
 	private void Forget(int finger)
@@ -831,18 +807,9 @@ public partial class TouchControls : Control
 			return;
 		}
 
-		// Straight ahead until somebody has aimed
-		Vector2 way = _aimWay == Vector2.Zero ? Vector2.Up.Rotated(ship.GlobalRotation) : _aimWay;
-		GunMountScript mount = GetActiveMount(ship);
-		GameData.WeaponStats stats = mount?.Weapon is { } weapon
-			? GameData.GetWeaponStats(weapon, mount.Gun.Upgrades)
-			: default;
-		float reach = Mathf.Clamp(stats.Range, NearAim, FarAim);
 		float strength = _right.IsHeld ? Mathf.Clamp(_right.Way.Length(), 0f, 1f) : 0.7f;
 
-		Aim = FindTarget(ship, way, Mathf.Max(stats.Range, reach)) is { } target
-			? AimAhead(mount?.GlobalPosition ?? ship.GlobalPosition, target, stats.Speed)
-			: ship.GlobalPosition + way * Mathf.Lerp(NearAim, reach, strength);
+		Aim = _aim.Find(ship, _aimWay, strength, Settings.AimHelp);
 	}
 
 	// Where the fingers have moved it, like a mouse that nobody moves. Close to an enemy it means
@@ -853,16 +820,16 @@ public partial class TouchControls : Control
 
 		if (_aimPlace == null)
 		{
-			_aimGoal = canvas * (ship.GlobalPosition + Vector2.Up.Rotated(ship.GlobalRotation) * FarAim * 0.4f);
+			_aimGoal = canvas * (ship.GlobalPosition + Vector2.Up.Rotated(ship.GlobalRotation) * StickAim.FarAim * 0.4f);
 			_aimGoal = _aimGoal.Clamp(_room.Position, _room.End);
 			_aimPlace = _aimGoal;
 		}
 
 		Vector2 world = canvas.AffineInverse() * _aimPlace.Value;
-		GunMountScript mount = GetActiveMount(ship);
+		GunMountScript mount = _aim.GetActiveMount(ship);
 
 		Aim = FindClosest(world, Settings.AimHelp * HelpPerDegree / canvas.Scale.X) is { } target
-			? AimAhead(
+			? _aim.AimAhead(
 				mount?.GlobalPosition ?? ship.GlobalPosition,
 				target,
 				mount?.Weapon is { } weapon ? GameData.GetWeaponStats(weapon, mount.Gun.Upgrades).Speed : 0f
@@ -886,82 +853,6 @@ public partial class TouchControls : Control
 			.FirstOrDefault();
 	}
 
-	// The enemy that is closest to the line, if it is close enough to it. A thumb isn't as
-	// exact as a mouse.
-	private Enemy FindTarget(Ship ship, Vector2 way, float range)
-	{
-		float help = Mathf.DegToRad(Settings.AimHelp);
-
-		if (help <= 0f)
-			return null;
-
-		Enemy best = null;
-		float bestAngle = float.MaxValue;
-
-		foreach (Enemy enemy in _run.Enemies)
-		{
-			if (!enemy.IsAlive || enemy.IsUnseen || enemy.IsObstacle || enemy.IsFriendly)
-				continue;
-
-			Vector2 to = enemy.GlobalPosition - ship.GlobalPosition;
-			float distance = to.Length();
-
-			if (distance - enemy.Size > range * 1.1f || distance < 1f)
-				continue;
-
-			// Nothing when the line already goes through it
-			float angle = Mathf.Max(Mathf.Abs(way.AngleTo(to)) - Mathf.Atan2(enemy.Size, distance), 0f);
-
-			// Of two that are both hit, the closer one
-			float order = angle + distance * 0.00002f;
-
-			if (angle > help || order >= bestAngle)
-				continue;
-
-			best = enemy;
-			bestAngle = order;
-		}
-
-		return best;
-	}
-
-	private Vector2 AimAhead(Vector2 from, Enemy target, float shotSpeed)
-	{
-		Vector2 place = target.GlobalPosition;
-
-		if (shotSpeed <= 0f || !_seen.TryGetValue(target.Id, out var known))
-			return place;
-
-		// Where it is when the shot gets there. Twice is close enough.
-		float seconds = from.DistanceTo(place) / shotSpeed;
-		seconds = from.DistanceTo(place + known.Speed * seconds) / shotSpeed;
-		return place + known.Speed * Mathf.Min(seconds, 1.5f);
-	}
-
-	private void WatchEnemies(float delta)
-	{
-		if (delta <= 0f)
-			return;
-
-		var now = new Dictionary<long, (Vector2, Vector2)>();
-
-		foreach (Enemy enemy in _run.Enemies)
-		{
-			Vector2 place = enemy.GlobalPosition;
-			Vector2 speed = _seen.TryGetValue(enemy.Id, out var last)
-				? last.Speed.Lerp((place - last.Place) / delta, 1f - Mathf.Exp(-8f * delta))
-				: Vector2.Zero;
-
-			// It has jumped
-			now[enemy.Id] = (place, speed.Length() > 1500f ? Vector2.Zero : speed);
-		}
-
-		_seen.Clear();
-
-		foreach (var pair in now)
-			_seen[pair.Key] = pair.Value;
-	}
-
 	// =========================
 	// PICTURE
 	// =========================
@@ -982,7 +873,7 @@ public partial class TouchControls : Control
 
 		_room = SafeRoom.Get(this);
 		PlaceButtons();
-		WatchEnemies((float)delta);
+		_aim.Watch((float)delta);
 		WatchGuns();
 
 		FollowShip();

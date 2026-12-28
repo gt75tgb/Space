@@ -54,7 +54,9 @@ public partial class FactionPanel : Panel
 	private Button CreateButton(Faction faction)
 	{
 		int xp = Progress.GetXp(faction);
-		string hint = FightInput.IsTouch ? "Keep holding" : "Right click";
+		string hint = FightInput.IsTouch ? "Keep holding"
+			: FightInput.Device == InputDevice.Pad ? PadSigns.GetName(JoyButton.X)
+			: "Right click";
 		var button = new HoldButton
 		{
 			CustomMinimumSize = new Vector2(0f, ButtonHeight),

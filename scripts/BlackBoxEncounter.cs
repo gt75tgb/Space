@@ -1,8 +1,9 @@
 using System.Linq;
 using Godot;
 
-// Fetch a box on one side of the arena and carry it to the other one. Progress
-// is 1 while somebody has it.
+// Fetch a box on one side of the arena and carry it to the other one. New squads come for
+// as long as that takes, and faster and faster, so it pays to hurry. Progress is 1 while
+// somebody has the box.
 public partial class BlackBoxEncounter : CombatEncounter
 {
 	private static readonly Color ExitColor = new(0.4f, 1.3f, 0.8f);
@@ -14,6 +15,13 @@ public partial class BlackBoxEncounter : CombatEncounter
 	public float ExitRadius = 300f;
 
 	private bool _isDone;
+
+	// Weaker and slower than in the Blockade run, because the way is twice as long and
+	// whoever has the box can't fire the big weapons
+	private static readonly MoreEnemies Stream = new(0.15f, 15.0, 14.0, 7.0);
+
+	protected override MoreEnemies More => Stream;
+	protected override float StartThreat => 0.75f;
 
 	public override bool IsWon => _isDone;
 

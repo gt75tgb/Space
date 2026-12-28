@@ -167,6 +167,8 @@ Drones are at most a third of the threat, except in Drone swarm. When three or f
 
 **Fights that keep coming** still get one squad after the other, because the party has to hold out or protect something: Hold the beacon, Escort, Stranded, Hold out, Salvage race, Rescue, and the bosses.
 
+**Fights that never run out:** when a fight is about something else than destroying everything, it never becomes quiet before that is done. In the Blockade run and the Black box new squads come all the time. In Hold the beacon, Hold out, Stranded, Dead zone, The Hulk and the Wreck field they come after the planned ones, whenever only about a quarter of the threat is left: at first with 9 seconds between two of them, later with 4, and each is worth about 20% of the normal threat.
+
 **Before a fight** the game is paused for 3 seconds. A list shows every kind of enemy and how many there are, but not where they are. Red arrows only point at enemies that were found: a ship of the party is within 1,100 px with nothing solid in between, or the enemy has just fired. After 4 seconds without that the arrow is gone. The top of the screen says how many are left and how many were not found. The last three always have an arrow after 20 seconds. When no enemy was found or has fired for 10 seconds, all of them get an arrow until something happens again, also cloaked ones and in Dark space. They always know where you are and come for you. Targets, missiles and mines are not affected.
 
 | | |
@@ -847,9 +849,9 @@ What a fight is about has yellow arrows with the distance, and a yellow mark abo
 | Stranded | Keep a friendly ship without engines alive until it can jump | Depends on its hull |
 | Hold out | Survive for 90 seconds | Full |
 | Rescue | Destroy all Trebuchets before the station falls apart. Guards are around each of them, and a Bandit attacks the station. Another Trebuchet comes after 35 seconds, or as soon as one is destroyed | 50 to 100%, depends on the hull of the station. 25% when it is lost |
-| Black box | Fetch the box and carry it to the exit. Whoever has it can't fire medium and large weapons | Full |
+| Black box | Fetch the box and carry it to the exit. Whoever has it can't fire medium and large weapons. New squads never stop coming: the first after 15 seconds, the next 14 seconds later, and then faster and faster, down to every 7 seconds. Each is worth about 15% of the normal threat, and the start has 25% less. | Full |
 | Duel | One player against an ace, only from an event. The others watch | Full, and an item for the winner |
-| Salvage race | Touch the crates before thieves drag them away. Destroying a thief frees its crate. | Depends on how many |
+| Salvage race | Touch the crates before thieves drag them away. Destroying a thief frees its crate. When the thieves are gone, more come for as long as a crate is left: two, and one more for every further player. | Depends on how many |
 | The Hulk | Fly through a dead capital ship, from the hangar to the bridge, and destroy its core | Full |
 | Wreck field | Find the lifepods in the debris and stay within 200 px of each for 3 seconds, within 150 seconds (15 more for every further player) | Depends on how many |
 

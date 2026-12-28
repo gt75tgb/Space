@@ -51,6 +51,9 @@ public class ArrivalPlanner
 
 	private const int Attempts = 12;
 
+	// How many rooms of a built arena those that come later can pick from
+	private const int ClosestRooms = 2;
+
 	private readonly Run _run;
 	private readonly CombatEncounter _encounter;
 	private readonly Random _random;
@@ -561,7 +564,8 @@ public class ArrivalPlanner
 		}
 	}
 
-	// A room that isn't the last one and isn't close to a ship, if there is such a one
+	// One of the closest rooms where no ship is, but not the last one. From the other end of
+	// a long arena nobody would get to the party in time.
 	private (Vector2 Position, float Rotation) PickEntrance(IReadOnlyList<Vector2> entrances)
 	{
 		float GetRoom(int entrance)
@@ -572,7 +576,11 @@ public class ArrivalPlanner
 		int[] others = Enumerable.Range(0, entrances.Count)
 			.Where(entrance => entrance != _lastEdge || entrances.Count == 1)
 			.ToArray();
-		int[] good = others.Where(entrance => GetRoom(entrance) > FarRoom).ToArray();
+		int[] good = others
+			.Where(entrance => GetRoom(entrance) > FarRoom)
+			.OrderBy(GetRoom)
+			.Take(ClosestRooms)
+			.ToArray();
 
 		_lastEdge = good.Length > 0 ? good[_random.Next(good.Length)] : others.MaxBy(GetRoom);
 

@@ -62,6 +62,7 @@ A daily run (`RunMode.Daily`) is a normal run whose dice come from the day in UT
 | `DamageRules` | What each kind of damage is good against |
 | `Ship`, `ShieldCharge` | Flying, equipment, shield, utility item |
 | `CombatEncounter` + subclasses | Arena, waves, win rule. Scenes in `encounters/` |
+| `MoreEnemies` | How enemies keep coming in a fight that isn't about destroying them |
 | `FightPlanner` | Host: builds a fight from its own waves and from squads (`SquadData`), with the threat budget |
 | `ArrivalPlanner` | Host: where the enemies of a wave appear (`ArrivalKind`) |
 | `StartFormation` | Where the ships start, the same on every machine |
@@ -81,6 +82,9 @@ A daily run (`RunMode.Daily`) is a normal run whose dice come from the day in UT
 | `ChargeGun`, `ChargedBall`, `Crackle` | The Nova cannon: a ball that grows while the button is held, and is fired when it is let go. Its energy (0 to 1) is what is sent as the distance of the shot, and decides damage, blast and size. From `ChargedBall.LightningEnergy` on it throws `StormBurst`s of energy damage, on its way and where it bursts. `PowerCost` is the power of a full ball. Without power it stops growing, and never fires by itself |
 | `AutoGunner` | Host: what a small weapon aims at, because those fire by themselves |
 | `FightInput`, `TouchControls` | What the player does in a fight: from mouse and keys, or on a phone from a stick, touching the arena and round buttons |
+| `Gamepad` (autoload), `PadCursor`, `PadTargets` | The controller, see Controller below: the only file that listens to one, the mouse cursor that it moves in menus, and what can be clicked right now |
+| `PadBindings`, `PadSigns`, `PadPage`, `PadKeyboard` | Which button does what in a fight, what the buttons are called on this controller, the page of the options for both, and letters to pick for text fields |
+| `StickAim`, `PadAim` | From the direction of a stick to a point in the arena, with help and leading, for phones and controllers. And the aim of a controller, with its red dot |
 | `SheetView`, `SheetScene` | On a phone: arranges the parts of a screen in another way (`Layouts`), as big as they fit, with tabs on the left for what doesn't |
 | `PopupRoom`, `SafeRoom`, `TouchTips`, `HoldButton` | On a phone: popups as big as they fit, the room without the camera hole, tooltips after holding a finger, and buttons that do something else after 1.5 seconds |
 | `Layers` | Collision layers as constants |
@@ -272,7 +276,7 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 - Small weapons of players do double damage to missiles, and less to medium and large enemies (`DamageRules.VersusTarget`). Every shot carries `IShot.IsSmall`, and blasts get it from their shot.
 - The host sets `Difficulty` in the lobby. It is saved in `RunState` and only changes the threat budget.
 - The Escort: its waves come by how far the transport has flown (`EscortEncounter.IsTimeFor`), so `SquadDelay` is in seconds of its way. Enemies never come from an edge behind it (`MayArriveAt`), because many are slower. It is also faster than six of the ships of the players, which the user wants. Nothing may ever stop it for good, or the fight never ends (`Transport.PushThrough`), and props stay out of its lane (`MayPlaceThing`).
-- The Blockade run never runs out of enemies (`CombatEncounter.NeverRunsOut`, `SendMore`, `FightPlanner.PlanMore`), and they come faster and faster, because the user wants it to reward flying fast.
+- No fight with a goal other than destroying everything may become quiet before that is reached, because the user wants that the party has to hurry. Such a fight sets `CombatEncounter.More` (`MoreEnemies`, sent by `TickMore` with `FightPlanner.PlanMore`), and the pauses get shorter every time. The Blockade run and the Black box get squads all the time, which also take the place of the reinforcements. Hold the beacon, Hold out, Stranded, Dead zone, The Hulk and the Wreck field use `MoreEnemies.WhenQuiet`: only after all planned waves, and when a quarter of the threat is left. The Salvage race gets more thieves. A new fight of this kind needs it too.
 - Rescue: the hull of the station for each number of players is the `Toughness` of its four waves, because with `GrowsWithParty` it was never in danger. Trebuchets that come later are waves with a delay, and one comes earlier for every one that is lost. Guards never attack the station (`CombatEncounter.MayTarget`), only the Bandits from fixed waves do.
 - `Enemy.IsInTheWay` says if others fly around it, and `LeavesWake` if it leaks while it can't be seen.
 - `EncounterData.Heavies` (only the Escort): when more enemies are planned than fit into the arena before the last wave, the planner trades small ones for these, for the same threat (`FightPlanner.UseHeavies`). For fights that are too short to wait for room.
@@ -378,6 +382,19 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 - Whoever comes back after a long sleep joins again by themselves (`NetworkManager.TakeRejoin`).
 - The preset "Android" makes `builds/Space.apk`. Raise its `version/code` for every new one. The key that signs it is outside of the project and must never get into git.
 - After an Android export, build with a normal `dotnet build` once, because `--no-restore` fails.
+
+## Controller
+
+- Not on phones. Why it is made like this is in [CONTROLLER.md](concepts/controller/CONTROLLER.md). `FightInput.Device` says what was used last: Keys, Pad or Touch.
+- In a fight (`FightInput.IsFighting`) a button sends the action of a key, so nothing there has to know about controllers. A new action needs a place in `PadBindings.Normal`, or a controller can't do it. What needs more than on or off (thrust, turn, aim, looking ahead) goes through `FightInput`.
+- LB is the second set (`PadBindings.Second`): the other buttons do something else with it, and held for a moment it looks ahead.
+- `KeyBindings.GetName` gives the names of the buttons while a controller is used, and `KeyBindings.Changed` also comes when that changes. Only the page for the keys uses `GetKeyName`.
+- `Gamepad.Rumble` does nothing without a controller. `CameraShake` calls it for big guns and blasts, and `HurtOverlay` for hits on the own hull. Weak ones never end a strong one.
+- In menus a controller moves the real mouse cursor and clicks with it, so a new screen needs nothing for it. The D-pad jumps to the next button that a mouse could click (`PadTargets`), never to what is behind a popup. Don't use the focus of Godot for it.
+- A page starts on its `MainButton`, or else on its first button. Put another one into the group `PadCursor.FirstGroup` when that is wrong. B is Esc, or presses a button called `BackButton`, and never opens the menu.
+- No button or stick of a controller goes into `project.godot`, because a stick counts as pressed again with every small move. `Gamepad` also takes the normal ones of Godot away.
+- Everything that `Gamepad` makes up has `Gamepad.EventDevice` as its device. Whatever waits for any key or click has to leave those out, like `OptionsMenu` does.
+- `-- --pad-check` writes a line for every page that opens, with the buttons that the D-pad can never reach ("lost"). It also takes made-up controller events and works with `--headless`, but Godot only knows hover and clicks with a real mouse in a real window.
 
 ## Sounds
 

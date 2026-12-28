@@ -4,6 +4,9 @@ using System.Linq;
 // flee then. Progress is how many are left.
 public partial class HuntEncounter : CombatEncounter
 {
+	// The way to the core of The Hulk is long, and would be empty at the end
+	protected override MoreEnemies More => Built != null ? MoreEnemies.WhenQuiet : null;
+
 	private bool _hasStarted;
 
 	public override bool IsWon => _hasStarted && Progress <= 0f;

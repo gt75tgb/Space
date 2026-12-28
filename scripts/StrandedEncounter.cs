@@ -21,6 +21,8 @@ public partial class StrandedEncounter : CombatEncounter
 
 	public override string ResultText => _isLost ? "The ship was destroyed" : "The ship got away!";
 
+	protected override MoreEnemies More => MoreEnemies.WhenQuiet;
+
 	public override bool IsWon => _isLost || _hasJumped;
 
 	public override bool LeftoversEscape => true;

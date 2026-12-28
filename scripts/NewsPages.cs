@@ -64,6 +64,12 @@ public partial class NewsPages : VBoxContainer
 		return new Button { Text = text, CustomMinimumSize = new Vector2(140f, 36f) };
 	}
 
+	// They name keys, and those of a controller are others
+	public override void _EnterTree() => KeyBindings.Changed += OnKeysChanged;
+	public override void _ExitTree() => KeyBindings.Changed -= OnKeysChanged;
+
+	private void OnKeysChanged() => ShowPage(_index);
+
 	// Only pages that were really shown count as seen, so closing early leaves
 	// the others for the next start
 	private void ShowPage(int index)

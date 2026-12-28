@@ -422,6 +422,9 @@ public partial class Run : Node2D, ILooks
 	// Only on a touch screen, see TouchControls
 	private TouchControls _touch;
 
+	// Only on a PC, for a controller
+	private PadAim _padAim;
+
 	public Cruise Cruise => _cruise;
 	public ItemBar ItemBar => _itemBar;
 	public bool UsesSpecial => _special;
@@ -689,6 +692,8 @@ public partial class Run : Node2D, ILooks
 
 		if (FightInput.IsTouch)
 			PrepareTouch();
+		else
+			GetNode("HUD").AddChild(_padAim = new PadAim(this));
 
 		Wings = new WingSet(this);
 		AddChild(new WingMarks(this));
@@ -745,6 +750,7 @@ public partial class Run : Node2D, ILooks
 		_runManager.RunChanged -= OnRunChanged;
 		KeyBindings.Changed -= ShowHelp;
 		Pointer.IsAiming = false;
+		FightInput.IsFighting = false;
 		_runManager.OnRunClosed();
 	}
 
@@ -934,6 +940,7 @@ public partial class Run : Node2D, ILooks
 		PickedHangar = -1;
 		_cruise.Stop();
 		_touch?.Reset();
+		_padAim?.Reset();
 		_sounds.Stop();
 		EndPause();
 		_hulls.Clear();
@@ -2427,6 +2434,9 @@ public partial class Run : Node2D, ILooks
 
 		Pointer.IsAiming = ship != null;
 
+		// A controller only skips the entrance of a boss
+		FightInput.IsFighting = CanControl && !ShowsBoss;
+
 		if (ship == null)
 			return;
 
@@ -2514,10 +2524,7 @@ public partial class Run : Node2D, ILooks
 		if (FightInput.IsTouch || !CanControl || ShowsBoss || _hasBeatenBoss || !FightInput.IsPressed("look_ahead"))
 			return Vector2.Zero;
 
-		Vector2 half = GetViewportRect().Size / 2f;
-		Vector2 mouse = (GetViewport().GetMousePosition() - half) / half;
-
-		return mouse.Clamp(-Vector2.One, Vector2.One) * half * LookShare / _camera.Zoom.X;
+		return FightInput.GetLook(this) * GetViewportRect().Size / 2f * LookShare / _camera.Zoom.X;
 	}
 
 	private void MoveCamera(Ship ship, double delta)
@@ -2669,6 +2676,8 @@ public partial class Run : Node2D, ILooks
 			_cruise.Press(1);
 		else if (@event.IsActionPressed("thrust_reverse") && !_menu.IsOpen)
 			_cruise.Press(-1);
+		else if (@event.IsActionPressed(PadBindings.KeepFlying))
+			_cruise.Lock(_cruise.Way != 0 ? 0 : FightInput.Thrust < 0f ? -1 : 1);
 		else if (@event.IsActionPressed("next_weapon"))
 			ChangeWeapon(1);
 		else if (@event.IsActionPressed("previous_weapon"))
@@ -2848,6 +2857,12 @@ public partial class Run : Node2D, ILooks
 			? ""
 			: Words.T($"{Key("ship_special")}  {ship.SpecialName}\n");
 
+		if (FightInput.Device == InputDevice.Pad)
+		{
+			_helpLabel.Text = DescribePad(Key, ship, special);
+			return;
+		}
+
 		_helpLabel.Text =
 			Words.T($"{Key("thrust_forward")}/{Key("thrust_reverse")}  thrust{(Settings.HasCruise ? ", twice: keep going" : "")}\n" +
 			$"{Key("rotate_left")}/{Key("rotate_right")}  turn\n" +
@@ -2864,6 +2879,30 @@ public partial class Run : Node2D, ILooks
 			Words.T($"{Key("zoom_in")}/{Key("zoom_out")}  zoom\n" +
 			$"Esc  menu\n" +
 			$"{Key("help")}  hide this");
+	}
+
+	private static string DescribePad(System.Func<string, string> key, ShipData ship, string special)
+	{
+		return (Settings.HasPadSwapped
+				? Words.T("Right stick  fly and turn\nLeft stick  aim\n")
+				: Words.T("Left stick  fly and turn\nRight stick  aim\n")) +
+			Words.T($"{key(PadBindings.KeepFlying)}  keep flying, or stop that\n" +
+			$"{key("fire")}  fire\n" +
+			$"{key("previous_weapon")}/{key("next_weapon")}  change weapon\n" +
+			$"{key("link_weapons")}  link the big guns\n" +
+			$"Small weapons fire alone\n" +
+			$"{key("focus")}  hold: all of them at your aim\n" +
+			$"{key("ping")}  mark for the others\n" +
+			$"{key("wing_order")}  orders for your wings\n" +
+			$"{key("next_wing")}  pick a wing\n" +
+			$"{string.Join(" ", Enumerable.Range(1, ship.UtilitySlots).Select(i => key($"utility_{i}")))}  utility items\n" +
+			$"{key("toggle_shield")}  shield charging on/off\n") +
+			special +
+			Words.T($"{key("look_ahead")}  hold: look toward your aim\n" +
+			$"{key("zoom_in")}  zoom in\n" +
+			$"{key("zoom_out")}  zoom out\n" +
+			$"{Words.T(PadSigns.GetName(JoyButton.Start))}  menu\n" +
+			$"{key("help")}  hide this");
 	}
 
 	private void ToggleHelp()
@@ -2885,6 +2924,7 @@ public partial class Run : Node2D, ILooks
 			return;
 
 		int count = ship.Mounts.Count;
+		int before = _activeMount;
 
 		SetLinks(ship, step == 0 ? _linked : 0);
 
@@ -2897,6 +2937,9 @@ public partial class Run : Node2D, ILooks
 
 			step = step == 0 ? 1 : step;
 		}
+
+		// Nothing to fire, and going around would change it in every tick
+		_activeMount = Mathf.Min(before, count - 1);
 	}
 
 	private ShipInput ReadLocalInput()

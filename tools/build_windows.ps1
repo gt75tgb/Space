@@ -16,6 +16,20 @@ $start = Get-Date
 if (Test-Path $new) { Remove-Item $new -Recurse -Force }
 New-Item -ItemType Directory -Force $new | Out-Null
 
+# Godot starts the phone tool adb when it isn't running, and then never ends, because it
+# waits for everything that it has started. So it is started here first, in a window of
+# its own, or whoever runs this script would wait for it instead.
+$adb = Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
+if ((Test-Path $adb) -and -not (Get-Process adb -ErrorAction SilentlyContinue)) {
+	$starter = Start-Process $adb 'start-server' -WindowStyle Hidden -PassThru
+	# Not -Wait, which would also wait for the server
+	if (-not $starter.WaitForExit(15000)) { Write-Host 'adb is slow to start, so the export may not end by itself.' }
+}
+
+# The same goes for the servers that the C# compiler leaves behind for the next build
+$env:UseSharedCompilation = 'false'
+$env:MSBUILDDISABLENODEREUSE = '1'
+
 # Without the line for every packed file, so that errors can be seen.
 # Windows PowerShell would stop at the first line of stderr otherwise.
 $ErrorActionPreference = 'Continue'

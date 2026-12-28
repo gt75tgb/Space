@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 public enum UtilityKind
@@ -169,7 +170,9 @@ public partial class UtilityData : ItemData
 		);
 		yield return new ItemStat(
 			"Key",
-			Words.T($"{KeyBindings.GetName("utility_1", true)} to {KeyBindings.GetName($"utility_{Mathf.Max(ship.UtilitySlots, 1)}", true)}"),
+			FightInput.Device == InputDevice.Pad
+				? string.Join(", ", Enumerable.Range(1, Mathf.Max(ship.UtilitySlots, 1)).Select(i => PadBindings.GetName($"utility_{i}")))
+				: Words.T($"{KeyBindings.GetName("utility_1", true)} to {KeyBindings.GetName($"utility_{Mathf.Max(ship.UtilitySlots, 1)}", true)}"),
 			"depends on the slot it is in"
 		);
 	}
@@ -179,7 +182,7 @@ public partial class UtilityData : ItemData
 	{
 		UtilityKind.Afterburner => new ItemStat("Top speed", $"{strength:0}", "while it burns"),
 		UtilityKind.RepairKit => new ItemStat("Repairs", Words.T($"{strength:0} hull"), "at once"),
-		UtilityKind.DirectedShield => new ItemStat("Stops", Words.T($"{strength:0} damage"), FightInput.IsTouch ? "from where you aim" : "from where your mouse points"),
+		UtilityKind.DirectedShield => new ItemStat("Stops", Words.T($"{strength:0} damage"), FightInput.Device != InputDevice.Keys ? "from where you aim" : "from where your mouse points"),
 		UtilityKind.ShieldWave => new ItemStat("Damage", Words.T($"{strength:0.#} × your shield"), "which is empty after that"),
 		UtilityKind.PowerWave => new ItemStat("Damage", Words.T($"{strength:0.#} × your power"), "weaker the further it flies"),
 		UtilityKind.Overcharge => new ItemStat("Fire rate", $"×{strength:0.#}", "but your shield is empty after that"),

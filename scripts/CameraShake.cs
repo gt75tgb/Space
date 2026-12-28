@@ -18,23 +18,34 @@ public static class CameraShake
 	// How far away one can still be felt, besides its own size
 	private const float Reach = 900f;
 
+	// Seconds that a controller shakes, which has a switch of its own
+	private const float KickTime = 0.12f;
+	private const float BlastTime = 0.3f;
+
 	private static Vector2 _push;
 	private static float _shake;
 	private static Vector2 _center;
 
 	public static void Kick(Vector2 push)
 	{
+		Gamepad.Rumble(push.Length() / Most, KickTime);
+
 		if (Settings.HasCameraShake)
 			_push = (_push + push).LimitLength(Most);
 	}
 
 	public static void AddBlast(Vector2 place, float radius)
 	{
-		if (!Settings.HasCameraShake || radius < SmallestBlast)
+		if (radius < SmallestBlast)
 			return;
 
 		float closeness = 1f - place.DistanceTo(_center) / (Reach + radius * 2f);
 		float strength = BlastStrength * Mathf.Min(radius / BigBlast, 1.6f) * closeness;
+
+		Gamepad.Rumble(strength / Most, BlastTime);
+
+		if (!Settings.HasCameraShake)
+			return;
 
 		// Never adds up, or a fight with many explosions would never stand still
 		_shake = Mathf.Max(_shake, strength);

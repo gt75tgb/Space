@@ -126,6 +126,38 @@ public static class Settings
 		Save(KeyBindings.Section, action, keys);
 	}
 
+	// The same for a controller, see PadBindings
+	public static string GetPadButton(string action) => File.GetValue("pad", action, "").AsString();
+	public static void SetPadButton(string action, string button) => Save("pad", action, button);
+
+	// In degrees, like AimHelp
+	public static float PadAimHelp
+	{
+		get => File.GetValue("pad", "aim_help", 7f).AsSingle();
+		set => Save("pad", "aim_help", value);
+	}
+
+	// How far a stick has to be pushed until it counts, from 0 to 1. Old ones never come back
+	// to the middle completely.
+	public static float PadDeadZone
+	{
+		get => File.GetValue("pad", "dead_zone", 0.2f).AsSingle();
+		set => Save("pad", "dead_zone", value);
+	}
+
+	public static bool HasRumble
+	{
+		get => File.GetValue("pad", "rumble", true).AsBool();
+		set => Save("pad", "rumble", value);
+	}
+
+	// Fly with the right stick and aim with the left one
+	public static bool HasPadSwapped
+	{
+		get => File.GetValue("pad", "swapped", false).AsBool();
+		set => Save("pad", "swapped", value);
+	}
+
 	// Pressing forward or backward twice quickly keeps the ship going, see Cruise
 	public static bool HasCruise
 	{

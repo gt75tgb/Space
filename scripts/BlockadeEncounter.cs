@@ -11,20 +11,9 @@ public partial class BlockadeEncounter : CombatEncounter
 	[Export]
 	public float ZoneHeight = 420f;
 
-	// Seconds until the first squad that comes on top of those from the start, and until the
-	// next one. The pause gets shorter every time.
-	private const double FirstMore = 10.0;
-	private const double LongestPause = 12.0;
-	private const double ShortestPause = 5.0;
-	private const double PauseChange = 0.88;
+	private static readonly MoreEnemies Stream = new(0.2f, 10.0, 12.0, 5.0);
 
-	// How much of the threat each of them is
-	private const float MoreThreat = 0.2f;
-
-	private double _moreIn = FirstMore;
-	private double _pause = LongestPause;
-
-	protected override bool NeverRunsOut => true;
+	protected override MoreEnemies More => Stream;
 	protected override float StartThreat => 0.75f;
 
 	private float ZoneEdge => -ArenaSize.Y / 2f + ZoneHeight;
@@ -34,19 +23,6 @@ public partial class BlockadeEncounter : CombatEncounter
 	public override string ResultText => "You got through!";
 
 	public override bool IsWon => Run.Ships.Count > 0 && Run.Ships.All(IsAcross);
-
-	public override void Tick(double delta)
-	{
-		base.Tick(delta);
-		_moreIn -= delta;
-
-		// When the arena is full it comes as soon as there is room
-		if (_moreIn > 0.0 || !SendMore(MoreThreat))
-			return;
-
-		_moreIn = _pause;
-		_pause = Mathf.Max(_pause * PauseChange, ShortestPause);
-	}
 
 	public override string GetStatus()
 	{
