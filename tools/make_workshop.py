@@ -23,11 +23,12 @@ import make_insectoids
 import make_lithoids
 import make_new_bosses
 import make_pictures
+import make_precursors
 import make_rescue
 from workshop_items import BASE, ITEMS, curve
 
 # These have more colors than all others, and keep them
-BIG = {**make_new_bosses.PICTURES, **make_rescue.PICTURES, **make_insectoids.PICTURES, **make_lithoids.PICTURES}
+BIG = {**make_new_bosses.PICTURES, **make_rescue.PICTURES, **make_insectoids.PICTURES, **make_lithoids.PICTURES, **make_precursors.PICTURES}
 
 SPRITES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "sprites")
 OUT = os.path.join(SPRITES, "workshop")
@@ -153,7 +154,7 @@ class FineCanvas(NORMAL):
 
 def draw_fine(name, scale):
     """None when the picture doesn't come from make_pictures.py, make_new_bosses.py, make_rescue.py,
-    make_insectoids.py or make_lithoids.py."""
+    make_insectoids.py, make_lithoids.py or make_precursors.py."""
     draw = make_pictures.PICTURES.get(name) or BIG.get(name)
     if draw is None:
         return None

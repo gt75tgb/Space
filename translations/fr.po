@@ -438,6 +438,151 @@ msgstr "\nLe hangar s'ouvre : le Gardien arrive !"
 msgid "\nSupplies: +{0}% ammo and +{1} hull"
 msgstr "\nRavitaillement : +{0} % de munitions et +{1} de coque"
 
+#: scripts/Clues.cs
+msgid "The human worlds"
+msgstr "Les mondes humains"
+
+msgid "The stone front"
+msgstr "Le front de pierre"
+
+msgid "The nests"
+msgstr "Les nids"
+
+msgid "The cup"
+msgstr "La tasse"
+
+msgid "A cup of white china, older than the star it was found at. It is still warm. The museum has written: purpose unknown. Somebody has written below that: tea?"
+msgstr "Une tasse de porcelaine blanche, plus vieille que l'étoile près de laquelle on l'a trouvée. Elle est encore chaude. Le musée a écrit : usage inconnu. Quelqu'un a écrit dessous : du thé ?"
+
+msgid "The step"
+msgstr "La marche"
+
+msgid "One step of a staircase, worn down in the middle. It takes three hundred years of feet to do that. There is nothing above it and nothing below it, and there never was."
+msgstr "Une marche d'escalier, usée au milieu. Il faut trois cents ans de pas pour cela. Il n'y a rien au-dessus ni en dessous, et il n'y a jamais rien eu."
+
+msgid "No dust"
+msgstr "Pas de poussière"
+
+msgid "The farmers plough around it. In four hundred years no dust has ever settled on it. The children say that is because it hasn't happened yet."
+msgstr "Les paysans labourent autour. En quatre cents ans, aucune poussière ne s'est posée dessus. Les enfants disent que c'est parce que ce n'est pas encore arrivé."
+
+msgid "Rows of five"
+msgstr "Rangées de cinq"
+
+msgid "Eleven thousand scratches, in rows of five. A professor has proved that they count days. A student asked why it is always the same day, and got a bad mark."
+msgstr "Onze mille traits, par rangées de cinq. Un professeur a prouvé qu'ils comptent des jours. Un étudiant a demandé pourquoi c'est toujours le même jour, et a eu une mauvaise note."
+
+msgid "The deep layer"
+msgstr "La couche profonde"
+
+msgid "The deeper they dug, the newer it looked. The report ends there, because the money did."
+msgstr "Plus ils creusaient, plus cela paraissait neuf. Le rapport s'arrête là, parce que l'argent s'est arrêté aussi."
+
+msgid "Number 9,114"
+msgstr "Numéro 9 114"
+
+msgid "A piece of a ship, with a number: 9,114. In the rock below it lies 9,115. Everybody thinks that they were counting down."
+msgstr "Un morceau de vaisseau, avec un numéro : 9 114. Dans la roche en dessous, il y a le 9 115. Tout le monde croit qu'ils comptaient à rebours."
+
+msgid "Return to sender"
+msgstr "Retour à l'expéditeur"
+
+msgid "A customs form from the first year of the Accord. One stone, small and gray, always a bit warm. Not accepted. The address of the sender is behind the last star of the rim."
+msgstr "Un formulaire de douane de la première année de l'Accord. Une pierre, petite et grise, toujours un peu chaude. Refusée. L'adresse de l'expéditeur est derrière la dernière étoile de la bordure."
+
+msgid "The first sound"
+msgstr "Le premier son"
+
+msgid "Lithoids are named after the first sound that they have kept. The oldest one of all was called Footsteps."
+msgstr "Les lithoïdes portent le nom du premier son qu'ils ont gardé. Le plus vieux de tous s'appelait Bruits de pas."
+
+msgid "In that order"
+msgstr "Dans cet ordre"
+
+msgid "There is a song about everybody who has ever come here. About them it says that they left, and then that they came. We asked again. It says: in that order."
+msgstr "Il existe un chant sur tous ceux qui sont venus ici. D'eux, il dit qu'ils sont partis, puis qu'ils sont arrivés. Nous avons redemandé. Il dit : dans cet ordre."
+
+msgid "The chairs"
+msgstr "Les chaises"
+
+msgid "A hall below the rock, with ninety thousand chairs. Below it is one with nine hundred, and below that a room with nine. At the bottom there is one chair, and it looks at the door."
+msgstr "Une salle sous la roche, avec quatre-vingt-dix mille chaises. En dessous, une autre avec neuf cents, et encore en dessous une pièce avec neuf. Tout en bas, il y a une chaise, et elle regarde la porte."
+
+msgid "One word"
+msgstr "Un mot"
+
+msgid "The lithoids have kept a word that was said to them before they could hear. It means either \"sorry\" or \"again\"."
+msgstr "Les lithoïdes ont gardé un mot qu'on leur a dit avant qu'ils sachent entendre. Il veut dire soit « pardon », soit « encore »."
+
+msgid "The lamp"
+msgstr "La lampe"
+
+msgid "It lights up when somebody comes close. It has no battery. \"It borrows the light from later,\" says the engineer, and then she goes for a walk."
+msgstr "Elle s'allume quand quelqu'un s'approche. Elle n'a pas de pile. « Elle emprunte la lumière à plus tard », dit l'ingénieure, puis elle va marcher un peu."
+
+msgid "Three pictures"
+msgstr "Trois images"
+
+msgid "Burned into the stone: a city, and something that falls on it. Next to it the same picture, without the thing that falls. Next to that the same picture, without the city."
+msgstr "Gravé au feu dans la pierre : une ville, et quelque chose qui tombe dessus. À côté, la même image, sans ce qui tombe. Et à côté encore, la même image, sans la ville."
+
+msgid "The list"
+msgstr "La liste"
+
+msgid "A machine sweeps the same rock, again and again. It has a list of mornings to which somebody has gone back. Nearly all of them are crossed out. The last one is yours."
+msgstr "Une machine balaie le même rocher, encore et encore. Elle a une liste de matins auxquels quelqu'un est revenu. Presque tous sont rayés. Le dernier est le vôtre."
+
+msgid "First page"
+msgstr "Première page"
+
+msgid "We had lost, and we had a machine that turns back the day. You would have done it too."
+msgstr "Nous avions perdu, et nous avions une machine qui fait revenir le jour. Vous l'auriez fait aussi."
+
+msgid "Second page"
+msgstr "Deuxième page"
+
+msgid "We came nine days too late. So we built a better one, and went back further. It worked. Something else was lost instead."
+msgstr "Nous sommes arrivés neuf jours trop tard. Alors nous en avons construit une meilleure, et nous sommes remontés plus loin. Cela a marché. Autre chose a été perdu à la place."
+
+msgid "A page with a stain"
+msgstr "Une page tachée"
+
+msgid "Every time some of us stayed, because they liked it there. We should have counted them. The stain is coffee. There is one with the same shape on the table in your galley."
+msgstr "Chaque fois, certains d'entre nous restaient, parce qu'ils s'y plaisaient. Nous aurions dû les compter. La tache, c'est du café. Il y en a une de la même forme sur la table de votre cuisine."
+
+msgid "About the machines"
+msgstr "Au sujet des machines"
+
+msgid "A morning that you leave stays open. So we built the Caretakers, who close it from the outside. They are good machines. They don't ask who is still in there, and they don't know us any more."
+msgstr "Un matin que l'on quitte reste ouvert. Alors nous avons construit les Gardiens, qui le ferment de l'extérieur. Ce sont de bonnes machines. Elles ne demandent pas qui est encore dedans, et elles ne nous connaissent plus."
+
+msgid "A page about rain"
+msgstr "Une page sur la pluie"
+
+msgid "There is nobody before us any more. We have looked. There are oceans, and it rains. They will say that we were the first. We were the last, and only walked the wrong way."
+msgstr "Il n'y a plus personne avant nous. Nous avons cherché. Il y a des océans, et il pleut. On dira que nous étions les premiers. Nous étions les derniers, et nous avons seulement marché dans le mauvais sens."
+
+msgid "Past the last star"
+msgstr "Derrière la dernière étoile"
+
+msgid "We have put it to sleep, and carry it to where nobody goes. Only somebody who can't bear a loss would fly that far. That is exactly who shouldn't find it. We know them quite well."
+msgstr "Nous l'avons endormie, et nous la portons là où personne ne va. Seul quelqu'un qui ne supporte pas une perte volerait aussi loin. C'est exactement lui qui ne devrait pas la trouver. Nous le connaissons assez bien."
+
+msgid "The last page"
+msgstr "La dernière page"
+
+msgid "If you read this, it is awake, and you are nine days late. A ship leaves a morning open. A voice doesn't. We only understood that when there was nobody left to call. The name below it is scratched out."
+msgstr "Si vous lisez ceci, elle est éveillée, et vous avez neuf jours de retard. Un vaisseau laisse un matin ouvert. Une voix, non. Nous ne l'avons compris que lorsqu'il n'y avait plus personne à appeler. Le nom en dessous est gratté."
+
+msgid "The name"
+msgstr "Le nom"
+
+msgid "The same page once more, and here nobody has scratched it out. It says: Longsight. Below it all of you have signed, in your own hands, only older. The ink is older than the star."
+msgstr "La même page encore une fois, et ici personne n'a gratté le nom. Il est écrit : Longue-Vue. En dessous, vous avez tous signé, de votre propre main, mais plus âgés. L'encre est plus vieille que l'étoile."
+
+msgid "Clue {0} of {1}, see the logbook"
+msgstr "Indice {0} sur {1}, voir le journal de bord"
+
 #: scripts/Colossus.cs
 msgid "The Colossus cracks! Its barrel fires longer now"
 msgstr "Le Colosse se fissure ! Son canon tire plus longtemps"
@@ -582,32 +727,29 @@ msgstr "Entre les plans se trouvent des lettres du front. « Il nous faut des va
 msgid "The place for the Keystone should be new. But it is worn smooth, like a step that many people have walked on. In the wall next to it there are scratches, in rows of five. You know the hand. It is yours.\n\nFor a while nobody says anything. Then you put the Keystone in, make one more scratch, and turn the key. This time it has to be worth it."
 msgstr "L'emplacement de la Clé de voûte devrait être neuf. Mais il est usé, comme une marche que beaucoup de gens ont foulée. Sur le mur d'à côté, il y a des entailles, par rangées de cinq. Vous connaissez cette main. C'est la vôtre.\n\nPendant un moment, personne ne dit rien. Puis vous placez la Clé, vous ajoutez une entaille et vous tournez. Cette fois, il faut que ça en vaille la peine."
 
-msgid "This time there is nobody left who could stop you, and so for once you have time to think.\n\nA ship can't go back further than the day on which the Keystone woke up. The engineers didn't know that, because they never had one. That is why you are always late. But a voice weighs nothing. A voice could get there in time."
-msgstr "Cette fois, il n'y a plus personne pour vous arrêter, et pour une fois vous avez donc le temps de réfléchir.\n\nUn vaisseau ne peut pas remonter plus loin que le jour où la Clé de voûte s'est éveillée. Les ingénieurs ne le savaient pas, car ils n'en ont jamais eu. Voilà pourquoi vous êtes toujours en retard. Mais une voix ne pèse rien. Une voix pourrait arriver à temps."
+msgid "This time there is nobody left who could stop you, and so for once you have time to think.\n\nA ship can't go back further than the day on which the Keystone woke up. That is why you are always late. But a voice weighs nothing. Somebody has written that down for you, a very long time ago."
+msgstr "Cette fois, il n'y a plus personne pour vous arrêter, et pour une fois vous avez donc le temps de réfléchir.\n\nUn vaisseau ne peut pas remonter plus loin que le jour où la Clé de voûte s'est éveillée. Voilà pourquoi vous êtes toujours en retard. Mais une voix ne pèse rien. Quelqu'un l'a noté pour vous, il y a très longtemps."
 
-msgid "The Loom has light for nine seconds. You take the microphone, and notice that you know the words already. Every refugee knows them.\n\n\"Leave the city. Take the children first. Don't wait for us, we are going to be late.\" "
-msgstr "La Trame a de la lumière pour neuf secondes. Vous prenez le micro, et remarquez que vous connaissez déjà les mots. Tous les réfugiés les connaissent.\n\n« Quittez la ville. Emmenez d'abord les enfants. Ne nous attendez pas, nous serons en retard. » "
+msgid "The Loom has light for nine seconds. You take the microphone, and notice that you know the words already. Every refugee knows them.\n\n\"Leave the city. Take the children first. Don't wait for us, we are going to be late.\" There is still a second left. You think of a single chair that looks at a door, and so you say: \"And whoever else can hear this: we have found your letter.\""
+msgstr "La Trame a de la lumière pour neuf secondes. Vous prenez le micro, et remarquez que vous connaissez déjà les mots. Tous les réfugiés les connaissent.\n\n« Quittez la ville. Emmenez d'abord les enfants. Ne nous attendez pas, nous serons en retard. » Il reste encore une seconde. Vous pensez à une chaise seule qui regarde une porte, et vous dites : « Et à tous ceux qui peuvent entendre ceci : nous avons trouvé votre lettre. »"
 
-msgid "There is time for one name, and you don't have one. So you say: \"All of you. Please.\""
-msgstr "Il reste du temps pour un nom, et vous n'en avez pas. Alors vous dites : « Vous tous. S'il vous plaît. »"
+msgid "We have found your letter"
+msgstr "Nous avons trouvé votre lettre"
 
-msgid "There is time for one name, and you have read it on a wreck. \"{0}, turn around. You don't have to stay.\""
-msgstr "Il reste du temps pour un nom, et vous l'avez lu sur une épave. « {0}, fais demi-tour. Tu n'es pas obligé de rester. »"
+msgid "Day 4,018. The city has fallen, and nearly everybody got out.\n\n\"Welcome home,\" says Slow Rain, and then nothing for a long time. \"Something is different. The oldest song has one more line.\"\n\nSo that is how it is done, you think. One voice at a time. And you turn your ship around."
+msgstr "Jour 4 018. La ville est tombée, et presque tout le monde a pu sortir.\n\n« Bienvenue chez vous », dit Pluie-Lente, puis plus rien pendant longtemps. « Quelque chose est différent. Le plus vieux chant a un vers de plus. »\n\nC'est donc ainsi qu'on fait, pensez-vous. Une voix à la fois. Et vous faites demi-tour."
 
-msgid "All of you"
-msgstr "Vous tous"
+msgid "This time there is nobody left who could stop you, and so for once you have time to think.\n\nA ship can't go back further than the day on which the Keystone woke up. That is why you are always late. But a voice weighs nothing. You have written that down yourself, a very long time ago, when you were very old."
+msgstr "Cette fois, il n'y a plus personne pour vous arrêter, et pour une fois vous avez donc le temps de réfléchir.\n\nUn vaisseau ne peut pas remonter plus loin que le jour où la Clé de voûte s'est éveillée. Voilà pourquoi vous êtes toujours en retard. Mais une voix ne pèse rien. Vous l'avez noté vous-mêmes, il y a très longtemps, quand vous étiez très vieux."
 
-msgid "Day 4,018. The city has fallen, and forty-one ships stayed behind to hold the door.\n\n\"Welcome home,\" says Slow Rain, and then nothing for a long time. \"Something is different. "
-msgstr "Jour 4 018. La ville est tombée, et quarante et un vaisseaux sont restés pour tenir la porte.\n\n« Bienvenue chez vous », dit Pluie-Lente, puis plus rien pendant longtemps. « Quelque chose est différent. "
+msgid "The Loom has light for nine seconds. You take the microphone, and notice that you know the words already. Every refugee knows them.\n\n\"Leave the city. Take the children first. Don't wait for us, we are going to be late.\" There is still a second left. You think of a single chair that looks at a door, and of who sits on it. \"And to us,\" you say. \"We have found our letter. You can stop now.\""
+msgstr "La Trame a de la lumière pour neuf secondes. Vous prenez le micro, et remarquez que vous connaissez déjà les mots. Tous les réfugiés les connaissent.\n\n« Quittez la ville. Emmenez d'abord les enfants. Ne nous attendez pas, nous serons en retard. » Il reste encore une seconde. Vous pensez à une chaise seule qui regarde une porte, et à qui est assis dessus. « Et à nous, dites-vous. Nous avons trouvé notre lettre. Vous pouvez arrêter. »"
 
-msgid "Somebody out there is humming.\"\n\n"
-msgstr "Quelqu'un fredonne, là-dehors. »\n\n"
+msgid "You can stop now"
+msgstr "Vous pouvez arrêter"
 
-msgid "There is one ship more at the gate than there was in the song.\"\n\n"
-msgstr "Il y a un vaisseau de plus à la porte qu'il n'y en avait dans le chant. »\n\n"
-
-msgid "So that is how it is done, you think. One at a time. And you turn your ship around."
-msgstr "C'est donc ainsi qu'on fait, pensez-vous. Un à la fois. Et vous faites demi-tour."
+msgid "Day 4,018. The city has fallen, and nearly everybody got out. \"Welcome home,\" says Slow Rain. \"There is a call for you. It is very old. It came before there was anybody who could have answered it.\"\n\nFor nine seconds you hear rain, and somebody who moves a chair. Then your own voice, only older, says a word that means either \"sorry\" or \"again\". This time you are quite sure that it means \"thank you\"."
+msgstr "Jour 4 018. La ville est tombée, et presque tout le monde a pu sortir. « Bienvenue chez vous », dit Pluie-Lente. « Il y a un appel pour vous. Il est très vieux. Il est arrivé avant qu'il y ait quelqu'un pour y répondre. »\n\nPendant neuf secondes, vous entendez la pluie, et quelqu'un qui déplace une chaise. Puis votre propre voix, mais plus vieille, dit un mot qui veut dire soit « pardon », soit « encore ». Cette fois, vous êtes sûrs qu'il veut dire « merci »."
 
 #: scripts/Enemy.cs
 msgid "Friendly Mine"
@@ -785,6 +927,24 @@ msgstr "Il n'y a plus rien dedans. Le bouclier continue sans."
 msgid "A nest that has learned to fly. It hums, and the Barbs know every word."
 msgstr "Un nid qui a appris à voler. Elle fredonne, et les Épines connaissent toutes les paroles."
 
+msgid "Caretakers"
+msgstr "Gardiens"
+
+msgid "Five of them share one moment, and all of them are very punctual."
+msgstr "Cinq d'entre eux partagent un même instant, et tous sont très ponctuels."
+
+msgid "It sweeps the same place twice. The second time it isn't there any more."
+msgstr "Il balaie deux fois le même endroit. La deuxième fois, il n'est plus là."
+
+msgid "There is no sun where it works. The shadow comes anyway, and it is always on time."
+msgstr "Il n'y a pas de soleil là où il travaille. L'ombre vient quand même, et toujours à l'heure."
+
+msgid "It can turn everybody back but itself. The others never say thank you, because for them it hasn't happened."
+msgstr "Il peut ramener tout le monde, sauf lui-même. Les autres ne disent jamais merci, car pour eux ce n'est pas arrivé."
+
+msgid "It lets time through, one step after the other. Somebody has to."
+msgstr "Il laisse passer le temps, un pas après l'autre. Il faut bien que quelqu'un le fasse."
+
 msgid "Bosses"
 msgstr "Boss"
 
@@ -850,6 +1010,9 @@ msgstr "Il collectionne des épaves que personne n'a perdues. Toutes portent vos
 
 msgid "The insectoids don't fear it. They feed it, and they are very careful with the spoon."
 msgstr "Les insectoïdes ne la craignent pas. Ils la nourrissent, et font très attention à la cuillère."
+
+msgid "It has a list, and your name is on every page of it. It isn't angry."
+msgstr "Il a une liste, et votre nom est à chaque page. Il n'est pas en colère."
 
 msgid "One of your mornings didn't close behind you. It flies like you, it has your guns, and it wants to go home, too."
 msgstr "Un de vos matins ne s'est pas refermé derrière vous. Il vole comme vous, il a vos armes, et il veut rentrer, lui aussi."
@@ -1214,6 +1377,12 @@ msgstr "Camouflez-vous avec {0} : vos armes se coupent, et après 3 s les ennemi
 msgid "Press {0} again and fire your big weapon right away: double damage"
 msgstr "Rappuyez sur {0} et tirez aussitôt avec la grosse arme : dégâts doublés"
 
+msgid "The pale outline is you, 4 seconds ago. REWIND takes you back there, with the hull from then"
+msgstr "La silhouette pâle, c'est vous il y a 4 secondes. RETOUR vous y ramène, avec la coque d'alors"
+
+msgid "The pale outline is you, 4 seconds ago. {0} takes you back there, with the hull from then"
+msgstr "La silhouette pâle, c'est vous il y a 4 secondes. {0} vous y ramène, avec la coque d'alors"
+
 msgid "Hold a finger on another gun below: both fire together. A tap uses only one"
 msgstr "Gardez un doigt sur une autre arme en bas : les deux tirent ensemble. Toucher n'en utilise qu'une"
 
@@ -1514,8 +1683,8 @@ msgstr "Plus haut niveau battu : NG+{0}"
 msgid "Enemies"
 msgstr "Ennemis"
 
-msgid "The forty-one"
-msgstr "Les quarante et un"
+msgid "Clues"
+msgstr "Indices"
 
 msgid "Won runs: {0}      {1}"
 msgstr "Parties gagnées : {0}      {1}"
@@ -1532,261 +1701,14 @@ msgstr "Battu {0}×"
 msgid "{0} destroyed"
 msgstr "{0} détruits"
 
-msgid "The night that Meridian fell, forty-one ships stayed behind so that the others could get away. A piece of one of them drifts through every run. Whoever knows her name can call her. Found: {0} of {1}"
-msgstr "La nuit où Méridian est tombée, quarante et un vaisseaux sont restés pour que les autres puissent fuir. Un morceau de l'un d'eux dérive dans chaque partie. Qui connaît son nom peut l'appeler. Trouvés : {0} sur {1}"
+msgid "Somebody was here long before everybody else. In every sector they have left something behind. Found: {0} of {1}. "
+msgstr "Quelqu'un était ici bien avant tous les autres. Dans chaque secteur, ils ont laissé quelque chose. Trouvés : {0} sur {1}. "
+
+msgid "With {0} of them you understand one more of their things"
+msgstr "Avec {0} d'entre eux, vous comprendrez un de leurs objets de plus"
 
 msgid "Story"
 msgstr "Histoire"
-
-#: scripts/LostShips.cs
-msgid "Morning Debt"
-msgstr "Dette du Matin"
-
-msgid "The light of Daybreak has touched her. She was lost nine days ago, and she is forty years old."
-msgstr "La lumière d'Aurore l'a touché. Il a disparu il y a neuf jours, et il a quarante ans."
-
-msgid "Long Patience"
-msgstr "Longue Patience"
-
-msgid "The ship of the admiral. Her last order was to hold until the last transport is away, and the one before it was to save some coffee."
-msgstr "Le vaisseau amiral. Son dernier ordre fut de tenir jusqu'au départ du dernier transport, et l'avant-dernier de garder un peu de café."
-
-msgid "First Lantern"
-msgstr "Première Lanterne"
-
-msgid "She flew ahead of the transports, so that they could see where they were going. Her lamp still turns when something comes close."
-msgstr "Il volait devant les transports, pour qu'ils voient où aller. Sa lampe tourne encore quand quelque chose s'approche."
-
-msgid "Quiet Harbor"
-msgstr "Port Tranquille"
-
-msgid "A hospital ship with four hundred beds. She left the city three times, with nine hundred on board. The fourth time she was empty."
-msgstr "Un vaisseau-hôpital de quatre cents lits. Il a quitté la ville trois fois, avec neuf cents personnes à bord. La quatrième fois, il était vide."
-
-msgid "Second Opinion"
-msgstr "Deuxième Avis"
-
-msgid "Her captain voted against all of it, and was the first to report ready."
-msgstr "Son capitaine avait voté contre tout cela, et fut le premier à se dire prêt."
-
-msgid "Winter Orchard"
-msgstr "Verger d'Hiver"
-
-msgid "There were apple trees in her cargo hold. She gave their place to children, and only took the seeds."
-msgstr "Il y avait des pommiers dans sa soute. Il a donné leur place à des enfants, et n'a pris que les graines."
-
-msgid "Halfway Home"
-msgstr "À Mi-Chemin"
-
-msgid "Her crew had two days left until their leave. The board with the days still says two."
-msgstr "Il restait deux jours à l'équipage avant sa permission. Le tableau des jours indique toujours deux."
-
-msgid "Honest Mistake"
-msgstr "Erreur Sincère"
-
-msgid "She was never supposed to be there. Somebody had typed her number instead of another one."
-msgstr "Il n'aurait jamais dû être là. Quelqu'un avait tapé son numéro au lieu d'un autre."
-
-msgid "Small Mercy"
-msgstr "Petite Grâce"
-
-msgid "The smallest of them, with a crew of six. Their table is still set for seven."
-msgstr "Le plus petit de tous, avec six membres d'équipage. Leur table est toujours mise pour sept."
-
-msgid "Paper Crown"
-msgstr "Couronne de Papier"
-
-msgid "A prince of some moon paid for her, to have his name in the history books. It isn't in any."
-msgstr "Un prince d'une lune quelconque l'a payé pour avoir son nom dans les livres d'histoire. Il n'est dans aucun."
-
-msgid "Seven Sisters"
-msgstr "Sept Sœurs"
-
-msgid "There were eight on board. They never said which of them wasn't one."
-msgstr "Elles étaient huit à bord. Elles n'ont jamais dit laquelle n'en était pas une."
-
-msgid "Loud Neighbor"
-msgstr "Voisin Bruyant"
-
-msgid "She carried the biggest radio ever built. She turned it to full power, so that the Skarn would follow her and nobody else."
-msgstr "Il portait la plus grosse radio jamais construite. Il l'a mise à pleine puissance, pour que les Skarns le suivent, lui et personne d'autre."
-
-msgid "Borrowed Light"
-msgstr "Lumière Empruntée"
-
-msgid "Her engine came from another ship, her guns from a third one. Every part of her had been lost before."
-msgstr "Son moteur venait d'un autre vaisseau, ses canons d'un troisième. Chacune de ses pièces avait déjà été perdue."
-
-msgid "Last Word"
-msgstr "Dernier Mot"
-
-msgid "The captain wrote home every evening. The final letter ends in the middle of a joke."
-msgstr "Son capitaine écrivait chez lui tous les soirs. La dernière lettre s'arrête au milieu d'une blague."
-
-msgid "Blue Hour"
-msgstr "Heure Bleue"
-
-msgid "Her clocks stopped nine seconds before the attack began. Nobody can say how she knew."
-msgstr "Ses horloges se sont arrêtées neuf secondes avant l'attaque. Personne ne sait comment il a su."
-
-msgid "Grandfather's Watch"
-msgstr "Montre de Grand-Père"
-
-msgid "The oldest hull of the fleet. She creaked so much that the crew gave her a vote."
-msgstr "La plus vieille coque de la flotte. Elle grinçait tant que l'équipage lui a donné le droit de vote."
-
-msgid "Good Company"
-msgstr "Bonne Compagnie"
-
-msgid "She had a band on board. On the last tape they play until the end. The lithoids in the crew have kept it, so it still comes out of the walls."
-msgstr "Il avait un orchestre à bord. Sur la dernière bande, il joue jusqu'au bout. Les lithoïdes de l'équipage l'ont gardé, et on l'entend encore dans les murs."
-
-msgid "Empty Pocket"
-msgstr "Poche Vide"
-
-msgid "The crew had sold everything to be allowed on board. Then they gave their places away, and stayed."
-msgstr "L'équipage avait tout vendu pour pouvoir embarquer. Puis il a donné ses places, et il est resté."
-
-msgid "Next of Kin"
-msgstr "Proche Parent"
-
-msgid "She carried the letters of those who stayed behind. All of them were delivered. She had gone back for more."
-msgstr "Il portait les lettres de ceux qui étaient restés. Toutes ont été remises. Il était retourné en chercher d'autres."
-
-msgid "Steady Hand"
-msgstr "Main Sûre"
-
-msgid "Her pilot had never scratched a ship in thirty years. The hull has a single mark, exactly in the middle."
-msgstr "Son pilote n'avait pas éraflé un vaisseau en trente ans. La coque porte une seule marque, exactement au milieu."
-
-msgid "Third Winter"
-msgstr "Troisième Hiver"
-
-msgid "She had enough food for three years. When she was found after nine days, all of it was eaten."
-msgstr "Il avait trois ans de vivres. Quand on l'a retrouvé neuf jours plus tard, tout avait été mangé."
-
-msgid "Open Question"
-msgstr "Question Ouverte"
-
-msgid "Full of professors who had built Daybreak. The last log has forty answers, and all of them are crossed out."
-msgstr "Plein de professeurs qui avaient construit Aurore. Le dernier journal contient quarante réponses, toutes barrées."
-
-msgid "Salt and Iron"
-msgstr "Sel et Fer"
-
-msgid "Miners, who only came along for the pay. They stayed the longest, their engine was warm for a week."
-msgstr "Des mineurs, venus seulement pour la paie. Ce sont eux qui sont restés le plus longtemps : leur moteur est resté chaud une semaine."
-
-msgid "Kind Regards"
-msgstr "Bien Cordialement"
-
-msgid "She was built to deliver mail. The bags are still sealed, and somebody has watered the plants."
-msgstr "Il avait été construit pour porter le courrier. Les sacs sont encore scellés, et quelqu'un a arrosé les plantes."
-
-msgid "Bright Side"
-msgstr "Bon Côté"
-
-msgid "The crew painted her yellow to annoy the admiral. The paint has held better than the steel."
-msgstr "L'équipage l'a peint en jaune pour agacer l'amiral. La peinture a mieux tenu que l'acier."
-
-msgid "Common Ground"
-msgstr "Terrain d'Entente"
-
-msgid "Half of her crew were Unsung. Nobody at home was told. They held the door for longer than anybody else."
-msgstr "La moitié de l'équipage était des Sans-Chant. Personne n'en a rien su chez nous. Ils ont tenu la porte plus longtemps que tous les autres."
-
-msgid "Unsent Letter"
-msgstr "Lettre Jamais Envoyée"
-
-msgid "In the captain's drawer lies an order to turn around, signed and dated. It was never given."
-msgstr "Dans le tiroir du capitaine se trouve un ordre de demi-tour, signé et daté. Il n'a jamais été donné."
-
-msgid "Old Acquaintance"
-msgstr "Vieille Connaissance"
-
-msgid "She had met the keeper of Gate Eleven long before that day. There is a photo of both of them, and one of them is laughing."
-msgstr "Il avait rencontré le gardien de la Porte Onze bien avant ce jour. Il existe une photo des deux, et l'un d'eux rit."
-
-msgid "Nine Lives"
-msgstr "Neuf Vies"
-
-msgid "She had already been lost eight times. The ship's cat is not on the list of the dead."
-msgstr "Il avait déjà été perdu huit fois. Le chat du bord n'est pas sur la liste des morts."
-
-msgid "Distant Drum"
-msgstr "Tambour Lointain"
-
-msgid "Her crew kept time with a drum when the engines were off. The stone around her has the same rhythm now."
-msgstr "L'équipage battait la mesure au tambour quand les moteurs étaient éteints. La pierre autour de lui a maintenant le même rythme."
-
-msgid "Fair Warning"
-msgstr "Juste Avertissement"
-
-msgid "She was the first to believe the nine seconds. She repeated them on every channel, until she had no voice left."
-msgstr "Il fut le premier à croire aux neuf secondes. Il les a répétées sur tous les canaux, jusqu'à ne plus avoir de voix."
-
-msgid "Evening Class"
-msgstr "Cours du Soir"
-
-msgid "A school ship, with thirty cadets. They had passed their exam that morning, and nobody had told them yet."
-msgstr "Un vaisseau-école, avec trente cadets. Ils avaient réussi leur examen le matin même, et personne ne le leur avait encore dit."
-
-msgid "Warm Welcome"
-msgstr "Accueil Chaleureux"
-
-msgid "Her doors were welded shut from the outside. All of her crew had already left by then, through the roof."
-msgstr "Ses portes avaient été soudées de l'extérieur. Tout l'équipage était déjà parti, par le toit."
-
-msgid "Plain Speaking"
-msgstr "Franc-Parler"
-
-msgid "The recorder still works. It says: \"They aren't angry. They are happy.\""
-msgstr "L'enregistreur marche encore. Il dit : « Ils ne sont pas en colère. Ils sont heureux. »"
-
-msgid "Second Breakfast"
-msgstr "Second Petit-Déjeuner"
-
-msgid "The cook wrote the log, because everybody else was busy. It is mostly about soup, until the last page."
-msgstr "C'est le cuisinier qui tenait le journal, car tous les autres étaient occupés. Il y est surtout question de soupe, jusqu'à la dernière page."
-
-msgid "Sleeping Dog"
-msgstr "Chat Qui Dort"
-
-msgid "She flew without lights and without a sound, and got further than any other. You are not supposed to know that."
-msgstr "Il volait sans lumière et sans bruit, et il est allé plus loin que tous les autres. Vous n'êtes pas censés le savoir."
-
-msgid "Safe Bet"
-msgstr "Pari Sans Risque"
-
-msgid "Two of her crew had bet on the day when you would come home. The money is still under a cup."
-msgstr "Deux membres d'équipage avaient parié sur le jour de votre retour. L'argent est toujours sous une tasse."
-
-msgid "Loose Thread"
-msgstr "Fil Qui Dépasse"
-
-msgid "There is a rope tied to her, very long and cut at the end. It leads toward the Loom."
-msgstr "Une corde y est attachée, très longue et coupée au bout. Elle mène vers la Trame."
-
-msgid "Better Weather"
-msgstr "Temps Meilleur"
-
-msgid "Every day somebody wrote the weather into her log. On the last page it says: singing."
-msgstr "Chaque jour, quelqu'un notait la météo dans son journal. À la dernière page, on lit : du chant."
-
-msgid "Mother of Pearl"
-msgstr "Nacre"
-
-msgid "The stone grew around her so slowly that they had time to plant flowers between the plates."
-msgstr "La pierre a poussé autour de lui si lentement qu'ils ont eu le temps de planter des fleurs entre les plaques."
-
-msgid "Late Arrival"
-msgstr "Arrivée Tardive"
-
-msgid "She came an hour after the battle, and found nobody. She could have left. She waited for you."
-msgstr "Il est arrivé une heure après la bataille, et n'a trouvé personne. Il aurait pu partir. Il vous a attendus."
-
-msgid "One of the forty-one. You have found {0} of them, see the logbook"
-msgstr "L'un des quarante et un. Vous en avez trouvé {0}, voir le journal de bord"
 
 #: scripts/MapScreen.cs
 msgid "A fight. Everyone gets credits and picks a reward."
@@ -1930,8 +1852,8 @@ msgstr "La Gueule s'ouvre ! Elle ne se repose presque plus"
 msgid "Version {0}"
 msgstr "Version {0}"
 
-msgid "Ships that stayed behind: {0}. Called home: {1}."
-msgstr "Vaisseaux restés en arrière : {0}. Rappelés : {1}."
+msgid "Clues found: {0} of {1}"
+msgstr "Indices trouvés : {0} sur {1}"
 
 msgid "{0} hull"
 msgstr "{0} de coque"
@@ -2384,11 +2306,11 @@ msgstr "{0} joueurs sur {1} ont fini"
 msgid "Keep flying, or stop that"
 msgstr "Voler tout droit oui/non"
 
-msgid "Next weapon, hold: link guns"
-msgstr "Arme suivante, tenir : lier"
-
 msgid "Hold: second set, look at aim"
 msgstr "Tenir : 2e série, regarder"
+
+msgid "Next weapon, hold: link guns"
+msgstr "Arme suivante, tenir : lier"
 
 msgid "Right stick"
 msgstr "Stick droit"
@@ -2905,8 +2827,11 @@ msgid "The Eye opens, and a second beam comes out of the other side!"
 msgstr "L'Œil s'ouvre, et un second rayon sort de l'autre côté !"
 
 #: scripts/Run.cs
-msgid "The {0}. One of the forty-one"
-msgstr "Le {0}. L'un des quarante et un"
+msgid "{0}. Somebody was here before you"
+msgstr "{0}. Quelqu'un était ici avant vous"
+
+msgid "You know this one. Something here is still warm, and it closes a few holes in your hull"
+msgstr "Celui-ci, vous le connaissez. Quelque chose y est encore chaud, et bouche quelques trous de votre coque"
 
 #: scripts/RunChoices.cs
 msgid "None"
@@ -3179,15 +3104,6 @@ msgid "Sector {0}"
 msgstr "Secteur {0}"
 
 #: scripts/Sectors.cs
-msgid "The human worlds"
-msgstr "Les mondes humains"
-
-msgid "The stone front"
-msgstr "Le front de pierre"
-
-msgid "The nests"
-msgstr "Les nids"
-
 msgid "in the human worlds"
 msgstr "dans les mondes humains"
 
@@ -3308,6 +3224,9 @@ msgstr "{0} le Maléfique"
 msgid "silent running on/off"
 msgstr "navigation silencieuse oui/non"
 
+msgid "back to 4 seconds ago"
+msgstr "retour 4 secondes en arrière"
+
 msgid "Your {0} has {1}"
 msgstr "Votre {0} : {1}"
 
@@ -3361,6 +3280,12 @@ msgstr "Il a {0} du bouclier principal, et revient {1} s après s'être brisé"
 
 msgid "Can switch everything off to hide. The first shot then hits twice as hard"
 msgstr "Peut tout éteindre pour se cacher. Le premier tir frappe alors deux fois plus fort"
+
+msgid "Goes back to where it was 4 seconds ago, every 45 seconds"
+msgstr "Revient là où il était 4 secondes plus tôt, toutes les 45 secondes"
+
+msgid "What it has lost since then is there again: hull, armor and shield"
+msgstr "Ce qu'il a perdu depuis revient : coque, blindage et bouclier"
 
 msgid "Comes with {0} armor"
 msgstr "Livré avec {0} de blindage"
@@ -3605,6 +3530,10 @@ msgstr "Nouveau bonus"
 
 msgid "From now on, {0}"
 msgstr "Désormais, {0}"
+
+#: scripts/UnlockPopup.cs
+msgid "{0} clues"
+msgstr "{0} indices"
 
 #: scripts/UpgradePicker.cs
 msgid "All of these that you have get better, also later ones"
@@ -4264,6 +4193,12 @@ msgstr "la plus ancienne laisse sa place"
 msgid "if every shot hits"
 msgstr "si chaque tir touche"
 
+msgid "Way back"
+msgstr "Trajet retour"
+
+msgid "every bolt flies back to you and hits again"
+msgstr "chaque tir revient vers vous et touche encore"
+
 msgid "Fires by itself"
 msgstr "Tire seule"
 
@@ -4314,6 +4249,12 @@ msgstr "entre deux tirs"
 
 msgid "Average"
 msgstr "En moyenne"
+
+msgid "if every shot and every echo hits"
+msgstr "si chaque tir et chaque écho touche"
+
+msgid "the same shot again every {0} s, from the same place"
+msgstr "le même tir à nouveau toutes les {0} s, du même endroit"
 
 msgid "to everything near the shot"
 msgstr "à tout ce qui est près du tir"
@@ -4387,6 +4328,21 @@ msgstr "Ferrailleurs"
 
 msgid "Corsairs"
 msgstr "Corsaires"
+
+msgid "Ticks"
+msgstr "Tics"
+
+msgid "Pendulums"
+msgstr "Pendules"
+
+msgid "Sundials"
+msgstr "Cadrans solaires"
+
+msgid "Hourglass"
+msgstr "Sablier"
+
+msgid "Escapement"
+msgstr "Échappement"
 
 msgid "Drone swarm"
 msgstr "Essaim de drones"
@@ -4720,6 +4676,15 @@ msgstr "Le Double maléfique"
 
 msgid "Destroy the ship that one of you had"
 msgstr "Détruisez le vaisseau que l'un de vous avait"
+
+msgid "Destroy the machines"
+msgstr "Détruisez les machines"
+
+msgid "Midnight"
+msgstr "Minuit"
+
+msgid "Destroy the big clock"
+msgstr "Détruisez la grande horloge"
 
 #: data/EventDatabase.tres
 msgid "Help them (200 credits each)"
@@ -6194,6 +6159,12 @@ msgstr "Dreadnought"
 msgid "Two large guns to each side"
 msgstr "Deux grandes armes de chaque côté"
 
+msgid "Relic"
+msgstr "Relique"
+
+msgid "Can go back four seconds"
+msgstr "Peut revenir de quatre secondes"
+
 #: data/WeaponDatabase.tres
 msgid "Laser"
 msgstr "Laser"
@@ -6435,6 +6406,24 @@ msgstr "Roquettes en rafale"
 msgid "Bursts of three small rockets"
 msgstr "Rafales de trois petites roquettes"
 
+msgid "Echo blaster"
+msgstr "Blaster à écho"
+
+msgid "Hits again on its way back"
+msgstr "Touche encore au retour"
+
+msgid "Echo cannon"
+msgstr "Canon à écho"
+
+msgid "The same shot again after 2 s"
+msgstr "Le même tir à nouveau après 2 s"
+
+msgid "Echo battery"
+msgstr "Batterie à écho"
+
+msgid "The same shot again, twice"
+msgstr "Le même tir, encore deux fois"
+
 #: FightView.tscn
 msgid "W/S  thrust\nA/D  turn\nMouse  aim and fire\nQ/E  change weapon\nSmall weapons fire alone\n1-4  utility items\nC  shield charging on/off\nWheel  zoom\nEsc  menu\nF1  hide this"
 msgstr "W/S  voler\nA/D  tourner\nSouris  viser et tirer\nQ/E  changer d'arme\nLes petites armes tirent seules\n1-4  objets utilitaires\nC  charge du bouclier oui/non\nMolette  zoom\nÉchap  menu\nF1  cacher ceci"
@@ -6667,6 +6656,10 @@ msgstr "De la cargaison. On peut la détruire"
 msgid "Its fighters defend it, its bombers come for you"
 msgstr "Ses chasseurs le défendent, ses bombardiers viennent vers vous"
 
+#: enemies/clue_site.tscn
+msgid "Nobody knows who has made it. Stay close to look at it"
+msgstr "Personne ne sait qui l'a fait. Restez près pour l'examiner"
+
 #: enemies/colossus.tscn
 msgid "Never stay on its line. The cannons on its sides can be destroyed"
 msgstr "Ne restez jamais sur sa ligne. Les canons sur ses flancs peuvent être détruits"
@@ -6702,6 +6695,10 @@ msgstr "Des débris. Il en faut beaucoup pour les casser"
 #: enemies/drone.tscn
 msgid "Weak alone, dives past you"
 msgstr "Faible seul, il plonge près de vous"
+
+#: enemies/escapement.tscn
+msgid "Stay between its four lanes, and turn with it"
+msgstr "Restez entre ses quatre lignes, et tournez avec lui"
 
 #: enemies/escort_carrier.tscn
 msgid "Its fighters protect the biggest ship, also from missiles"
@@ -6791,6 +6788,10 @@ msgstr "Largue des mines"
 msgid "Launches missiles"
 msgstr "Lance des missiles"
 
+#: enemies/hourglass.tscn
+msgid "Turns others back to what they were. Hit it while the line is there"
+msgstr "Ramène les autres à ce qu'ils étaient. Touchez-le tant que la ligne est là"
+
 #: enemies/hulk_core.tscn
 msgid "Still runs the wreck. Destroy it"
 msgstr "Fait encore marcher l'épave. Détruisez-le"
@@ -6827,13 +6828,17 @@ msgstr "Boit votre bouclier"
 msgid "Survivors. Stay close to take them on board"
 msgstr "Des survivants. Restez près pour les prendre à bord"
 
-#: enemies/lost_wreck.tscn
-msgid "It has the old colors, and a name on it. Stay close to read it"
-msgstr "Elle a les vieilles couleurs, et un nom. Restez près pour le lire"
-
 #: enemies/maw.tscn
 msgid "Never stay in front of it. The lasers on its arms can be destroyed"
 msgstr "Ne restez jamais devant. Les lasers de ses bras peuvent être détruits"
+
+#: enemies/midnight.tscn
+msgid "Clear away what it leaves behind, before all twelve lamps are lit"
+msgstr "Nettoyez ce qu'il laisse derrière lui avant que les douze lampes soient allumées"
+
+#: enemies/midnight_echo.tscn
+msgid "Fly through it, or shoot it"
+msgstr "Traversez-le, ou tirez dessus"
 
 #: enemies/mine.tscn
 msgid "Explodes when a ship comes close"
@@ -6882,6 +6887,10 @@ msgstr "Explose quand un ennemi s'approche"
 #: enemies/patrol_ship.tscn
 msgid "Fights on your side"
 msgstr "Combat à vos côtés"
+
+#: enemies/pendulum.tscn
+msgid "Its beam swings twice. Cross behind it, and never fly back too early"
+msgstr "Son rayon balaie deux fois. Passez derrière, et ne revenez pas trop tôt"
 
 #: enemies/phantom.tscn
 msgid "Turn toward the flash behind you"
@@ -6971,6 +6980,10 @@ msgstr "Protégez-le jusqu'à ce qu'il puisse sauter"
 msgid "Four tiny bombers that come back again and again"
 msgstr "Quatre minuscules bombardiers qui reviennent sans cesse"
 
+#: enemies/sundial.tscn
+msgid "Turn when its circles appear. They burst twice"
+msgstr "Tournez quand ses cercles apparaissent. Ils éclatent deux fois"
+
 #: enemies/supply_wreck.tscn
 msgid "Has cargo. Fly to it before it is gone"
 msgstr "Elle a une cargaison. Allez-y avant qu'elle ne disparaisse"
@@ -6986,6 +6999,10 @@ msgstr "Détruisez l'un des deux, et le rayon disparaît"
 #: enemies/thief.tscn
 msgid "Destroy it to free its crate"
 msgstr "Détruisez-le pour libérer sa caisse"
+
+#: enemies/tick.tscn
+msgid "All of them fire in the same moment, and every shot comes twice"
+msgstr "Ils tirent tous au même instant, et chaque tir vient deux fois"
 
 #: enemies/torpedo_bomber.tscn
 msgid "Torpedoes ignore shields, dodge them"
@@ -7102,6 +7119,10 @@ msgstr "Pile de cargaison"
 #: enemies/carrier.tscn
 msgid "Carrier"
 msgstr "Porte-nefs"
+
+#: enemies/clue_site.tscn
+msgid "Clue Site"
+msgstr "Indice"
 
 #: enemies/colossus.tscn
 msgid "Colossus"
@@ -7235,9 +7256,9 @@ msgstr "Sangsue"
 msgid "Lifepod"
 msgstr "Capsule de survie"
 
-#: enemies/lost_wreck.tscn
-msgid "Lost Wreck"
-msgstr "Épave perdue"
+#: enemies/midnight_echo.tscn
+msgid "Midnight Echo"
+msgstr "Écho de Minuit"
 
 #: enemies/mine.tscn
 msgid "Mine"
@@ -7282,6 +7303,10 @@ msgstr "Réacteur en surcharge"
 #: enemies/patrol_ship.tscn
 msgid "Patrol Ship"
 msgstr "Patrouilleur"
+
+#: enemies/pendulum.tscn
+msgid "Pendulum"
+msgstr "Pendule"
 
 #: enemies/phantom.tscn
 msgid "Phantom"
@@ -7379,6 +7404,10 @@ msgstr "Vaisseau en perdition"
 msgid "Strike Craft"
 msgstr "Appareil d'assaut"
 
+#: enemies/sundial.tscn
+msgid "Sundial"
+msgstr "Cadran solaire"
+
 #: enemies/supply_wreck.tscn
 msgid "Supply Wreck"
 msgstr "Épave de ravitaillement"
@@ -7398,6 +7427,10 @@ msgstr "Partenaire attaché"
 #: enemies/thief.tscn
 msgid "Thief"
 msgstr "Voleur"
+
+#: enemies/tick.tscn
+msgid "Tick"
+msgstr "Tic"
 
 #: enemies/torpedo_bomber.tscn
 msgid "Torpedo Bomber"
@@ -7669,6 +7702,9 @@ msgstr "ORDRES"
 
 msgid "CLOAK"
 msgstr "CACHÉ"
+
+msgid "REWIND"
+msgstr "RETOUR"
 
 msgid "LINK"
 msgstr "LIER"

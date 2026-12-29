@@ -188,6 +188,19 @@ public partial class Gun : Node2D
 			LookAtShot();
 	}
 
+	// Whether its shots land somewhere, for enemies
+	public bool HitsPlace => _hitsPlace ??= Shows<MortarShell>();
+	private bool? _hitsPlace;
+
+	private bool Shows<T>()
+	{
+		Node shot = BulletScene.Instantiate();
+		bool isOne = shot is T;
+
+		shot.Free();
+		return isOne;
+	}
+
 	// Whether it can fire together with others. Not when something happens as it is let go.
 	public virtual bool CanBeLinked => true;
 
@@ -269,7 +282,6 @@ public partial class Gun : Node2D
 		return true;
 	}
 
-	// The fan is always the same, so it looks the same on every machine.
 	// Distance is how far away the owner points, for shots that land there.
 	public virtual void SpawnBullet(
 		Node parent,
@@ -281,7 +293,31 @@ public partial class Gun : Node2D
 		CooldownLeft = 1.0 / FireRate;
 		FightSounds.PlayShot(FireSound, position, OwnerId);
 		KickBack(rotation);
+		FireShells(parent, position, rotation, dealsDamage, distance, DamageFactor, FindBody());
+	}
 
+	// The ship that it is on, of either side
+	private Node2D FindBody()
+	{
+		Node node = GetParent();
+
+		while (node is not (null or Ship or Enemy))
+			node = node.GetParent();
+
+		return node as Node2D;
+	}
+
+	// The fan is always the same, so it looks the same on every machine. From is the ship, and
+	// null for an echo, which comes when the gun may already be gone.
+	protected void FireShells(
+		Node parent,
+		Vector2 position,
+		float rotation,
+		bool dealsDamage,
+		float distance,
+		float power,
+		Node2D from)
+	{
 		int count = WeaponUpgrades.CountShells(this);
 		float spread = Mathf.DegToRad(SpreadDegrees > 0f || count < 2 ? SpreadDegrees : ShellSpread);
 		Volley volley = dealsDamage && Upgrades.HasFlag(Upgrade.Ranging) ? new Volley(this, count) : null;
@@ -295,7 +331,7 @@ public partial class Gun : Node2D
 			Node2D bullet = BulletScene.Instantiate<Node2D>();
 			var shot = (IShot)bullet;
 			shot.DealsDamage = dealsDamage;
-			shot.Damage *= DamageFactor;
+			shot.Damage *= power;
 			shot.Kind = Kind;
 			shot.OwnerId = OwnerId;
 			shot.ItemId = ItemId;
@@ -320,6 +356,11 @@ public partial class Gun : Node2D
 				missile.Index = i;
 			else if (bullet is ChargedBall ball)
 				ball.Energy = distance;
+			else if (bullet is SweepBeam beam)
+				beam.Side = distance < 0f ? -1f : 1f;
+
+			if (bullet is IFromShip held)
+				held.From = from;
 
 			if (bullet is Bullet far)
 			{

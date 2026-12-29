@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 
-// Shows what a new level of a faction has opened: its sign slams onto the screen, pulls
+// Shows what a new level of a faction or a clue has opened: its sign slams onto the screen, pulls
 // in light, and bursts into the new thing. Everything is worked out from the time, so
 // that a click can jump to the end. After that a click closes it.
 public partial class UnlockPopup : CanvasLayer
@@ -40,11 +40,44 @@ public partial class UnlockPopup : CanvasLayer
 	private UnlockBurst _burst;
 	private Button _button;
 
+	// Clues are as cold as what the first ones have left behind
+	private static readonly Color ClueColor = new(0.5f, 0.88f, 0.98f);
+
 	public static UnlockPopup Open(Node parent, Faction faction, int level, Unlock unlock)
+	{
+		return Open(
+			parent,
+			Factions.GetColor(faction),
+			Words.T($"{Factions.GetName(faction)}, level {level}"),
+			size => new FactionEmblem(faction, size) { Size = Vector2.One * size },
+			unlock
+		);
+	}
+
+	// What the clues have opened, see Clues
+	public static UnlockPopup Open(Node parent, int clues, Unlock unlock)
+	{
+		return Open(
+			parent,
+			ClueColor,
+			Words.T($"{clues} clues"),
+			size =>
+			{
+				Control picture = UiStyle.CreatePicture(GD.Load<Texture2D>("res://sprites/Clue_site.png"), size, ClueColor);
+
+				picture.Size = Vector2.One * size;
+				return picture;
+			},
+			unlock
+		);
+	}
+
+	// Its sign is made in the size that it needs
+	private static UnlockPopup Open(Node parent, Color color, string title, Func<float, Control> createSign, Unlock unlock)
 	{
 		var popup = new UnlockPopup { Layer = PopupLayer };
 
-		popup.Build(faction, level, unlock);
+		popup.Build(color, title, createSign, unlock);
 		popup.ShowTime();
 		parent.AddChild(popup);
 		Sounds.Play(Sound.Unlock);
@@ -55,10 +88,8 @@ public partial class UnlockPopup : CanvasLayer
 	// PARTS
 	// =========================
 
-	private void Build(Faction faction, int level, Unlock unlock)
+	private void Build(Color color, string title, Func<float, Control> createSign, Unlock unlock)
 	{
-		Color color = Factions.GetColor(faction);
-
 		_back = AddCover(BackColor);
 		_back.GuiInput += @event =>
 		{
@@ -83,19 +114,16 @@ public partial class UnlockPopup : CanvasLayer
 		_burst = new UnlockBurst(color) { Position = Middle };
 		_shaken.AddChild(_burst);
 
-		_prize = CreatePrize(faction, unlock, color);
+		_prize = CreatePrize(createSign, unlock, color);
 		_prize.PivotOffset = _prize.Size / 2f;
 		_prize.Position = Middle - _prize.Size / 2f;
 		_shaken.AddChild(_prize);
 
-		_sign = new FactionEmblem(faction, SignSize)
-		{
-			Size = Vector2.One * SignSize,
-			PivotOffset = Vector2.One * SignSize / 2f
-		};
+		_sign = createSign(SignSize);
+		_sign.PivotOffset = Vector2.One * SignSize / 2f;
 		_shaken.AddChild(_sign);
 
-		AddLine(Words.T($"{Factions.GetName(faction)}, level {level}"), 18, color, 60f, 0.1f);
+		AddLine(title, 18, color, 60f, 0.1f);
 		AddLine(unlock.Headline, 34, Colors.White, 82f, 0.2f);
 		AddLine(unlock.Name, 28, unlock.Color, 330f, 0.35f);
 		AddLine(unlock.Kind, 15, unlock.KindColor, 370f, 0.45f);
@@ -125,7 +153,7 @@ public partial class UnlockPopup : CanvasLayer
 		return cover;
 	}
 
-	private static Control CreatePrize(Faction faction, Unlock unlock, Color color)
+	private static Control CreatePrize(Func<float, Control> createSign, Unlock unlock, Color color)
 	{
 		if (unlock.Picture != null)
 		{
@@ -136,7 +164,7 @@ public partial class UnlockPopup : CanvasLayer
 		}
 
 		if (string.IsNullOrEmpty(unlock.Value))
-			return new FactionEmblem(faction, PictureSize) { Size = Vector2.One * PictureSize };
+			return createSign(PictureSize);
 
 		Label value = Popup.CreateSpaceLabel(unlock.Value, 104, unlock.Color);
 

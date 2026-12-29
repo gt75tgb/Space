@@ -273,6 +273,12 @@ public partial class KrakenClaw : Enemy
 			Run.SendChain(this, Arm);
 	}
 
+	public override void LoseShip(Ship ship)
+	{
+		if (Victim == ship)
+			LetGo();
+	}
+
 	private void Pull(Kraken body, double delta)
 	{
 		if (!IsInstanceValid(Victim) ||

@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Pendulum.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Pendulum.png" id="2_picture"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/pendulum_gun.tscn" id="pendulum_gun"]
+
+[sub_resource type="ConvexPolygonShape2D" id="Shape_body"]
+points = PackedVector2Array(-12, -88, 12, -88, 50, -58, 50, -14, 36, 66, 6, 92, -6, 92, -36, 66, -50, -14, -50, -58)
+
+[node name="Pendulum" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.8
+Tip = "Its beam swings twice. Cross behind it, and never fly back too early"
+MaxHull = 110.0
+MaxArmor = 55.0
+Speed = 75.0
+Acceleration = 110.0
+TurnSpeed = 0.9
+FireRange = 590.0
+WreckRadius = 120.0
+OrbitDistance = 450.0
+Cost = 7
+Role = 5
+FirstRow = 17
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(0, -39)
+script = ExtResource("mount")
+RotationSpeed = 1.2
+
+[node name="Gun" parent="Mount1" instance=ExtResource("pendulum_gun")]

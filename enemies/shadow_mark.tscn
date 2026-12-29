@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ShadowMark.cs" id="1_mark"]
+
+[node name="ShadowMark" type="Node2D"]
+z_index = -1
+script = ExtResource("1_mark")
+Damage = 14.0
+MaxDistance = 1900.0
+ExplosionRadius = 110.0
+ExplosionColor = Color(2.4, 0.7, 0.4, 1)
+
+[node name="Sprite2D" type="Node2D" parent="."]

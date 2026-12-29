@@ -35,14 +35,21 @@ public static class Sectors
 
 	// How much tougher and more dangerous enemies are there, because the party gets
 	// better all the time
-	private static readonly float[] Strengths = { 1f, 1.2f, 1.45f };
-	private static readonly float[] Damages = { 1f, 1.1f, 1.2f };
+	private static readonly float[] Strengths = { 1f, 1.25f, 1.6f };
+	private static readonly float[] Damages = { 1f, 1.15f, 1.3f };
 
 	// Normal enemies get tougher and more dangerous with every stop, and this is how much more
 	// at the last one. Fights with an elite or a boss only follow the sector, because they are
 	// balanced one by one.
 	private const float LastStrength = 0.64f;
 	private const float LastDamage = 0.3f;
+
+	// What comes on top of that after the first boss, see GetLateness
+	private const float LateStrength = 0.2f;
+	private const float LateDamage = 0.15f;
+
+	// Below 1, so that most of it is already there in the second sector
+	private const float LatenessCurve = 0.6f;
 
 	// Below 1, so that it rises faster in the first half of a run
 	private const float AggressionCurve = 0.65f;
@@ -64,15 +71,23 @@ public static class Sectors
 
 	// Hardness is the depth without steps, see RunMap.GetHardness
 	public static float GetNormalStrength(float hardness) =>
-		(1f + LastStrength * GetAggression(hardness)) * (1f + StrengthPerRound * GetLateRounds((int)hardness));
+		(1f + LastStrength * GetAggression(hardness) + LateStrength * GetLateness(hardness)) * (1f + StrengthPerRound * GetLateRounds((int)hardness));
 	public static float GetNormalDamage(float hardness) =>
-		(1f + LastDamage * GetAggression(hardness)) * (1f + DamagePerRound * GetLateRounds((int)hardness));
+		(1f + LastDamage * GetAggression(hardness) + LateDamage * GetLateness(hardness)) * (1f + DamagePerRound * GetLateRounds((int)hardness));
 
 	// How boldly enemies fight, from 0 at the first stop to 1 at the last one: how close
 	// they come, how many attack at once, how long they wait between two attacks, and how
 	// much of the threat goes into strong ones. Nobody flies faster because of it.
 	public static float GetAggression(float hardness) =>
 		Mathf.Pow(Mathf.Clamp(hardness / (Depth - 1), 0f, 1f), AggressionCurve);
+
+	// How far the party is after the first sector, which nothing of this makes harder: 0 until
+	// its boss, and 1 at the last stop.
+	public static float GetLateness(float hardness)
+	{
+		const float start = Steps - 1;
+		return Mathf.Pow(Mathf.Clamp((hardness - start) / (Depth - 1 - start), 0f, 1f), LatenessCurve);
+	}
 
 	// Always 0 in a run
 	private static int GetLateRounds(int depth) => Mathf.Max(depth / Steps - (Count - 1), 0);

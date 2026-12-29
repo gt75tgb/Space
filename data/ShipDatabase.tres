@@ -38,6 +38,9 @@
 [ext_resource type="Texture2D" path="res://sprites/Dreadnought.png" id="dreadnought_icon"]
 [ext_resource type="PackedScene" path="res://dreadnought.tscn" id="dreadnought_ship"]
 [ext_resource type="PackedScene" path="res://dreadnought_preview.tscn" id="dreadnought_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Relic.png" id="relic_icon"]
+[ext_resource type="PackedScene" path="res://relic.tscn" id="relic_ship"]
+[ext_resource type="PackedScene" path="res://relic_preview.tscn" id="relic_preview"]
 [ext_resource type="PackedScene" path="res://enemies/own_fighter.tscn" id="fighter"]
 
 [sub_resource type="Resource" id="Resource_xxk4a"]
@@ -290,6 +293,29 @@ ShipScene = ExtResource("dreadnought_ship")
 ShipScenePreview = ExtResource("dreadnought_preview")
 Price = 2000
 
+[sub_resource type="Resource" id="Resource_relic"]
+script = ExtResource("1_86l1h")
+ShipId = 12
+ShipName = "Relic"
+NeedsClues = 16
+Mass = 0.9
+FirstRow = 10
+Description = "Can go back four seconds"
+MaxHull = 90
+MaxSpeed = 66.0
+Acceleration = 15.0
+Braking = 18.0
+TurnForce = 0.42
+EngineId = 300
+MaxPower = 150.0
+PowerPerSecond = 9.0
+UtilitySlots = 3
+TurnsBack = true
+Icon = ExtResource("relic_icon")
+ShipScene = ExtResource("relic_ship")
+ShipScenePreview = ExtResource("relic_preview")
+Price = 1700
+
 [resource]
 script = ExtResource("5_3unmt")
-Ships = Array[ExtResource("1_86l1h")]([SubResource("Resource_xxk4a"), SubResource("Resource_interceptor"), SubResource("Resource_broadside"), SubResource("Resource_nest"), SubResource("Resource_juggernaut"), SubResource("Resource_engineer"), SubResource("Resource_guardian"), SubResource("Resource_wraith"), SubResource("Resource_arsenal"), SubResource("Resource_reactor"), SubResource("Resource_mothership"), SubResource("Resource_dreadnought")])
+Ships = Array[ExtResource("1_86l1h")]([SubResource("Resource_xxk4a"), SubResource("Resource_interceptor"), SubResource("Resource_broadside"), SubResource("Resource_nest"), SubResource("Resource_juggernaut"), SubResource("Resource_engineer"), SubResource("Resource_guardian"), SubResource("Resource_wraith"), SubResource("Resource_arsenal"), SubResource("Resource_reactor"), SubResource("Resource_mothership"), SubResource("Resource_dreadnought"), SubResource("Resource_relic")])

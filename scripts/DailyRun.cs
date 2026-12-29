@@ -23,7 +23,7 @@ public enum SeedUse
 	Waves,
 	Arrivals,
 	Twists,
-	WreckNames,
+	Clues,
 	Augments,
 	MarketAugments
 }

@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Escapement.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Escapement.png" id="2_picture"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/escapement_gun.tscn" id="escapement_gun"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 104.0
+
+[node name="Escapement" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 1.5
+CraftPerSecond = 1.0
+Tip = "Stay between its four lanes, and turn with it"
+MaxHull = 270.0
+MaxArmor = 160.0
+Speed = 38.0
+Acceleration = 60.0
+TurnSpeed = 0.55
+FireRange = 1050.0
+WreckRadius = 220.0
+Cost = 13
+Role = 5
+FirstRow = 25
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(0, 0)
+script = ExtResource("mount")
+RotationSpeed = 0.0
+
+[node name="Gun" parent="Mount1" instance=ExtResource("escapement_gun")]
+
+[node name="Mount2" type="Node2D" parent="."]
+position = Vector2(0, 0)
+rotation = 1.5707964
+script = ExtResource("mount")
+RotationSpeed = 0.0
+
+[node name="Gun" parent="Mount2" instance=ExtResource("escapement_gun")]
+LeavesImage = false
+
+[node name="Mount3" type="Node2D" parent="."]
+position = Vector2(0, 0)
+rotation = 3.1415927
+script = ExtResource("mount")
+RotationSpeed = 0.0
+
+[node name="Gun" parent="Mount3" instance=ExtResource("escapement_gun")]
+LeavesImage = false
+
+[node name="Mount4" type="Node2D" parent="."]
+position = Vector2(0, 0)
+rotation = 4.712389
+script = ExtResource("mount")
+RotationSpeed = 0.0
+
+[node name="Gun" parent="Mount4" instance=ExtResource("escapement_gun")]
+LeavesImage = false

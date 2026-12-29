@@ -11,9 +11,9 @@ The ships of the players are capital ships, 285 px long in the case of the Haule
 | Size | Enemies |
 |---|---|
 | Tiny (30 to 40 px) | Drone, Thief, Strike craft, Breacher, Leech, Dart, Cutter, Shard, Barb |
-| Small (45 to 120 px long) | Welder, Shield tender, Gunship, Phantom, Jammer, Lancer, Torpedo bomber, Minelayer, Missile frigate, Screener, Veil, Fire ship, Swarm frigate, Tether ship, Flint, Sickle |
-| Middle (100 to 210 px) | Assault gunship, Bulwark, Splitter, Ace, Freighter, Monitor, Aegis, Corsair, Bandit, Trebuchet, Basalt, Obelisk, Monolith, Pincer, Spindle, Husk |
-| As big as the players | Cruiser, Carrier, Battle carrier, Minefield captain, The Warden, The Reaver, Geode, Harrow, The Colossus, The Maw |
+| Small (45 to 120 px long) | Tick, Welder, Shield tender, Gunship, Phantom, Jammer, Lancer, Torpedo bomber, Minelayer, Missile frigate, Screener, Veil, Fire ship, Swarm frigate, Tether ship, Flint, Sickle |
+| Middle (100 to 210 px) | Assault gunship, Bulwark, Splitter, Ace, Freighter, Monitor, Aegis, Corsair, Bandit, Trebuchet, Basalt, Obelisk, Monolith, Pincer, Spindle, Husk, Pendulum, Sundial, Hourglass |
+| As big as the players | Cruiser, Carrier, Battle carrier, Minefield captain, The Warden, The Reaver, Geode, Harrow, Escapement, The Colossus, The Maw, Midnight |
 | Bigger than everything | Capital ship, The Flagship, The Kraken, The Ring |
 
 Small ones have a thin red line around them, because they are dark.
@@ -76,7 +76,7 @@ Two fleets only belong to one sector each, see [The two fleets](#the-two-fleets)
 |---|---|---|---|---|---|---|
 | Shard | 10 | – | – | 280 | Hits you while it flies over you | 13 to 24 |
 | Flint | 70 | 60 | – | 80 | Cannon and two small guns | 13 to 24 |
-| Obelisk | 85 | 60 | – | 48 | 2 heavy slugs along a line, small guns | 13 to 24 |
+| Obelisk | 85 | 60 | – | 48 | 3 heavy slugs along a line, small guns | 13 to 24 |
 | Basalt | 125 | 115 | – | 50 | Two cannons, small guns, Spikes | 13 to 24 |
 | Monolith | 100 | 120 | – | 44 | Cannon, small guns, Spikes, behind a wall of stone | 13 to 24 |
 | Geode (rare) | 240 | 170 | – | 43 | 7 Shards, Spikes, two turrets | 13 to 24 |
@@ -91,6 +91,17 @@ Two fleets only belong to one sector each, see [The two fleets](#the-two-fleets)
 | Husk (rare) | 125 | 60 | 330 | 48 | Laser and small guns, its shield covers the group | 25 |
 | Harrow (rare) | 290 | 140 | – | 45 | 8 Barbs, two lasers on its arms | 25 |
 | The Maw (elite) | 880 | 350 | 160 | 42 | A huge laser, four on its arms, Barbs, Stingers | 25 |
+
+The Caretakers come from the middle of the second sector on, next to the two fleets, and most of all at the Loom:
+
+| Caretaker | Hull | Armor | Shield | Speed | Attack | From stop |
+|---|---|---|---|---|---|---|
+| Tick | 14 | – | – | 150 | One small bolt, all of them at once | 21 |
+| Pendulum | 110 | 55 | – | 75 | A beam that swings | 21 |
+| Sundial | 120 | 70 | – | 45 | Three circles that burst | 25 |
+| Hourglass (rare) | 170 | 80 | – | 50 | None, turns others back | 27 |
+| Escapement (rare) | 270 | 160 | – | 38 | Slugs in four directions | 31 |
+| Midnight (elite) | 950 | 380 | – | 42 | Volleys, beams and circles, and all of it again | 27 |
 
 The newer elites. Sector 1 has the Minefield captain, The Warden, The Aces, The Foundry and The Harvester. The Bad copy comes from the middle of sector 1 on. Sector 2 adds The Twin Wardens, The Silent One, The Siegebreaker, The Binary, The Reaver and The Colossus, and sector 3 The Mirror, The Commander, The Nemesis and The Maw. The Colossus is the only one that doesn't come any more in sector 3:
 
@@ -153,6 +164,11 @@ The newer elites. Sector 1 has the Minefield captain, The Warden, The Aces, The 
 | Spindles | Spindle, Sickle | Spindle, Sickle |
 | Husk (rare) | Husk, Sickle | 2 Sickles, Spindle |
 | Harrow (rare) | Harrow | Pincer, 2 Sickles |
+| Ticks | 5 Ticks | 5 more |
+| Pendulums | Pendulum, 3 Ticks | 2 Pendulums, 3 Ticks |
+| Sundials | Sundial, Pendulum | Sundial |
+| Hourglass (rare) | Hourglass, 2 Pendulums | |
+| Escapement (rare) | Escapement, 4 Ticks | 2 Ticks |
 
 There is only one rare squad in a fight, or two from three players on, and one more in the third sector. The later in a run, the more often the planner picks what is expensive, so there are more strong enemies and not more of all.
 
@@ -183,25 +199,25 @@ Leaders, boss parts, freighters and other fixed parts of a fight always come and
 | Cost | Enemies |
 |---|---|
 | 1 | Drone, thief, strike craft, Leech, Dart |
-| 2 | Shield tender, Welder, Breacher, Fire ship, Cutter, Barb, Shard |
+| 2 | Tick, Shield tender, Welder, Breacher, Fire ship, Cutter, Barb, Shard |
 | 3 | Gunship, missile frigate, minelayer, Lancer, Jammer, Screener, Veil |
 | 4 | Bulwark, Phantom, Torpedo bomber, Escort carrier |
 | 5 | Splitter (with its four drones), Assault gunship, Swarm frigate, Bandit, Flint |
 | 6 | Carrier, Corsair, Tether pair (both together), Sickle, Obelisk |
-| 7 | Monitor, Monolith, Spindle |
-| 8 | Aegis, Trebuchet, Basalt, Pincer |
-| 10 | Cruiser, Battle carrier, Husk |
+| 7 | Monitor, Monolith, Spindle, Pendulum |
+| 8 | Aegis, Trebuchet, Basalt, Pincer, Sundial |
+| 10 | Cruiser, Battle carrier, Husk, Hourglass |
 | 12 | Geode |
-| 13 | Harrow |
+| 13 | Harrow, Escapement |
 
 **The director** makes enemies work together:
 
 - It shares out targets, so one player doesn't get all of the attackers.
-- Only 4, 8, 11 or 14 enemies attack at the same time, for one to four players, and that grows with every stop, up to 6, 11, 15 or 20 at the end of a run. The others wait for their turn, and the pause between two turns gets shorter too. Leaders don't have to wait.
+- Only 4, 8, 11 or 14 enemies attack at the same time, for one to four players, and that grows with every stop, faster after the first boss, up to 7, 14, 19 or 24 at the end of a run. The others wait for their turn, and the pause between two turns gets shorter too. Leaders don't have to wait.
 - Lancers hide behind a Bulwark when there is one.
 - There are never more than about 24 enemies at once, and 5 more for each extra player, and 5 seconds of peace before the next squad when everything is destroyed. When more than that would be there at the start, whole squads come as reinforcements instead. That is normal late in a run with several players: with four of them about half of the enemies come later.
 
-**Harder with every stop.** In normal fights all enemies get more hull, armor and shield and do more damage with every stop, faster in the first half of a run: about 31% and 14% more at stop 12, 50% and 23% at stop 24, and 64% and 30% at the last one. In fights against elites and bosses it goes by sector instead: 20% and 10% more in the second, 45% and 20% in the third.
+**Harder with every stop.** In normal fights all enemies get more hull, armor and shield and do more damage with every stop, and from the first boss on something comes on top of that: about 30% and 14% more at stop 11, 63% and 33% at stop 24, and 84% and 45% at the last one. In fights against elites and bosses it goes by sector instead: 25% and 15% more in the second, 60% and 30% in the third.
 
 **Bolder with every stop.** Enemies that wait for their turn also get more aggressive, from nothing at the first stop to all of this at the last one: they come up to 20% closer, and rest up to 25% shorter between their lasers, slugs, dives, missiles and other attacks. The Gunship flees for a shorter time.
 
@@ -314,6 +330,7 @@ Enemy missiles and mines are kinetic, so they are dangerous to your shield, but 
 | Laser of the insectoids | 1.2 to 9 per second | Grows for 2.2 seconds, reaches 760 px. A thin red line shows it 0.6 seconds before |
 | Laser of a Spindle or the Maw | 3 to 20 per second | Grows for 1.6 seconds, reaches 1,500 px. The line is there for more than 2 seconds |
 | Stinger of the insectoids | 13 | A missile with a small explosion. 15 hull |
+| Echo of a Caretaker | 60% of the real one | Comes 3 seconds later from the same place, 4.5 for a Pendulum. A red image shows where |
 
 ## Wings
 
@@ -327,9 +344,9 @@ Fighters and bombers are about as big as a missile, have 5 hull, and fly in wing
 
 | Craft destroyed | Ships |
 |---|---|
-| 1 per second | Screener, Cruiser, Carrier, Basalt, Monolith, Pincer, Husk, all elites but The Aces, all bosses (one with many parts counts as one ship) |
-| 1 every 2 seconds | Gunship, Shield tender, Torpedo bomber, Veil, Fire ship, Bulwark, Splitter, Monitor, Aegis, Corsair, Escort carrier, Assault gunship, Swarm frigate, Flint, Obelisk, Sickle, Spindle, The Aces |
-| None | Drone, Thief, Strike craft, Dart, Leech, Breacher, Cutter, Phantom, Jammer, Welder, Minelayer, Missile frigate, Lancer, Freighter, Tether pair, Shard, Barb, and the Battle carrier, Geode, Harrow, Colossus and Maw without their turrets |
+| 1 per second | Escapement, Screener, Cruiser, Carrier, Basalt, Monolith, Pincer, Husk, all elites but The Aces, all bosses (one with many parts counts as one ship) |
+| 1 every 2 seconds | Gunship, Shield tender, Torpedo bomber, Veil, Fire ship, Bulwark, Splitter, Monitor, Aegis, Corsair, Escort carrier, Assault gunship, Swarm frigate, Pendulum, Sundial, Hourglass, Flint, Obelisk, Sickle, Spindle, The Aces |
+| None | Drone, Thief, Strike craft, Dart, Leech, Breacher, Cutter, Phantom, Jammer, Welder, Minelayer, Missile frigate, Lancer, Freighter, Tether pair, Shard, Barb, Tick, and the Battle carrier, Geode, Harrow, Colossus and Maw without their turrets |
 
 - Some of those without any sometimes use their main weapon against craft instead: Lancers, Missile frigates and Darts go for them, Phantoms and Jammers turn their guns, Cutters saw through what they touch, and mines also go off next to craft.
 
@@ -582,7 +599,7 @@ Heavy ships of stone with crystals in them. Nearly all of them have more armor t
 
 - **Shard:** the fighter. As fast as a craft, and can't be outrun. They come with a Geode or in groups of their own.
 - **Flint:** the most common one. Comes for you in runs and fires its cannon from close by, then stays away for a while and only uses its small guns.
-- **Basalt:** two cannons that take turns, so there is hardly a break. Two Spikes every 12 seconds.
+- **Basalt:** two cannons that take turns, so there is hardly a break. Two Spikes every 10 seconds.
 - **Obelisk:** stays about 880 px away. A line follows you for 2.2 seconds, stands still and turns bright for the last 0.7, and then the slugs fly along it.
 - **Monolith:** like a Bulwark, with a wall that nothing gets through. Its Spikes fly over that wall.
 - **Geode (rare):** the carrier. Shards that come back for as long as it is there, one Spike at a time, and two turrets and point defences with a hull of their own.
@@ -594,13 +611,25 @@ Heavy ships of stone with crystals in them. Nearly all of them have more armor t
 Dark ships with long arms, and lasers on nearly all of them. A laser gets stronger the longer it burns, like yours, and goes right through a weak shield.
 
 - **Barb:** the fighter, with a tiny laser. Always comes in groups.
-- **Sickle:** the most common one. Burns you from 480 px for 4 seconds, and comes closer with its small guns while the laser rests for 5 seconds.
-- **Pincer:** two lasers that burn one after the other, and two Stingers every 11 seconds.
+- **Sickle:** the most common one. Burns you from 480 px for 4 seconds, and comes closer with its small guns while the laser rests for 4 seconds.
+- **Pincer:** two lasers that burn one after the other, and three Stingers every 11 seconds.
 - **Spindle:** its whole hull is one laser. A thick red line shows it for 2.2 seconds. It can only aim by turning, and turns slower and slower while it burns.
 - **Husk (rare):** a bubble like that of the Aegis over the whole group, and it fires back.
 - **Harrow (rare):** the carrier, with 8 Barbs that come back, and lasers and point defences on its arms that can be destroyed.
 
 **How to beat them:** fly across a beam and not along it, because it follows you slower and slower. Rocks stop every laser. Hit them while the lasers rest, and stun one that burns: that turns its laser off.
+
+### The Caretakers
+
+Pale machines with a red light, made by the first ones to close the mornings that somebody has left open. **Everything that they do comes twice:** where one has fired, a red image of it stays, and fires the same shot again later, also when the real one is gone by then. An echo does 60% of the damage, rocks stop it, and nothing can hit the image.
+
+- **Tick:** always in groups. All of them fire in the same moment and only fly in between, so listen to the rhythm.
+- **Pendulum:** stays about 450 px away. A thin line shows where its beam starts, and then the beam swings to the other side. Later its echo swings the same way.
+- **Sundial:** stays about 900 px away. Circles appear where you are, where you will be, and on the way to a rock. They burst after a moment, and again later.
+- **Hourglass (rare):** has no guns. It turns the enemy that has lost the most back to what it had 6 seconds ago. A line shows which one, and enough damage to the Hourglass in that time breaks it off. It can't bring back anybody who is destroyed.
+- **Escapement (rare):** fires along four lanes, then turns a bit further, always the same way. The echo is the cross from before.
+
+**How to beat them:** never fly back to where you have just dodged. Cross behind a beam and not in front of it, turn with the Escapement in one of its gaps, and hit a Pendulum while only its echo swings.
 
 ## Elites
 
@@ -723,6 +752,16 @@ Only in the third sector.
 - Four lasers on its arms, which have a hull of their own, 6 Barbs, 2 Stingers every 13 seconds, and small guns. Below half of its hull it launches faster and hardly rests.
 
 **How to beat it:** never stay in front of it. Destroy the arms on one side and stay there. Keep something strong for the second half.
+
+### Midnight
+
+From the third sector on. Two squads of Caretakers come with it.
+
+- It has twelve lamps, and one more lights up every 2.5 seconds. With every lamp it attacks: a volley, a beam that swings, or three circles, in turns. With more players two or three attacks come with each lamp.
+- Every second attack leaves an image behind, which waits somewhere around it. There are never more than 24.
+- When all twelve lamps are lit, it is quiet for 2 seconds. Then all images that are left aim at the ships and fire, 12 damage each, and it starts again.
+
+**How to beat it:** fly through the images or shoot them before the twelfth lamp. Small weapons don't do that by themselves. In a party one can clean up while the others fire. And keep moving when they aim, because they stop following you one second before they fire.
 
 ## Which boss comes
 

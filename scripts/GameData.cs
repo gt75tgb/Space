@@ -79,6 +79,12 @@ public static class GameData
 		// How much faster shields charge, as a part of their normal speed
 		float ShieldBoost = 0f,
 
+		// How often a shot comes again, after how many seconds, and whether it flies back
+		// to its ship and hits once more on the way
+		int Echoes = 0,
+		float EchoPause = 0f,
+		bool ComesBack = false,
+
 		// What a shot takes, and how far it looks for targets by itself
 		float PowerCost = 0f,
 		float AutoRange = 0f);
@@ -363,6 +369,9 @@ public static class GameData
 			ShieldBoost = gun is ShieldCharger charger ? charger.Boost * gun.DamageFactor : 0f,
 			MarkPart = 0.15f * gun.DamageFactor,
 			Marks = shot is Beam { MarkSeconds: > 0f },
+			Echoes = (gun as EchoGun)?.Repeats ?? 0,
+			EchoPause = (gun as EchoGun)?.Pause ?? 0f,
+			ComesBack = shot is EchoBolt,
 			Blast = shot switch
 			{
 				SunOrb orb => orb.BurnRadius,

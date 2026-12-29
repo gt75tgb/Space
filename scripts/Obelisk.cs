@@ -1,6 +1,6 @@
 using Godot;
 
-// Lithoid artillery. Fires two heavy slugs along the line that it has shown, from far away,
+// Lithoid artillery. Fires three heavy slugs along the line that it has shown, from far away,
 // and stands still for it. Its small guns only help when somebody comes close.
 public partial class Obelisk : Enemy
 {

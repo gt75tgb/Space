@@ -397,6 +397,14 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	// Whether it shows what it is going to do by itself, instead of with a lane
 	public virtual bool DrawsOwnWarning => Lasers != null;
 
+	// Host only. This ship is suddenly somewhere else, so whatever holds it lets go.
+	public virtual void LoseShip(Ship ship)
+	{
+	}
+
+	// Weapons that fire by themselves never aim at it, because that is for the players to do
+	public virtual bool LeftAlone => false;
+
 	// Whether something at the edge of the screen points at it
 	public virtual bool HasArrow => Counts || IsFriendly;
 

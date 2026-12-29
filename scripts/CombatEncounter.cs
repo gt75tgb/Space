@@ -548,7 +548,7 @@ public partial class CombatEncounter : Node2D
 		if (Data.Type == NodeType.Boss)
 			return;
 
-		PlaceLostWreck();
+		PlaceClue();
 
 		int count = Data.Type == NodeType.Elite ? 1 : (int)(Run.Luck.Randi() % MostThings) + 1;
 		string last = "";
@@ -565,18 +565,18 @@ public partial class CombatEncounter : Node2D
 		}
 	}
 
-	private const float LostWreckSize = 170f;
-	private const float ClosestLostWreck = 750f;
-	private const float FurthestLostWreck = 1600f;
+	private const float ClueSize = 110f;
+	private const float ClosestClue = 750f;
+	private const float FurthestClue = 1600f;
 
-	private void PlaceLostWreck()
+	private void PlaceClue()
 	{
 		if (Data.Type == NodeType.Combat &&
 			Built == null &&
-			Run.IsLostShipHere &&
-			_arrivals.FindSpot(LostWreckSize, ClosestLostWreck, FurthestLostWreck, MayPlaceThing) is Vector2 place)
+			Run.IsClueHere &&
+			_arrivals.FindSpot(ClueSize, ClosestClue, FurthestClue, MayPlaceThing) is Vector2 place)
 		{
-			Run.SpawnEnemy(Effects.Load("res://enemies/lost_wreck.tscn"), place, Run.Luck.Randf() * Mathf.Tau);
+			Run.SpawnEnemy(Effects.Load("res://enemies/clue_site.tscn"), place, Run.Luck.Randf() * Mathf.Tau);
 		}
 	}
 

@@ -164,6 +164,7 @@ public class AutoGunner
 	{
 		return enemy.IsAlive &&
 			!enemy.IsUnseen &&
+			!enemy.LeftAlone &&
 			!(_mount.Weapon.PrefersBig && enemy is (Missile or Mine)) &&
 			!enemy.IsFriendly &&
 			!enemy.IsObstacle &&

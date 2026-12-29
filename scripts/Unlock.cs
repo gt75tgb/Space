@@ -2,11 +2,13 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-// One thing that a new level of a faction has opened, and how UnlockPopup shows it. It
+// One thing that a new level of a faction or a clue has opened, and how UnlockPopup shows it. It
 // has either a picture or a number (Value). Without both the sign of the faction is there.
 public sealed record Unlock(string Headline, string Name, string Text, string Hint)
 {
-	private const string ForHosts = "in every run that you host";
+	// Not a constant, because the compiler would put that into the sentences, and then those
+	// are never found in the other languages
+	private static readonly string ForHosts = "in every run that you host";
 
 	public Texture2D Picture { get; init; }
 	public string Value { get; init; }
@@ -27,6 +29,14 @@ public sealed record Unlock(string Headline, string Name, string Text, string Hi
 			found.Add(ForBonus(faction, level));
 
 		return found;
+	}
+
+	// What that many clues have opened, null for nothing
+	public static Unlock FindForClues(int clues)
+	{
+		return GameData.Items.Where(item => item.NeedsClues == clues).Select(ForItem)
+			.Concat(GameData.Ships.Ships.Where(ship => ship.NeedsClues == clues).Select(ForShip))
+			.FirstOrDefault();
 	}
 
 	private static Unlock ForItem(ItemData item) => new(

@@ -32,6 +32,10 @@ public partial class ShipData : Resource
 	[Export]
 	public int UnlockLevel { get; set; }
 
+	// Markets and packages only have it when the host has found that many clues, see Clues
+	[Export]
+	public int NeedsClues { get; set; }
+
 	[Export]
 	public Texture2D Icon { get; set; }
 
@@ -130,6 +134,10 @@ public partial class ShipData : Resource
 	[Export]
 	public bool CanHide { get; set; }
 
+	// With its own key it goes back four seconds, see TimeTrail
+	[Export]
+	public bool TurnsBack { get; set; }
+
 	// A wing of its own, from a hangar that is built in
 	[Export]
 	public int Fighters { get; set; }
@@ -147,7 +155,7 @@ public partial class ShipData : Resource
 	public int[] ComesWith { get; set; } = System.Array.Empty<int>();
 
 	// What its own key does, empty when it has none
-	public string SpecialName => CanHide ? "silent running on/off" : "";
+	public string SpecialName => CanHide ? "silent running on/off" : TurnsBack ? "back to 4 seconds ago" : "";
 
 	// What markets ask for it, minus the price of the own ship
 	[Export]
@@ -221,6 +229,12 @@ public partial class ShipData : Resource
 
 		if (CanHide)
 			parts.Add("Can switch everything off to hide. The first shot then hits twice as hard");
+
+		if (TurnsBack)
+		{
+			parts.Add("Goes back to where it was 4 seconds ago, every 45 seconds");
+			parts.Add("What it has lost since then is there again: hull, armor and shield");
+		}
 
 		if (StartingArmor > 0)
 			parts.Add(Words.T($"Comes with {StartingArmor} armor"));

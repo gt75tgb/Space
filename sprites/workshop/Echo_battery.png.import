@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://b70t5cs2vuo1c"
+path="res://.godot/imported/Echo_battery.png-3dc6344ccad89a6bea0dc5ca303dbcee.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Echo_battery.png"
+dest_files=["res://.godot/imported/Echo_battery.png-3dc6344ccad89a6bea0dc5ca303dbcee.image"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://crtogtm52m4ag"
+path="res://.godot/imported/Relic.png-74431abfc2562399b3493f4e0ba896e5.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Relic.png"
+dest_files=["res://.godot/imported/Relic.png-74431abfc2562399b3493f4e0ba896e5.image"]
+
+[params]
+

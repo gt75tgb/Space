@@ -122,6 +122,15 @@
 [ext_resource type="Texture2D" path="res://sprites/Burst_rockets.png" id="39_icon"]
 [ext_resource type="PackedScene" path="res://weapons/burst_rockets.tscn" id="39_gun"]
 [ext_resource type="PackedScene" path="res://weapons/burst_rockets_preview.tscn" id="39_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Echo_blaster.png" id="40_icon"]
+[ext_resource type="PackedScene" path="res://weapons/echo_blaster.tscn" id="40_gun"]
+[ext_resource type="PackedScene" path="res://weapons/echo_blaster_preview.tscn" id="40_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Echo_cannon.png" id="41_icon"]
+[ext_resource type="PackedScene" path="res://weapons/echo_cannon.tscn" id="41_gun"]
+[ext_resource type="PackedScene" path="res://weapons/echo_cannon_preview.tscn" id="41_preview"]
+[ext_resource type="Texture2D" path="res://sprites/Echo_battery.png" id="42_icon"]
+[ext_resource type="PackedScene" path="res://weapons/echo_battery.tscn" id="42_gun"]
+[ext_resource type="PackedScene" path="res://weapons/echo_battery_preview.tscn" id="42_preview"]
 
 [sub_resource type="Resource" id="Resource_2nwxu"]
 script = ExtResource("1_eg8wa")
@@ -830,6 +839,62 @@ PreviewScene = ExtResource("39_preview")
 SlotType = 1
 metadata/_custom_type_script = "uid://3f3lprtg0v2d"
 
+[sub_resource type="Resource" id="Resource_echo_blaster"]
+script = ExtResource("1_eg8wa")
+ItemId = 40
+Kind = 1
+AutoRange = 640.0
+TurnSpeed = 5.0
+Inaccuracy = 1.5
+FirstRow = 4
+FiringType = 5
+Style = 4
+ItemName = "Echo blaster"
+NeedsClues = 3
+Rarity = 2
+Description = "Hits again on its way back"
+Price = 300
+Icon = ExtResource("40_icon")
+WeaponScene = ExtResource("40_gun")
+PreviewScene = ExtResource("40_preview")
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_echo_cannon"]
+script = ExtResource("1_eg8wa")
+ItemId = 41
+Kind = 1
+PowerCost = 14.0
+FirstRow = 10
+Style = 4
+ItemName = "Echo cannon"
+NeedsClues = 7
+Rarity = 2
+Description = "The same shot again after 2 s"
+Price = 1000
+Icon = ExtResource("41_icon")
+WeaponScene = ExtResource("41_gun")
+PreviewScene = ExtResource("41_preview")
+SlotType = 1
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
+[sub_resource type="Resource" id="Resource_echo_battery"]
+script = ExtResource("1_eg8wa")
+ItemId = 42
+Kind = 1
+PowerCost = 40.0
+FirstRow = 14
+Style = 4
+ItemName = "Echo battery"
+NeedsClues = 12
+Rarity = 2
+Description = "The same shot again, twice"
+Price = 2300
+Icon = ExtResource("42_icon")
+WeaponScene = ExtResource("42_gun")
+PreviewScene = ExtResource("42_preview")
+SlotType = 2
+metadata/_custom_type_script = "uid://3f3lprtg0v2d"
+
 [resource]
 script = ExtResource("8_3hwb0")
-Weapons = Array[ExtResource("1_eg8wa")]([SubResource("Resource_2nwxu"), SubResource("Resource_8ly5n"), SubResource("Resource_plasma_caster"), SubResource("Resource_scatter_cannon"), SubResource("Resource_gatling_gun"), SubResource("Resource_arc_emitter"), SubResource("Resource_cryo_projector"), SubResource("Resource_flak_gun"), SubResource("Resource_pulse_blaster"), SubResource("Resource_point_defense_turret"), SubResource("Resource_shield_charger"), SubResource("Resource_railgun"), SubResource("Resource_beam_lance"), SubResource("Resource_torpedo_tube"), SubResource("Resource_rocket_launcher"), SubResource("Resource_swarm_launcher"), SubResource("Resource_light_flak_cannon"), SubResource("Resource_needle_gun"), SubResource("Resource_ion_blaster"), SubResource("Resource_plasma_mortar"), SubResource("Resource_sun_cannon"), SubResource("Resource_main_battery"), SubResource("Resource_storm_array"), SubResource("Resource_salvo_cannon"), SubResource("Resource_mine_launcher"), SubResource("Resource_harpoon"), SubResource("Resource_plasma_spitter"), SubResource("Resource_micro_missile_rack"), SubResource("Resource_static_coil"), SubResource("Resource_target_painter"), SubResource("Resource_fighter_hangar"), SubResource("Resource_bomber_hangar"), SubResource("Resource_fighter_deck"), SubResource("Resource_bomber_deck"), SubResource("Resource_burst_emitter"), SubResource("Resource_rift_launcher"), SubResource("Resource_rift_battery"), SubResource("Resource_nova_cannon"), SubResource("Resource_proton_torpedo"), SubResource("Resource_burst_rockets")])
+Weapons = Array[ExtResource("1_eg8wa")]([SubResource("Resource_2nwxu"), SubResource("Resource_8ly5n"), SubResource("Resource_plasma_caster"), SubResource("Resource_scatter_cannon"), SubResource("Resource_gatling_gun"), SubResource("Resource_arc_emitter"), SubResource("Resource_cryo_projector"), SubResource("Resource_flak_gun"), SubResource("Resource_pulse_blaster"), SubResource("Resource_point_defense_turret"), SubResource("Resource_shield_charger"), SubResource("Resource_railgun"), SubResource("Resource_beam_lance"), SubResource("Resource_torpedo_tube"), SubResource("Resource_rocket_launcher"), SubResource("Resource_swarm_launcher"), SubResource("Resource_light_flak_cannon"), SubResource("Resource_needle_gun"), SubResource("Resource_ion_blaster"), SubResource("Resource_plasma_mortar"), SubResource("Resource_sun_cannon"), SubResource("Resource_main_battery"), SubResource("Resource_storm_array"), SubResource("Resource_salvo_cannon"), SubResource("Resource_mine_launcher"), SubResource("Resource_harpoon"), SubResource("Resource_plasma_spitter"), SubResource("Resource_micro_missile_rack"), SubResource("Resource_static_coil"), SubResource("Resource_target_painter"), SubResource("Resource_fighter_hangar"), SubResource("Resource_bomber_hangar"), SubResource("Resource_fighter_deck"), SubResource("Resource_bomber_deck"), SubResource("Resource_burst_emitter"), SubResource("Resource_rift_launcher"), SubResource("Resource_rift_battery"), SubResource("Resource_nova_cannon"), SubResource("Resource_proton_torpedo"), SubResource("Resource_burst_rockets"), SubResource("Resource_echo_blaster"), SubResource("Resource_echo_cannon"), SubResource("Resource_echo_battery")])

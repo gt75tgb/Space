@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c1v0mgs6xeiou"
+path="res://.godot/imported/Echo_cannon.png-f7675cf0791052a2f208d4588932b7a6.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Echo_cannon.png"
+dest_files=["res://.godot/imported/Echo_cannon.png-f7675cf0791052a2f208d4588932b7a6.image"]
+
+[params]
+

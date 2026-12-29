@@ -86,6 +86,12 @@ public abstract partial class ClingingEnemy : Enemy
 		_restLeft = Rest;
 	}
 
+	public override void LoseShip(Ship ship)
+	{
+		if (Host == ship)
+			LetGo();
+	}
+
 	public override void Stun(double seconds)
 	{
 		if (Host != null)

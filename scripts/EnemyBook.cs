@@ -71,6 +71,14 @@ public static class EnemyBook
 			new("husk", "There is nothing in there any more. The shield goes on without it."),
 			new("harrow", "A nest that has learned to fly. It hums, and the Barbs know every word.")
 		}),
+		new("Caretakers", new Entry[]
+		{
+			new("tick", "Five of them share one moment, and all of them are very punctual."),
+			new("pendulum", "It sweeps the same place twice. The second time it isn't there any more."),
+			new("sundial", "There is no sun where it works. The shadow comes anyway, and it is always on time."),
+			new("hourglass", "It can turn everybody back but itself. The others never say thank you, because for them it hasn't happened."),
+			new("escapement", "It lets time through, one step after the other. Somebody has to.")
+		}),
 		new("Bosses", new Entry[]
 		{
 			new("vanguard", "It was built to keep the Skarn out. When the shells ran out and nobody sent more, it opened the gate.", true),
@@ -96,6 +104,7 @@ public static class EnemyBook
 			new("colossus", "It led the armies of the Accord for sixty years and never lost a battle. It asked for help until the end.", true),
 			new("nemesis", "It collects wrecks that nobody has lost. All of them have your colors, and it knows every one by heart.", true),
 			new("maw", "The insectoids don't fear it. They feed it, and they are very careful with the spoon.", true),
+			new("midnight", "It has a list, and your name is on every page of it. It isn't angry.", true),
 			new(BadShip.SceneName, "One of your mornings didn't close behind you. It flies like you, it has your guns, and it wants to go home, too.", true)
 		})
 	};

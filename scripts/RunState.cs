@@ -250,18 +250,32 @@ public partial class RunState
 		Destroyed[enemy] = Destroyed.GetValueOrDefault(enemy) + 1;
 	}
 
-	// The one of the LostShips that can be found in this run, -1 for none. A piece of it is
-	// in every normal fight from that stop on, until somebody has read the name.
-	public int LostShip { get; private set; } = None;
-	public bool HasFoundLostShip { get; private set; }
-	private int _lostShipStop;
+	// From which stop of each sector on something of the first ones is in every normal fight,
+	// until somebody has looked at it, see Clues. None in an arena.
+	private int[] _clueStops = System.Array.Empty<int>();
 
-	private const int LatestLostShip = 10;
+	// One bit for each sector where it was found
+	private int _foundClues;
 
-	public bool IsLostShipHere =>
-		LostShip != None && !HasFoundLostShip && Stop >= _lostShipStop && DuelistId == 0 && !IsArena;
+	private const int LatestClue = 8;
 
-	public void FindLostShip() => HasFoundLostShip = true;
+	// Those of the last sector are only at the Loom
+	private const int FirstClueAtLoom = 6;
+
+	public bool HasFoundClue => (_foundClues & (1 << Sector)) != 0;
+
+	public bool IsClueHere =>
+		!HasFoundClue && !IsArena && DuelistId == 0 && CurrentNode != null &&
+		Sector < _clueStops.Length && CurrentNode.Row >= _clueStops[Sector];
+
+	public void FindClue() => _foundClues |= 1 << Sector;
+
+	private static int[] PickClueStops(Random random)
+	{
+		return Enumerable.Range(0, Sectors.Count)
+			.Select(sector => random.Next(sector == Sectors.Count - 1 ? FirstClueAtLoom : 1, LatestClue + 1))
+			.ToArray();
+	}
 
 	// What the elite "Bad (name)" is made of in the current fight, null in all others
 	public ShipCopy BadShip { get; private set; }
@@ -492,10 +506,9 @@ public partial class RunState
 
 		if (mode != RunMode.Arena)
 		{
-			Random luck = dailyDate > 0 ? DailyRun.CreateRandom(dailyDate, (int)SeedUse.WreckNames) : random;
-
-			state.LostShip = LostShips.Pick(luck, dailyDate);
-			state._lostShipStop = luck.Next(1, LatestLostShip + 1);
+			state._clueStops = PickClueStops(dailyDate > 0
+				? DailyRun.CreateRandom(dailyDate, (int)SeedUse.Clues)
+				: random);
 		}
 
 		foreach (LobbyManager.PlayerInfo player in party)
@@ -1049,6 +1062,19 @@ public partial class RunState
 		// Beams repair a part of a point with every pulse, so those have to add up
 		(player.Hull, player.HullWear) =
 			RoundUp(Math.Min(player.Hull - player.HullWear + amount, player.MaxHull));
+	}
+
+	// The hull and the armor that it had some seconds ago. Never less than now, or repairs
+	// would be lost.
+	public void TurnBack(long playerId, float hull, int armor)
+	{
+		if (!Players.TryGetValue(playerId, out PlayerState player) || !player.HasShip)
+			return;
+
+		if (hull > player.Hull - player.HullWear)
+			(player.Hull, player.HullWear) = RoundUp(Math.Min(hull, player.MaxHull));
+
+		player.Armor = Math.Max(player.Armor, armor);
 	}
 
 	// =========================
@@ -2375,14 +2401,14 @@ public partial class RunState
 			["level"] = Level,
 			["meridian"] = Unlocks.Meridian,
 			["skarn"] = Unlocks.Skarn,
+			["clues"] = Unlocks.Clues,
 			["run_id"] = RunId,
 			["daily"] = DailyDate,
 			["destroyed"] = Destroyed.Keys.ToArray(),
 			["destroyed_counts"] = Destroyed.Values.ToArray(),
 			["bad_ship"] = BadShip?.ToDictionary() ?? new Godot.Collections.Dictionary(),
-			["lost_ship"] = LostShip,
-			["lost_ship_stop"] = _lostShipStop,
-			["lost_ship_found"] = HasFoundLostShip,
+			["clue_stops"] = _clueStops,
+			["found_clues"] = _foundClues,
 			["finished"] = FinishedStops,
 			["surprise"] = (int)Surprise,
 			["condition"] = (int)Condition,
@@ -2516,9 +2542,6 @@ public partial class RunState
 		if (data.TryGetValue("daily", out var daily))
 		{
 			state.DailyDate = daily.AsInt32();
-			state.LostShip = data["lost_ship"].AsInt32();
-			state._lostShipStop = data["lost_ship_stop"].AsInt32();
-			state.HasFoundLostShip = data["lost_ship_found"].AsBool();
 
 			string[] destroyed = data["destroyed"].AsStringArray();
 			int[] counts = data["destroyed_counts"].AsInt32Array();
@@ -2533,13 +2556,26 @@ public partial class RunState
 		{
 			state.RunId = runId.AsInt32();
 			state.FinishedStops = data["finished"].AsInt32();
-			state.Unlocks = new FactionLevels(data["meridian"].AsInt32(), data["skarn"].AsInt32());
+			state.Unlocks = new FactionLevels(
+				data["meridian"].AsInt32(),
+				data["skarn"].AsInt32(),
+				data.TryGetValue("clues", out var clues) ? clues.AsInt32() : 0
+			);
 		}
 		else
 		{
 			state.RunId = new Random().Next(1, int.MaxValue);
 			state.FinishStop();
 		}
+
+		// Older saves had the names of lost ships instead
+		if (data.TryGetValue("clue_stops", out var clueStops))
+		{
+			state._clueStops = clueStops.AsInt32Array();
+			state._foundClues = data["found_clues"].AsInt32();
+		}
+		else if (!state.IsArena)
+			state._clueStops = PickClueStops(new Random(state.RunId));
 
 		state._seenEncounters.UnionWith(data["seen_encounters"].AsInt32Array());
 		state._seenEvents.UnionWith(data["seen_events"].AsInt32Array());

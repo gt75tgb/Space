@@ -471,7 +471,8 @@ public partial class LobbyManager : Node
 			Level,
 			(int)Mode,
 			Unlocks.Meridian,
-			Unlocks.Skarn
+			Unlocks.Skarn,
+			Unlocks.Clues
 		);
 
 		EmitSignal(SignalName.LobbyUpdated);
@@ -489,7 +490,8 @@ public partial class LobbyManager : Node
 		int level,
 		int mode,
 		int meridian,
-		int skarn)
+		int skarn,
+		int clues)
 	{
 		Players.Clear();
 
@@ -509,7 +511,7 @@ public partial class LobbyManager : Node
 		Difficulty = (Difficulty)difficulty;
 		Level = level;
 		Mode = (RunMode)mode;
-		Unlocks = new FactionLevels(meridian, skarn);
+		Unlocks = new FactionLevels(meridian, skarn, clues);
 		EmitSignal(SignalName.LobbyUpdated);
 	}
 }

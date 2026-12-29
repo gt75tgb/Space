@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/SweepBeam.cs" id="1_beam"]
+
+[node name="PendulumBeam" type="Node2D"]
+z_index = 1
+script = ExtResource("1_beam")

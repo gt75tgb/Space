@@ -219,6 +219,13 @@ public static class Settings
 		set => Save("help", "knows_cloak", value);
 	}
 
+	// Whether they have gone back once with the Relic
+	public static bool KnowsTurnBack
+	{
+		get => File.GetValue("help", "knows_turn_back", false).AsBool();
+		set => Save("help", "knows_turn_back", value);
+	}
+
 	// Whether they have linked their guns once
 	public static bool KnowsLinks
 	{

@@ -458,6 +458,41 @@ def gun_ion():
     return 0.30, wobble(lowpass(tone(390, 0.16, 0.05, 0.002, "saw", -0.7), 1700), 47, 0.7)
 
 
+def gun_echo():
+    # A tuning fork that is hardly touched
+    return 0.28, room(mix(lowpass(tone(620, 0.22, 0.07, 0.002, "triangle", -0.25), 2200), tone(1240, 0.18, 0.05, level=0.25)), 0.2, 0.25)
+
+
+def gun_echo_cannon():
+    fork = mix(tone(310, 0.8, 0.22, 0.002, "triangle", -0.12, 0.9), tone(775, 0.6, 0.14, level=0.3), tone(313, 0.8, 0.22, level=0.4))
+    return 0.62, room(drive(mix(fork, thump(78, 0.3, 0.09, 1.1), scale(crack(0.12, 0.03, 1400, 1.2, 161), 0.7)), 1.2), 0.35, 0.5)
+
+
+def gun_echo_battery():
+    fork = mix(tone(155, 1.4, 0.42, 0.003, "triangle", -0.1, 1.0), tone(388, 1.0, 0.25, level=0.35), tone(157, 1.4, 0.42, level=0.5))
+    return 0.80, room(drive(mix(fork, thump(50, 0.7, 0.2, 1.3), scale(crack(0.3, 0.07, 900, 1.6, 162), 0.8)), 1.3), 0.45, 0.8)
+
+
+def caretaker_tick():
+    # A big clock
+    return 0.30, room(mix(crack(0.03, 0.008, 2600, 0.8, 171), tone(980, 0.07, 0.018, level=0.4), thump(150, 0.06, 0.02, 0.6)), 0.25, 0.3)
+
+
+def caretaker_hand():
+    return 0.62, room(drive(mix(crack(0.12, 0.03, 1500, 1.2, 172), thump(90, 0.35, 0.09, 1.1), tone(420, 0.3, 0.07, level=0.35)), 1.3), 0.3, 0.5)
+
+
+def caretaker_mark():
+    # A bell, far away
+    return 0.40, room(mix(tone(523, 1.2, 0.35, 0.01, level=0.6), tone(1318, 0.8, 0.2, level=0.25)), 0.5, 0.8)
+
+
+def caretaker_beam():
+    # Quiet while it only shows where, and then as long as the beam swings
+    hum = mix(tone(116, 3.0, 0.0, 0.05, "saw", -0.12, 0.7), tone(174, 3.0, 0.0, 0.05, "saw", -0.12, 0.35))
+    return 0.42, mix((0.0, tone(700, 0.5, 0.18, 0.02, level=0.2)), (0.8, wobble(lowpass(hum, 1100), 5, 0.35)))
+
+
 def gun_battery():
     shots = [(0.07 * i, mix(thump(74 - 5 * i, 0.6, 0.18, 1.2, -0.9), crack(0.25, 0.05, 1500, 1.4, 110 + i))) for i in range(3)]
     return 0.84, room(drive(mix(*shots, (0.2, clank(0.14, 0.5, 0.06))), 1.4), 0.4, 0.6)
@@ -833,7 +868,7 @@ def run_lost():
 MUSIC = (run_won, run_lost)
 
 FIGHT = tuple(value for name, value in list(globals().items())
-              if callable(value) and name.startswith(("gun_", "beam_", "enemy_", "hit_", "hurt_", "explosion_", "warn_", "use_"))
+              if callable(value) and name.startswith(("gun_", "beam_", "enemy_", "hit_", "hurt_", "explosion_", "warn_", "use_", "caretaker_"))
               or name in ("boss_phase", "wormhole", "wormhole_close", "rift", "flare", "engine_loop", "mine_drop", "bump", "jump", "jump_warning", "collect", "reloaded", "empty",
                           "zap", "hiss", "door_shut", "found"))
 

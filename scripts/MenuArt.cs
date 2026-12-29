@@ -71,10 +71,8 @@ public partial class MenuArt : Control, ILooks
 
 	private void DrawSheet()
 	{
-		int found = Enumerable.Range(0, LostShips.All.Length).Count(Progress.HasFound);
-
 		DrawHatchedWord(new Vector2(64f, 74f), 0.67f);
-		Write(Words.T($"Ships that stayed behind: {LostShips.All.Length}. Called home: {found}."), new Vector2(64f, 194f), 16, UiLook.Pencil);
+		Write(Words.T($"Clues found: {Clues.Found} of {Clues.All.Length}"), new Vector2(64f, 194f), 16, UiLook.Pencil);
 
 		Texture2D picture = _ship.Icon;
 		Vector2 size = picture.GetSize() * ShipScale;

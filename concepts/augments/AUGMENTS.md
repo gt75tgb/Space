@@ -25,7 +25,7 @@ The first version had bays with triggers, effects and catalysts. The user turned
 |---|---|
 | Beam | Laser, Cryo projector, Beam lance, Arc emitter, Storm array, Static coil, Shield charger, Target painter |
 | Missile | Torpedo tube, Rocket launcher, Swarm launcher, Burst rockets, Proton torpedo, Rift launcher, Rift battery, Micro missile rack |
-| Bullet | Mass driver, Scatter cannon, Gatling gun, Railgun, Salvo cannon, Burst emitter, Harpoon, Pulse blaster, Point defense turret, Needle gun, Ion blaster, Plasma spitter |
+| Bullet | Mass driver, Scatter cannon, Gatling gun, Railgun, Salvo cannon, Burst emitter, Harpoon, Pulse blaster, Point defense turret, Needle gun, Ion blaster, Plasma spitter, Echo blaster, Echo cannon, Echo battery |
 | Artillery | Plasma caster, Plasma mortar, Flak gun, Light flak cannon, Sun cannon, Main battery, Nova cannon, Mine launcher |
 | Craft | All hangars |
 

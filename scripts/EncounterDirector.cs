@@ -12,6 +12,9 @@ public class EncounterDirector
 	// How much more that is at the end of a run, see Sectors.GetAggression
 	private const float MoreTurnsLater = 0.4f;
 
+	// And on top of that after the first boss, see Sectors.GetLateness
+	private const float MoreTurnsLate = 0.3f;
+
 	// Seconds that a turn takes, and until the same enemy can have another
 	private const double TurnTime = 2.6;
 	private const double TurnPause = 1.0;
@@ -79,7 +82,9 @@ public class EncounterDirector
 
 		int limit = TurnsAtOnce[Mathf.Clamp(_run.Ships.Count, 1, TurnsAtOnce.Length) - 1];
 
-		limit = Mathf.RoundToInt(limit * (1f + MoreTurnsLater * Sectors.GetAggression(_run.Hardness)));
+		limit = Mathf.RoundToInt(limit * (1f +
+			MoreTurnsLater * Sectors.GetAggression(_run.Hardness) +
+			MoreTurnsLate * Sectors.GetLateness(_run.Hardness)));
 
 		if (_pauses.ContainsKey(enemy) || _turns.Count >= limit)
 			return false;

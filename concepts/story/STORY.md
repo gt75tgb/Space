@@ -1,6 +1,6 @@
 # Daybreak: the new story
 
-**Built in version 0.9.0.** It replaces the story of the silent core ([EVENTS.md](../events/EVENTS.md)). The texts of the game are in the files below, so change them there first. The numbers of the events are first guesses.
+**Built in version 0.9.0, and the clues after it.** It replaces the story of the silent core ([EVENTS.md](../events/EVENTS.md)). The texts of the game are in the files below, so change them there first. The numbers of the events are first guesses.
 
 | Part | Where |
 |---|---|
@@ -10,7 +10,7 @@
 | NG+ | `RunRules.Levels` |
 | Events | `data/EventDatabase.tres` |
 | Bosses | `BossLine` in `data/EncounterDatabase.tres` |
-| The forty-one, the enemies, the factions | `LostShips.cs`, `EnemyBook.cs`, `Factions.cs` |
+| The clues, the enemies, the factions | `Clues.cs`, `EnemyBook.cs`, `Factions.cs` |
 
 1. [The story](#the-story)
 2. [What really happened](#what-really-happened)
@@ -69,9 +69,22 @@ No text says all of this. New texts must fit to it.
 - **Why does it get harder?** Not every morning closes behind you. Some of them leave wrecks, and the Skarn find them: ships that nobody has lost, with guns that nobody has built yet. They don't ask where those come from. They learn from them.
 - **What a voice can do:** a ship can't go back further than the Keystone, but a voice weighs nothing. With all the light of the Loom, nine seconds of sound reach the evening before Meridian fell. **The warning that saved every refugee comes from you.** You know the words because the refugees have told you.
 - **The name in the Morning Debt:** her light and yours are the same light. On a morning that nobody remembers, you came on board and scratched your name into her wall, to see if anything stays. It did.
-- **How it is won:** nine seconds are enough for the warning and the name of one ship. Forty-one ships stayed behind so that the others could get away. Every time, you can call one of them home.
+- **How it is won:** a ship leaves its morning open, and a voice doesn't. So nobody has to go back again, only say the right thing once.
 
-The galaxy is saved, but one ship at a time. So the story has an end, and there is still a reason for the next run.
+### The first ones
+
+The Keystone can't be built, only found, because somebody has left it there. Everybody calls them the first ones, or only "they". The clues say bit by bit who they were, and **nothing but the last clue and the last ending may say it openly**:
+
+- **They were you.** The crew of the Longsight, on a morning that nobody remembers, long after this one.
+- They had lost, and went back with Daybreak. They came nine days too late, like always. So they built a better machine and went back further. It worked, and something else was lost instead. So they went again, each time a bit further.
+- Every time some of them stayed behind. In the end one was left, on a chair that looks at a door, so early that nobody had been there before. They were the last ones, and only walked the wrong way. That is why deeper finds are newer and have higher numbers.
+- A morning that is left stays open. They built the **Caretakers** to close them. Those don't ask who is still inside, and don't know their own makers any more. Nobody has left more mornings open than you, so they come for you.
+- At the end they put the Keystone to sleep and took it past the last star, where only somebody would fly who can't bear a loss. They knew quite well who that is.
+- They understood too late that a voice would have been enough. So the last ending is a call from you to them, and one back.
+
+People find out in this order: strange old things (the human worlds), that they came from later (the stone front), their own pages, where somebody who reads closely already knows it (the nests), and the name at the Loom.
+
+The galaxy is saved, but one voice at a time. So the story has an end, and there is still a reason for the next run.
 
 ---
 
@@ -93,7 +106,9 @@ The galaxy is saved, but one ship at a time. So the story has an end, and there 
 | The Nemesis | The hunter that collects those wrecks |
 | The Bad copy | One of you, from a morning that didn't close |
 | "A friend" in a fight | Also one of you, but a nicer one. Nobody says it |
-| The wreck in every run | One of the forty-one ships that stayed behind |
+| The pale thing that calls every nine seconds, once in every sector | A clue: something that the first ones, so you, have left behind |
+| The Caretakers, Midnight | Machines of the first ones, that close the mornings that you have left open |
+| Echo weapons, the Relic | Also made by them. That is why they fit your mounts |
 | XP for the Skarn | XP for **the Unsung**, because the Skarn themselves are the enemy now |
 
 ### Lines for the sectors and bosses
@@ -200,23 +215,31 @@ After the Ring. Pictures: `EyePicture`, `LetterPicture`, `CountPicture`.
 
 ### 3. Nine seconds
 
-After both bosses of NG+10. Pictures: `LoomPicture`, `VoicePicture`, `GatePicture`. The ship is the wreck that was found in this run, and `Progress.CalledShip` remembers it for the logbook.
+After both bosses of NG+10. Pictures: `LoomPicture`, `VoicePicture`, `GatePicture` (22 lamps, and as many are lit as clues were found). There are two versions. This one is for whoever hasn't found all clues:
 
 > This time there is nobody left who could stop you, and so for once you have time to think.
 >
-> A ship can't go back further than the day on which the Keystone woke up. The engineers didn't know that, because they never had one. That is why you are always late. But a voice weighs nothing. A voice could get there in time.
+> A ship can't go back further than the day on which the Keystone woke up. That is why you are always late. But a voice weighs nothing. Somebody has written that down for you, a very long time ago.
 
 > The Loom has light for nine seconds. You take the microphone, and notice that you know the words already. Every refugee knows them.
 >
-> "Leave the city. Take the children first. Don't wait for us, we are going to be late." There is time for one name, and you have read it on a wreck. "***Quiet Harbor***, turn around. You don't have to stay."
+> "Leave the city. Take the children first. Don't wait for us, we are going to be late." There is still a second left. You think of a single chair that looks at a door, and so you say: "And whoever else can hear this: we have found your letter."
 
-> Day 4,018. The city has fallen, and forty-one ships stayed behind to hold the door.
+> Day 4,018. The city has fallen, and nearly everybody got out.
 >
-> "Welcome home," says Slow Rain, and then nothing for a long time. "Something is different. There is one ship more at the gate than there was in the song."
+> "Welcome home," says Slow Rain, and then nothing for a long time. "Something is different. The oldest song has one more line."
 >
-> So that is how it is done, you think. One at a time. And you turn your ship around.
+> So that is how it is done, you think. One voice at a time. And you turn your ship around.
 
-When no wreck was found: *There is time for one name, and you don't have one. So you say: "All of you. Please."* The last page then says: *"Something is different. Somebody out there is humming."*
+With all 22 clues you know who sits on the chair. The end of each page is different then:
+
+> You have written that down yourself, a very long time ago, when you were very old.
+
+> There is still a second left. You think of a single chair that looks at a door, and of who sits on it. "And to us," you say. "We have found our letter. You can stop now."
+
+> Day 4,018. The city has fallen, and nearly everybody got out. "Welcome home," says Slow Rain. "There is a call for you. It is very old. It came before there was anybody who could have answered it."
+>
+> For nine seconds you hear rain, and somebody who moves a chair. Then your own voice, only older, says a word that means either "sorry" or "again". This time you are quite sure that it means "thank you".
 
 ---
 
@@ -541,7 +564,7 @@ Picture: `Transport`
 
 ## The logbook
 
-**Text above the forty-one:** *The night that Meridian fell, forty-one ships stayed behind so that the others could get away. A piece of one of them drifts through every run. Whoever knows her name can call her.*
+**Clues:** the texts of all 22 are in `Clues.cs`, seven for each sector and one for the Loom. Everybody finds their own next one, always in this order, because together they tell a story.
 
 **Factions**
 
@@ -549,32 +572,6 @@ Picture: `Transport`
 |---|---|---|
 | `Faction.Meridian` | Meridian Accord | Humans and lithoids. You are what is left of their fleet |
 | `Faction.Skarn` | The Unsung | Skarn who have lost the song. They still fight, but for pay |
-
-### The forty-one
-
-These 19 change. The other 22 fit as they are, some of them even better than before (Second Opinion, Honest Mistake, Distant Drum, Mother of Pearl).
-
-| Ship | New story |
-|---|---|
-| Morning Debt | The light of Daybreak has touched her. She was lost nine days ago, and she is forty years old. |
-| Long Patience | The ship of the admiral. Her last order was to hold until the last transport is away, and the one before it was to save some coffee. |
-| First Lantern | She flew ahead of the transports, so that they could see where they were going. Her lamp still turns when something comes close. |
-| Quiet Harbor | A hospital ship with four hundred beds. She left the city three times, with nine hundred on board. The fourth time she was empty. |
-| Winter Orchard | There were apple trees in her cargo hold. She gave their place to children, and only took the seeds. |
-| Loud Neighbor | She carried the biggest radio ever built. She turned it to full power, so that the Skarn would follow her and nobody else. |
-| Blue Hour | Her clocks stopped nine seconds before the attack began. Nobody can say how she knew. |
-| Good Company | She had a band on board. On the last tape they play until the end. The lithoids in the crew have kept it, so it still comes out of the walls. |
-| Empty Pocket | The crew had sold everything to be allowed on board. Then they gave their places away, and stayed. |
-| Next of Kin | She carried the letters of those who stayed behind. All of them were delivered. She had gone back for more. |
-| Third Winter | She had enough food for three years. When she was found after nine days, all of it was eaten. |
-| Open Question | Full of professors who had built Daybreak. The last log has forty answers, and all of them are crossed out. |
-| Common Ground | Half of her crew were Unsung. Nobody at home was told. They held the door for longer than anybody else. |
-| Fair Warning | She was the first to believe the nine seconds. She repeated them on every channel, until she had no voice left. |
-| Plain Speaking | The recorder still works. It says: "They aren't angry. They are happy." |
-| Safe Bet | Two of her crew had bet on the day when you would come home. The money is still under a cup. |
-| Loose Thread | There is a rope tied to her, very long and cut at the end. It leads toward the Loom. |
-| Better Weather | Every day somebody wrote the weather into her log. On the last page it says: singing. |
-| Late Arrival | She came an hour after the battle, and found nobody. She could have left. She waited for you. |
 
 ### Enemies
 
@@ -610,5 +607,6 @@ These 21 change, and all others stay. The pirates and raiders are still what the
 
 - **The Skarn are warlike by nature.** They won because the Accord spent everything on Daybreak, and they know nothing about it.
 - **The way through the galaxy:** human worlds, lithoid worlds, Skarn.
-- **No mark in the logbook** for ships that were called home, at least not now.
+- **The forty-one ships** that stayed behind when Meridian fell, and their stories, are gone. The clues took their place. The Morning Debt is only the ship of event 17 now.
+- **The first ones are yourself,** from much later. It is only said at the very end.
 - **The sky of sector 3** is crimson, and in the second half of the sector Ananke is behind every fight.

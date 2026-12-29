@@ -438,6 +438,151 @@ msgstr "\nHangaari aukeaa: Vartija tulee!"
 msgid "\nSupplies: +{0}% ammo and +{1} hull"
 msgstr "\nTäydennys: +{0} % ammuksia ja +{1} runkoa"
 
+#: scripts/Clues.cs
+msgid "The human worlds"
+msgstr "Ihmisten maailmat"
+
+msgid "The stone front"
+msgstr "Kivirintama"
+
+msgid "The nests"
+msgstr "Pesät"
+
+msgid "The cup"
+msgstr "Kuppi"
+
+msgid "A cup of white china, older than the star it was found at. It is still warm. The museum has written: purpose unknown. Somebody has written below that: tea?"
+msgstr "Valkoinen posliinikuppi, vanhempi kuin tähti, jonka luota se löytyi. Se on yhä lämmin. Museo on kirjoittanut: käyttötarkoitus tuntematon. Joku on kirjoittanut alle: tee?"
+
+msgid "The step"
+msgstr "Porras"
+
+msgid "One step of a staircase, worn down in the middle. It takes three hundred years of feet to do that. There is nothing above it and nothing below it, and there never was."
+msgstr "Yksi portaikon askelma, keskeltä kulunut. Siihen tarvitaan kolmesataa vuotta jalkoja. Sen yläpuolella ei ole mitään eikä alapuolella mitään, eikä ole koskaan ollut."
+
+msgid "No dust"
+msgstr "Ei pölyä"
+
+msgid "The farmers plough around it. In four hundred years no dust has ever settled on it. The children say that is because it hasn't happened yet."
+msgstr "Viljelijät kyntävät sen ympäriltä. Neljäänsataan vuoteen sen päälle ei ole laskeutunut pölyä. Lapset sanovat, että se johtuu siitä, ettei sitä ole vielä tapahtunut."
+
+msgid "Rows of five"
+msgstr "Viiden riveissä"
+
+msgid "Eleven thousand scratches, in rows of five. A professor has proved that they count days. A student asked why it is always the same day, and got a bad mark."
+msgstr "Yksitoistatuhatta viirua viiden riveissä. Eräs professori on todistanut, että ne laskevat päiviä. Opiskelija kysyi, miksi päivä on aina sama, ja sai huonon arvosanan."
+
+msgid "The deep layer"
+msgstr "Syvä kerros"
+
+msgid "The deeper they dug, the newer it looked. The report ends there, because the money did."
+msgstr "Mitä syvemmälle he kaivoivat, sitä uudemmalta se näytti. Raportti loppuu siihen, koska rahat loppuivat."
+
+msgid "Number 9,114"
+msgstr "Numero 9 114"
+
+msgid "A piece of a ship, with a number: 9,114. In the rock below it lies 9,115. Everybody thinks that they were counting down."
+msgstr "Pala alusta, ja siinä numero: 9 114. Sen alla kalliossa on 9 115. Kaikki luulevat, että he laskivat alaspäin."
+
+msgid "Return to sender"
+msgstr "Palautus lähettäjälle"
+
+msgid "A customs form from the first year of the Accord. One stone, small and gray, always a bit warm. Not accepted. The address of the sender is behind the last star of the rim."
+msgstr "Tullilomake liittokunnan ensimmäiseltä vuodelta. Yksi kivi, pieni ja harmaa, aina hieman lämmin. Ei hyväksytty. Lähettäjän osoite on reunan viimeisen tähden takana."
+
+msgid "The first sound"
+msgstr "Ensimmäinen ääni"
+
+msgid "Lithoids are named after the first sound that they have kept. The oldest one of all was called Footsteps."
+msgstr "Litoidit saavat nimensä ensimmäisestä äänestä, jonka ne ovat säilyttäneet. Kaikkein vanhimman nimi oli Askeleet."
+
+msgid "In that order"
+msgstr "Siinä järjestyksessä"
+
+msgid "There is a song about everybody who has ever come here. About them it says that they left, and then that they came. We asked again. It says: in that order."
+msgstr "On laulu kaikista, jotka ovat koskaan tulleet tänne. Heistä siinä sanotaan, että he lähtivät ja sitten tulivat. Kysyimme uudestaan. Se sanoo: siinä järjestyksessä."
+
+msgid "The chairs"
+msgstr "Tuolit"
+
+msgid "A hall below the rock, with ninety thousand chairs. Below it is one with nine hundred, and below that a room with nine. At the bottom there is one chair, and it looks at the door."
+msgstr "Sali kallion alla, ja siinä yhdeksänkymmentätuhatta tuolia. Sen alla on toinen, jossa on yhdeksänsataa, ja sen alla huone, jossa on yhdeksän. Alimpana on yksi tuoli, ja se katsoo ovea."
+
+msgid "One word"
+msgstr "Yksi sana"
+
+msgid "The lithoids have kept a word that was said to them before they could hear. It means either \"sorry\" or \"again\"."
+msgstr "Litoidit ovat säilyttäneet sanan, joka sanottiin niille ennen kuin ne osasivat kuulla. Se tarkoittaa joko \"anteeksi\" tai \"taas\"."
+
+msgid "The lamp"
+msgstr "Lamppu"
+
+msgid "It lights up when somebody comes close. It has no battery. \"It borrows the light from later,\" says the engineer, and then she goes for a walk."
+msgstr "Se syttyy, kun joku tulee lähelle. Siinä ei ole paristoa. \"Se lainaa valon myöhemmältä\", sanoo insinööri ja lähtee kävelylle."
+
+msgid "Three pictures"
+msgstr "Kolme kuvaa"
+
+msgid "Burned into the stone: a city, and something that falls on it. Next to it the same picture, without the thing that falls. Next to that the same picture, without the city."
+msgstr "Kiveen poltettu: kaupunki ja jotakin, mikä putoaa sen päälle. Vieressä sama kuva ilman sitä, mikä putoaa. Sen vieressä sama kuva ilman kaupunkia."
+
+msgid "The list"
+msgstr "Luettelo"
+
+msgid "A machine sweeps the same rock, again and again. It has a list of mornings to which somebody has gone back. Nearly all of them are crossed out. The last one is yours."
+msgstr "Kone lakaisee samaa kalliota yhä uudestaan. Sillä on luettelo aamuista, joihin joku on palannut. Melkein kaikki on vedetty yli. Viimeinen niistä on teidän."
+
+msgid "First page"
+msgstr "Ensimmäinen sivu"
+
+msgid "We had lost, and we had a machine that turns back the day. You would have done it too."
+msgstr "Olimme hävinneet, ja meillä oli kone, joka kääntää päivän takaisin. Te olisitte tehneet saman."
+
+msgid "Second page"
+msgstr "Toinen sivu"
+
+msgid "We came nine days too late. So we built a better one, and went back further. It worked. Something else was lost instead."
+msgstr "Tulimme yhdeksän päivää myöhässä. Niinpä rakensimme paremman ja palasimme kauemmas. Se onnistui. Sen sijaan katosi jotakin muuta."
+
+msgid "A page with a stain"
+msgstr "Sivu, jossa on tahra"
+
+msgid "Every time some of us stayed, because they liked it there. We should have counted them. The stain is coffee. There is one with the same shape on the table in your galley."
+msgstr "Joka kerta jotkut meistä jäivät, koska pitivät siitä paikasta. Meidän olisi pitänyt laskea heidät. Tahra on kahvia. Samanmuotoinen on teidän keittiönne pöydässä."
+
+msgid "About the machines"
+msgstr "Koneista"
+
+msgid "A morning that you leave stays open. So we built the Caretakers, who close it from the outside. They are good machines. They don't ask who is still in there, and they don't know us any more."
+msgstr "Aamu, jonka jättää, jää auki. Siksi rakensimme Huoltajat, jotka sulkevat sen ulkoa. Ne ovat hyviä koneita. Ne eivät kysy, kuka on vielä sisällä, eivätkä ne enää tunne meitä."
+
+msgid "A page about rain"
+msgstr "Sivu sateesta"
+
+msgid "There is nobody before us any more. We have looked. There are oceans, and it rains. They will say that we were the first. We were the last, and only walked the wrong way."
+msgstr "Ennen meitä ei ole enää ketään. Olemme etsineet. On valtameriä, ja sataa. He tulevat sanomaan, että olimme ensimmäiset. Olimme viimeiset ja kuljimme vain väärään suuntaan."
+
+msgid "Past the last star"
+msgstr "Viimeisen tähden taakse"
+
+msgid "We have put it to sleep, and carry it to where nobody goes. Only somebody who can't bear a loss would fly that far. That is exactly who shouldn't find it. We know them quite well."
+msgstr "Olemme nukuttaneet sen ja viemme sen sinne, minne kukaan ei mene. Niin kauas lentäisi vain joku, joka ei kestä menetystä. Juuri hänen ei pitäisi löytää sitä. Tunnemme hänet melko hyvin."
+
+msgid "The last page"
+msgstr "Viimeinen sivu"
+
+msgid "If you read this, it is awake, and you are nine days late. A ship leaves a morning open. A voice doesn't. We only understood that when there was nobody left to call. The name below it is scratched out."
+msgstr "Jos luette tätä, se on hereillä ja te olette yhdeksän päivää myöhässä. Alus jättää aamun auki. Ääni ei jätä. Ymmärsimme sen vasta, kun ei ollut enää ketään, jolle soittaa. Nimi sen alla on raaputettu pois."
+
+msgid "The name"
+msgstr "Nimi"
+
+msgid "The same page once more, and here nobody has scratched it out. It says: Longsight. Below it all of you have signed, in your own hands, only older. The ink is older than the star."
+msgstr "Sama sivu vielä kerran, eikä kukaan ole raaputtanut tästä nimeä pois. Siinä lukee: Kaukokatse. Sen alla on teidän kaikkien allekirjoitukset, omalla käsialallanne, vain vanhempina. Muste on vanhempaa kuin tähti."
+
+msgid "Clue {0} of {1}, see the logbook"
+msgstr "Johtolanka {0}/{1}, katso lokikirja"
+
 #: scripts/Colossus.cs
 msgid "The Colossus cracks! Its barrel fires longer now"
 msgstr "Kolossi halkeilee! Sen putki ampuu nyt pidempään"
@@ -582,32 +727,29 @@ msgstr "Piirustusten välissä on kirjeitä rintamalta. \"Tarvitsemme aluksia.\"
 msgid "The place for the Keystone should be new. But it is worn smooth, like a step that many people have walked on. In the wall next to it there are scratches, in rows of five. You know the hand. It is yours.\n\nFor a while nobody says anything. Then you put the Keystone in, make one more scratch, and turn the key. This time it has to be worth it."
 msgstr "Avainkiven paikan pitäisi olla uusi. Mutta se on kulunut sileäksi kuin porras, jota moni on astunut. Seinässä sen vieressä on naarmuja viiden riveissä. Tunnette käsialan. Se on omanne.\n\nHetkeen kukaan ei sano mitään. Sitten panette Avainkiven paikalleen, raapaisette yhden naarmun lisää ja käännätte avainta. Tällä kertaa sen on oltava sen arvoista."
 
-msgid "This time there is nobody left who could stop you, and so for once you have time to think.\n\nA ship can't go back further than the day on which the Keystone woke up. The engineers didn't know that, because they never had one. That is why you are always late. But a voice weighs nothing. A voice could get there in time."
-msgstr "Tällä kertaa ei ole enää ketään, joka voisi pysäyttää teidät, joten kerrankin teillä on aikaa ajatella.\n\nAlus ei voi palata sitä päivää kauemmas, jona Avainkivi heräsi. Insinöörit eivät tienneet sitä, koska heillä ei koskaan ollut sellaista. Siksi olette aina myöhässä. Mutta ääni ei paina mitään. Ääni voisi ehtiä ajoissa."
+msgid "This time there is nobody left who could stop you, and so for once you have time to think.\n\nA ship can't go back further than the day on which the Keystone woke up. That is why you are always late. But a voice weighs nothing. Somebody has written that down for you, a very long time ago."
+msgstr "Tällä kertaa ei ole enää ketään, joka voisi pysäyttää teidät, joten kerrankin teillä on aikaa ajatella.\n\nAlus ei voi palata sitä päivää kauemmas, jona Avainkivi heräsi. Siksi olette aina myöhässä. Mutta ääni ei paina mitään. Joku on kirjoittanut sen teille muistiin, hyvin kauan sitten."
 
-msgid "The Loom has light for nine seconds. You take the microphone, and notice that you know the words already. Every refugee knows them.\n\n\"Leave the city. Take the children first. Don't wait for us, we are going to be late.\" "
-msgstr "Kutomossa on valoa yhdeksäksi sekunniksi. Otatte mikrofonin ja huomaatte osaavanne sanat jo. Jokainen pakolainen osaa ne.\n\n\"Lähtekää kaupungista. Ottakaa lapset ensin. Älkää odottako meitä, me myöhästymme.\" "
+msgid "The Loom has light for nine seconds. You take the microphone, and notice that you know the words already. Every refugee knows them.\n\n\"Leave the city. Take the children first. Don't wait for us, we are going to be late.\" There is still a second left. You think of a single chair that looks at a door, and so you say: \"And whoever else can hear this: we have found your letter.\""
+msgstr "Kutomossa on valoa yhdeksäksi sekunniksi. Otatte mikrofonin ja huomaatte osaavanne sanat jo. Jokainen pakolainen osaa ne.\n\n\"Lähtekää kaupungista. Ottakaa lapset ensin. Älkää odottako meitä, me myöhästymme.\" Jäljellä on vielä sekunti. Ajattelette yksinäistä tuolia, joka katsoo ovea, ja niin sanotte: \"Ja kuka tahansa muu tämän kuuleekin: olemme löytäneet kirjeenne.\""
 
-msgid "There is time for one name, and you don't have one. So you say: \"All of you. Please.\""
-msgstr "Aikaa jää yhdelle nimelle, eikä teillä ole yhtään. Niinpä sanotte: \"Te kaikki. Olkaa kiltit.\""
+msgid "We have found your letter"
+msgstr "Olemme löytäneet kirjeenne"
 
-msgid "There is time for one name, and you have read it on a wreck. \"{0}, turn around. You don't have to stay.\""
-msgstr "Aikaa jää yhdelle nimelle, ja olette lukeneet sen hylystä. \"{0}, käänny takaisin. Sinun ei tarvitse jäädä.\""
+msgid "Day 4,018. The city has fallen, and nearly everybody got out.\n\n\"Welcome home,\" says Slow Rain, and then nothing for a long time. \"Something is different. The oldest song has one more line.\"\n\nSo that is how it is done, you think. One voice at a time. And you turn your ship around."
+msgstr "Päivä 4 018. Kaupunki on kaatunut, ja melkein kaikki pääsivät pois.\n\n\"Tervetuloa kotiin\", sanoo Hidas Sade, eikä pitkään aikaan mitään muuta. \"Jokin on toisin. Vanhimmassa laulussa on yksi säe enemmän.\"\n\nNäin se siis tehdään, ajattelette. Yksi ääni kerrallaan. Ja käännätte aluksenne ympäri."
 
-msgid "All of you"
-msgstr "Te kaikki"
+msgid "This time there is nobody left who could stop you, and so for once you have time to think.\n\nA ship can't go back further than the day on which the Keystone woke up. That is why you are always late. But a voice weighs nothing. You have written that down yourself, a very long time ago, when you were very old."
+msgstr "Tällä kertaa ei ole enää ketään, joka voisi pysäyttää teidät, joten kerrankin teillä on aikaa ajatella.\n\nAlus ei voi palata sitä päivää kauemmas, jona Avainkivi heräsi. Siksi olette aina myöhässä. Mutta ääni ei paina mitään. Olette itse kirjoittaneet sen muistiin, hyvin kauan sitten, kun olitte hyvin vanhoja."
 
-msgid "Day 4,018. The city has fallen, and forty-one ships stayed behind to hold the door.\n\n\"Welcome home,\" says Slow Rain, and then nothing for a long time. \"Something is different. "
-msgstr "Päivä 4 018. Kaupunki on kaatunut, ja neljäkymmentäyksi alusta jäi pitämään ovea auki.\n\n\"Tervetuloa kotiin\", sanoo Hidas Sade, eikä pitkään aikaan mitään muuta. \"Jokin on toisin. "
+msgid "The Loom has light for nine seconds. You take the microphone, and notice that you know the words already. Every refugee knows them.\n\n\"Leave the city. Take the children first. Don't wait for us, we are going to be late.\" There is still a second left. You think of a single chair that looks at a door, and of who sits on it. \"And to us,\" you say. \"We have found our letter. You can stop now.\""
+msgstr "Kutomossa on valoa yhdeksäksi sekunniksi. Otatte mikrofonin ja huomaatte osaavanne sanat jo. Jokainen pakolainen osaa ne.\n\n\"Lähtekää kaupungista. Ottakaa lapset ensin. Älkää odottako meitä, me myöhästymme.\" Jäljellä on vielä sekunti. Ajattelette yksinäistä tuolia, joka katsoo ovea, ja sitä, kuka siinä istuu. \"Ja meille\", sanotte. \"Olemme löytäneet kirjeemme. Voitte jo lopettaa.\""
 
-msgid "Somebody out there is humming.\"\n\n"
-msgstr "Joku siellä kaukana hyräilee.\"\n\n"
+msgid "You can stop now"
+msgstr "Voitte jo lopettaa"
 
-msgid "There is one ship more at the gate than there was in the song.\"\n\n"
-msgstr "Portilla on yksi alus enemmän kuin laulussa oli.\"\n\n"
-
-msgid "So that is how it is done, you think. One at a time. And you turn your ship around."
-msgstr "Näin se siis tehdään, ajattelette. Yksi kerrallaan. Ja käännätte aluksenne ympäri."
+msgid "Day 4,018. The city has fallen, and nearly everybody got out. \"Welcome home,\" says Slow Rain. \"There is a call for you. It is very old. It came before there was anybody who could have answered it.\"\n\nFor nine seconds you hear rain, and somebody who moves a chair. Then your own voice, only older, says a word that means either \"sorry\" or \"again\". This time you are quite sure that it means \"thank you\"."
+msgstr "Päivä 4 018. Kaupunki on kaatunut, ja melkein kaikki pääsivät pois. \"Tervetuloa kotiin\", sanoo Hidas Sade. \"Teille on puhelu. Se on hyvin vanha. Se tuli ennen kuin oli ketään, joka olisi voinut vastata.\"\n\nYhdeksän sekunnin ajan kuulette sadetta ja jonkun, joka siirtää tuolia. Sitten teidän oma äänenne, vain vanhempana, sanoo sanan, joka tarkoittaa joko \"anteeksi\" tai \"taas\". Tällä kertaa olette aivan varmoja, että se tarkoittaa \"kiitos\"."
 
 #: scripts/Enemy.cs
 msgid "Friendly Mine"
@@ -785,6 +927,24 @@ msgstr "Sisällä ei ole enää mitään. Kilpi jatkaa ilman sitäkin."
 msgid "A nest that has learned to fly. It hums, and the Barbs know every word."
 msgstr "Pesä, joka oppi lentämään. Se hyräilee, ja Väkäset osaavat joka sanan."
 
+msgid "Caretakers"
+msgstr "Huoltajat"
+
+msgid "Five of them share one moment, and all of them are very punctual."
+msgstr "Viisi niistä jakaa yhden hetken, ja kaikki ovat hyvin täsmällisiä."
+
+msgid "It sweeps the same place twice. The second time it isn't there any more."
+msgstr "Se lakaisee saman paikan kahdesti. Toisella kerralla se ei ole enää siellä."
+
+msgid "There is no sun where it works. The shadow comes anyway, and it is always on time."
+msgstr "Siellä, missä se työskentelee, ei ole aurinkoa. Varjo tulee silti, ja aina ajallaan."
+
+msgid "It can turn everybody back but itself. The others never say thank you, because for them it hasn't happened."
+msgstr "Se voi palauttaa kaikki muut paitsi itsensä. Muut eivät koskaan kiitä, koska niille sitä ei ole tapahtunut."
+
+msgid "It lets time through, one step after the other. Somebody has to."
+msgstr "Se päästää ajan läpi askel kerrallaan. Jonkun on tehtävä se."
+
 msgid "Bosses"
 msgstr "Pomot"
 
@@ -850,6 +1010,9 @@ msgstr "Se kerää hylkyjä, joita kukaan ei ole menettänyt. Kaikissa on teidä
 
 msgid "The insectoids don't fear it. They feed it, and they are very careful with the spoon."
 msgstr "Insektoidit eivät pelkää sitä. Ne ruokkivat sitä ja ovat hyvin varovaisia lusikan kanssa."
+
+msgid "It has a list, and your name is on every page of it. It isn't angry."
+msgstr "Sillä on luettelo, ja teidän nimenne on sen jokaisella sivulla. Se ei ole vihainen."
 
 msgid "One of your mornings didn't close behind you. It flies like you, it has your guns, and it wants to go home, too."
 msgstr "Yksi aamuistanne ei sulkeutunut perässänne. Se lentää kuin te, sillä on teidän aseenne, ja se haluaa kotiin sekin."
@@ -1214,6 +1377,12 @@ msgstr "Piiloudu: {0}. Aseesi ovat pois päältä, ja 3 s kuluttua viholliset ka
 msgid "Press {0} again and fire your big weapon right away: double damage"
 msgstr "Paina {0} uudelleen ja ammu heti isolla aseella: kaksinkertainen vahinko"
 
+msgid "The pale outline is you, 4 seconds ago. REWIND takes you back there, with the hull from then"
+msgstr "Haalea hahmo olet sinä 4 sekuntia sitten. TAKAISIN vie sinut sinne, ja saat silloisen rungon"
+
+msgid "The pale outline is you, 4 seconds ago. {0} takes you back there, with the hull from then"
+msgstr "Haalea hahmo olet sinä 4 sekuntia sitten. {0} vie sinut sinne, ja saat silloisen rungon"
+
 msgid "Hold a finger on another gun below: both fire together. A tap uses only one"
 msgstr "Pidä sormea toisen aseen päällä alhaalla: molemmat ampuvat yhdessä. Napautus käyttää vain yhtä"
 
@@ -1514,8 +1683,8 @@ msgstr "Korkein voitettu taso: NG+{0}"
 msgid "Enemies"
 msgstr "Viholliset"
 
-msgid "The forty-one"
-msgstr "Neljäkymmentäyksi"
+msgid "Clues"
+msgstr "Johtolangat"
 
 msgid "Won runs: {0}      {1}"
 msgstr "Voitettuja matkoja: {0}      {1}"
@@ -1532,261 +1701,14 @@ msgstr "Voitettu {0}×"
 msgid "{0} destroyed"
 msgstr "{0} tuhottu"
 
-msgid "The night that Meridian fell, forty-one ships stayed behind so that the others could get away. A piece of one of them drifts through every run. Whoever knows her name can call her. Found: {0} of {1}"
-msgstr "Yönä, jona Meridian kaatui, neljäkymmentäyksi alusta jäi jälkeen, jotta muut pääsisivät pakoon. Pala yhdestä niistä ajelehtii joka matkalla. Se, joka tietää sen nimen, voi kutsua sitä. Löydetty: {0}/{1}"
+msgid "Somebody was here long before everybody else. In every sector they have left something behind. Found: {0} of {1}. "
+msgstr "Joku oli täällä kauan ennen kaikkia muita. Joka sektoriin on jäänyt heiltä jotakin. Löydetty: {0}/{1}. "
+
+msgid "With {0} of them you understand one more of their things"
+msgstr "Kun niitä on {0}, ymmärrät taas yhden heidän esineistään"
 
 msgid "Story"
 msgstr "Tarina"
-
-#: scripts/LostShips.cs
-msgid "Morning Debt"
-msgstr "Aamun Velka"
-
-msgid "The light of Daybreak has touched her. She was lost nine days ago, and she is forty years old."
-msgstr "Sarastuksen valo on koskettanut sitä. Se katosi yhdeksän päivää sitten, ja se on neljäkymmentä vuotta vanha."
-
-msgid "Long Patience"
-msgstr "Pitkä Kärsivällisyys"
-
-msgid "The ship of the admiral. Her last order was to hold until the last transport is away, and the one before it was to save some coffee."
-msgstr "Amiraalin alus. Sen viimeinen käsky oli kestää, kunnes viimeinen kuljetus on poissa, ja sitä edellinen oli säästää vähän kahvia."
-
-msgid "First Lantern"
-msgstr "Ensimmäinen Lyhty"
-
-msgid "She flew ahead of the transports, so that they could see where they were going. Her lamp still turns when something comes close."
-msgstr "Se lensi kuljetusten edellä, jotta ne näkisivät minne mennä. Sen lamppu kääntyy yhä, kun jokin tulee lähelle."
-
-msgid "Quiet Harbor"
-msgstr "Hiljainen Satama"
-
-msgid "A hospital ship with four hundred beds. She left the city three times, with nine hundred on board. The fourth time she was empty."
-msgstr "Sairaala-alus, neljäsataa vuodetta. Se lähti kaupungista kolme kertaa, yhdeksänsataa ihmistä kyydissä. Neljännellä kerralla se oli tyhjä."
-
-msgid "Second Opinion"
-msgstr "Toinen Mielipide"
-
-msgid "Her captain voted against all of it, and was the first to report ready."
-msgstr "Sen kapteeni äänesti kaikkea tätä vastaan ja ilmoittautui ensimmäisenä valmiiksi."
-
-msgid "Winter Orchard"
-msgstr "Talvitarha"
-
-msgid "There were apple trees in her cargo hold. She gave their place to children, and only took the seeds."
-msgstr "Sen lastiruumassa kasvoi omenapuita. Se antoi niiden paikan lapsille ja otti mukaan vain siemenet."
-
-msgid "Halfway Home"
-msgstr "Puolimatkassa Kotiin"
-
-msgid "Her crew had two days left until their leave. The board with the days still says two."
-msgstr "Sen miehistöllä oli kaksi päivää lomaan. Taulussa, johon päivät merkittiin, lukee yhä kaksi."
-
-msgid "Honest Mistake"
-msgstr "Vilpitön Erehdys"
-
-msgid "She was never supposed to be there. Somebody had typed her number instead of another one."
-msgstr "Sen ei pitänyt olla siellä lainkaan. Joku oli näppäillyt sen numeron toisen sijaan."
-
-msgid "Small Mercy"
-msgstr "Pieni Armo"
-
-msgid "The smallest of them, with a crew of six. Their table is still set for seven."
-msgstr "Pienin kaikista, kuuden hengen miehistö. Pöytä on yhä katettu seitsemälle."
-
-msgid "Paper Crown"
-msgstr "Paperikruunu"
-
-msgid "A prince of some moon paid for her, to have his name in the history books. It isn't in any."
-msgstr "Jonkin kuun prinssi maksoi sen saadakseen nimensä historiankirjoihin. Sitä ei ole yhdessäkään."
-
-msgid "Seven Sisters"
-msgstr "Seitsemän Sisarta"
-
-msgid "There were eight on board. They never said which of them wasn't one."
-msgstr "Heitä oli kyydissä kahdeksan. He eivät koskaan kertoneet, kuka heistä ei ollut sisar."
-
-msgid "Loud Neighbor"
-msgstr "Äänekäs Naapuri"
-
-msgid "She carried the biggest radio ever built. She turned it to full power, so that the Skarn would follow her and nobody else."
-msgstr "Se kantoi suurinta koskaan rakennettua radiota. Se käänsi sen täysille, jotta skarnit seuraisivat sitä eivätkä ketään muuta."
-
-msgid "Borrowed Light"
-msgstr "Lainattu Valo"
-
-msgid "Her engine came from another ship, her guns from a third one. Every part of her had been lost before."
-msgstr "Sen moottori oli yhdestä aluksesta, tykit toisesta. Jokainen sen osa oli jo kerran menetetty."
-
-msgid "Last Word"
-msgstr "Viimeinen Sana"
-
-msgid "The captain wrote home every evening. The final letter ends in the middle of a joke."
-msgstr "Kapteeni kirjoitti kotiin joka ilta. Viimeinen kirje loppuu kesken vitsin."
-
-msgid "Blue Hour"
-msgstr "Sininen Hetki"
-
-msgid "Her clocks stopped nine seconds before the attack began. Nobody can say how she knew."
-msgstr "Sen kellot pysähtyivät yhdeksän sekuntia ennen hyökkäystä. Kukaan ei osaa sanoa, mistä se tiesi."
-
-msgid "Grandfather's Watch"
-msgstr "Isoisän Kello"
-
-msgid "The oldest hull of the fleet. She creaked so much that the crew gave her a vote."
-msgstr "Laivaston vanhin runko. Se narisi niin paljon, että miehistö antoi sille äänioikeuden."
-
-msgid "Good Company"
-msgstr "Hyvä Seura"
-
-msgid "She had a band on board. On the last tape they play until the end. The lithoids in the crew have kept it, so it still comes out of the walls."
-msgstr "Sillä oli orkesteri kyydissä. Viimeisellä nauhalla se soittaa loppuun asti. Miehistön litoidit ovat säilyttäneet sen, joten se kuuluu yhä seinistä."
-
-msgid "Empty Pocket"
-msgstr "Tyhjä Tasku"
-
-msgid "The crew had sold everything to be allowed on board. Then they gave their places away, and stayed."
-msgstr "Miehistö oli myynyt kaiken päästäkseen kyytiin. Sitten he luovuttivat paikkansa ja jäivät."
-
-msgid "Next of Kin"
-msgstr "Lähiomainen"
-
-msgid "She carried the letters of those who stayed behind. All of them were delivered. She had gone back for more."
-msgstr "Se kuljetti jälkeen jääneiden kirjeet. Jokainen niistä toimitettiin perille. Se oli palannut hakemaan lisää."
-
-msgid "Steady Hand"
-msgstr "Vakaa Käsi"
-
-msgid "Her pilot had never scratched a ship in thirty years. The hull has a single mark, exactly in the middle."
-msgstr "Sen luotsi ei ollut raapaissut yhtään alusta kolmeenkymmeneen vuoteen. Rungossa on yksi ainoa jälki, tarkalleen keskellä."
-
-msgid "Third Winter"
-msgstr "Kolmas Talvi"
-
-msgid "She had enough food for three years. When she was found after nine days, all of it was eaten."
-msgstr "Sillä oli ruokaa kolmeksi vuodeksi. Kun se löydettiin yhdeksän päivän jälkeen, kaikki oli syöty."
-
-msgid "Open Question"
-msgstr "Avoin Kysymys"
-
-msgid "Full of professors who had built Daybreak. The last log has forty answers, and all of them are crossed out."
-msgstr "Täynnä professoreita, jotka olivat rakentaneet Sarastuksen. Viimeisessä lokissa on neljäkymmentä vastausta, ja kaikki on viivattu yli."
-
-msgid "Salt and Iron"
-msgstr "Suolaa ja Rautaa"
-
-msgid "Miners, who only came along for the pay. They stayed the longest, their engine was warm for a week."
-msgstr "Kaivosmiehiä, jotka lähtivät mukaan vain palkan takia. He jäivät pisimpään: moottori oli lämmin viikon."
-
-msgid "Kind Regards"
-msgstr "Ystävällisin Terveisin"
-
-msgid "She was built to deliver mail. The bags are still sealed, and somebody has watered the plants."
-msgstr "Se rakennettiin kuljettamaan postia. Säkit ovat yhä sinetöityjä, ja joku on kastellut kukat."
-
-msgid "Bright Side"
-msgstr "Valoisa Puoli"
-
-msgid "The crew painted her yellow to annoy the admiral. The paint has held better than the steel."
-msgstr "Miehistö maalasi sen keltaiseksi amiraalin kiusaksi. Maali on kestänyt paremmin kuin teräs."
-
-msgid "Common Ground"
-msgstr "Yhteinen Sävel"
-
-msgid "Half of her crew were Unsung. Nobody at home was told. They held the door for longer than anybody else."
-msgstr "Puolet miehistöstä oli Laulamattomia. Kotona siitä ei kerrottu kenellekään. He pitivät ovea auki kauemmin kuin kukaan muu."
-
-msgid "Unsent Letter"
-msgstr "Lähettämätön Kirje"
-
-msgid "In the captain's drawer lies an order to turn around, signed and dated. It was never given."
-msgstr "Kapteenin laatikossa on käsky kääntyä ympäri, allekirjoitettu ja päivätty. Sitä ei koskaan annettu."
-
-msgid "Old Acquaintance"
-msgstr "Vanha Tuttu"
-
-msgid "She had met the keeper of Gate Eleven long before that day. There is a photo of both of them, and one of them is laughing."
-msgstr "Se oli tavannut Portti yhdentoista vartijan kauan ennen sitä päivää. Heistä on yhteiskuva, ja toinen heistä nauraa."
-
-msgid "Nine Lives"
-msgstr "Yhdeksän Elämää"
-
-msgid "She had already been lost eight times. The ship's cat is not on the list of the dead."
-msgstr "Se oli kadonnut jo kahdeksan kertaa. Laivakissa ei ole kuolleiden luettelossa."
-
-msgid "Distant Drum"
-msgstr "Kaukainen Rumpu"
-
-msgid "Her crew kept time with a drum when the engines were off. The stone around her has the same rhythm now."
-msgstr "Miehistö piti tahtia rummulla, kun moottorit olivat pois päältä. Kivellä sen ympärillä on nyt sama rytmi."
-
-msgid "Fair Warning"
-msgstr "Reilu Varoitus"
-
-msgid "She was the first to believe the nine seconds. She repeated them on every channel, until she had no voice left."
-msgstr "Se uskoi ensimmäisenä yhdeksään sekuntiin. Se toisti niitä joka kanavalla, kunnes ääntä ei enää ollut."
-
-msgid "Evening Class"
-msgstr "Iltakoulu"
-
-msgid "A school ship, with thirty cadets. They had passed their exam that morning, and nobody had told them yet."
-msgstr "Koulualus, kolmekymmentä kadettia. He olivat läpäisseet kokeensa sinä aamuna, eikä kukaan ollut ehtinyt kertoa."
-
-msgid "Warm Welcome"
-msgstr "Lämmin Vastaanotto"
-
-msgid "Her doors were welded shut from the outside. All of her crew had already left by then, through the roof."
-msgstr "Sen ovet oli hitsattu kiinni ulkopuolelta. Koko miehistö oli silloin jo lähtenyt, katon kautta."
-
-msgid "Plain Speaking"
-msgstr "Suoraa Puhetta"
-
-msgid "The recorder still works. It says: \"They aren't angry. They are happy.\""
-msgstr "Tallennin toimii yhä. Se sanoo: \"Ne eivät ole vihaisia. Ne ovat onnellisia.\""
-
-msgid "Second Breakfast"
-msgstr "Toinen Aamiainen"
-
-msgid "The cook wrote the log, because everybody else was busy. It is mostly about soup, until the last page."
-msgstr "Kokki kirjoitti lokia, koska kaikilla muilla oli kiire. Se kertoo enimmäkseen keitosta, viimeiseen sivuun asti."
-
-msgid "Sleeping Dog"
-msgstr "Nukkuva Karhu"
-
-msgid "She flew without lights and without a sound, and got further than any other. You are not supposed to know that."
-msgstr "Se lensi ilman valoja ja ääntäkään ja pääsi pidemmälle kuin yksikään toinen. Teidän ei pitäisi tietää sitä."
-
-msgid "Safe Bet"
-msgstr "Varma Veto"
-
-msgid "Two of her crew had bet on the day when you would come home. The money is still under a cup."
-msgstr "Kaksi sen miehistöstä oli lyönyt vetoa, minä päivänä te tulisitte kotiin. Rahat ovat yhä kupin alla."
-
-msgid "Loose Thread"
-msgstr "Irtolanka"
-
-msgid "There is a rope tied to her, very long and cut at the end. It leads toward the Loom."
-msgstr "Siihen on sidottu köysi, hyvin pitkä ja päästä katkaistu. Se johtaa Kutomolle päin."
-
-msgid "Better Weather"
-msgstr "Parempi Sää"
-
-msgid "Every day somebody wrote the weather into her log. On the last page it says: singing."
-msgstr "Joku kirjoitti joka päivä säätilan sen lokiin. Viimeisellä sivulla lukee: laulua."
-
-msgid "Mother of Pearl"
-msgstr "Helmiäinen"
-
-msgid "The stone grew around her so slowly that they had time to plant flowers between the plates."
-msgstr "Kivi kasvoi sen ympärille niin hitaasti, että levyjen väliin ehdittiin istuttaa kukkia."
-
-msgid "Late Arrival"
-msgstr "Myöhäinen Tulija"
-
-msgid "She came an hour after the battle, and found nobody. She could have left. She waited for you."
-msgstr "Se tuli tunnin taistelun jälkeen eikä löytänyt ketään. Se olisi voinut lähteä. Se odotti teitä."
-
-msgid "One of the forty-one. You have found {0} of them, see the logbook"
-msgstr "Yksi neljästäkymmenestäyhdestä. Löydetty tähän mennessä: {0}, katso lokikirja"
 
 #: scripts/MapScreen.cs
 msgid "A fight. Everyone gets credits and picks a reward."
@@ -1930,8 +1852,8 @@ msgstr "Kita aukeaa! Se lepää enää tuskin lainkaan"
 msgid "Version {0}"
 msgstr "Versio {0}"
 
-msgid "Ships that stayed behind: {0}. Called home: {1}."
-msgstr "Jälkeen jääneitä aluksia: {0}. Kotiin kutsuttu: {1}."
+msgid "Clues found: {0} of {1}"
+msgstr "Johtolankoja löydetty: {0}/{1}"
 
 msgid "{0} hull"
 msgstr "{0} runkoa"
@@ -2384,11 +2306,11 @@ msgstr "{0}/{1} pelaajaa on valmiina"
 msgid "Keep flying, or stop that"
 msgstr "Jatka lentoa tai lopeta se"
 
-msgid "Next weapon, hold: link guns"
-msgstr "Seuraava ase, pidä: yhdistä"
-
 msgid "Hold: second set, look at aim"
 msgstr "Pidä: toiset toiminnot, katso"
+
+msgid "Next weapon, hold: link guns"
+msgstr "Seuraava ase, pidä: yhdistä"
 
 msgid "Right stick"
 msgstr "Oikea sauva"
@@ -2905,8 +2827,11 @@ msgid "The Eye opens, and a second beam comes out of the other side!"
 msgstr "Silmä aukeaa, ja toiselta puolelta tulee toinen säde!"
 
 #: scripts/Run.cs
-msgid "The {0}. One of the forty-one"
-msgstr "{0}. Yksi neljästäkymmenestäyhdestä"
+msgid "{0}. Somebody was here before you"
+msgstr "{0}. Joku oli täällä ennen teitä"
+
+msgid "You know this one. Something here is still warm, and it closes a few holes in your hull"
+msgstr "Tämän tunnet jo. Jokin täällä on yhä lämmin, ja se sulkee pari reikää rungossasi"
 
 #: scripts/RunChoices.cs
 msgid "None"
@@ -3179,15 +3104,6 @@ msgid "Sector {0}"
 msgstr "Sektori {0}"
 
 #: scripts/Sectors.cs
-msgid "The human worlds"
-msgstr "Ihmisten maailmat"
-
-msgid "The stone front"
-msgstr "Kivirintama"
-
-msgid "The nests"
-msgstr "Pesät"
-
 msgid "in the human worlds"
 msgstr "ihmisten maailmoissa"
 
@@ -3308,6 +3224,9 @@ msgstr "Paha {0}"
 msgid "silent running on/off"
 msgstr "hiljainen ajo päälle/pois"
 
+msgid "back to 4 seconds ago"
+msgstr "takaisin 4 sekunnin taakse"
+
 msgid "Your {0} has {1}"
 msgstr "Nykyisellä ({0}): {1}"
 
@@ -3361,6 +3280,12 @@ msgstr "Sillä on {0} pääkilvestä, ja se palaa {1} s murtumisen jälkeen"
 
 msgid "Can switch everything off to hide. The first shot then hits twice as hard"
 msgstr "Voi sammuttaa kaiken ja piiloutua. Ensimmäinen laukaus osuu silloin tuplasti kovempaa"
+
+msgid "Goes back to where it was 4 seconds ago, every 45 seconds"
+msgstr "Palaa 45 sekunnin välein sinne, missä se oli 4 sekuntia sitten"
+
+msgid "What it has lost since then is there again: hull, armor and shield"
+msgstr "Sen jälkeen menetetty palaa: runko, panssari ja kilpi"
 
 msgid "Comes with {0} armor"
 msgstr "Mukana {0} panssaria"
@@ -3605,6 +3530,10 @@ msgstr "Uusi etu"
 
 msgid "From now on, {0}"
 msgstr "Tästä lähtien {0}"
+
+#: scripts/UnlockPopup.cs
+msgid "{0} clues"
+msgstr "{0} johtolankaa"
 
 #: scripts/UpgradePicker.cs
 msgid "All of these that you have get better, also later ones"
@@ -4264,6 +4193,12 @@ msgstr "vanhin väistyy uuden tieltä"
 msgid "if every shot hits"
 msgstr "jos jokainen laukaus osuu"
 
+msgid "Way back"
+msgstr "Paluumatka"
+
+msgid "every bolt flies back to you and hits again"
+msgstr "jokainen ammus lentää takaisin luoksesi ja osuu uudestaan"
+
 msgid "Fires by itself"
 msgstr "Ampuu itse"
 
@@ -4314,6 +4249,12 @@ msgstr "kahden laukauksen välissä"
 
 msgid "Average"
 msgstr "Keskimäärin"
+
+msgid "if every shot and every echo hits"
+msgstr "jos jokainen laukaus ja kaiku osuu"
+
+msgid "the same shot again every {0} s, from the same place"
+msgstr "sama laukaus uudestaan {0} s välein, samasta paikasta"
 
 msgid "to everything near the shot"
 msgstr "kaikkeen osumakohdan lähellä"
@@ -4387,6 +4328,21 @@ msgstr "Romuttajat"
 
 msgid "Corsairs"
 msgstr "Kaapparit"
+
+msgid "Ticks"
+msgstr "Tikit"
+
+msgid "Pendulums"
+msgstr "Heilurit"
+
+msgid "Sundials"
+msgstr "Aurinkokellot"
+
+msgid "Hourglass"
+msgstr "Tiimalasi"
+
+msgid "Escapement"
+msgstr "Käyntikoneisto"
 
 msgid "Drone swarm"
 msgstr "Drooniparvi"
@@ -4720,6 +4676,15 @@ msgstr "Paha kopio"
 
 msgid "Destroy the ship that one of you had"
 msgstr "Tuhoa alus, joka oli kerran yhdellä teistä"
+
+msgid "Destroy the machines"
+msgstr "Tuhotkaa koneet"
+
+msgid "Midnight"
+msgstr "Keskiyö"
+
+msgid "Destroy the big clock"
+msgstr "Tuhotkaa suuri kello"
 
 #: data/EventDatabase.tres
 msgid "Help them (200 credits each)"
@@ -6194,6 +6159,12 @@ msgstr "Dreadnought"
 msgid "Two large guns to each side"
 msgstr "Kaksi suurta tykkiä kummallakin sivulla"
 
+msgid "Relic"
+msgstr "Jäänne"
+
+msgid "Can go back four seconds"
+msgstr "Voi palata neljä sekuntia"
+
 #: data/WeaponDatabase.tres
 msgid "Laser"
 msgstr "Laser"
@@ -6435,6 +6406,24 @@ msgstr "Sarjaraketit"
 msgid "Bursts of three small rockets"
 msgstr "Kolmen pienen raketin sarjoja"
 
+msgid "Echo blaster"
+msgstr "Kaikupyssy"
+
+msgid "Hits again on its way back"
+msgstr "Osuu uudestaan paluumatkalla"
+
+msgid "Echo cannon"
+msgstr "Kaikutykki"
+
+msgid "The same shot again after 2 s"
+msgstr "Sama laukaus uudestaan 2 s päästä"
+
+msgid "Echo battery"
+msgstr "Kaikupatteri"
+
+msgid "The same shot again, twice"
+msgstr "Sama laukaus vielä kahdesti"
+
 #: FightView.tscn
 msgid "W/S  thrust\nA/D  turn\nMouse  aim and fire\nQ/E  change weapon\nSmall weapons fire alone\n1-4  utility items\nC  shield charging on/off\nWheel  zoom\nEsc  menu\nF1  hide this"
 msgstr "W/S  lento\nA/D  kääntyminen\nHiiri  tähtää ja ammu\nQ/E  vaihda ase\nPienet aseet ampuvat itse\n1-4  apuvälineet\nC  kilven lataus päälle/pois\nRulla  zoomaus\nEsc  valikko\nF1  piilota tämä"
@@ -6667,6 +6656,10 @@ msgstr "Lastia. Sen voi ampua pois tieltä"
 msgid "Its fighters defend it, its bombers come for you"
 msgstr "Sen hävittäjät puolustavat sitä, pommittajat tulevat sinua kohti"
 
+#: enemies/clue_site.tscn
+msgid "Nobody knows who has made it. Stay close to look at it"
+msgstr "Kukaan ei tiedä, kuka tämän on tehnyt. Pysy lähellä, niin voit katsoa sitä"
+
 #: enemies/colossus.tscn
 msgid "Never stay on its line. The cannons on its sides can be destroyed"
 msgstr "Älä koskaan jää sen linjalle. Sivujen tykit voi tuhota"
@@ -6702,6 +6695,10 @@ msgstr "Irtonaista romua. Sen hajottaminen vaatii paljon"
 #: enemies/drone.tscn
 msgid "Weak alone, dives past you"
 msgstr "Yksin heikko, syöksyy ohitsesi"
+
+#: enemies/escapement.tscn
+msgid "Stay between its four lanes, and turn with it"
+msgstr "Pysy sen neljän linjan välissä ja käänny sen mukana"
 
 #: enemies/escort_carrier.tscn
 msgid "Its fighters protect the biggest ship, also from missiles"
@@ -6791,6 +6788,10 @@ msgstr "Pudottaa miinoja"
 msgid "Launches missiles"
 msgstr "Laukaisee ohjuksia"
 
+#: enemies/hourglass.tscn
+msgid "Turns others back to what they were. Hit it while the line is there"
+msgstr "Palauttaa muut entiselleen. Osu siihen, kun viiva näkyy"
+
 #: enemies/hulk_core.tscn
 msgid "Still runs the wreck. Destroy it"
 msgstr "Pyörittää hylkyä yhä. Tuhoa se"
@@ -6827,13 +6828,17 @@ msgstr "Juo kilvestäsi"
 msgid "Survivors. Stay close to take them on board"
 msgstr "Eloonjääneitä. Pysy lähellä, niin saat heidät kyytiin"
 
-#: enemies/lost_wreck.tscn
-msgid "It has the old colors, and a name on it. Stay close to read it"
-msgstr "Siinä on vanhat värit ja nimi. Pysy lähellä, niin voit lukea sen"
-
 #: enemies/maw.tscn
 msgid "Never stay in front of it. The lasers on its arms can be destroyed"
 msgstr "Älä koskaan jää sen eteen. Käsivarsien laserit voi tuhota"
+
+#: enemies/midnight.tscn
+msgid "Clear away what it leaves behind, before all twelve lamps are lit"
+msgstr "Raivaa pois, mitä se jättää jälkeensä, ennen kuin kaikki kaksitoista lamppua palavat"
+
+#: enemies/midnight_echo.tscn
+msgid "Fly through it, or shoot it"
+msgstr "Lennä sen läpi tai ammu se"
 
 #: enemies/mine.tscn
 msgid "Explodes when a ship comes close"
@@ -6882,6 +6887,10 @@ msgstr "Räjähtää, kun vihollinen tulee lähelle"
 #: enemies/patrol_ship.tscn
 msgid "Fights on your side"
 msgstr "Taistelee puolellasi"
+
+#: enemies/pendulum.tscn
+msgid "Its beam swings twice. Cross behind it, and never fly back too early"
+msgstr "Sen säde heilahtaa kahdesti. Ylitä sen takaa, äläkä palaa liian aikaisin"
 
 #: enemies/phantom.tscn
 msgid "Turn toward the flash behind you"
@@ -6971,6 +6980,10 @@ msgstr "Suojele sitä, kunnes se voi hypätä"
 msgid "Four tiny bombers that come back again and again"
 msgstr "Neljä pikkuruista pommittajaa, jotka palaavat yhä uudelleen"
 
+#: enemies/sundial.tscn
+msgid "Turn when its circles appear. They burst twice"
+msgstr "Käänny, kun sen ympyrät ilmestyvät. Ne räjähtävät kahdesti"
+
 #: enemies/supply_wreck.tscn
 msgid "Has cargo. Fly to it before it is gone"
 msgstr "Siinä on lastia. Lennä sen luo ennen kuin se on poissa"
@@ -6986,6 +6999,10 @@ msgstr "Tuhoa toinen niistä, niin säde katoaa"
 #: enemies/thief.tscn
 msgid "Destroy it to free its crate"
 msgstr "Tuhoa se, niin sen laatikko vapautuu"
+
+#: enemies/tick.tscn
+msgid "All of them fire in the same moment, and every shot comes twice"
+msgstr "Ne ampuvat kaikki samalla hetkellä, ja jokainen laukaus tulee kahdesti"
 
 #: enemies/torpedo_bomber.tscn
 msgid "Torpedoes ignore shields, dodge them"
@@ -7102,6 +7119,10 @@ msgstr "Lastipino"
 #: enemies/carrier.tscn
 msgid "Carrier"
 msgstr "Tukialus"
+
+#: enemies/clue_site.tscn
+msgid "Clue Site"
+msgstr "Johtolanka"
 
 #: enemies/colossus.tscn
 msgid "Colossus"
@@ -7235,9 +7256,9 @@ msgstr "Iilimato"
 msgid "Lifepod"
 msgstr "Pelastuskapseli"
 
-#: enemies/lost_wreck.tscn
-msgid "Lost Wreck"
-msgstr "Kadonnut hylky"
+#: enemies/midnight_echo.tscn
+msgid "Midnight Echo"
+msgstr "Keskiyön kaiku"
 
 #: enemies/mine.tscn
 msgid "Mine"
@@ -7282,6 +7303,10 @@ msgstr "Ylikuormittunut reaktori"
 #: enemies/patrol_ship.tscn
 msgid "Patrol Ship"
 msgstr "Partioalus"
+
+#: enemies/pendulum.tscn
+msgid "Pendulum"
+msgstr "Heiluri"
 
 #: enemies/phantom.tscn
 msgid "Phantom"
@@ -7379,6 +7404,10 @@ msgstr "Haaksirikkoinen alus"
 msgid "Strike Craft"
 msgstr "Iskukone"
 
+#: enemies/sundial.tscn
+msgid "Sundial"
+msgstr "Aurinkokello"
+
 #: enemies/supply_wreck.tscn
 msgid "Supply Wreck"
 msgstr "Huoltohylky"
@@ -7398,6 +7427,10 @@ msgstr "Kytkösparin toinen"
 #: enemies/thief.tscn
 msgid "Thief"
 msgstr "Varas"
+
+#: enemies/tick.tscn
+msgid "Tick"
+msgstr "Tikki"
 
 #: enemies/torpedo_bomber.tscn
 msgid "Torpedo Bomber"
@@ -7669,6 +7702,9 @@ msgstr "LAIVUEET"
 
 msgid "CLOAK"
 msgstr "HÄIVE"
+
+msgid "REWIND"
+msgstr "TAKAISIN"
 
 msgid "LINK"
 msgstr "YHDISTÄ"

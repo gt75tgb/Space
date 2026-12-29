@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://sprites/Relic.png" id="2_picture"]
+[ext_resource type="Script" uid="uid://c2xqb81rl3bfn" path="res://scripts/GunMountScript.cs" id="3_mount"]
+
+[sub_resource type="ConvexPolygonShape2D" id="Shape_body"]
+points = PackedVector2Array(-9, -160, 9, -160, 96, -8, 97, 62, 42, 156, -42, 156, -97, 62, -96, -8)
+
+[node name="Ship_Preview" type="RigidBody2D"]
+gravity_scale = 0.0
+can_sleep = false
+linear_damp_mode = 1
+angular_damp_mode = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+
+[node name="WeaponMounts" type="Node2D" parent="Sprite2D"]
+
+[node name="Mount1" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(0, 27)
+script = ExtResource("3_mount")
+MountId = 1
+SlotType = 2
+Enabled = true
+
+[node name="Mount2" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(-81, 27)
+script = ExtResource("3_mount")
+MountId = 2
+SlotType = 1
+Enabled = true
+
+[node name="Mount3" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(81, 27)
+script = ExtResource("3_mount")
+MountId = 3
+SlotType = 1
+Enabled = true
+
+[node name="Mount4" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(0, -104)
+script = ExtResource("3_mount")
+MountId = 4
+Enabled = true
+
+[node name="Mount5" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(0, -60)
+script = ExtResource("3_mount")
+MountId = 5
+Enabled = true
+
+[node name="Mount6" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(-43, 114)
+rotation = 3.1415927
+script = ExtResource("3_mount")
+MountId = 6
+Enabled = true
+
+[node name="Mount7" type="Node2D" parent="Sprite2D/WeaponMounts"]
+position = Vector2(43, 114)
+rotation = 3.1415927
+script = ExtResource("3_mount")
+MountId = 7
+Enabled = true

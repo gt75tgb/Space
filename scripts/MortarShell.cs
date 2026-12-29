@@ -75,7 +75,7 @@ public partial class MortarShell : Node2D, IShot
 		QueueRedraw();
 	}
 
-	private void Burst()
+	protected void Burst()
 	{
 		Explosion explosion = Explosion.Create(Position, ExplosionRadius, ExplosionColor);
 		explosion.Damage = Damage;

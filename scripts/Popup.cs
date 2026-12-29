@@ -106,9 +106,12 @@ public partial class Popup : CanvasLayer
 		Close();
 	}
 
+	public event System.Action Closed;
+
 	public void Close()
 	{
 		Sounds.Play(Sound.PopupClose);
 		QueueFree();
+		Closed?.Invoke();
 	}
 }

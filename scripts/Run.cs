@@ -448,18 +448,24 @@ public partial class Run : Node2D
 	public FactionLevels Unlocks => _runManager.State.Unlocks;
 	public bool KnowsBoss => _runManager.State.KnowsBoss;
 
-	// See LostWreck
-	public bool IsLostShipHere => _runManager.State.IsLostShipHere;
-	public bool HasFoundLostShip => _runManager.State.HasFoundLostShip;
-	public void ReadLostShip() => _runManager.SendLostShip();
+	// See ClueSite
+	public bool IsClueHere => _runManager.State.IsClueHere;
+	public bool HasFoundClue => _runManager.State.HasFoundClue;
+	public void ReadClue() => _runManager.SendClue();
 
-	// Whose story comes on the next screen, because nobody can read in a fight
-	private LostShip _foundShip;
+	// Whose text comes on the next screen, because nobody can read in a fight
+	private Clue _foundClue;
 
-	public void ShowLostShip(LostShip ship)
+	// Null for a player who has all of them already
+	public void ShowClue(Clue clue)
 	{
-		_foundShip = ship;
-		ShowLine(Words.T($"The {ship.Name}. One of the forty-one"), false);
+		_foundClue = clue;
+		ShowLine(
+			clue != null
+				? Words.T($"{clue.Name}. Somebody was here before you")
+				: "You know this one. Something here is still warm, and it closes a few holes in your hull",
+			false
+		);
 		FightSounds.Play(FightSound.Found, ViewCenters.First());
 	}
 
@@ -679,7 +685,7 @@ public partial class Run : Node2D
 				if (_shownSector >= 0 && _runManager.State.Sector > _shownSector)
 					views[0].Screens.AddChild(new SectorJump(_runManager.State));
 
-				else if (!Progress.HasSeenOpening && _foundShip == null)
+				else if (!Progress.HasSeenOpening && _foundClue == null)
 					views[0].ShowOpening();
 
 				_shownSector = _runManager.State.Sector;
@@ -715,10 +721,10 @@ public partial class Run : Node2D
 		}
 
 		// Once for everybody, so with several parts it waits for the next page that is for all
-		if (_foundShip != null && views.Count == 1 && phase is not (RunManager.Phase.Encounter or RunManager.Phase.Complete))
+		if (_foundClue != null && views.Count == 1 && phase is not (RunManager.Phase.Encounter or RunManager.Phase.Complete))
 		{
-			LostShips.Open(views[0].Screens, _foundShip);
-			_foundShip = null;
+			Clues.Open(views[0].Screens, _foundClue);
+			_foundClue = null;
 		}
 	}
 
@@ -1039,6 +1045,7 @@ public partial class Run : Node2D
 			ship.Crashed += (damage) => _runManager.DamageShip(ownerId, damage, DamageKind.Normal, true);
 			ship.Repaired += (amount) => _runManager.State.RepairShip(ownerId, amount);
 			ship.UtilityUsed += (slot) => OnUtilityUsed(ownerId, ship, slot);
+			ship.TurnedBack += () => OnTurnedBack(ship);
 			ship.Bumped += (body, point, speed) => OnBumped(ship, body, point, speed);
 		}
 
@@ -1198,6 +1205,70 @@ public partial class Run : Node2D
 		return null;
 	}
 
+	// How far from its old place a ship may land when something is there now
+	private const float LandingRoom = 260f;
+	private const float LandingStep = 26f;
+	private const int LandingWays = 12;
+
+	public float GetHull(long playerId)
+	{
+		return _runManager.State.Players.GetValueOrDefault(playerId) is { } player ? player.Hull - player.HullWear : 0f;
+	}
+
+	public int GetArmor(long playerId) => _runManager.State.Players.GetValueOrDefault(playerId)?.Armor ?? 0;
+
+	// Host only. Nothing happens when it can't work, so nothing is used up.
+	private void OnTurnedBack(Ship ship)
+	{
+		if (ship.Trail.Oldest is not { } moment ||
+			!ship.Power.Has(TimeTrail.PowerCost) ||
+			FindLanding(ship, moment) is not Vector2 place)
+		{
+			return;
+		}
+
+		Vector2 from = ship.Position;
+
+		ship.Power.Use(TimeTrail.PowerCost);
+		ship.GoBack(moment, place);
+		_runManager.State.TurnBack(ship.OwnerId, moment.Hull, moment.Armor);
+
+		foreach (Enemy enemy in Enemies.ToArray())
+			enemy.LoseShip(ship);
+
+		_runManager.SendTurnBack(ship.OwnerId, from, place);
+	}
+
+	// The closest free place to where it was, null when there is none
+	private Vector2? FindLanding(Ship ship, TimeTrail.Moment moment)
+	{
+		if (HasRoom(ship, moment.Position, moment.Rotation))
+			return moment.Position;
+
+		for (float distance = LandingStep; distance <= LandingRoom; distance += LandingStep)
+		{
+			for (int i = 0; i < LandingWays; i++)
+			{
+				Vector2 place = moment.Position + Vector2.FromAngle(Mathf.Tau * i / LandingWays) * distance;
+
+				if (HasRoom(ship, place, moment.Rotation))
+					return place;
+			}
+		}
+
+		return null;
+	}
+
+	// Runs on every machine. Clients get everything else with the next snapshot.
+	public void ShowTurnBack(long ownerId, Vector2 from, Vector2 to)
+	{
+		FightSounds.Play(FightSound.UseTeleport, to, FightSounds.GetVolume(ownerId));
+		ShowJump(from, to);
+
+		if (_ships.TryGetValue(ownerId, out Ship ship))
+			ship.Trail?.Use();
+	}
+
 	// A few faint particles where a teleporting ship was, which fly to where it went.
 	// Nothing at the new place. The scene points to the right.
 	private void ShowJump(Vector2 from, Vector2 to)
@@ -1210,7 +1281,9 @@ public partial class Run : Node2D
 		_projectiles.AddChild(particles);
 	}
 
-	private bool HasRoom(Ship ship, Vector2 position)
+	private bool HasRoom(Ship ship, Vector2 position) => HasRoom(ship, position, ship.Rotation);
+
+	private bool HasRoom(Ship ship, Vector2 position, float rotation)
 	{
 		const uint solid = Layers.Players | Layers.Enemies | Layers.Obstacles | Layers.Walls;
 
@@ -1218,7 +1291,7 @@ public partial class Run : Node2D
 			Nearby.Find(
 				ship,
 				ship.BodyShape,
-				new Transform2D(ship.Rotation, position),
+				new Transform2D(rotation, position),
 				solid
 			).All(body => body == ship || body is Missile or Mine);
 	}
@@ -2249,6 +2322,23 @@ public partial class Run : Node2D
 			Encounter.ProgressMax,
 			Encounter.TimeLeft
 		);
+	}
+
+	// Host only. The same for a gun of an enemy that hits a place, wherever it points right now.
+	public void FireGun(long shooterId, List<GunMountScript> mounts, int mountIndex, Vector2 place)
+	{
+		Gun gun = mounts[mountIndex].Gun;
+		Vector2 position = gun.MuzzlePosition;
+		float rotation = position.AngleToPoint(place);
+
+		// A beam only wants to know the side, all others how far it is
+		float distance = gun.GetShotValue(gun.HitsPlace
+			? position.DistanceTo(place)
+			: _enemies.GetValueOrDefault(shooterId)?.ShotDistance ?? 0f);
+
+		gun.SpawnBullet(_projectiles, position, rotation, true, distance);
+		_enemies.GetValueOrDefault(shooterId)?.RevealByShot();
+		_runManager.SendShot(_time, shooterId, mountIndex, position, rotation, distance);
 	}
 
 	public void FireGun(long shooterId, List<GunMountScript> mounts, int mountIndex)

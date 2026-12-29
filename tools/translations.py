@@ -39,7 +39,7 @@ FROM_CODE = [
     "north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest",
 
     # On the touch screen
-    "FOCUS", "MARK", "WINGS", "CLOAK", "LINK", "MENU", "FIRE",
+    "FOCUS", "MARK", "WINGS", "CLOAK", "REWIND", "LINK", "MENU", "FIRE",
 ]
 
 NOT_TEXT_FILES = {"UiLook.cs", "Pointer.cs", "VisualStyle.cs", "Words.cs", "RunLog.cs", "SheetScene.cs", "LobbyManager.cs", "FightSounds.cs", "Sounds.cs"}

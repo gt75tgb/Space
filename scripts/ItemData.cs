@@ -69,4 +69,8 @@ public partial class ItemData : Resource
 
 	[Export]
 	public int UnlockLevel { get; set; }
+
+	// Shops and rewards only have it when the host has found that many clues, see Clues
+	[Export]
+	public int NeedsClues { get; set; }
 }

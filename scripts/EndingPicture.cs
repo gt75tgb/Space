@@ -8,7 +8,7 @@ public abstract partial class EndingPicture : Control
 {
 	public static readonly Vector2 PictureSize = new(860f, 300f);
 
-	// The paint of the forty-one, like on the LostWreck
+	// The old paint of the Accord, and the light of what the first ones have left behind
 	protected static readonly Color OldColor = new(0.45f, 0.86f, 0.95f);
 	protected static readonly Color LampColor = new(1f, 0.82f, 0.5f);
 	protected static readonly Color SkarnColor = new(0.95f, 0.16f, 0.13f);
@@ -263,7 +263,8 @@ public partial class LetterPicture : EndingPicture
 	}
 }
 
-// Gate Eleven with a lamp for each of the forty-one, and as many of them lit as came home
+// Gate Eleven. After the last ending it has a lamp for each of the Clues, as many of them lit
+// as were found, and somebody comes home who didn't get out before.
 public partial class GatePicture : EndingPicture
 {
 	private readonly int _lit;
@@ -282,7 +283,7 @@ public partial class GatePicture : EndingPicture
 	{
 		const float Radius = 122f;
 
-		int count = LostShips.All.Length;
+		int count = Clues.All.Length;
 		float open = Mathf.SmoothStep(0.6f, 3f, Age);
 
 		DrawGlow(Middle, 118f, new Color(0.5f, 0.78f, 1f, (0.5f + 0.1f * Mathf.Sin(Age * 2f)) * open));
@@ -295,7 +296,7 @@ public partial class GatePicture : EndingPicture
 
 			DrawCircle(place, 4f, new Color(0.16f, 0.17f, 0.2f));
 
-			// The others wait for their ships
+			// The others wait
 			DrawCircle(place, 1.6f, new Color(LampColor, 0.25f + 0.1f * Mathf.Sin(Age * 1.4f + i)));
 
 			if (light <= 0f)
@@ -440,7 +441,7 @@ public partial class LoomPicture : EndingPicture
 	}
 }
 
-// Nine seconds of light, and what is said in them. The name comes at the end.
+// Nine seconds of light, and what is said in them. The last words come at the end.
 public partial class VoicePicture : EndingPicture
 {
 	private const float Seconds = 9f;
@@ -451,11 +452,11 @@ public partial class VoicePicture : EndingPicture
 	private const float Width = 680f;
 	private const int Bars = 136;
 
-	private readonly string _name;
+	private readonly string _words;
 
-	public VoicePicture(string name)
+	public VoicePicture(string words)
 	{
-		_name = name;
+		_words = Words.T(words);
 	}
 
 	// Godot creates one of these without arguments when it loads the script
@@ -491,16 +492,16 @@ public partial class VoicePicture : EndingPicture
 
 		DrawString(font, new Vector2(Left, 34f), left, HorizontalAlignment.Right, Width, 18, new Color(LampColor, 0.9f));
 
-		int letters = Mathf.Clamp((int)((Age - NameAt) * 7f), 0, _name?.Length ?? 0);
+		int letters = Mathf.Clamp((int)((Age - NameAt) * 9f), 0, _words?.Length ?? 0);
 
 		if (letters == 0)
 			return;
 
-		float width = font.GetStringSize(_name, fontSize: 40).X;
+		float width = font.GetStringSize(_words, fontSize: 40).X;
 		var start = new Vector2(Middle.X - width / 2f, 252f);
 
 		DrawGlow(new Vector2(Middle.X, 238f), 90f, new Color(LampColor, 0.18f));
-		DrawString(font, start, _name[..letters], fontSize: 40, modulate: LampColor);
+		DrawString(font, start, _words[..letters], fontSize: 40, modulate: LampColor);
 	}
 }
 

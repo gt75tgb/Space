@@ -1817,6 +1817,18 @@ public partial class RunManager : Node
 		_run?.UseUtility(ownerId, slot, position, target, power);
 	}
 
+	// A Relic has gone back, see TimeTrail
+	public void SendTurnBack(long ownerId, Vector2 from, Vector2 to)
+	{
+		Rpc(MethodName.ReceiveTurnBack, ownerId, from, to);
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
+	private void ReceiveTurnBack(long ownerId, Vector2 from, Vector2 to)
+	{
+		_run?.ShowTurnBack(ownerId, from, to);
+	}
+
 	// What the wings of this player should do. Mount is -1 for all of them.
 	public void OrderWings(int mountIndex, long targetId)
 	{
@@ -1898,22 +1910,48 @@ public partial class RunManager : Node
 			_run?.ShowPing(playerId, enemyId, position);
 	}
 
-	// Host only. Somebody has read the name on the LostWreck.
-	public void SendLostShip()
+	// Host only. Somebody has looked at the ClueSite. Everybody gets the clue that is the next
+	// one for them, because one player has found more than another.
+	public void SendClue()
 	{
-		State.FindLostShip();
+		State.FindClue();
+		_patched.Clear();
 		BroadcastState();
-		Rpc(MethodName.ReceiveLostShip, State.LostShip);
+		Rpc(MethodName.ReceiveClue, State.Sector, Sectors.IsAtBlackHole(State.Depth));
 	}
 
-	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
-	private void ReceiveLostShip(int index)
-	{
-		if (index < 0 || index >= LostShips.All.Length)
-			return;
+	// Host only: who has already got their hull for the last one
+	private readonly HashSet<long> _patched = new();
 
-		Progress.AddFound(index);
-		_run?.ShowLostShip(LostShips.All[index]);
+	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
+	private void ReceiveClue(int sector, bool isAtLoom)
+	{
+		int clue = Clues.FindNext(sector, isAtLoom);
+
+		if (clue >= 0)
+		{
+			Progress.AddClue(clue);
+			_run?.ShowClue(Clues.All[clue]);
+			return;
+		}
+
+		Seats.ForAll(_ => RpcId(1, MethodName.RequestPatch));
+		_run?.ShowClue(null);
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
+	private void RequestPatch()
+	{
+		long sender = Seats.GetAsker(Multiplayer);
+
+		if (Multiplayer.IsServer() &&
+			CurrentPhase == Phase.Encounter &&
+			State.HasFoundClue &&
+			State.Players.TryGetValue(sender, out RunState.PlayerState player) &&
+			_patched.Add(sender))
+		{
+			State.RepairShip(sender, player.MaxHull * Clues.PatchPart);
+		}
 	}
 
 	public void SendRadio(string text, bool isWarning)

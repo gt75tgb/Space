@@ -17,7 +17,7 @@ public class FightPlanner
 	// How much more there is with every step of the depth. A new sector starts this many
 	// steps easier than the last one has ended.
 	private const float BudgetPerRow = 0.065f;
-	private const int EasierStart = 2;
+	private const int EasierStart = 1;
 
 	// The first stop of a run has only this much of the normal threat. It gets closer to all
 	// of it with every stop, until the first boss.

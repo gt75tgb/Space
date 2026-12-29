@@ -151,6 +151,15 @@ public partial class Ship : RigidBody2D, IDamageable
 	// reports.
 	public bool IsHidden { get; set; }
 
+	// Null for all ships that can't go back
+	public TimeTrail Trail { get; private set; }
+
+	// Host only: its own key was pressed and it wants to go back
+	public event Action TurnedBack;
+
+	// The key only says on or off, so every change is one press
+	private bool _lastSpecial;
+
 	// Host only, null without a hangar that is built in
 	private HangarBay _ownHangar;
 
@@ -219,6 +228,9 @@ public partial class Ship : RigidBody2D, IDamageable
 		_nameLabel.AddThemeConstantOverride("outline_size", 8);
 		_nameLabel.AddThemeColorOverride("font_outline_color", new Color(0f, 0f, 0f, 0.8f));
 		AddOutline();
+
+		if (data.TurnsBack)
+			Trail = new TimeTrail();
 
 		FindMounts(this);
 
@@ -654,6 +666,8 @@ public partial class Ship : RigidBody2D, IDamageable
 				slot?.Tick(delta);
 		}
 
+		Trail?.Tick(this, Run.GetHull(OwnerId), Run.GetArmor(OwnerId), delta);
+
 		_boostLeft -= delta;
 		_anchorLeft -= delta;
 		_safeLeft -= delta;
@@ -678,6 +692,7 @@ public partial class Ship : RigidBody2D, IDamageable
 		FocusTarget = _input.Focuses ? Run.FindFocus(_input.Aim) : null;
 		HandleBumps(delta);
 		HandleSilence(delta);
+		HandleTrail();
 		HandleHangars(delta);
 		Projector?.Recharge(delta);
 		Power.Refill(delta);
@@ -797,6 +812,32 @@ public partial class Ship : RigidBody2D, IDamageable
 		_silentFor = IsSilent ? _silentFor + delta : 0.0;
 		_ambushLeft = IsHidden ? AmbushTime : _ambushLeft - delta;
 		IsHidden = IsSilent && _silentFor >= SilenceTime;
+	}
+
+	private void HandleTrail()
+	{
+		if (_input.Special == _lastSpecial)
+			return;
+
+		_lastSpecial = _input.Special;
+
+		if (Trail is { IsReady: true, Oldest: not null })
+			TurnedBack?.Invoke();
+	}
+
+	// Host only
+	public void GoBack(TimeTrail.Moment moment, Vector2 place)
+	{
+		Position = place;
+		Rotation = moment.Rotation;
+		LinearVelocity = _lastVelocity = moment.Velocity;
+		AngularVelocity = 0f;
+
+		if (Shield == null)
+			return;
+
+		Shield.Give(Mathf.Max(moment.Shield - Shield.Current, 0f));
+		Shield.IsBroken &= !moment.IsShieldUp;
 	}
 
 	private void HandleHangars(double delta)

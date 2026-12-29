@@ -84,6 +84,15 @@ public partial class FirstFightGuide : PanelContainer
 			(view, _) => view.Controls.IsPressed("ship_special"))
 	};
 
+	// For whoever flies the Relic and has never gone back
+	private static readonly Step[] TurnBackSteps =
+	{
+		new(() => FightInput.IsTouch
+				? "The pale outline is you, 4 seconds ago. REWIND takes you back there, with the hull from then"
+				: Words.T($"The pale outline is you, 4 seconds ago. {Key("ship_special")} takes you back there, with the hull from then"),
+			(_, ship) => ship.Trail is { Progress: > 0f and < 0.5f })
+	};
+
 	// For whoever has more than one big gun for the first time
 	private static readonly Step[] LinkSteps =
 	{
@@ -114,6 +123,8 @@ public partial class FirstFightGuide : PanelContainer
 	public void Begin() => Start(FightInput.IsTouch ? Array.FindAll(Steps, step => step != ShieldStep) : Steps);
 
 	public void BeginCloak() => Start(CloakSteps);
+
+	public void BeginTurnBack() => Start(TurnBackSteps);
 
 	public void BeginLinks() => Start(LinkSteps);
 
@@ -179,6 +190,8 @@ public partial class FirstFightGuide : PanelContainer
 			// Only once they have also come out again
 			if (_steps == CloakSteps && _step == CloakSteps.Length - 1)
 				Settings.KnowsCloak = true;
+			else if (_steps == TurnBackSteps)
+				Settings.KnowsTurnBack = true;
 		}
 		else if (_time > LongestTime)
 			GoOn();

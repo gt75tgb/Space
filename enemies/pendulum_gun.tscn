@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/EchoGun.cs" id="1_gun"]
+[ext_resource type="PackedScene" path="res://enemies/pendulum_beam.tscn" id="2_shot"]
+[ext_resource type="AudioStream" path="res://audio/fight/caretaker_beam.wav" id="fire_sound"]
+
+[node name="PendulumGun" type="Node2D"]
+script = ExtResource("1_gun")
+BulletScene = ExtResource("2_shot")
+FireRate = 0.114
+FireSound = ExtResource("fire_sound")
+Pause = 4.5
+EchoPower = 0.6
+
+[node name="Muzzle" type="Node2D" parent="."]
+position = Vector2(0, -20)

@@ -2,20 +2,19 @@ using System.Linq;
 using Godot;
 
 // What this player has met so far, on the main menu: all enemies with a line about each,
-// and the names of the forty-one ships, the opening and the endings. One page at a time,
+// and the clues about the first ones, the opening and the endings. One page at a time,
 // because nothing scrolls here.
 public partial class Logbook : VBoxContainer
 {
 	private const float PageWidth = 990f;
 	private const float PageHeight = 456f;
 
-	private const float PictureSize = 50f;
+	private const float PictureSize = 46f;
 	private const int Gap = 5;
-	private const float BigPicture = 120f;
-	private const float DetailHeight = 138f;
+	private const float BigPicture = 112f;
+	private const float DetailHeight = 126f;
 
-	private const int NameColumns = 6;
-	private const float NameWidth = 160f;
+	private const float NameWidth = 326f;
 	private const float NameHeight = 25f;
 
 	private static readonly Color UnknownColor = new(0f, 0f, 0f, 0.85f);
@@ -57,7 +56,7 @@ public partial class Logbook : VBoxContainer
 		_tabs = new[]
 		{
 			CreateTab("Enemies", ShowEnemies),
-			CreateTab("The forty-one", ShowLostShips)
+			CreateTab("Clues", ShowClues)
 		};
 
 		foreach (Button tab in _tabs)
@@ -162,10 +161,11 @@ public partial class Logbook : VBoxContainer
 	private void ShowEnemies()
 	{
 		VBoxContainer rows = StartPage();
-		var small = new HBoxContainer();
+		var small = new HFlowContainer { CustomMinimumSize = new Vector2(PageWidth, 0f) };
 		(Button Button, EnemyBook.Entry Entry)? first = null;
 
-		small.AddThemeConstantOverride("separation", 26);
+		small.AddThemeConstantOverride("h_separation", 26);
+		small.AddThemeConstantOverride("v_separation", 4);
 
 		foreach (EnemyBook.Group group in EnemyBook.Groups)
 		{
@@ -257,16 +257,16 @@ public partial class Logbook : VBoxContainer
 	}
 
 	// =========================
-	// THE FORTY-ONE
+	// CLUES
 	// =========================
 
-	private void ShowLostShips()
+	private void ShowClues()
 	{
 		VBoxContainer rows = StartPage();
-		int found = Enumerable.Range(0, LostShips.All.Length).Count(Progress.HasFound);
+		int next = Clues.GetNextUnlock(Clues.Found);
+		string found = Words.T($"Somebody was here long before everybody else. In every sector they have left something behind. Found: {Clues.Found} of {Clues.All.Length}. ");
 		Label intro = Popup.CreateLabel(
-			Words.T($"The night that Meridian fell, forty-one ships stayed behind so that the others could get away. A piece of one of them " +
-				$"drifts through every run. Whoever knows her name can call her. Found: {found} of {LostShips.All.Length}"),
+			found + (next > 0 ? Words.T($"With {next} of them you understand one more of their things") : ""),
 			14,
 			UiStyle.Quiet
 		);
@@ -277,42 +277,52 @@ public partial class Logbook : VBoxContainer
 
 		// Read from the top to the bottom
 		var columns = new HBoxContainer();
-		int perColumn = Mathf.CeilToInt((float)LostShips.All.Length / NameColumns);
-		(Button Button, LostShip Ship)? first = null;
+		(Button Button, Clue Clue)? last = null;
 
 		columns.AddThemeConstantOverride("separation", 6);
 		rows.AddChild(columns);
 
-		for (int column = 0; column < NameColumns; column++)
+		void Add(Control list, int index)
+		{
+			Clue clue = Clues.All[index];
+			bool isFound = Progress.HasClue(index);
+			Button line = CreateLine(isFound ? clue.Name : "· · ·", isFound);
+
+			line.CustomMinimumSize = new Vector2(NameWidth, NameHeight);
+			list.AddChild(line);
+
+			if (!isFound)
+				return;
+
+			line.Pressed += () => Explain(line, null, clue.Name, "", clue.Text);
+			last = (line, clue);
+		}
+
+		for (int place = 0; place < Clues.Places.Length; place++)
 		{
 			var names = new VBoxContainer();
 
 			names.AddThemeConstantOverride("separation", 0);
 			columns.AddChild(names);
 
-			for (int i = column * perColumn; i < Mathf.Min((column + 1) * perColumn, LostShips.All.Length); i++)
-			{
-				LostShip ship = LostShips.All[i];
-				bool isFound = Progress.HasFound(i);
-				Button name = CreateLine(isFound ? ship.Name : "· · ·", isFound);
+			Label title = Popup.CreateLabel(Clues.Places[place], 14, UiStyle.Quiet);
+			title.HorizontalAlignment = HorizontalAlignment.Center;
+			names.AddChild(title);
 
-				name.CustomMinimumSize = new Vector2(NameWidth, NameHeight);
-				names.AddChild(name);
-
-				if (!isFound)
-					continue;
-
-				name.Pressed += () => Explain(name, null, ship.Name, "", ship.Story);
-				first ??= (name, ship);
-			}
+			for (int i = 0; i < Clues.PerSector; i++)
+				Add(names, place * Clues.PerSector + i);
 		}
 
+		var middle = new CenterContainer();
+
+		rows.AddChild(middle);
+		Add(middle, Clues.LastOne);
 		rows.AddChild(CreateStory());
-		_detail.CustomMinimumSize = new Vector2(PageWidth, 90f);
+		_detail.CustomMinimumSize = new Vector2(PageWidth, 100f);
 		rows.AddChild(_detail);
 
-		if (first is { } shown)
-			Explain(shown.Button, null, shown.Ship.Name, "", shown.Ship.Story);
+		if (last is { } shown)
+			Explain(shown.Button, null, shown.Clue.Name, "", shown.Clue.Text);
 	}
 
 	// The opening, and the endings that were seen
@@ -342,7 +352,7 @@ public partial class Logbook : VBoxContainer
 
 			Add(isSeen ? Endings.GetTitle(ending) : Endings.GetHint(ending), isSeen, 266f, onClosed => new EndingPages(
 				Endings.GetTitle(ending),
-				Endings.GetPages(ending, LostShips.GetName(Progress.CalledShip)),
+				Endings.GetPages(ending),
 				onClosed
 			));
 		}

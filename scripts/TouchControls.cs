@@ -775,7 +775,7 @@ public partial class TouchControls : Control
 
 	private bool IsShown(Key key) => key switch
 	{
-		Key.Special => _view.OwnShip?.Data.CanHide == true,
+		Key.Special => _view.OwnShip?.Data is { CanHide: true } or { TurnsBack: true },
 		Key.Wings => _view.OwnShip?.Mounts.Exists(mount => mount.Gun is Hangar) == true,
 		Key.Menu => true,
 		_ => _view.OwnShip != null
@@ -784,7 +784,7 @@ public partial class TouchControls : Control
 	private bool IsOn(Key key) => key switch
 	{
 		Key.Focus => _isFocusing,
-		Key.Special => _view.UsesSpecial,
+		Key.Special => _view.OwnShip?.Trail is { } trail ? trail.IsReady : _view.UsesSpecial,
 		Key.Wings => _armed == key && _view.PickedHangar < 0,
 		_ => _armed == key || _onButton.ContainsValue(key)
 	};
@@ -1041,7 +1041,7 @@ public partial class TouchControls : Control
 
 		DrawCircle(place, ButtonRadius, isOn ? new Color(0.1f, 0.3f, 0.42f, 0.62f) : new Color(FillColor, 0.55f));
 		DrawArc(place, ButtonRadius, 0f, Mathf.Tau, 40, isOn ? OnColor : LineColor, isOn ? 3f : 2f, true);
-		Write(key == Key.Special ? "CLOAK" : key.ToString().ToUpperInvariant(), place, 15, Colors.White);
+		Write(key == Key.Special ? _view.OwnShip?.Trail != null ? "REWIND" : "CLOAK" : key.ToString().ToUpperInvariant(), place, 15, Colors.White);
 	}
 
 	private void Write(string text, Vector2 middle, int size, Color color)

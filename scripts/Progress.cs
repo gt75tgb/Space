@@ -69,16 +69,23 @@ public static class Progress
 		File.Save(Path);
 	}
 
-	// Which of the LostShips this player has read the name of
-	public static bool HasFound(int lostShip)
+	// Which of the Clues this player has read
+	public static bool HasClue(int clue)
 	{
-		return File.GetValue("lost_ships", lostShip.ToString(), false).AsBool();
+		return File.GetValue("clues", clue.ToString(), false).AsBool();
 	}
 
-	public static void AddFound(int lostShip)
+	public static void AddClue(int clue)
 	{
-		if (!HasFound(lostShip))
-			Save("lost_ships", lostShip.ToString(), true);
+		if (!HasClue(clue))
+			Save("clues", clue.ToString(), true);
+	}
+
+	// Up to how many clues they have already seen what those open
+	public static int ShownClueUnlocks
+	{
+		get => File.GetValue("clues", "shown_unlocks", 0).AsInt32();
+		set => Save("clues", "shown_unlocks", value);
 	}
 
 	public static bool HasSeen(Ending ending)
@@ -87,14 +94,6 @@ public static class Progress
 	}
 
 	public static void SetSeen(Ending ending) => Save("endings", ending.ToString(), true);
-
-	// The one of the LostShips that was called home in the last ending, so that the logbook
-	// tells it the same way. -1 for none.
-	public static int CalledShip
-	{
-		get => File.GetValue("endings", "called_ship", -1).AsInt32();
-		set => Save("endings", "called_ship", value);
-	}
 
 	public static bool HasSeenOpening
 	{
@@ -168,7 +167,8 @@ public static class Progress
 
 	public static FactionLevels FactionLevels => new(
 		Factions.GetLevel(GetXp(Faction.Meridian)),
-		Factions.GetLevel(GetXp(Faction.Skarn))
+		Factions.GetLevel(GetXp(Faction.Skarn)),
+		Clues.Found
 	);
 
 	// A saved run can only be continued by its host, so a few of them are enough

@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/MidnightEcho.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Midnight_echo.png" id="2_picture"]
+[ext_resource type="Script" path="res://scripts/GunMountScript.cs" id="mount"]
+[ext_resource type="PackedScene" path="res://enemies/midnight_echo_gun.tscn" id="midnight_echo_gun"]
+
+[sub_resource type="CircleShape2D" id="Shape_body"]
+radius = 24.0
+
+[node name="MidnightEcho" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 0.05
+CraftPerSecond = 0.0
+Counts = false
+Tip = "Fly through it, or shoot it"
+MaxHull = 15.0
+Speed = 170.0
+Acceleration = 200.0
+TurnSpeed = 1.5
+WreckRadius = 30.0
+Cost = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")
+
+[node name="Mount1" type="Node2D" parent="."]
+position = Vector2(0, 0)
+script = ExtResource("mount")
+RotationSpeed = 0.0
+
+[node name="Gun" parent="Mount1" instance=ExtResource("midnight_echo_gun")]

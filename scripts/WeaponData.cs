@@ -166,6 +166,9 @@ public partial class WeaponData : ItemData
 			if (stats.Damage > 0f)
 				yield return new ItemStat("Damage", Words.T($"{stats.Damage:0.#} per second"), "if every shot hits");
 
+			if (stats.ComesBack)
+				yield return new ItemStat("Way back", "×2", "every bolt flies back to you and hits again");
+
 			yield return new ItemStat("Fires by itself", Words.T($"within {stats.AutoRange:0} px"), PrefersBig ? "at the biggest enemy" : "at missiles first, then the smallest enemy");
 		}
 		else if (stats.GrowTime > 0f)
@@ -188,7 +191,14 @@ public partial class WeaponData : ItemData
 
 			yield return new ItemStat("Damage", shot, "per shot");
 			yield return new ItemStat("Reload", Words.T($"{stats.Interval:0.##} s"), "between two shots");
-			yield return new ItemStat("Average", Words.T($"{stats.Damage:0} per second"), "if every shot hits");
+			yield return new ItemStat(
+				"Average",
+				Words.T($"{stats.Damage * (1 + stats.Echoes):0} per second"),
+				stats.Echoes > 0 ? "if every shot and every echo hits" : "if every shot hits"
+			);
+
+			if (stats.Echoes > 0)
+				yield return new ItemStat("Echo", $"{stats.Echoes} ×", Words.T($"the same shot again every {stats.EchoPause:0.#} s, from the same place"));
 		}
 		else if (stats.Damage > 0f)
 		{

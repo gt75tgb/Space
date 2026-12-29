@@ -134,7 +134,10 @@ public partial class Bullet : Area2D, IShot
 	// A shot that flies on touches the shield first and then what is inside,
 	// but that is only one hit
 	private readonly HashSet<Node2D> _touched = new();
+	private bool _hasTouched;
 
+	// From now on it can hit everything once more
+	protected void HitAgain() => _touched.Clear();
 
 	public override void _Ready()
 	{
@@ -317,6 +320,8 @@ public partial class Bullet : Area2D, IShot
 		if (_hasHit || !_touched.Add(body))
 			return;
 
+		_hasTouched = true;
+
 		// An explosion shows what it hits by itself
 		if (ExplosionRadius <= 0f && !IgnoresShields)
 			ShieldBubble.ShowHit(body, GlobalPosition, Damage);
@@ -411,7 +416,7 @@ public partial class Bullet : Area2D, IShot
 
 	protected void Finish()
 	{
-		if (_touched.Count == 0)
+		if (!_hasTouched)
 			Volley?.Miss();
 
 		_hasHit = true;
@@ -461,7 +466,7 @@ public partial class Bullet : Area2D, IShot
 	// A rocket's smoke stays in the air for a moment after the rocket is gone
 	private void FadeTrails()
 	{
-		GetNodeOrNull<ShotLight>("Light")?.Leave(_touched.Count > 0);
+		GetNodeOrNull<ShotLight>("Light")?.Leave(_hasTouched);
 
 		CpuParticles2D[] trails = GetChildren().OfType<CpuParticles2D>().ToArray();
 

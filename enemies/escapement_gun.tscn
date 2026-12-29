@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/EchoGun.cs" id="1_gun"]
+[ext_resource type="PackedScene" path="res://enemies/escapement_hand.tscn" id="2_shot"]
+[ext_resource type="AudioStream" path="res://audio/fight/caretaker_hand.wav" id="fire_sound"]
+
+[node name="EscapementGun" type="Node2D"]
+script = ExtResource("1_gun")
+BulletScene = ExtResource("2_shot")
+FireRate = 1.0
+FireSound = ExtResource("fire_sound")
+Pause = 3.0
+EchoPower = 0.6
+WarnTime = 1.0
+
+[node name="Muzzle" type="Node2D" parent="."]
+position = Vector2(0, -130)

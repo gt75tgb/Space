@@ -64,6 +64,7 @@ public partial class FightView : Node, ILooks
 	private FirstFightGuide _guide;
 	private RadioLine _radio;
 	private AimLines _aimLines;
+	private TrailOutline _trail;
 
 	// The pages of the story are dark in every look
 	private bool _isTellingStory;
@@ -190,9 +191,11 @@ public partial class FightView : Node, ILooks
 
 		_aimLines = new AimLines(this);
 		AddChild(_aimLines);
+		_trail = new TrailOutline(this);
+		AddChild(_trail);
 
 		if (_part != null)
-			_aimLines.VisibilityLayer = _part.OwnLayer;
+			_aimLines.VisibilityLayer = _trail.VisibilityLayer = _part.OwnLayer;
 
 		if (!IsShared)
 			_hurtOverlay.Seat = Seat;
@@ -288,17 +291,11 @@ public partial class FightView : Node, ILooks
 			return;
 		}
 
-		RunState state = _runManager.State;
-		int called = state.HasFoundLostShip ? state.LostShip : -1;
-
-		if (ending == Ending.Count)
-			Progress.CalledShip = called;
-
 		Progress.SetSeen(ending);
 		SetStory(true);
 		_screens.AddChild(new EndingPages(
 			Endings.GetTitle(ending),
-			Endings.GetPages(ending, LostShips.GetName(called)),
+			Endings.GetPages(ending),
 			() =>
 			{
 				SetStory(false);
@@ -510,13 +507,16 @@ public partial class FightView : Node, ILooks
 		// The ship can be another one than in the last fight
 		ShowHelp();
 
-		bool canHide = _runManager.State.Players.GetValueOrDefault(PlayerId) is { } own &&
-			GameData.GetShip(own.ShipId).CanHide;
+		ShipData data = _runManager.State.Players.GetValueOrDefault(PlayerId) is { } own
+			? GameData.GetShip(own.ShipId)
+			: null;
 
 		if (!Settings.KnowsControls)
 			_guide.Begin();
-		else if (canHide && !Settings.KnowsCloak)
+		else if (data?.CanHide == true && !Settings.KnowsCloak)
 			_guide.BeginCloak();
+		else if (data?.TurnsBack == true && !Settings.KnowsTurnBack)
+			_guide.BeginTurnBack();
 		else if (!Settings.KnowsLinks && OwnShip is { } flown && GetLinkable(flown).Count > 1)
 			_guide.BeginLinks();
 		else

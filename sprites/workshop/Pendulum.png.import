@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c1anbcpld57ys"
+path="res://.godot/imported/Pendulum.png-8c0b46c2bcbd5c90832d46633b818794.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Pendulum.png"
+dest_files=["res://.godot/imported/Pendulum.png-8c0b46c2bcbd5c90832d46633b818794.image"]
+
+[params]
+

@@ -33,7 +33,10 @@ public partial class BadShip : HangarShip
 		[24] = 7, [25] = 7, [26] = 1, [38] = 1,
 
 		// Torpedo tube -> Railgun, Storm array -> Sun cannon
-		[13] = 11, [22] = 20
+		[13] = 11, [22] = 20,
+
+		// Echo cannon -> Mass driver, Echo battery -> Railgun
+		[41] = 1, [42] = 11
 	};
 
 	// Damage per second of a gun. The more of them there are, the less each one does, so that

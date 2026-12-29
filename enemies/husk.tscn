@@ -64,4 +64,4 @@ RotationSpeed = 2.0
 script = ExtResource("lasers")
 WarnTime = 0.6
 BurnTime = 4.0
-RestTime = 5.5
+RestTime = 4.5

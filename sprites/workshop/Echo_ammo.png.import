@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://c64s1dsjx0w10"
+path="res://.godot/imported/Echo_ammo.png-e039508f2a8982408d9a1216fbcf4811.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Echo_ammo.png"
+dest_files=["res://.godot/imported/Echo_ammo.png-e039508f2a8982408d9a1216fbcf4811.image"]
+
+[params]
+

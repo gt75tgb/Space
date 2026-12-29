@@ -124,6 +124,12 @@
 [ext_resource type="PackedScene" path="res://enemies/husk.tscn" id="husk"]
 [ext_resource type="PackedScene" path="res://enemies/harrow.tscn" id="harrow"]
 [ext_resource type="PackedScene" path="res://enemies/maw.tscn" id="maw"]
+[ext_resource type="PackedScene" path="res://enemies/tick.tscn" id="tick"]
+[ext_resource type="PackedScene" path="res://enemies/pendulum.tscn" id="pendulum"]
+[ext_resource type="PackedScene" path="res://enemies/sundial.tscn" id="sundial"]
+[ext_resource type="PackedScene" path="res://enemies/hourglass.tscn" id="hourglass"]
+[ext_resource type="PackedScene" path="res://enemies/escapement.tscn" id="escapement"]
+[ext_resource type="PackedScene" path="res://enemies/midnight.tscn" id="midnight"]
 [ext_resource type="PackedScene" path="res://encounters/StationEncounter.tscn" id="stationencounter"]
 
 [sub_resource type="Resource" id="Member_Swarm_0"]
@@ -926,6 +932,95 @@ script = ExtResource("53_squaddata")
 SquadName = "Bandits"
 Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Bandits_0"), SubResource("Member_Bandits_1"), SubResource("Member_Bandits_2")])
 
+[sub_resource type="Resource" id="Member_Ticks_0"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("tick")
+Count = 5
+Max = 10
+
+[sub_resource type="Resource" id="Squad_Ticks"]
+script = ExtResource("53_squaddata")
+SquadName = "Ticks"
+NeverEarly = true
+Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Ticks_0")])
+
+[sub_resource type="Resource" id="Member_Pendulums_0"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("pendulum")
+Count = 1
+Max = 3
+
+[sub_resource type="Resource" id="Member_Pendulums_1"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("tick")
+Count = 3
+Max = 6
+
+[sub_resource type="Resource" id="Squad_Pendulums"]
+script = ExtResource("53_squaddata")
+SquadName = "Pendulums"
+NeverEarly = true
+Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Pendulums_0"), SubResource("Member_Pendulums_1")])
+
+[sub_resource type="Resource" id="Member_Sundials_0"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("sundial")
+Count = 1
+Max = 2
+IsBehind = true
+
+[sub_resource type="Resource" id="Member_Sundials_1"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("pendulum")
+Count = 1
+Max = 1
+
+[sub_resource type="Resource" id="Squad_Sundials"]
+script = ExtResource("53_squaddata")
+SquadName = "Sundials"
+NeverEarly = true
+Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Sundials_0"), SubResource("Member_Sundials_1")])
+
+[sub_resource type="Resource" id="Member_Hourglass_0"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("hourglass")
+Count = 1
+Max = 1
+IsBehind = true
+
+[sub_resource type="Resource" id="Member_Hourglass_1"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("pendulum")
+Count = 2
+Max = 2
+
+[sub_resource type="Resource" id="Squad_Hourglass"]
+script = ExtResource("53_squaddata")
+SquadName = "Hourglass"
+KeepsTogether = true
+IsRare = true
+NeverEarly = true
+Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Hourglass_0"), SubResource("Member_Hourglass_1")])
+
+[sub_resource type="Resource" id="Member_Escapement_0"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("escapement")
+Count = 1
+Max = 1
+
+[sub_resource type="Resource" id="Member_Escapement_1"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("tick")
+Count = 4
+Max = 6
+
+[sub_resource type="Resource" id="Squad_Escapement"]
+script = ExtResource("53_squaddata")
+SquadName = "Escapement"
+IsRare = true
+NeverEarly = true
+Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Escapement_0"), SubResource("Member_Escapement_1")])
+
 [sub_resource type="Resource" id="Wave_0_0"]
 script = ExtResource("3_wavedata")
 Enemy = ExtResource("6_splitter")
@@ -983,7 +1078,7 @@ Objective = "Destroy the patrol"
 UsesLayouts = true
 EncounterScene = ExtResource("8_combatencounter")
 Threat = 9
-Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Patrol"), SubResource("Squad_Missile_nest"), SubResource("Squad_Raiders"), SubResource("Squad_Bombers"), SubResource("Squad_Strike_wing"), SubResource("Squad_Boarders"), SubResource("Squad_Fog"), SubResource("Squad_Cruiser"), SubResource("Squad_Escorted"), SubResource("Squad_Darts"), SubResource("Squad_Scrappers"), SubResource("Squad_Corsairs"), SubResource("Squad_Assault"), SubResource("Squad_Flares"), SubResource("Squad_Tether"), SubResource("Squad_Sickles"), SubResource("Squad_Barbs"), SubResource("Squad_Flints"), SubResource("Squad_Shards")])
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Patrol"), SubResource("Squad_Missile_nest"), SubResource("Squad_Raiders"), SubResource("Squad_Bombers"), SubResource("Squad_Strike_wing"), SubResource("Squad_Boarders"), SubResource("Squad_Fog"), SubResource("Squad_Cruiser"), SubResource("Squad_Escorted"), SubResource("Squad_Darts"), SubResource("Squad_Scrappers"), SubResource("Squad_Corsairs"), SubResource("Squad_Assault"), SubResource("Squad_Flares"), SubResource("Squad_Tether"), SubResource("Squad_Sickles"), SubResource("Squad_Barbs"), SubResource("Squad_Flints"), SubResource("Squad_Shards"), SubResource("Squad_Ticks"), SubResource("Squad_Pendulums"), SubResource("Squad_Sundials")])
 Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_1_0"), SubResource("Wave_1_1"), SubResource("Wave_1_2")])
 
 [sub_resource type="Resource" id="Encounter_2"]
@@ -995,7 +1090,7 @@ FirstRow = 1
 EncounterScene = ExtResource("16_asteroidfield")
 Threat = 11
 FirstArrival = 5
-Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Patrol"), SubResource("Squad_Raiders"), SubResource("Squad_Missile_nest"), SubResource("Squad_Bombers"), SubResource("Squad_Strike_wing"), SubResource("Squad_Fog"), SubResource("Squad_Battery"), SubResource("Squad_Escorted"), SubResource("Squad_Darts"), SubResource("Squad_Corsairs"), SubResource("Squad_Assault"), SubResource("Squad_Tether"), SubResource("Squad_Flints"), SubResource("Squad_Obelisks"), SubResource("Squad_Monoliths")])
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Patrol"), SubResource("Squad_Raiders"), SubResource("Squad_Missile_nest"), SubResource("Squad_Bombers"), SubResource("Squad_Strike_wing"), SubResource("Squad_Fog"), SubResource("Squad_Battery"), SubResource("Squad_Escorted"), SubResource("Squad_Darts"), SubResource("Squad_Corsairs"), SubResource("Squad_Assault"), SubResource("Squad_Tether"), SubResource("Squad_Flints"), SubResource("Squad_Obelisks"), SubResource("Squad_Monoliths"), SubResource("Squad_Ticks"), SubResource("Squad_Pendulums"), SubResource("Squad_Sundials")])
 
 [sub_resource type="Resource" id="Wave_3_0"]
 script = ExtResource("3_wavedata")
@@ -1260,7 +1355,7 @@ UsesLayouts = true
 EncounterScene = ExtResource("8_combatencounter")
 FirstRow = 5
 Threat = 14
-Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Wall"), SubResource("Squad_Missile_nest"), SubResource("Squad_Raiders"), SubResource("Squad_Patrol"), SubResource("Squad_Boarders"), SubResource("Squad_Screen"), SubResource("Squad_Aegis"), SubResource("Squad_Cruiser"), SubResource("Squad_Escorted"), SubResource("Squad_Scrappers"), SubResource("Squad_Corsairs"), SubResource("Squad_Assault")])
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Wall"), SubResource("Squad_Missile_nest"), SubResource("Squad_Raiders"), SubResource("Squad_Patrol"), SubResource("Squad_Boarders"), SubResource("Squad_Screen"), SubResource("Squad_Aegis"), SubResource("Squad_Cruiser"), SubResource("Squad_Escorted"), SubResource("Squad_Scrappers"), SubResource("Squad_Corsairs"), SubResource("Squad_Assault"), SubResource("Squad_Ticks"), SubResource("Squad_Pendulums"), SubResource("Squad_Sundials"), SubResource("Squad_Hourglass"), SubResource("Squad_Escapement")])
 Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_9_0")])
 
 [sub_resource type="Resource" id="Wave_10_0"]
@@ -1722,7 +1817,7 @@ FirstRow = 14
 UsesLayouts = true
 EncounterScene = ExtResource("8_combatencounter")
 Threat = 18
-Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Hunters"), SubResource("Squad_Wall"), SubResource("Squad_Patrol"), SubResource("Squad_Strike_wing"), SubResource("Squad_Fog"), SubResource("Squad_Battery"), SubResource("Squad_Darts"), SubResource("Squad_Corsairs"), SubResource("Squad_Assault"), SubResource("Squad_Tether"), SubResource("Squad_Sickles"), SubResource("Squad_Spindles"), SubResource("Squad_Barbs"), SubResource("Squad_Flints"), SubResource("Squad_Obelisks"), SubResource("Squad_Shards")])
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Hunters"), SubResource("Squad_Wall"), SubResource("Squad_Patrol"), SubResource("Squad_Strike_wing"), SubResource("Squad_Fog"), SubResource("Squad_Battery"), SubResource("Squad_Darts"), SubResource("Squad_Corsairs"), SubResource("Squad_Assault"), SubResource("Squad_Tether"), SubResource("Squad_Sickles"), SubResource("Squad_Spindles"), SubResource("Squad_Barbs"), SubResource("Squad_Flints"), SubResource("Squad_Obelisks"), SubResource("Squad_Shards"), SubResource("Squad_Ticks"), SubResource("Squad_Pendulums"), SubResource("Squad_Sundials")])
 
 [sub_resource type="Resource" id="Encounter_19"]
 script = ExtResource("2_encounterdata")
@@ -1733,7 +1828,7 @@ FirstRow = 15
 UsesLayouts = true
 EncounterScene = ExtResource("8_combatencounter")
 Threat = 18
-Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Wall"), SubResource("Squad_Missile_nest"), SubResource("Squad_Raiders"), SubResource("Squad_Cruiser"), SubResource("Squad_Aegis"), SubResource("Squad_Screen"), SubResource("Squad_Escorted"), SubResource("Squad_Corsairs"), SubResource("Squad_Scrappers"), SubResource("Squad_Assault"), SubResource("Squad_Flares"), SubResource("Squad_Battle_carrier"), SubResource("Squad_Pincers"), SubResource("Squad_Husk"), SubResource("Squad_Harrow"), SubResource("Squad_Monoliths"), SubResource("Squad_Basalts"), SubResource("Squad_Geode")])
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Wall"), SubResource("Squad_Missile_nest"), SubResource("Squad_Raiders"), SubResource("Squad_Cruiser"), SubResource("Squad_Aegis"), SubResource("Squad_Screen"), SubResource("Squad_Escorted"), SubResource("Squad_Corsairs"), SubResource("Squad_Scrappers"), SubResource("Squad_Assault"), SubResource("Squad_Flares"), SubResource("Squad_Battle_carrier"), SubResource("Squad_Pincers"), SubResource("Squad_Husk"), SubResource("Squad_Harrow"), SubResource("Squad_Monoliths"), SubResource("Squad_Basalts"), SubResource("Squad_Geode"), SubResource("Squad_Ticks"), SubResource("Squad_Pendulums"), SubResource("Squad_Sundials"), SubResource("Squad_Hourglass"), SubResource("Squad_Escapement")])
 
 [sub_resource type="Resource" id="Wave_20_0"]
 script = ExtResource("3_wavedata")
@@ -1751,7 +1846,7 @@ FirstRow = 17
 UsesLayouts = true
 EncounterScene = ExtResource("8_combatencounter")
 Threat = 14
-Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Brood"), SubResource("Squad_Raiders"), SubResource("Squad_Missile_nest"), SubResource("Squad_Boarders"), SubResource("Squad_Aegis"), SubResource("Squad_Scrappers"), SubResource("Squad_Flares"), SubResource("Squad_Battle_carrier"), SubResource("Squad_Harrow"), SubResource("Squad_Barbs"), SubResource("Squad_Geode"), SubResource("Squad_Shards")])
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Brood"), SubResource("Squad_Raiders"), SubResource("Squad_Missile_nest"), SubResource("Squad_Boarders"), SubResource("Squad_Aegis"), SubResource("Squad_Scrappers"), SubResource("Squad_Flares"), SubResource("Squad_Battle_carrier"), SubResource("Squad_Harrow"), SubResource("Squad_Barbs"), SubResource("Squad_Geode"), SubResource("Squad_Shards"), SubResource("Squad_Ticks"), SubResource("Squad_Pendulums"), SubResource("Squad_Sundials"), SubResource("Squad_Hourglass"), SubResource("Squad_Escapement")])
 Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_20_0")])
 
 [sub_resource type="Resource" id="Wave_21_0"]
@@ -1771,7 +1866,7 @@ FirstRow = 20
 UsesLayouts = true
 EncounterScene = ExtResource("8_combatencounter")
 Threat = 22
-Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Jammer_guard"), SubResource("Squad_Wall"), SubResource("Squad_Miners"), SubResource("Squad_Patrol"), SubResource("Squad_Fog"), SubResource("Squad_Aegis"), SubResource("Squad_Screen"), SubResource("Squad_Escorted"), SubResource("Squad_Corsairs"), SubResource("Squad_Flares"), SubResource("Squad_Tether"), SubResource("Squad_Battle_carrier"), SubResource("Squad_Sickles"), SubResource("Squad_Pincers"), SubResource("Squad_Spindles"), SubResource("Squad_Barbs")])
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Jammer_guard"), SubResource("Squad_Wall"), SubResource("Squad_Miners"), SubResource("Squad_Patrol"), SubResource("Squad_Fog"), SubResource("Squad_Aegis"), SubResource("Squad_Screen"), SubResource("Squad_Escorted"), SubResource("Squad_Corsairs"), SubResource("Squad_Flares"), SubResource("Squad_Tether"), SubResource("Squad_Battle_carrier"), SubResource("Squad_Sickles"), SubResource("Squad_Pincers"), SubResource("Squad_Spindles"), SubResource("Squad_Barbs"), SubResource("Squad_Ticks"), SubResource("Squad_Pendulums"), SubResource("Squad_Sundials"), SubResource("Squad_Hourglass"), SubResource("Squad_Escapement")])
 Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_21_0")])
 
 [sub_resource type="Resource" id="Wave_22_0"]
@@ -1973,6 +2068,7 @@ script = ExtResource("3_wavedata")
 Enemy = ExtResource("mirror")
 Position = Vector2(0, -1000)
 FacingDegrees = 180.0
+Toughness = 0.9
 IsFixed = true
 
 [sub_resource type="Resource" id="Wave_32_0"]
@@ -2679,7 +2775,7 @@ EncounterScene = ExtResource("stationencounter")
 Threat = 13
 SquadCount = 4
 SquadDelay = 0.0
-Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Bandits"), SubResource("Squad_Patrol"), SubResource("Squad_Missile_nest"), SubResource("Squad_Screen"), SubResource("Squad_Wall"), SubResource("Squad_Raiders"), SubResource("Squad_Boarders"), SubResource("Squad_Darts"), SubResource("Squad_Escorted"), SubResource("Squad_Bombers"), SubResource("Squad_Scrappers"), SubResource("Squad_Fog"), SubResource("Squad_Corsairs"), SubResource("Squad_Assault"), SubResource("Squad_Flares"), SubResource("Squad_Jammer_guard"), SubResource("Squad_Tether"), SubResource("Squad_Cruiser"), SubResource("Squad_Aegis"), SubResource("Squad_Battery"), SubResource("Squad_Battle_carrier")])
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Bandits"), SubResource("Squad_Patrol"), SubResource("Squad_Missile_nest"), SubResource("Squad_Screen"), SubResource("Squad_Wall"), SubResource("Squad_Raiders"), SubResource("Squad_Boarders"), SubResource("Squad_Darts"), SubResource("Squad_Escorted"), SubResource("Squad_Bombers"), SubResource("Squad_Scrappers"), SubResource("Squad_Fog"), SubResource("Squad_Corsairs"), SubResource("Squad_Assault"), SubResource("Squad_Flares"), SubResource("Squad_Jammer_guard"), SubResource("Squad_Tether"), SubResource("Squad_Cruiser"), SubResource("Squad_Aegis"), SubResource("Squad_Battery"), SubResource("Squad_Battle_carrier"), SubResource("Squad_Ticks"), SubResource("Squad_Pendulums"), SubResource("Squad_Sundials"), SubResource("Squad_Hourglass"), SubResource("Squad_Escapement")])
 Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_station_0"), SubResource("Wave_station_0_2"), SubResource("Wave_station_0_3"), SubResource("Wave_station_0_4"), SubResource("Wave_station_1"), SubResource("Wave_station_2"), SubResource("Wave_station_3"), SubResource("Wave_station_4"), SubResource("Wave_station_5"), SubResource("Wave_station_6"), SubResource("Wave_station_7"), SubResource("Wave_station_8"), SubResource("Wave_station_9")])
 
 [sub_resource type="Resource" id="Encounter_lithoids"]
@@ -2761,6 +2857,7 @@ script = ExtResource("3_wavedata")
 Enemy = ExtResource("maw")
 Position = Vector2(0, -950)
 FacingDegrees = 180.0
+Toughness = 0.9
 IsFixed = true
 IsLeader = true
 
@@ -2805,7 +2902,43 @@ SquadDelay = 34.0
 Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Scrappers"), SubResource("Squad_Raiders"), SubResource("Squad_Patrol")])
 Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_bad_ship")])
 
+[sub_resource type="Resource" id="Encounter_caretakers"]
+script = ExtResource("2_encounterdata")
+EncounterId = 52
+EncounterName = "Caretakers"
+Objective = "Destroy the machines"
+FirstRow = 20
+UsesLayouts = true
+EncounterScene = ExtResource("8_combatencounter")
+Threat = 18
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Ticks"), SubResource("Squad_Pendulums"), SubResource("Squad_Sundials"), SubResource("Squad_Hourglass"), SubResource("Squad_Escapement")])
+
+[sub_resource type="Resource" id="Wave_midnight_0"]
+script = ExtResource("3_wavedata")
+Enemy = ExtResource("midnight")
+Position = Vector2(0, -950)
+FacingDegrees = 180.0
+IsFixed = true
+IsLeader = true
+
+[sub_resource type="Resource" id="Encounter_midnight"]
+script = ExtResource("2_encounterdata")
+EncounterId = 53
+EncounterName = "Midnight"
+Objective = "Destroy the big clock"
+Targets = Array[PackedScene]([ExtResource("midnight")])
+Type = 2
+FirstRow = 22
+UsesLayouts = true
+EncounterScene = ExtResource("8_combatencounter")
+Threat = 4
+SquadCount = 2
+FirstSquadDelay = 22.0
+SquadDelay = 32.0
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Ticks"), SubResource("Squad_Pendulums")])
+Waves = Array[ExtResource("3_wavedata")]([SubResource("Wave_midnight_0")])
+
 [resource]
 script = ExtResource("1_encounterdatabase")
-Encounters = Array[ExtResource("2_encounterdata")]([SubResource("Encounter_0"), SubResource("Encounter_1"), SubResource("Encounter_2"), SubResource("Encounter_3"), SubResource("Encounter_4"), SubResource("Encounter_5"), SubResource("Encounter_6"), SubResource("Encounter_7"), SubResource("Encounter_8"), SubResource("Encounter_9"), SubResource("Encounter_10"), SubResource("Encounter_11"), SubResource("Encounter_12"), SubResource("Encounter_13"), SubResource("Encounter_14"), SubResource("Encounter_15"), SubResource("Encounter_16"), SubResource("Encounter_17"), SubResource("Encounter_18"), SubResource("Encounter_19"), SubResource("Encounter_20"), SubResource("Encounter_21"), SubResource("Encounter_22"), SubResource("Encounter_23"), SubResource("Encounter_24"), SubResource("Encounter_25"), SubResource("Encounter_26"), SubResource("Encounter_27"), SubResource("Encounter_28"), SubResource("Encounter_29"), SubResource("Encounter_30"), SubResource("Encounter_31"), SubResource("Encounter_32"), SubResource("Encounter_33"), SubResource("Encounter_34"), SubResource("Encounter_vanguard"), SubResource("Encounter_picket"), SubResource("Encounter_airfield"), SubResource("Encounter_reaver"), SubResource("Encounter_hulk"), SubResource("Encounter_wreck_field"), SubResource("Encounter_flagship"), SubResource("Encounter_kraken"), SubResource("Encounter_ring"), SubResource("Encounter_station"), SubResource("Encounter_insectoids"), SubResource("Encounter_harrow"), SubResource("Encounter_maw"), SubResource("Encounter_lithoids"), SubResource("Encounter_geode"), SubResource("Encounter_colossus"), SubResource("Encounter_bad_ship")])
+Encounters = Array[ExtResource("2_encounterdata")]([SubResource("Encounter_0"), SubResource("Encounter_1"), SubResource("Encounter_2"), SubResource("Encounter_3"), SubResource("Encounter_4"), SubResource("Encounter_5"), SubResource("Encounter_6"), SubResource("Encounter_7"), SubResource("Encounter_8"), SubResource("Encounter_9"), SubResource("Encounter_10"), SubResource("Encounter_11"), SubResource("Encounter_12"), SubResource("Encounter_13"), SubResource("Encounter_14"), SubResource("Encounter_15"), SubResource("Encounter_16"), SubResource("Encounter_17"), SubResource("Encounter_18"), SubResource("Encounter_19"), SubResource("Encounter_20"), SubResource("Encounter_21"), SubResource("Encounter_22"), SubResource("Encounter_23"), SubResource("Encounter_24"), SubResource("Encounter_25"), SubResource("Encounter_26"), SubResource("Encounter_27"), SubResource("Encounter_28"), SubResource("Encounter_29"), SubResource("Encounter_30"), SubResource("Encounter_31"), SubResource("Encounter_32"), SubResource("Encounter_33"), SubResource("Encounter_34"), SubResource("Encounter_vanguard"), SubResource("Encounter_picket"), SubResource("Encounter_airfield"), SubResource("Encounter_reaver"), SubResource("Encounter_hulk"), SubResource("Encounter_wreck_field"), SubResource("Encounter_flagship"), SubResource("Encounter_kraken"), SubResource("Encounter_ring"), SubResource("Encounter_station"), SubResource("Encounter_insectoids"), SubResource("Encounter_harrow"), SubResource("Encounter_maw"), SubResource("Encounter_lithoids"), SubResource("Encounter_geode"), SubResource("Encounter_colossus"), SubResource("Encounter_bad_ship"), SubResource("Encounter_caretakers"), SubResource("Encounter_midnight")])
 Layouts = Array[ExtResource("46_layoutdata")]([SubResource("Layout_0"), SubResource("Layout_1"), SubResource("Layout_2"), SubResource("Layout_3"), SubResource("Layout_4")])

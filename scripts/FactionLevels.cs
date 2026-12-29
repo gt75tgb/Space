@@ -1,6 +1,7 @@
-// The levels in both factions, and everything that they change in a run. In a run
+// The levels in both factions and the number of clues (see Clues), and everything that they
+// change in a run. In a run
 // they are those of the host, and everything else only asks this.
-public readonly record struct FactionLevels(int Meridian, int Skarn)
+public readonly record struct FactionLevels(int Meridian, int Skarn, int Clues = 0)
 {
 	// How much the levels between the weapons give
 	public const float FasterShields = 0.1f;
@@ -18,10 +19,10 @@ public readonly record struct FactionLevels(int Meridian, int Skarn)
 	};
 
 	// Whether shops and rewards can have it
-	public bool Has(ItemData item) => Has(item.UnlockedBy, item.UnlockLevel);
+	public bool Has(ItemData item) => Clues >= item.NeedsClues && Has(item.UnlockedBy, item.UnlockLevel);
 
 	// Whether markets and packages can have it
-	public bool Has(ShipData ship) => Has(ship.UnlockedBy, ship.UnlockLevel);
+	public bool Has(ShipData ship) => Clues >= ship.NeedsClues && Has(ship.UnlockedBy, ship.UnlockLevel);
 
 	private bool Has(Faction faction, int level) => faction == Faction.None || Get(faction) >= level;
 

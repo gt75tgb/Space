@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/Hourglass.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://sprites/Hourglass.png" id="2_picture"]
+
+[sub_resource type="ConvexPolygonShape2D" id="Shape_body"]
+points = PackedVector2Array(-64, -104, 64, -104, 74, 0, 64, 104, -64, 104, -74, 0)
+
+[node name="Hourglass" type="CharacterBody2D"]
+script = ExtResource("1_script")
+Mass = 1.0
+Tip = "Turns others back to what they were. Hit it while the line is there"
+MaxHull = 170.0
+MaxArmor = 80.0
+Speed = 50.0
+Acceleration = 80.0
+TurnSpeed = 0.6
+WreckRadius = 170.0
+Cost = 10
+Role = 4
+FirstRow = 22
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_body")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_picture")

@@ -65,5 +65,5 @@ RotationSpeed = 2.0
 script = ExtResource("rail")
 AimTime = 2.2
 LockTime = 0.7
-RestTime = 6.0
-Shots = 2
+RestTime = 5.0
+Shots = 3

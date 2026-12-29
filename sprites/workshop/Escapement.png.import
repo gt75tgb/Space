@@ -1,0 +1,14 @@
+[remap]
+
+importer="image"
+type="Image"
+uid="uid://bo17athdtuqdb"
+path="res://.godot/imported/Escapement.png-3c5ba5452d8ffdba6e9547a5aa1fe01f.image"
+
+[deps]
+
+source_file="res://sprites/workshop/Escapement.png"
+dest_files=["res://.godot/imported/Escapement.png-3c5ba5452d8ffdba6e9547a5aa1fe01f.image"]
+
+[params]
+
