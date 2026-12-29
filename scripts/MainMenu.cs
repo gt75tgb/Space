@@ -4,7 +4,7 @@ using Godot;
 // Multiplayer, see MultiplayerPage.
 public partial class MainMenu : Control, ILooks
 {
-	private static readonly string[] Buttons = { "SoloButton", "MultiplayerButton", "LogbookButton", "OptionsButton", "QuitButton" };
+	private static readonly string[] Buttons = { "SoloButton", "SplitButton", "MultiplayerButton", "LogbookButton", "OptionsButton", "QuitButton" };
 
 	private NetworkManager _network;
 
@@ -37,8 +37,8 @@ public partial class MainMenu : Control, ILooks
 	// On a PC the buttons are on the left, and there is something to look at beside them
 	public void RefreshLook()
 	{
-		var first = UiLook.IsLogbook ? new Rect2(64f, 262f, 330f, 54f) : new Rect2(44f, 252f, 320f, 56f);
-		float step = first.Size.Y + (UiLook.IsLogbook ? 8f : 10f);
+		var first = UiLook.IsLogbook ? new Rect2(64f, 262f, 330f, 50f) : new Rect2(44f, 242f, 320f, 50f);
+		float step = first.Size.Y + (UiLook.IsLogbook ? 7f : 8f);
 
 		GetNode<Label>("TitleLabel").Visible = false;
 		GetNode<Backdrop>("../Backdrop").HasStars = UiLook.IsGunmetal;
@@ -47,6 +47,8 @@ public partial class MainMenu : Control, ILooks
 		{
 			var button = GetNode<Button>(Buttons[i]);
 
+			// Not on phones, where nobody comes here
+			button.Visible = true;
 			button.Position = first.Position + new Vector2(0f, step * i);
 			button.Size = first.Size;
 			button.Alignment = HorizontalAlignment.Left;
@@ -59,6 +61,14 @@ public partial class MainMenu : Control, ILooks
 	private void OnSoloPressed()
 	{
 		_network.PlayAlone(Settings.PlayerName);
+	}
+
+	private void OnSplitPressed()
+	{
+		// Whoever has come here with a controller already has the first place
+		bool hasPad = FightInput.Device == InputDevice.Pad;
+
+		_network.PlaySplit(hasPad ? new[] { (SplitMenu.GetName(1), Seats.First.Pad.Device) } : System.Array.Empty<(string, int)>());
 	}
 
 	private void OnMultiplayerPressed()

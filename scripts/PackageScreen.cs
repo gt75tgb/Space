@@ -33,7 +33,7 @@ public partial class PackageScreen : Control
 	private int _storedAfter = -1;
 	private bool _isEndSure;
 
-	private RunState.PlayerState Player => _run.State.Players[Multiplayer.GetUniqueId()];
+	private RunState.PlayerState Player => _run.State.Players[Seats.IdOf(this)];
 
 	public override void _Ready()
 	{
@@ -140,7 +140,7 @@ public partial class PackageScreen : Control
 	// Also called when the others pick something
 	private void Refresh()
 	{
-		if (!IsInsideTree() || !_run.State.Players.ContainsKey(Multiplayer.GetUniqueId()))
+		if (!IsInsideTree() || !_run.State.Players.ContainsKey(Seats.IdOf(this)))
 			return;
 
 		RunState.PlayerState player = Player;
@@ -154,7 +154,7 @@ public partial class PackageScreen : Control
 		_shown = current;
 		_gear.ShowPlayer(
 			player,
-			UiStyle.GetPlayerColor(_run.State.Players.Keys, Multiplayer.GetUniqueId()),
+			UiStyle.GetPlayerColor(_run.State.Players.Keys, Seats.IdOf(this)),
 			_run.State.Depth,
 			_run.State.Unlocks
 		);
@@ -191,7 +191,7 @@ public partial class PackageScreen : Control
 	private void AskPlaces(int index, List<int> places)
 	{
 		RunState state = _run.State;
-		long id = Multiplayer.GetUniqueId();
+		long id = Seats.IdOf(this);
 
 		if (_storedAfter >= 0 || index >= Player.Packages.Count)
 			return;
@@ -233,7 +233,7 @@ public partial class PackageScreen : Control
 		Sounds.Play(Sound.Reward);
 		_storedAfter = hasShip
 			? Player.Storage.Count
-			: _run.State.PreviewPackage(Multiplayer.GetUniqueId(), index, places).Storage.Count;
+			: _run.State.PreviewPackage(Seats.IdOf(this), index, places).Storage.Count;
 
 		for (int i = 0; i < _cards.Count; i++)
 			_cards[i].ShowPicked(i == index);
@@ -245,7 +245,7 @@ public partial class PackageScreen : Control
 	// wasn't asked about, they may want to swap it before the next wave.
 	private void FinishPick(RunState.PlayerState player)
 	{
-		if (_lobby.IsLocalReady || _goButton.Visible)
+		if (_lobby.IsReady(Seats.IdOf(this)) || _goButton.Visible)
 			return;
 
 		if (_storedAfter >= 0 && player.Storage.Count <= _storedAfter)
@@ -266,7 +266,10 @@ public partial class PackageScreen : Control
 
 		_goButton.Visible = true;
 		_goButton.Disabled = true;
-		_lobby.SetLocalReady(true);
+
+		// Also reached without a click
+		using (Seats.As(Seats.Of(this)))
+			_lobby.SetLocalReady(true);
 	}
 
 	// =========================
@@ -309,7 +312,7 @@ public partial class PackageScreen : Control
 		MountPicker.Open(
 			this,
 			Player,
-			UiStyle.GetPlayerColor(_run.State.Players.Keys, Multiplayer.GetUniqueId()),
+			UiStyle.GetPlayerColor(_run.State.Players.Keys, Seats.IdOf(this)),
 			itemId,
 			place => _run.EquipStoredAt(itemId, place),
 			false
@@ -337,11 +340,13 @@ public partial class PackageScreen : Control
 
 		int ready = _lobby.Players.Values.Count(player => player.Ready);
 
-		_endButton.Visible = _run.State?.HasWonArena == true && _lobby.IsLeader;
+		_endButton.Visible = _run.State?.HasWonArena == true && _lobby.IsLeading(Seats.IdOf(this));
 		_endButton.Text = _isEndSure ? "Sure? You keep the win" : "End the arena here";
 
 		_waitingLabel.Text = _goButton.Visible && !_goButton.Disabled
 			? FightInput.Adapt("Not everything fits on your ship. Click on your items to swap them")
+			: Seats.IsSplit && _cards.Count > 0
+			? Words.T($"{ready} of {_lobby.Players.Count} players are done  ·  {PadSigns.GetName(JoyButton.X)} explains a package")
 			: _lobby.Players.Count > 1
 			? Words.T($"{ready} of {_lobby.Players.Count} players are done")
 			: "";

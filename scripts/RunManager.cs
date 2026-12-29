@@ -279,6 +279,61 @@ public partial class RunManager : Node
 		OnLobbyUpdated();
 	}
 
+	// =========================
+	// SPLIT SCREEN
+	// =========================
+
+	// Whether somebody can stop here without ending it for the others
+	public bool CanLeaveSeat => Seats.IsSplit && _run != null && State != null && Seats.All.Count > 1 && CurrentPhase != Phase.Complete;
+
+	// They have stopped playing, and the others go on. The same as a lost connection.
+	public void LeaveSeat(Seat seat)
+	{
+		if (!CanLeaveSeat)
+			return;
+
+		bool wasBack = IsBack(seat.Id);
+
+		Seats.Remove(seat);
+		_run.RemoveSeat(seat);
+
+		// The big page was theirs
+		if (wasBack)
+			_run.ShowStop(null, Seats.First);
+
+		_lobby.RemoveSeat(seat.Id);
+	}
+
+	// What is said on the map while somebody is away, empty when nobody is
+	public string DescribeAway()
+	{
+		return CurrentPhase == Phase.Map && State?.AwayNames.Any() == true
+			? Words.T($"{string.Join(", ", State.AwayNames):raw} can come back: press a button on a free controller")
+			: "";
+	}
+
+	// Somebody without a seat has pressed a button. They take the first ship without a player,
+	// but not in a fight, because it has no room for one more.
+	public void BringBack(int device)
+	{
+		if (_run == null || CurrentPhase != Phase.Map || State?.AwayNames.FirstOrDefault() is not { } name)
+			return;
+
+		Seat seat = Seats.Add(name, device);
+
+		_lobby.AddSeat(seat);
+
+		var (vote, _) = State.Return(seat.Id, name, false);
+
+		_run.AddSeat(seat);
+		BroadcastState();
+
+		if (vote is int index)
+			Rpc(MethodName.ReceiveSuggestion, seat.Id, index);
+
+		TravelWhenAllVoted();
+	}
+
 	// Host only, when nobody who is still here has a ship. Keeps the saved run,
 	// because whoever left may come back.
 	private void StopRun()
@@ -303,7 +358,7 @@ public partial class RunManager : Node
 	private bool SenderIsLeader()
 	{
 		return Multiplayer.IsServer() &&
-			Multiplayer.GetRemoteSenderId() == _lobby.LeaderId;
+			Seats.GetAsker(Multiplayer) == _lobby.LeaderId;
 	}
 
 	// =========================
@@ -366,10 +421,15 @@ public partial class RunManager : Node
 	{
 		CurrentPhase = Phase.Loadout;
 		_lobby.DailyDate = dailyDate;
-		_lobby.LoadoutSeed = dailyDate > 0
-			? DailyRun.Mix(dailyDate, (int)SeedUse.Loadout)
-			: new Random().Next();
-		GetTree().ChangeSceneToFile("res://ShipSetup.tscn");
+
+		foreach (Seat seat in Seats.All)
+		{
+			seat.LoadoutSeed = dailyDate > 0
+				? DailyRun.Mix(dailyDate, (int)SeedUse.Loadout)
+				: new Random().Next();
+		}
+
+		SplitScreen.ChangeScene(GetTree(), Seats.IsSplit ? "res://SplitLoadout.tscn" : "res://ShipSetup.tscn");
 	}
 
 	// =========================
@@ -389,14 +449,14 @@ public partial class RunManager : Node
 		EarnedXp = 0;
 		HasNewBest = false;
 		_logged = null;
-		GetTree().ChangeSceneToFile("res://Run.tscn");
+		SplitScreen.ChangeScene(GetTree(), "res://Run.tscn");
 	}
 
 	// Called by the run scene once it is in the tree
 	public void OnRunLoaded(Run run)
 	{
 		_run = run;
-		RpcId(1, MethodName.ReportLoaded);
+		Seats.ForAll(_ => RpcId(1, MethodName.ReportLoaded));
 	}
 
 	public void OnRunClosed()
@@ -410,16 +470,16 @@ public partial class RunManager : Node
 		if (!Multiplayer.IsServer())
 			return;
 
-		if (_arriving.Contains(Multiplayer.GetRemoteSenderId()))
+		if (_arriving.Contains(Seats.GetAsker(Multiplayer)))
 		{
-			LetIn(Multiplayer.GetRemoteSenderId());
+			LetIn(Seats.GetAsker(Multiplayer));
 			return;
 		}
 
 		if (CurrentPhase != Phase.Loading)
 			return;
 
-		_loaded.Add(Multiplayer.GetRemoteSenderId());
+		_loaded.Add(Seats.GetAsker(Multiplayer));
 		StartWhenAllLoaded();
 	}
 
@@ -537,7 +597,7 @@ public partial class RunManager : Node
 	private void EnterPhase(int phase)
 	{
 		// Somebody who comes back is still loading, and gets this again afterwards
-		if (_run == null || State?.Players.ContainsKey(Multiplayer.GetUniqueId()) != true)
+		if (_run == null || !Seats.All.Any(seat => State?.Players.ContainsKey(seat.Id) == true))
 			return;
 
 		if (CurrentPhase == Phase.Map && (Phase)phase is not (Phase.Map or Phase.Complete))
@@ -602,7 +662,7 @@ public partial class RunManager : Node
 
 	// Whether somebody has gone back from the map to the current stop, for what they have
 	// left there. The phase is still the map, and the party can't travel without them.
-	private bool IsBack(long playerId)
+	public bool IsBack(long playerId)
 	{
 		return CurrentPhase == Phase.Map &&
 			State?.CurrentNode != null &&
@@ -610,7 +670,8 @@ public partial class RunManager : Node
 			vote == State.Position;
 	}
 
-	public bool IsLocalBack => IsBack(Multiplayer.GetUniqueId());
+	// Anybody at this PC
+	public bool IsLocalBack => Seats.All.Any(seat => IsBack(seat.Id));
 
 	// Whether this player votes for a stop that comes next
 	public bool HasVoted(long playerId) => Suggestions.ContainsKey(playerId) && !IsBack(playerId);
@@ -621,23 +682,23 @@ public partial class RunManager : Node
 		return CurrentPhase == stop || (IsBack(playerId) && State.FindOpenStop(playerId) == stop);
 	}
 
-	// This player is done with the screen of a stop. Whoever has gone back there sees the
+	// Whoever is asking is done with the screen of a stop. Whoever has gone back there sees the
 	// map again.
 	public void FinishHere()
 	{
-		if (IsLocalBack)
+		if (IsBack(Seats.Current.Id))
 			SelectNode(NoNode);
 		else
 			_lobby.SetLocalReady(true);
 	}
 
 	// The ready marks of a stop stay until the next one, so they mean nothing after going back
-	public bool HasFinishedHere => !IsLocalBack && _lobby.IsLocalReady;
+	public bool HasFinishedHere(long playerId) => !IsBack(playerId) && _lobby.IsReady(playerId);
 
 	// What a screen says about the others. Done is what they are, for example "ready".
-	public string DescribeWaiting(string done)
+	public string DescribeWaiting(long playerId, string done)
 	{
-		if (IsLocalBack)
+		if (IsBack(playerId))
 			return State.Players.Count > 1 ? "The others wait on the map" : "";
 
 		int ready = _lobby.Players.Values.Count(player => player.Ready);
@@ -647,7 +708,7 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestNode(int index)
 	{
-		long id = Multiplayer.GetRemoteSenderId();
+		long id = Seats.GetAsker(Multiplayer);
 
 		if (!Multiplayer.IsServer() || CurrentPhase != Phase.Map || !State.Players.ContainsKey(id))
 			return;
@@ -795,7 +856,7 @@ public partial class RunManager : Node
 	private void ReceivePreview(string[] enemies, int[] counts, int[] primes)
 	{
 		_run.ShowPreview(new FightPreview(enemies, counts, primes));
-		RpcId(1, MethodName.ReportReadyToFight);
+		Seats.ForAll(_ => RpcId(1, MethodName.ReportReadyToFight));
 	}
 
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
@@ -804,7 +865,7 @@ public partial class RunManager : Node
 		if (!Multiplayer.IsServer())
 			return;
 
-		_readyToFight.Add(Multiplayer.GetRemoteSenderId());
+		_readyToFight.Add(Seats.GetAsker(Multiplayer));
 		StartFightWhenAllReady();
 	}
 
@@ -838,7 +899,7 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
 	private void ReceiveSuggestion(long playerId, int index)
 	{
-		bool wasBack = IsLocalBack;
+		bool wasBack = IsBack(playerId);
 
 		if (index == NoNode)
 			Suggestions.Remove(playerId);
@@ -847,8 +908,8 @@ public partial class RunManager : Node
 
 		EmitSignal(SignalName.RunChanged);
 
-		if (IsLocalBack != wasBack)
-			_run?.ShowStop(IsLocalBack ? State.FindOpenStop(playerId) : null);
+		if (IsBack(playerId) != wasBack && Seats.Find(playerId) is { } seat)
+			_run?.ShowStop(wasBack ? null : State.FindOpenStop(playerId), seat);
 	}
 
 	// =========================
@@ -884,8 +945,8 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestResupply()
 	{
-		if (CanTrade(Multiplayer.GetRemoteSenderId()) &&
-			State.TryBuyResupply(Multiplayer.GetRemoteSenderId()))
+		if (CanTrade(Seats.GetAsker(Multiplayer)) &&
+			State.TryBuyResupply(Seats.GetAsker(Multiplayer)))
 		{
 			BroadcastState();
 		}
@@ -899,9 +960,9 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestLargeMount()
 	{
-		if (CanTrade(Multiplayer.GetRemoteSenderId()) &&
-			IsAt(Multiplayer.GetRemoteSenderId(), Phase.Market) &&
-			State.TryOpenLargeMount(Multiplayer.GetRemoteSenderId()))
+		if (CanTrade(Seats.GetAsker(Multiplayer)) &&
+			IsAt(Seats.GetAsker(Multiplayer), Phase.Market) &&
+			State.TryOpenLargeMount(Seats.GetAsker(Multiplayer)))
 		{
 			BroadcastState();
 		}
@@ -922,7 +983,7 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestShip(int shipId)
 	{
-		long id = Multiplayer.GetRemoteSenderId();
+		long id = Seats.GetAsker(Multiplayer);
 		bool isMarket = IsAt(id, Phase.Market);
 
 		if (Multiplayer.IsServer() &&
@@ -936,7 +997,7 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestSend(long playerId)
 	{
-		long id = Multiplayer.GetRemoteSenderId();
+		long id = Seats.GetAsker(Multiplayer);
 
 		if (Multiplayer.IsServer() &&
 			(IsAt(id, Phase.Market) || IsAt(id, Phase.Reward)) &&
@@ -949,8 +1010,8 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestArmor()
 	{
-		if (CanTrade(Multiplayer.GetRemoteSenderId()) &&
-			State.TryBuyArmor(Multiplayer.GetRemoteSenderId()))
+		if (CanTrade(Seats.GetAsker(Multiplayer)) &&
+			State.TryBuyArmor(Seats.GetAsker(Multiplayer)))
 		{
 			BroadcastState();
 		}
@@ -959,8 +1020,8 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestRepair()
 	{
-		if (CanTrade(Multiplayer.GetRemoteSenderId()) &&
-			State.TryBuyRepair(Multiplayer.GetRemoteSenderId()))
+		if (CanTrade(Seats.GetAsker(Multiplayer)) &&
+			State.TryBuyRepair(Seats.GetAsker(Multiplayer)))
 		{
 			BroadcastState();
 		}
@@ -1036,8 +1097,8 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestBuy(int offerIndex)
 	{
-		if (CanTrade(Multiplayer.GetRemoteSenderId()) &&
-			State.TryBuy(Multiplayer.GetRemoteSenderId(), offerIndex))
+		if (CanTrade(Seats.GetAsker(Multiplayer)) &&
+			State.TryBuy(Seats.GetAsker(Multiplayer), offerIndex))
 		{
 			BroadcastState();
 		}
@@ -1046,8 +1107,8 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestSell(int mountId)
 	{
-		if (CanTrade(Multiplayer.GetRemoteSenderId()) &&
-			State.TrySell(Multiplayer.GetRemoteSenderId(), mountId))
+		if (CanTrade(Seats.GetAsker(Multiplayer)) &&
+			State.TrySell(Seats.GetAsker(Multiplayer), mountId))
 		{
 			BroadcastState();
 		}
@@ -1056,8 +1117,8 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestSellStored(int itemId)
 	{
-		if (CanTrade(Multiplayer.GetRemoteSenderId()) &&
-			State.TrySellStored(Multiplayer.GetRemoteSenderId(), itemId))
+		if (CanTrade(Seats.GetAsker(Multiplayer)) &&
+			State.TrySellStored(Seats.GetAsker(Multiplayer), itemId))
 		{
 			BroadcastState();
 		}
@@ -1066,8 +1127,8 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestStore(int mountId)
 	{
-		if (CanChangeEquipment(Multiplayer.GetRemoteSenderId()) &&
-			State.TryStore(Multiplayer.GetRemoteSenderId(), mountId))
+		if (CanChangeEquipment(Seats.GetAsker(Multiplayer)) &&
+			State.TryStore(Seats.GetAsker(Multiplayer), mountId))
 		{
 			BroadcastState();
 		}
@@ -1076,11 +1137,11 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestEquip(int itemId)
 	{
-		if (CanChangeEquipment(Multiplayer.GetRemoteSenderId()) &&
+		if (CanChangeEquipment(Seats.GetAsker(Multiplayer)) &&
 			State.TryEquip(
-				Multiplayer.GetRemoteSenderId(),
+				Seats.GetAsker(Multiplayer),
 				itemId,
-				TakePlaces(Multiplayer.GetRemoteSenderId()).FirstOrDefault()))
+				TakePlaces(Seats.GetAsker(Multiplayer)).FirstOrDefault()))
 		{
 			BroadcastState();
 		}
@@ -1243,7 +1304,7 @@ public partial class RunManager : Node
 		{
 			Rpc(
 				MethodName.ReceiveSuggestion,
-				Multiplayer.GetRemoteSenderId(),
+				Seats.GetAsker(Multiplayer),
 				GetSuggestion(index, playerId)
 			);
 			return;
@@ -1280,9 +1341,9 @@ public partial class RunManager : Node
 			CurrentPhase == Phase.Reward &&
 			State.IsArena &&
 			State.TryPickPackage(
-				Multiplayer.GetRemoteSenderId(),
+				Seats.GetAsker(Multiplayer),
 				index,
-				TakePlaces(Multiplayer.GetRemoteSenderId())))
+				TakePlaces(Seats.GetAsker(Multiplayer))))
 		{
 			BroadcastState();
 		}
@@ -1297,7 +1358,7 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestUpgrade(int choice)
 	{
-		long id = Multiplayer.GetRemoteSenderId();
+		long id = Seats.GetAsker(Multiplayer);
 
 		if (!CanTrade(id) || !State.Players.TryGetValue(id, out RunState.PlayerState player))
 			return;
@@ -1316,7 +1377,7 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestReward(int index, int choice)
 	{
-		long id = Multiplayer.GetRemoteSenderId();
+		long id = Seats.GetAsker(Multiplayer);
 
 		if (!Multiplayer.IsServer() ||
 			!IsAt(id, Phase.Reward) ||
@@ -1380,7 +1441,7 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestMoveAugment(int augment, int from, int to, int without)
 	{
-		long id = Multiplayer.GetRemoteSenderId();
+		long id = Seats.GetAsker(Multiplayer);
 
 		if (CanChangeAugments(id) && State.TryMoveAugment(id, (Augment)augment, from, to, (Augment)without))
 			FinishAugments();
@@ -1396,7 +1457,7 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestAugment(int index, int place)
 	{
-		long id = Multiplayer.GetRemoteSenderId();
+		long id = Seats.GetAsker(Multiplayer);
 
 		if (!Multiplayer.IsServer() || !IsAt(id, Phase.Reward) || !State.Players.TryGetValue(id, out RunState.PlayerState player))
 			return;
@@ -1419,7 +1480,7 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestEventAugment(int index, int place)
 	{
-		long id = Multiplayer.GetRemoteSenderId();
+		long id = Seats.GetAsker(Multiplayer);
 
 		if (!Multiplayer.IsServer() || !IsAt(id, Phase.Event) || !State.Players.TryGetValue(id, out RunState.PlayerState player))
 			return;
@@ -1441,7 +1502,7 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestBuyAugment(int index, int place)
 	{
-		long id = Multiplayer.GetRemoteSenderId();
+		long id = Seats.GetAsker(Multiplayer);
 
 		if (!CanTrade(id) || !State.Players.TryGetValue(id, out RunState.PlayerState player))
 			return;
@@ -1491,7 +1552,8 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestLobby()
 	{
-		if (!SenderIsLeader() || CurrentPhase != Phase.Complete)
+		// They sit next to each other
+		if (!(SenderIsLeader() || Seats.IsSplit) || CurrentPhase != Phase.Complete)
 			return;
 
 		_network.AcceptingPlayers = true;
@@ -1613,7 +1675,7 @@ public partial class RunManager : Node
 			return;
 
 		_run?.SetShipInput(
-			Multiplayer.GetRemoteSenderId(),
+			Seats.GetAsker(Multiplayer),
 			new ShipInput(
 				Mathf.Clamp(thrust, -1f, 1f),
 				Mathf.Clamp(turn, -1f, 1f),
@@ -1765,7 +1827,7 @@ public partial class RunManager : Node
 	private void RequestWings(int mountIndex, long targetId)
 	{
 		if (Multiplayer.IsServer() && CurrentPhase == Phase.Encounter)
-			_run?.Wings.Command(Multiplayer.GetRemoteSenderId(), mountIndex, targetId);
+			_run?.Wings.Command(Seats.GetAsker(Multiplayer), mountIndex, targetId);
 	}
 
 	// Host only
@@ -1818,7 +1880,7 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestPing(long enemyId, Vector2 position)
 	{
-		long sender = Multiplayer.GetRemoteSenderId();
+		long sender = Seats.GetAsker(Multiplayer);
 
 		if (Multiplayer.IsServer() &&
 			CurrentPhase == Phase.Encounter &&

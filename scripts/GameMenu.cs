@@ -38,7 +38,7 @@ public partial class GameMenu : RunChoices
 
 	protected override void ShowShip()
 	{
-		ShipData ship = Lobby.LocalShip;
+		ShipData ship = Seats.First.Ship;
 
 		var place = GetNode<Control>("ShipPanel/ShipPicture");
 
@@ -55,7 +55,7 @@ public partial class GameMenu : RunChoices
 	// The hull also depends on the levels of the host
 	private void ShowShipText()
 	{
-		ShipData ship = Lobby.LocalShip;
+		ShipData ship = Seats.First.Ship;
 
 		GetNode<Label>("ShipPanel/ShipLabel").Text =
 			Words.T($"{ship.ShipName}\n{ship.MaxHull + Lobby.Unlocks.ExtraHull} hull\n{ship.Description}");

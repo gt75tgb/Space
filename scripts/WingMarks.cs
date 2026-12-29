@@ -37,7 +37,7 @@ public partial class WingMarks : Node2D
 			return;
 
 		// As big as always when the camera is far away
-		float scale = NormalZoom / (GetViewport().GetCamera2D()?.Zoom.X ?? NormalZoom);
+		float scale = NormalZoom / _run.Zoom;
 
 		foreach (Wing wing in _run.Wings.All)
 		{

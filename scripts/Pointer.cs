@@ -68,19 +68,23 @@ public static class Pointer
 	}
 
 	// The same dot for a controller, which has no mouse: drawn at the aim, with this size
-	public static ImageTexture DotPicture { get; private set; }
-	public static Vector2 DotArea => (Vector2)DotSize * (_dot.IsLarge ? LargeDot : 1f);
+	public static (ImageTexture Picture, Vector2 Area) GetDot(bool isLarge, bool hasRing)
+	{
+		if (!_pictures.TryGetValue(hasRing, out ImageTexture picture))
+			_pictures[hasRing] = picture = ImageTexture.CreateFromImage(Draw(DotSize, PictureScale, hasRing ? RingedDot : Dot));
+
+		return (picture, (Vector2)DotSize * (isLarge ? LargeDot : 1f));
+	}
+
+	private static readonly System.Collections.Generic.Dictionary<bool, ImageTexture> _pictures = new();
 
 	// Bigger than it is shown, so that it stays sharp in a big window
 	private const float PictureScale = 3f;
 
 	private static void DrawDot()
 	{
-		string shapes = _dot.HasRing ? RingedDot : Dot;
-
-		DotPicture = ImageTexture.CreateFromImage(Draw(DotSize, PictureScale, shapes));
 		Set(Input.CursorShape.Cross, DotSize, DotMiddle, _scale * (_dot.IsLarge ? LargeDot : 1f),
-			shapes);
+			_dot.HasRing ? RingedDot : Dot);
 	}
 
 	// What the screen of a normal PC has. Windows makes its own cursor bigger on sharper ones,

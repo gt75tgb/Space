@@ -281,6 +281,9 @@ public partial class ItemBar : HBoxContainer, ILooks
 	}
 
 	// Ship is null when the player has none.
+	// Whose it is
+	public FightView View { get; set; }
+
 	public void Show(Ship ship)
 	{
 		if (ship != _ship)
@@ -300,8 +303,8 @@ public partial class ItemBar : HBoxContainer, ILooks
 			}
 
 			bool isHangar = ship.Mounts[pair.Key].Gun is Hangar;
-			bool isActive = !isHangar && (ship.Run.IsChosen(pair.Key) || ship.Data.FiresTogether);
-			bool isPicked = isHangar && ship.Run.PickedHangar == pair.Key;
+			bool isActive = !isHangar && (View.IsChosen(pair.Key) || ship.Data.FiresTogether);
+			bool isPicked = isHangar && View.PickedHangar == pair.Key;
 			bool isBlocked = ship.IsBlocked(ship.Mounts[pair.Key]);
 
 			bool isOut = isHangar && ship.Run.Wings.Find(ship.OwnerId, pair.Key)?.Order != WingOrder.Land;

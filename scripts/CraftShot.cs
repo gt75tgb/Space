@@ -57,6 +57,7 @@ public partial class CraftShot : Node2D
 		{
 			var hum = new AudioStreamPlayer2D
 			{
+				PanningStrength = FightSounds.Panning,
 				Bus = FightSounds.EffectsBus,
 				Stream = GD.Load<AudioStream>("res://audio/fight/beam_laser.wav"),
 				MaxDistance = 2200f,

@@ -163,8 +163,8 @@ public partial class RunCompleteScreen : Control
 	// Also called when the leader leaves and somebody else takes over
 	private void Refresh()
 	{
-		GetNode<Button>("LobbyButton").Visible = _lobby.IsLeader;
-		GetNode<Label>("WaitingLabel").Visible = !_lobby.IsLeader;
+		GetNode<Button>("LobbyButton").Visible = (Seats.IsSplit || _lobby.IsLeader);
+		GetNode<Label>("WaitingLabel").Visible = !(Seats.IsSplit || _lobby.IsLeader);
 	}
 
 	private void OnLobbyButtonPressed()

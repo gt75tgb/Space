@@ -1,7 +1,7 @@
 using Godot;
 
-// Puts a popup into the middle of the screen. On a touch screen it is also made as big as
-// there is room, because everything is so small there.
+// Puts a popup into the middle of the screen. On a touch screen and in the parts of a split screen
+// it is also made as big as there is room, because everything is so small there.
 public partial class PopupRoom : Container
 {
 	// Whatever is behind an open popup must not move, see SheetView
@@ -22,7 +22,8 @@ public partial class PopupRoom : Container
 		if (what != NotificationSortChildren)
 			return;
 
-		Rect2 room = FightInput.IsTouch ? SafeRoom.Get(this).Grow(-Margin) : new Rect2(Vector2.Zero, Size);
+		bool isBig = FightInput.IsTouch || GetViewport() is SeatView { IsShared: false };
+		Rect2 room = isBig ? SafeRoom.Get(this).Grow(-Margin) : new Rect2(Vector2.Zero, Size);
 
 		foreach (Node node in GetChildren())
 		{
@@ -30,7 +31,7 @@ public partial class PopupRoom : Container
 				continue;
 
 			Vector2 size = child.GetCombinedMinimumSize();
-			float scale = FightInput.IsTouch
+			float scale = isBig
 				? Mathf.Min(Mathf.Min(room.Size.X / size.X, room.Size.Y / size.Y), Biggest)
 				: 1f;
 

@@ -55,6 +55,16 @@ offset_bottom = 276.0
 theme_override_font_sizes/font_size = 20
 text = "Singleplayer"
 
+[node name="SplitButton" type="Button" parent="UI"]
+visible = false
+layout_mode = 0
+offset_left = 446.0
+offset_top = 536.0
+offset_right = 706.0
+offset_bottom = 586.0
+theme_override_font_sizes/font_size = 20
+text = "Split screen"
+
 [node name="MultiplayerButton" type="Button" parent="UI"]
 layout_mode = 0
 offset_left = 446.0
@@ -92,6 +102,7 @@ theme_override_font_sizes/font_size = 20
 text = "Quit game"
 
 [connection signal="pressed" from="UI/SoloButton" to="UI" method="OnSoloPressed"]
+[connection signal="pressed" from="UI/SplitButton" to="UI" method="OnSplitPressed"]
 [connection signal="pressed" from="UI/MultiplayerButton" to="UI" method="OnMultiplayerPressed"]
 [connection signal="pressed" from="UI/LogbookButton" to="UI" method="OnLogbookPressed"]
 [connection signal="pressed" from="UI/OptionsButton" to="UI" method="OnOptionsPressed"]

@@ -1,103 +1,44 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-// The controller. The only file that listens to one: in a fight its buttons press the same
-// actions as the keys (PadBindings), and menus get a cursor from it (PadCursor), so that nearly
-// nothing else has to know about it. Not on phones.
+// The controllers. The only file that listens to them, and gives what they say to the SeatPad of
+// the person who holds one. Without split screen that is always the same one, whatever
+// controller is used. Not on phones.
 public partial class Gamepad : Node
 {
 	// The mark of everything that comes from here and not from a real mouse or key
 	public const int EventDevice = 77;
 
-	// A stick has to be pushed this far to say that the controller is used now, because many
-	// never come back to the middle completely
-	private const float WakeFrom = 0.5f;
-
-	// Seconds until a direction that is held jumps again, and from then on
-	private const double FirstRepeat = 0.35;
-	private const double NextRepeat = 0.11;
-
-	private static readonly Dictionary<int, Vector2I> Directions = new()
-	{
-		[(int)JoyButton.DpadUp] = Vector2I.Up,
-		[(int)JoyButton.DpadDown] = Vector2I.Down,
-		[(int)JoyButton.DpadLeft] = Vector2I.Left,
-		[(int)JoyButton.DpadRight] = Vector2I.Right
-	};
-
 	// Checks every screen that opens, and lets made-up controllers through for tests
-	private static readonly bool IsChecking =
+	public static readonly bool IsChecking =
 		OS.IsDebugBuild() && OS.GetCmdlineUserArgs().Contains("--pad-check");
 
 	// It can leave the tree and come back
 	private const string KnownList = "known_to_gamepad";
 
-	// A trigger is pressed from the first number on, and let go below the second one
-	private const float TriggerFrom = 0.5f;
-	private const float TriggerUntil = 0.35f;
-
-	// The same for the stick that flies, for whatever only wants to know if it was pushed
-	private const float PushFrom = 0.3f;
-	private const float PushUntil = 0.2f;
-
-	// The button for the second set also looks ahead, but not when it is only there for a
-	// moment to press another one with it
-	private const ulong LookAfter = 250;
-
 	// So far a mouse has to move in one go until it is used again. A table shakes.
 	private const float MouseWake = 10f;
 	private const ulong MouseRest = 300;
 
-	private static Gamepad _own;
+	// In front of all menus
+	private const int FrameLayer = 100;
 
-	private PadCursor _cursor;
-	private Vector2 _left;
-	private Vector2 _right;
-	private int _heldWay = -1;
-	private double _repeatIn;
 	private float _mouseWay;
 	private ulong _mouseMoved;
 
-	// The one that was used last. The others are ignored until something is pressed there.
-	private int _device = -1;
+	// The one for the whole window, null on phones
+	public static PadCursor Cursor { get; private set; }
 
-	// What is held in a fight, and which action that was when it was pressed. The four ways of
-	// the stick have numbers below 0.
-	private readonly Dictionary<int, string> _pressed = new();
-	private readonly HashSet<int> _triggers = new();
-	private ulong? _secondSince;
-
-	private float _rumble;
-	private ulong _rumbleEnd;
-
-	private static bool IsInMenu => !FightInput.IsFighting;
+	private static SeatPad Pad => Seats.First.Pad;
 
 	// Gets the next button that is pressed, instead of everything else. Null means that Start
 	// was pressed, which never changes. For the options.
 	public static Action<PadKey?> Waiting { get; set; }
 
-	// What the sticks say in a fight, from the dead zone to the edge
-	public static Vector2 FlyStick => StickAim.Straighten(GetStick(!Settings.HasPadSwapped));
-	public static Vector2 AimStick => GetStick(Settings.HasPadSwapped);
-
-	public static bool IsLooking =>
-		_own?._secondSince is { } since && FightInput.IsFighting && Time.GetTicksMsec() - since >= LookAfter;
-
-	private static Vector2 GetStick(bool isLeft)
-	{
-		return _own == null || IsInMenu ? Vector2.Zero : Shape(isLeft ? _own._left : _own._right);
-	}
-
-	// Nothing in the middle, and never more than its edge
-	private static Vector2 Shape(Vector2 stick)
-	{
-		float length = stick.Length();
-		float zone = Settings.PadDeadZone;
-
-		return length <= zone ? Vector2.Zero : stick / length * Mathf.Min((length - zone) / (1f - zone), 1f);
-	}
+	// Hears every button of every controller before anybody else, with its device. True when it
+	// has used it. For the page where people take their places.
+	public static Func<int, JoyButton, bool> Joining { get; set; }
 
 	public override void _Ready()
 	{
@@ -108,7 +49,6 @@ public partial class Gamepad : Node
 			return;
 		}
 
-		_own = this;
 		ProcessMode = ProcessModeEnum.Always;
 
 		// Or every open copy of the game would do the same
@@ -116,24 +56,36 @@ public partial class Gamepad : Node
 
 		RemoveNormalButtons();
 
-		_cursor = new PadCursor(IsChecking);
-		AddChild(_cursor);
+		Cursor = new PadCursor(IsChecking);
+		AddChild(Cursor);
+
+		// Only seen in the menu of split screen
+		var layer = new CanvasLayer { Layer = FrameLayer };
+
+		AddChild(layer);
+		layer.AddChild(Cursor.CreateFrame());
 		Input.JoyConnectionChanged += OnConnectionChanged;
 		GetTree().NodeAdded += OnNodeAdded;
 	}
 
 	public override void _ExitTree()
 	{
-		if (_cursor == null)
+		if (Cursor == null)
 			return;
 
+		Cursor = null;
 		Input.JoyConnectionChanged -= OnConnectionChanged;
 		GetTree().NodeAdded -= OnNodeAdded;
 	}
 
-	// An open list is a window of its own, and gets everything that is pressed instead of us
 	private void OnNodeAdded(Node node)
 	{
+		// Two people can press a button at the same moment. The focus can only be in one place,
+		// and the click of the one who loses it would be lost too.
+		if (SplitScreen.Open != null && node is BaseButton button)
+			button.FocusMode = Control.FocusModeEnum.None;
+
+		// An open list is a window of its own, and gets everything that is pressed instead of us
 		if (node is not PopupMenu list || list.HasMeta(KnownList))
 			return;
 
@@ -156,35 +108,32 @@ public partial class Gamepad : Node
 
 	private void OnConnectionChanged(long device, bool isConnected)
 	{
-		if (!isConnected && device == _device)
-			LetGo();
+		if (isConnected)
+			return;
+
+		if (SplitScreen.Open is { } split)
+			split.LoseDevice((int)device);
+		else if (device == Pad.Device)
+			Pad.LetGo();
 	}
 
 	public override void _Notification(int what)
 	{
 		// What is let go now is never heard
-		if (what == NotificationApplicationFocusOut && _cursor != null)
-			LetGo();
-	}
+		if (what != NotificationApplicationFocusOut || Cursor == null)
+			return;
 
-	private void LetGo()
-	{
-		_left = _right = Vector2.Zero;
-		_heldWay = -1;
-		_secondSince = null;
-		_triggers.Clear();
-		ReleaseActions();
-		_cursor.Release(MouseButton.Left);
-		_cursor.Release(MouseButton.Right);
+		foreach (Seat seat in Seats.All)
+			seat.Pad.LetGo();
 	}
 
 	public override void _Input(InputEvent @event)
 	{
 		if (Listen(@event))
 			GetViewport().SetInputAsHandled();
-		else if (FightInput.Device == InputDevice.Pad && IsFromHand(@event))
+		else if (SplitScreen.Open == null && FightInput.Device == InputDevice.Pad && IsFromHand(@event))
 		{
-			LetGo();
+			Pad.LetGo();
 			SetDevice(InputDevice.Keys);
 		}
 	}
@@ -194,7 +143,7 @@ public partial class Gamepad : Node
 		if (@event is InputEventMouseButton { Pressed: true } or InputEventKey { Pressed: true })
 			return @event.Device != EventDevice;
 
-		if (@event is not InputEventMouseMotion motion || _cursor.HasMovedItself(motion))
+		if (@event is not InputEventMouseMotion motion || Cursor.HasMovedItself(motion))
 			return false;
 
 		ulong now = Time.GetTicksMsec();
@@ -213,11 +162,11 @@ public partial class Gamepad : Node
 		KeyBindings.RefreshNames();
 
 		// Screens build their lists again then, so not before the cursor knows where it is
-		if (IsInMenu)
+		if (!Seats.First.Controls.IsFighting)
 			Callable.From(RefreshTexts).CallDeferred();
 	}
 
-	private void RefreshTexts()
+	public void RefreshTexts()
 	{
 		GetNode<LobbyManager>("/root/LobbyManager").RefreshTexts();
 		GetNode<RunManager>("/root/RunManager").RefreshTexts();
@@ -229,271 +178,143 @@ public partial class Gamepad : Node
 		if (@event is not (InputEventJoypadButton or InputEventJoypadMotion) || !IsKnown(@event.Device))
 			return false;
 
-		if (@event is InputEventJoypadButton button)
-			Hear(button.Device, (int)button.ButtonIndex, button.Pressed);
-		else if (@event is InputEventJoypadMotion { Axis: JoyAxis.TriggerLeft or JoyAxis.TriggerRight } trigger)
-			HearTrigger(trigger);
-		else if (@event is InputEventJoypadMotion motion)
-		{
-			if (Mathf.Abs(motion.AxisValue) >= WakeFrom)
-				Use(motion.Device);
+		int device = @event.Device;
 
-			if (motion.Device == _device)
-				OnStick(motion.Axis, motion.AxisValue);
+		if (SplitScreen.Open is { } split)
+		{
+			// Whoever holds it, or somebody who has no seat
+			if (Seats.All.FirstOrDefault(seat => seat.Device == device) is { } seat)
+			{
+				using (Seats.As(seat))
+					Hear(seat.Pad, @event);
+			}
+			else if (@event is InputEventJoypadButton { Pressed: true } pressed)
+				split.HearStranger(device, pressed.ButtonIndex);
+
+			return true;
 		}
 
+		if (@event is InputEventJoypadButton { Pressed: true } button && Joining?.Invoke(device, button.ButtonIndex) == true)
+		{
+			// From now on the page shows what is chosen
+			Use(Pad, device);
+			return true;
+		}
+
+		Hear(Pad, @event);
 		return true;
 	}
 
-	// The first press may only show where the cursor is
-	private void Hear(int device, int button, bool isPressed)
+	private void Hear(SeatPad pad, InputEvent @event)
 	{
-		bool counts = !isPressed || Use(device) || button == (int)JoyButton.Start;
+		int device = @event.Device;
 
-		if (counts && device == _device)
-			OnButton(button, isPressed);
+		if (@event is InputEventJoypadButton button)
+			Press(pad, device, (int)button.ButtonIndex, button.Pressed);
+		else if (@event is InputEventJoypadMotion { Axis: JoyAxis.TriggerLeft or JoyAxis.TriggerRight } trigger)
+		{
+			int number = trigger.Axis == JoyAxis.TriggerLeft ? PadSigns.LeftTrigger : PadSigns.RightTrigger;
+
+			if (pad.HearTrigger(number, trigger.AxisValue) is not { } isPressed || (!isPressed && device != pad.Device))
+				return;
+
+			Press(pad, device, number, isPressed);
+
+			// After that, because the first press lets go of everything
+			pad.KeepTrigger(number, isPressed);
+		}
+		else if (@event is InputEventJoypadMotion motion)
+		{
+			if (Mathf.Abs(motion.AxisValue) >= SeatPad.WakeFrom)
+				Use(pad, device);
+
+			if (device == pad.Device)
+				pad.OnStick(motion.Axis, motion.AxisValue);
+		}
 	}
 
-	// It reports every small move, but is only pressed once
-	private void HearTrigger(InputEventJoypadMotion motion)
+	// The first press may only show where the cursor is
+	private void Press(SeatPad pad, int device, int button, bool isPressed)
 	{
-		int button = motion.Axis == JoyAxis.TriggerLeft ? PadSigns.LeftTrigger : PadSigns.RightTrigger;
-		bool wasPressed = _triggers.Contains(button);
-		bool isPressed = motion.AxisValue >= (wasPressed ? TriggerUntil : TriggerFrom);
+		bool counts = !isPressed || Use(pad, device) || button == (int)JoyButton.Start;
 
-		if (isPressed == wasPressed || (!isPressed && motion.Device != _device))
-			return;
-
-		Hear(motion.Device, button, isPressed);
-
-		// After that, because the first press lets go of everything
-		if (isPressed)
-			_triggers.Add(button);
-		else
-			_triggers.Remove(button);
+		if (counts && device == pad.Device)
+			pad.OnButton(button, isPressed);
 	}
 
 	// Wheels, flight sticks and the like have their buttons anywhere
 	private static bool IsKnown(int device) => Input.IsJoyKnown(device) || IsChecking;
 
-	// False when this press is used up
-	private bool Use(int device)
+	// The one that is used last counts, and the others are ignored until something is pressed
+	// there. False when this press is used up.
+	private bool Use(SeatPad pad, int device)
 	{
-		if (_device != device)
+		// There everybody has the one that they came with
+		if (SplitScreen.Open != null)
+			return true;
+
+		if (pad.Device != device)
 		{
-			LetGo();
-			PadSigns.Look(device);
+			pad.LetGo();
+			pad.Device = device;
 
 			if (FightInput.Device == InputDevice.Pad)
 				KeyBindings.RefreshNames();
 		}
-
-		_device = device;
 
 		if (FightInput.Device == InputDevice.Pad)
 			return true;
 
 		SetDevice(InputDevice.Pad);
 
-		return !IsInMenu || _cursor.Begin();
-	}
-
-	private void OnStick(JoyAxis axis, float value)
-	{
-		switch (axis)
-		{
-			case JoyAxis.LeftX:
-				_left.X = value;
-				break;
-			case JoyAxis.LeftY:
-				_left.Y = value;
-				break;
-			case JoyAxis.RightX:
-				_right.X = value;
-				break;
-			case JoyAxis.RightY:
-				_right.Y = value;
-				break;
-		}
-	}
-
-	private void OnButton(int button, bool isPressed)
-	{
-		if (button == PadBindings.Get(PadBindings.Second).Button)
-			_secondSince = isPressed ? Time.GetTicksMsec() : null;
-
-		// Everywhere, or it would be held down for ever when a menu has opened or closed
-		if (!isPressed)
-		{
-			LetGoOf(button);
-			return;
-		}
-
-		if (Waiting != null)
-			Waiting(button == (int)JoyButton.Start ? null : new PadKey(button, _secondSince != null && button != PadBindings.Get(PadBindings.Second).Button));
-		else if (button == (int)JoyButton.Start)
-			OpenMenu();
-		else if (IsInMenu)
-			PressInMenu(button);
-		else if (PadBindings.Find(button, _secondSince != null) is { } action)
-			PressAction(button, action);
-	}
-
-	private void LetGoOf(int button)
-	{
-		if (button == (int)JoyButton.A)
-			_cursor.Release(MouseButton.Left);
-		else if (button == (int)JoyButton.X)
-			_cursor.Release(MouseButton.Right);
-		else if (button == _heldWay)
-			_heldWay = -1;
-
-		ReleaseAction(button);
-	}
-
-	private void PressInMenu(int button)
-	{
-		if (Directions.TryGetValue(button, out Vector2I way))
-		{
-			_heldWay = button;
-			_repeatIn = FirstRepeat;
-			_cursor.Jump(way);
-			return;
-		}
-
-		switch ((JoyButton)button)
-		{
-			case JoyButton.A:
-				_cursor.Press(MouseButton.Left);
-				break;
-			case JoyButton.X:
-				_cursor.Press(MouseButton.Right);
-				break;
-			case JoyButton.B:
-				_cursor.GoBack();
-				break;
-		}
-	}
-
-	// Closes it too, but what is open in front of it first
-	private void OpenMenu()
-	{
-		var menu = GetNode<PauseMenu>("/root/PauseMenu");
-
-		if (menu.IsOpen)
-			_cursor.GoBack();
-		else
-			menu.Open();
+		return Seats.First.Controls.IsFighting || Cursor.Begin();
 	}
 
 	// =========================
-	// FIGHTS
+	// ACTIONS
 	// =========================
 
-	private void PressAction(int button, string action)
+	public static InputEventAction CreateAction(string action, bool isPressed)
 	{
-		_pressed[button] = action;
-		SendAction(action, true);
+		return new InputEventAction { Device = EventDevice, Action = action, Pressed = isPressed };
 	}
 
-	private void ReleaseAction(int button)
-	{
-		if (_pressed.Remove(button, out string action))
-			SendAction(action, false);
-	}
-
-	private void ReleaseActions()
-	{
-		foreach (int button in _pressed.Keys.ToArray())
-			ReleaseAction(button);
-	}
-
-	public static void SendAction(string action, bool isPressed)
-	{
-		Input.ParseInputEvent(new InputEventAction { Device = EventDevice, Action = action, Pressed = isPressed });
-	}
-
-	// For pressing twice to keep flying, and for whoever explains the controls. How far it is
-	// pushed is in FlyStick.
-	private void WatchPush(int way, string action, float push)
-	{
-		bool wasPushed = _pressed.ContainsKey(way);
-		bool isPushed = push > (wasPushed ? PushUntil : PushFrom);
-
-		if (isPushed && !wasPushed)
-			PressAction(way, action);
-		else if (!isPushed && wasPushed)
-			ReleaseAction(way);
-	}
-
-	// Weak ones never end a strong one early
-	public static void Rumble(float strength, float seconds)
-	{
-		if (_own == null || FightInput.Device != InputDevice.Pad || !Settings.HasRumble || strength <= 0.05f)
-			return;
-
-		ulong now = Time.GetTicksMsec();
-
-		if (now < _own._rumbleEnd && strength < _own._rumble)
-			return;
-
-		strength = Mathf.Min(strength, 1f);
-		_own._rumble = strength;
-		_own._rumbleEnd = now + (ulong)(seconds * 1000f);
-		Input.StartJoyVibration(_own._device, strength, strength * strength, seconds);
-	}
+	public static void SendAction(string action, bool isPressed) => Input.ParseInputEvent(CreateAction(action, isPressed));
 
 	public override void _Process(double delta)
 	{
+		// Never behind another window, but tests may have none
+		bool canMove = GetWindow().HasFocus() || IsChecking;
+
+		if (SplitScreen.Open is { } split)
+		{
+			SetMouse(split.NeedsMouse);
+			Seats.ForAll(seat => seat.Pad.Tick(delta, canMove));
+			return;
+		}
+
 		bool isUsed = FightInput.Device == InputDevice.Pad;
+		bool isFighting = Seats.First.Controls.IsFighting;
 
 		// The aim has a dot of its own
-		var mouse = isUsed && FightInput.IsFighting ? Input.MouseModeEnum.Hidden : Input.MouseModeEnum.Visible;
-
-		if (Input.MouseMode != mouse)
-			Input.MouseMode = mouse;
+		SetMouse(!isUsed || (!isFighting && !Cursor.IsChoosing));
 
 		if (!isUsed)
 			return;
 
-		if (IsInMenu)
-		{
-			ReleaseActions();
-			MoveCursor(delta);
-			return;
-		}
+		if (!isFighting && canMove)
+			Cursor.Watch(delta);
 
-		Vector2 fly = FlyStick;
-
-		_heldWay = -1;
-		WatchPush(-1, "thrust_forward", -fly.Y);
-		WatchPush(-2, "thrust_reverse", fly.Y);
-		WatchPush(-3, "rotate_left", -fly.X);
-		WatchPush(-4, "rotate_right", fly.X);
+		Pad.Tick(delta, canMove);
 	}
 
-	private void MoveCursor(double delta)
+	public static bool IsMouseShown => Input.MouseMode == Input.MouseModeEnum.Visible;
+
+	private static void SetMouse(bool isShown)
 	{
-		// Never behind another window, but tests may have none
-		if (!GetWindow().HasFocus() && !IsChecking)
-			return;
+		var mode = isShown ? Input.MouseModeEnum.Visible : Input.MouseModeEnum.Hidden;
 
-		_cursor.Watch(delta);
-
-		Vector2 stick = Shape(_left);
-
-		if (stick != Vector2.Zero)
-			_cursor.Move(stick, delta);
-
-		if (_heldWay < 0)
-			return;
-
-		_repeatIn -= delta;
-
-		if (_repeatIn > 0.0)
-			return;
-
-		_repeatIn = NextRepeat;
-		_cursor.Jump(Directions[_heldWay]);
+		if (Input.MouseMode != mode)
+			Input.MouseMode = mode;
 	}
 }

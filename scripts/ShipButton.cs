@@ -4,7 +4,7 @@ using Godot;
 // button of the menu, and closes what it has opened when a fight or a short scene starts.
 public partial class ShipButton : Button
 {
-	private readonly Run _scene;
+	private readonly FightView _view;
 	private readonly RunManager _run;
 	private Popup _popup;
 
@@ -13,9 +13,9 @@ public partial class ShipButton : Button
 	{
 	}
 
-	public ShipButton(Run scene, RunManager run)
+	public ShipButton(FightView view, RunManager run)
 	{
-		_scene = scene;
+		_view = view;
 		_run = run;
 		Text = "Your ship";
 		FocusMode = FocusModeEnum.None;
@@ -43,7 +43,7 @@ public partial class ShipButton : Button
 
 	public override void _Process(double delta)
 	{
-		bool canOpen = _scene.CanOpenShip;
+		bool canOpen = _view.CanOpenShip;
 
 		if (Visible == canOpen)
 			return;
@@ -57,7 +57,7 @@ public partial class ShipButton : Button
 	// Stands out while there is something to do
 	private void Refresh()
 	{
-		if (!IsInsideTree() || _run.State?.Players.TryGetValue(Multiplayer.GetUniqueId(), out var player) != true)
+		if (!IsInsideTree() || _run.State?.Players.TryGetValue(_view.PlayerId, out var player) != true)
 			return;
 
 		// Left of the credits, or in their place where there are none
@@ -75,6 +75,6 @@ public partial class ShipButton : Button
 	private void Open()
 	{
 		if (!IsInstanceValid(_popup) || _popup.IsQueuedForDeletion())
-			_popup = AugmentScreen.Open(_scene, _run);
+			_popup = AugmentScreen.Open(_view, _run);
 	}
 }

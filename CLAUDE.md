@@ -12,7 +12,7 @@ Co-op space roguelike for 1–4 players over IP. Godot 4.7.1 (.NET), C#, net8.0.
 
 ## How a run goes
 
-Main menu → Singleplayer (`SoloMenu`) or Multiplayer and its lobby → Loadout (`ShipSetup.tscn`, `Shop.cs`) → Map → a stop (Encounter, Market, Event or Reward) → Map → ... → Boss → the next sector, three times → Complete. `RunManager.Phase` says where the party is. Repair stations, salvage and the reward of a boss use the Reward phase and screen. The host can continue a saved run from the lobby, which skips the loadout.
+Main menu → Singleplayer (`SoloMenu`), Split screen (`SplitMenu`) or Multiplayer and its lobby → Loadout (`ShipSetup.tscn`, `Shop.cs`) → Map → a stop (Encounter, Market, Event or Reward) → Map → ... → Boss → the next sector, three times → Complete. `RunManager.Phase` says where the party is. Repair stations, salvage and the reward of a boss use the Reward phase and screen. The host can continue a saved run from the lobby, which skips the loadout.
 
 The other mode is the arena (`RunMode`): Lobby → pick a package → a wave → the fight stays frozen while everybody picks a package → the next wave → ..., without an end. It has no loadout, map, markets or credits on purpose, the user doesn't want them there.
 
@@ -25,6 +25,9 @@ A daily run (`RunMode.Daily`) is a normal run whose dice come from the day in UT
 | `NetworkManager` (autoload) | Connection, join checks (version, full, started), UDP 9999 |
 | `MainMenu` (`LanderPage.tscn`), `MultiplayerPage` | The first page, and hosting or joining with everything about addresses and codes |
 | `RunChoices`, `SoloMenu`, `GameMenu` (`Lobby.tscn`) | What is chosen before a run (mode, difficulty, NG+, saved run), and the two pages that have it: for one player, and the lobby. Their scenes use the same names for the shared parts |
+| `SplitMenu`, `SplitLoadout` | Split screen: where everybody takes a place with their controller, and one `ShipSetup` for each of them |
+| `Seat`, `Seats`, `SeatPad` | The people in front of this PC, see Split screen below: who they are, who is meant right now, and what one of them holds on their controller |
+| `SplitScreen`, `SeatView`, `SeatCursor`, `ChosenFrame` | How the window is shared, one part of it with its camera and pages, its cursor that nobody sees, and the frame around what is chosen |
 | `RelayClient` | Gets the code from the relay server and shows it the secrets that open the way. Made by `NetworkManager`, and the only file that knows about the relay |
 | `LobbyManager` (autoload) | Players, leader, ready marks, loadouts |
 | `RunManager` (autoload) | Phases, and all RPCs sent during a run |
@@ -35,7 +38,8 @@ A daily run (`RunMode.Daily`) is a normal run whose dice come from the day in UT
 | `DailyRun`, `SeedUse` | The seed of a day, and the dice for everything that is random in a run |
 | `ShipCopy`, `BadShip` | The ship of a player as it was when the last market opened, and the elite "Bad (name)" that is built from it |
 | `RunLog`, `Attacker` | Host: writes one file for every run into `user://runs` (length of fights, damage of every weapon, lost hull, picked upgrades and augments), and who did some damage with which item. `python tools/read_runs.py` adds them all up |
-| `Run` + `Run.tscn` | Stays open the whole run. Swaps screens, spawns ships and enemies, sends and shows snapshots |
+| `Run` + `Run.tscn` | Stays open the whole run. Spawns ships and enemies, sends and shows snapshots |
+| `FightView` + `FightView.tscn` | What one player sees and does: the camera, the bars, the active weapon, and the screens of the stops. `Run.Views` has one for everybody at this PC, so normally one |
 | `RunMap` | Generates the route map, and the rounds of an arena (`GenerateArena`) |
 | `GameData` | Looks up ships, items, encounters, layouts and events by ID |
 | `ItemData` | Base of `WeaponData`, `ShieldData`, `EngineData` and `UtilityData` |
@@ -46,6 +50,7 @@ A daily run (`RunMode.Daily`) is a normal run whose dice come from the day in UT
 | `Cruise` | Pressing forward or backward twice keeps the own ship going. Only local, the host just gets thrust |
 | `CameraShake`, `DyingShip` | The camera moves with blasts and the own big guns (off with `Settings.HasCameraShake`), and big ships that burn, break in half and drift apart. Only pictures: the enemy is already gone. Which ones is `Enemy.BreaksApart` |
 | `Starfield`, `FarStars`, `Sky` | The dust close to the ships, the stars, and the sky of each sector: a planet, clouds, or red clouds with a dying sun. In the second half of the last sector (`Sectors.IsAtBlackHole`) the sun is a black hole, which hides the stars behind it like the planet does. It is a picture (`ui/black_hole.png` from `tools/make_black_hole.py`, which follows an image that the user picked), and nothing there moves, also not the clouds, because the user wants that. `Sky.GetKinds` says what comes where. Everything but the dust is so far away that it hardly moves when the camera flies or zooms, because the user wants that (`Sky.PutFarAway`), so its sizes are in pixels of the screen. The dust is there so that you can see that you are moving. From the seed of the fight. Keep it dark, or enemies can't be seen in front of it |
+| `Dots` | Many small dots in one draw call, such as stars. Use it instead of many `DrawCircle` |
 | `HullLeaks`, `AimLines` | Pixels that leak from damaged ships, and the line that shows where a big weapon points, with a circle for how far lightning goes |
 | `BossEntrance`, `SlowMotion`, `SectorJump` | The short scenes: the camera shows the boss during the pause, time is slow after it was beaten, and the party flies through a gate over the new map. Every machine shows them by itself |
 | `Opening`, `Endings`, `EndingPages`, `EndingPicture` + subclasses | The story: three pages over the map of the first run (once for every player, `Progress.HasSeenOpening`), three after a won run against the Capital ship, The Ring or in NG+10, and the line on the last screen. The last ending calls the wreck that was found in this run by its name. [STORY.md](concepts/story/STORY.md) says what really happened and where every text is |
@@ -162,7 +167,7 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 - On the map everyone votes (`RunManager.Suggestions`), and the party travels when all have. The host's vote breaks a tie, not the leader's. In events the leader still decides. What the others suggest there is the choice and the player it is about in one number (`RunManager.GetSuggestion`), and it is forgotten on the next page.
 - From the map a player can go back to the current stop for what they have left there: a market, an upgrade from an event, a new ship (`RunState.FindOpenStop`). That is a vote for the stop where the party is (`RunManager.IsBack`), so the phase stays Map and the party waits for them. Requests of a stop have to ask `RunManager.IsAt` and not for the phase, and its screens use `FinishHere` and `HasFinishedHere` instead of the ready mark.
 - With a server for codes (`Settings.RelayServer`, or `RelayClient.DefaultServer`, which is empty until one is rented) the host gets a code, and joining takes a code or an address (`RelayClient.ReadCode`). Both work in the same party. Only the way of the packets is different, so nothing else may care how somebody joined. The host gets the same code back when the line to the server breaks.
-- Playing alone (`NetworkManager.PlayAlone`, `IsAlone`) has no connection and opens no port. It is a party of one with the normal phases and RPCs, because the offline peer of Godot is always the host. Ready marks are still set, but never shown before the run: the pages have a start button instead.
+- Playing alone (`NetworkManager.PlayAlone`, `IsAlone`) and split screen (`PlaySplit`) have no connection and open no port. Alone is a party of one with the normal phases and RPCs, because the offline peer of Godot is always the host. Ready marks are still set, but never shown before the run: the pages have a start button instead.
 - `NetworkManager.LeaveGame` goes to the main menu, or with a message to the Multiplayer page, which shows it.
 - The Multiplayer page explains hosting and shows the addresses. The one from the internet comes from api.ipify.org (`NetworkManager.FindPublicAddress`), once per start of the game and only when that page is opened.
 
@@ -212,7 +217,7 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 - `WingCraft` don't count (`Enemy.Counts`), except for those of the Strike wing, which come without a carrier. They fly over everything. The enemies have at most 12 at once, and 6 more for every further player. A ship has room for one hangar, and only the Nest has a second wing. The Mothership has four hangars, but the user wants only two wings out at once: the others have the order `WingOrder.Land`, which is also how clients know it. An order for all never reaches those. The ammo of a hangar is its spare craft.
 - `Ship.Mounts` has the hangar at the end, so that no fight starts with it as the active weapon. In old saves hangars sit on gun mounts, and `RunState.MoveWhatDoesNotFit` moves them.
 - The right mouse button is `wing_order`. A hangar is never the active weapon: `Run.PickedHangar` is the one that the next order is for, -1 for all, and it is -1 again after every order (`Run.OrderWings`). On a PC the key `next_wing` picks one, on a phone a tap on its square, and dragging from there to the target works too.
-- Linked guns: `Run._linked` has one bit for every big gun that fires with the button, 0 for only the active one (the key `link_weapons`, or holding a finger on a gun). The host lets each of them fire only when it nearly points at the aim (`Ship.IsFired`). What fires when it is let go can't be linked (`Gun.CanBeLinked`), and ships with `FiresTogether` have nothing to link. The bits are sent in the number of the utility items, so that older builds still understand the message.
+- Linked guns: `Run._linked` has one bit for every big gun that fires with the button, 0 for only the active one (the key `link_weapons`, holding a finger on a gun, or holding the button for the next weapon on a controller for 1.5 seconds). The host lets each of them fire only when it nearly points at the aim (`Ship.IsFired`). What fires when it is let go can't be linked (`Gun.CanBeLinked`), and ships with `FiresTogether` have nothing to link. The bits are sent in the number of the utility items, so that older builds still understand the message.
 - Own mines and sentries are enemies with `IsFriendly`, spawned by the host and synced like all others. Their scenes are in `enemies/` too.
 - Prime enemies are `EnemyVariant.Prime`: the planner makes one out of a squad member (`FightPlanner.AddPrime`), it costs `Enemy.PrimeCostFactor` times as much, and every machine boosts and paints it from the variant (`ui/prime.gdshader`). Damage that isn't from its guns or launched things isn't raised.
 - A weapon has no level number. In the place of the level its item ID has the bits of its augments that are an `Upgrade` (`GameData.GetUpgradeBits`), so every machine knows them from the ID. Only `RunState.FitWeapons` writes them, from `PlayerState.Augments`, and weapons in a storage or a shop have none. `GameData.GetPower` is always 1 for weapons and utility items.
@@ -387,14 +392,36 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 
 - Not on phones. Why it is made like this is in [CONTROLLER.md](concepts/controller/CONTROLLER.md). `FightInput.Device` says what was used last: Keys, Pad or Touch.
 - In a fight (`FightInput.IsFighting`) a button sends the action of a key, so nothing there has to know about controllers. A new action needs a place in `PadBindings.Normal`, or a controller can't do it. What needs more than on or off (thrust, turn, aim, looking ahead) goes through `FightInput`.
+- The button for the next weapon (RB) does that when it is let go, because held for 1.5 seconds it links the big guns (`SeatPad.WatchWeaponButton`). The shield charging can't be turned off with a controller, and is on again as soon as one is used, because the user doesn't want it there.
 - LB is the second set (`PadBindings.Second`): the other buttons do something else with it, and held for a moment it looks ahead.
 - `KeyBindings.GetName` gives the names of the buttons while a controller is used, and `KeyBindings.Changed` also comes when that changes. Only the page for the keys uses `GetKeyName`.
 - `Gamepad.Rumble` does nothing without a controller. `CameraShake` calls it for big guns and blasts, and `HurtOverlay` for hits on the own hull. Weak ones never end a strong one.
-- In menus a controller moves the real mouse cursor and clicks with it, so a new screen needs nothing for it. The D-pad jumps to the next button that a mouse could click (`PadTargets`), never to what is behind a popup. Don't use the focus of Godot for it.
+- In menus a controller moves the real mouse cursor and clicks with it (in split screen nobody sees it, see there), so a new screen needs nothing for it. The D-pad jumps to the next button that a mouse could click (`PadTargets`), never to what is behind a popup. Don't use the focus of Godot for it.
 - A page starts on its `MainButton`, or else on its first button. Put another one into the group `PadCursor.FirstGroup` when that is wrong. B is Esc, or presses a button called `BackButton`, and never opens the menu.
 - No button or stick of a controller goes into `project.godot`, because a stick counts as pressed again with every small move. `Gamepad` also takes the normal ones of Godot away.
 - Everything that `Gamepad` makes up has `Gamepad.EventDevice` as its device. Whatever waits for any key or click has to leave those out, like `OptionsMenu` does.
 - `-- --pad-check` writes a line for every page that opens, with the buttons that the D-pad can never reach ("lost"). It also takes made-up controller events and works with `--headless`, but Godot only knows hover and clicks with a real mouse in a real window.
+
+## Split screen
+
+- Two to four players on one PC, each with a controller. No mouse and keys for one of them and no friends over IP for now, because the user decided that. Not on phones. Why it is made like this is in [SPLITSCREEN.md](concepts/splitscreen/SPLITSCREEN.md).
+- One copy of the game, one fight, and the offline peer, as when playing alone. For the host every seat is a normal player, with the IDs 1 to 4. `Seats.IsSplit` says if it is on, also when all but one have left.
+- "Me" is `Seats.IdOf(this)` or `Seats.Of(this)`, never `Multiplayer.GetUniqueId()`. It is the seat whose part a node is in.
+- The host finds out who has asked with `Seats.GetAsker(Multiplayer)`, never with `GetRemoteSenderId()`. It knows it during a click or a button. What asks at another time (after a timer, in `_Process`) needs `using (Seats.As(seat))` around it, or there is an error in the output. What everybody at this PC has to answer goes through `Seats.ForAll`.
+- `RpcId` to a seat goes nowhere, so whatever the host sends to one player also has to be done here for a seat.
+- What only one player may see in the arena (aim lines, sky, dust) belongs into their `FightView`, which puts it on the layer of the part (`SeatView.OwnLayer`). Things in the arena can't ask for "the" camera or "the" screen.
+- Change the scene only with `SplitScreen.ChangeScene`, because the click that does it is still going on in a part.
+- Two players are always side by side, so their pages are high and narrow: `SheetView.TallLayouts` arranges them with tabs, like on phones. A new page of a stop needs a line there. Three and four have the normal arrangement, only smaller, so every new page has to be looked at with 2 and with 3.
+- The map, events, the story and the end are there once for all (`PageKind.Shared`). The frame there belongs to whoever used it last and has their name, and the page is refreshed for that person before their press counts.
+- Its menus work like on a console, because the user wants no cursor there, also in the `SplitMenu`: one button is chosen (`PadCursor.IsChoosing`) and has a frame in the color of its player. The left stick and the D-pad go to the next one, A presses it, X is a right click, B goes back, and LB and RB go through the buttons in `PadCursor.TabGroup`. The mouse is still there without being seen, always on the chosen button, so hover, tooltips and clicks need nothing new. Without split screen a controller still moves the cursor.
+- So everything on a page there has to be a button, a text field or a slider, or nobody can get to it. What only has a tooltip needs another way, like X on a `PackageCard`. Dragging doesn't work either, so whatever can be dragged also has to work with two clicks.
+- A page starts on its first card there (`ItemCard`, `PackageCard`, `AugmentCard`), so that pressing A twice never leaves a shop, and otherwise like everywhere (`PadTargets.FindFirst`). A card whose popup says everything sets `ExplainsItself`, or its tooltip lies over the next ones.
+- Texts say "Select" instead of "Click" there. `FightInput.Adapt` does that (`ChooseWords`).
+- Sounds of a fight never come from the left or the right there, because the user wants that. They only get quieter with the distance to the closest player. A new `AudioStreamPlayer2D` needs `PanningStrength = FightSounds.Panning`.
+- XP, the logbook and the faction belong to the PC and are written down once, for `Seats.First`. Names are kept by place (`Settings.GetSeatName`).
+- When a controller is gone, its part asks for a button, and any free controller takes over. Whoever stops playing (`RunManager.LeaveSeat`) is away like somebody whose connection broke, and a free controller brings them back on the map (`BringBack`).
+- Everything on the fight screen is drawn once for each part, so call `QueueRedraw` or set a text only when something has changed, and draw many lines or dots in one go (`Hatch`, `Dots`). Before that a boss fight with four players took 28 ms for each picture, and now it takes 7.
+- To test it without controllers: with `-- --pad-check` made-up events with other `Device` numbers are other controllers.
 
 ## Sounds
 

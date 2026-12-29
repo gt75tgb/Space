@@ -16,11 +16,11 @@ public partial class HoverInfo : Control
 
 	private static readonly Color BackColor = new(0.02f, 0.05f, 0.09f, 0.88f);
 
-	private readonly Run _run;
+	private readonly FightView _view;
 
-	public HoverInfo(Run run)
+	public HoverInfo(FightView view)
 	{
-		_run = run;
+		_view = view;
 		MouseFilter = MouseFilterEnum.Ignore;
 		SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 	}
@@ -35,7 +35,7 @@ public partial class HoverInfo : Control
 	// The smallest one when there are several
 	public Enemy Find(Vector2 place)
 	{
-		return _run.Enemies
+		return _view.Run.Enemies
 			.Where(enemy =>
 				enemy.Tip != "" &&
 				enemy.IsAlive &&
@@ -48,12 +48,12 @@ public partial class HoverInfo : Control
 	// In the arena. With a finger it is what was tapped last, for a moment.
 	private Vector2? GetPointed()
 	{
-		return FightInput.IsTouch ? FightInput.Touch?.TipPlace : FightInput.GetAim(_run);
+		return FightInput.IsTouch ? _view.Controls.Touch?.TipPlace : _view.Aim;
 	}
 
 	public override void _Draw()
 	{
-		if (_run?.Encounter == null || GetPointed() is not { } pointed || Find(pointed) is not { } enemy)
+		if (_view?.Run.Encounter == null || GetPointed() is not { } pointed || Find(pointed) is not { } enemy)
 			return;
 
 		Font font = GetThemeDefaultFont();
@@ -65,7 +65,7 @@ public partial class HoverInfo : Control
 		Vector2 size = new Vector2(width, nameHeight + LineGap + font.GetHeight(TipSize)) + Vector2.One * Padding * 2f;
 
 		// Next to the mouse, but always on the screen
-		Vector2 place = (_run.GetViewport().CanvasTransform * pointed + FromMouse).Clamp(Vector2.Zero, Size - size);
+		Vector2 place = (GetViewport().CanvasTransform * pointed + FromMouse).Clamp(Vector2.Zero, Size - size);
 		Vector2 text = place + Vector2.One * Padding;
 
 		if (UiLook.IsPlain)

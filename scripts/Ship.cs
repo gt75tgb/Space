@@ -608,6 +608,10 @@ public partial class Ship : RigidBody2D, IDamageable
 		{
 			_status = new TeammateStatus(this);
 			AddChild(_status);
+
+			// In split screen everybody else sees it
+			if (SplitScreen.Open?.Parts.FirstOrDefault(part => part.Seat.Id == OwnerId) is { } own)
+				_status.VisibilityLayer = SeatView.AllOwnLayers & ~own.OwnLayer;
 		}
 
 		_status.Show(hull, armor);
@@ -628,7 +632,7 @@ public partial class Ship : RigidBody2D, IDamageable
 	{
 		// Keep the name upright and below the ship, and as big as always when the
 		// camera is far away
-		float zoom = GetViewport().GetCamera2D()?.Zoom.X ?? NameZoom;
+		float zoom = Run?.Zoom is > 0f and { } now ? now : NameZoom;
 		float scale = NameZoom / zoom;
 
 		Modulate = new Color(1f, 1f, 1f, IsHidden ? HiddenAlpha : 1f);

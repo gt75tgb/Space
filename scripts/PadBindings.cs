@@ -15,22 +15,24 @@ public static class PadBindings
 	public const string KeepFlying = "keep_flying";
 	public const string Second = "second_buttons";
 
+	public const string NextWeapon = "next_weapon";
+
 	private const string SecondMark = "second:";
 
+	// Holding the one for the next weapon links the big guns (SeatPad). The shield charging can't
+	// be turned off with a controller, the user doesn't want it there.
 	private static readonly (string Action, PadKey Key)[] Normal =
 	{
 		("fire", new(PadSigns.RightTrigger)),
 		("focus", new(PadSigns.LeftTrigger)),
-		("next_weapon", new((int)JoyButton.RightShoulder)),
+		(NextWeapon, new((int)JoyButton.RightShoulder)),
 		("previous_weapon", new((int)JoyButton.RightShoulder, true)),
-		("link_weapons", new((int)JoyButton.DpadDown)),
 		("utility_1", new((int)JoyButton.A)),
 		("utility_2", new((int)JoyButton.X)),
 		("utility_3", new((int)JoyButton.B)),
 		("utility_4", new((int)JoyButton.Y)),
 		("utility_5", new((int)JoyButton.A, true)),
 		(Second, new((int)JoyButton.LeftShoulder)),
-		("toggle_shield", new((int)JoyButton.X, true)),
 		("ship_special", new((int)JoyButton.RightStick)),
 		(KeepFlying, new((int)JoyButton.LeftStick)),
 		("ping", new((int)JoyButton.DpadUp)),
@@ -108,6 +110,7 @@ public static class PadBindings
 	{
 		KeepFlying => "Keep flying, or stop that",
 		Second => "Hold: second set, look at aim",
+		NextWeapon => "Next weapon, hold: link guns",
 		_ => KeyBindings.GetLabel(action)
 	};
 
@@ -117,6 +120,7 @@ public static class PadBindings
 		"thrust_forward" or "thrust_reverse" or "rotate_left" or "rotate_right" =>
 			Words.T(Settings.HasPadSwapped ? "Right stick" : "Left stick"),
 		"look_ahead" => GetName(Get(Second)),
+		"link_weapons" => GetName(Get(NextWeapon)),
 		_ => _keys.TryGetValue(action, out PadKey key) ? GetName(key) : "–"
 	};
 

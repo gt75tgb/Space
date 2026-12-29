@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/SplitLoadout.cs" id="split"]
+
+[node name="SplitLoadout" type="Node"]
+script = ExtResource("split")

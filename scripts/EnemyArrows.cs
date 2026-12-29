@@ -27,11 +27,13 @@ public partial class EnemyArrows : Control
 	private const float MarkHeight = 100f;
 	private const float MarkMove = 5f;
 
+	private FightView _view;
 	private Run _run;
 
 	public override void _Ready()
 	{
-		_run = GetOwner<Run>();
+		_view = GetOwner<FightView>();
+		_run = _view.Run;
 	}
 
 	public override void _Process(double delta)
@@ -161,10 +163,10 @@ public partial class EnemyArrows : Control
 	// What the small weapons of this player go for while the key is held
 	private void ShowFocus()
 	{
-		if (_run.OwnShip is not { } ship || _run.IsPaused || !FightInput.IsPressed("focus"))
+		if (_view.OwnShip is not { } ship || _run.IsPaused || !_view.Controls.IsPressed("focus"))
 			return;
 
-		if (_run.FindFocus(FightInput.GetAim(ship)) is { } enemy)
+		if (_run.FindFocus(_view.Aim) is { } enemy)
 			DrawRing(enemy.GlobalPosition, enemy.Size + FocusRoom, ship.PlayerColor, 1.5f);
 	}
 
@@ -216,17 +218,18 @@ public partial class EnemyArrows : Control
 		}
 
 		// From the own ship, or the middle of the screen without one
-		Vector2 from = _run.ViewCenter;
+		Vector2 from = _view.ViewCenter;
 		Vector2 direction = (enemy.GlobalPosition - from).Normalized();
 		string text = $"{from.DistanceTo(enemy.GlobalPosition):0}";
 		Font font = GetThemeDefaultFont();
-		Vector2 size = font.GetStringSize(text, fontSize: TextSize);
-		Vector2 place = GetEdge(enemy.GlobalPosition) - direction * TextDistance +
-			new Vector2(-size.X / 2f, TextSize * 0.35f);
+		int size = Mathf.RoundToInt(TextSize * _view.PartScale);
+		float width = font.GetStringSize(text, fontSize: size).X;
+		Vector2 place = GetEdge(enemy.GlobalPosition) - direction * TextDistance * _view.PartScale +
+			new Vector2(-width / 2f, size * 0.35f);
 
 		DrawSetTransform(Vector2.Zero);
-		DrawStringOutline(font, place, text, fontSize: TextSize, size: 5, modulate: Colors.Black);
-		DrawString(font, place, text, fontSize: TextSize, modulate: UiStyle.Target);
+		DrawStringOutline(font, place, text, fontSize: size, size: 5, modulate: Colors.Black);
+		DrawString(font, place, text, fontSize: size, modulate: UiStyle.Target);
 	}
 
 	// Points down at it
@@ -241,7 +244,7 @@ public partial class EnemyArrows : Control
 		// Not above the screen when the target is at its top
 		place.Y = Mathf.Max(place.Y, TopMargin);
 
-		DrawSetTransform(place, Mathf.Pi / 2f, Vector2.One * TargetScale * 0.8f);
+		DrawSetTransform(place, Mathf.Pi / 2f, Vector2.One * TargetScale * 0.8f * _view.PartScale);
 		DrawColoredPolygon(Arrow, UiStyle.Target);
 	}
 
@@ -261,7 +264,7 @@ public partial class EnemyArrows : Control
 		DrawSetTransform(
 			GetEdge(place),
 			(position - Size / 2f).Angle(),
-			Vector2.One * scale
+			Vector2.One * scale * _view.PartScale
 		);
 		DrawColoredPolygon(Arrow, color);
 		return true;

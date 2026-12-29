@@ -6,7 +6,7 @@ using Godot;
 // never change, and a new page needs one that was never used.
 public sealed record NewsPage(string Id, string Title, Func<string> Text, Func<Control> CreatePicture)
 {
-	// About something that phones don't have
+	// About something that phones and controllers don't have
 	public bool IsOnlyForKeys { get; init; }
 }
 
@@ -20,7 +20,7 @@ public static class News
 		new(
 			"shield_switch",
 			"Turning off the shield charging",
-			() => Words.T($"Pressing {KeyBindings.GetName("toggle_shield")} stops shield regeneration. " +
+			() => Words.T($"Pressing {KeyBindings.GetKeyName("toggle_shield")} stops shield regeneration. " +
 				$"This can be useful in situations where you need all power for your weapons. " +
 				$"Press it again to charge the shield."),
 			() => new ShieldSwitchPicture()
@@ -59,7 +59,7 @@ public static class News
 		_wasAsked = true;
 
 		NewsPage[] pages = Pages
-			.Where(page => !Progress.HasSeen(page.Id) && !(page.IsOnlyForKeys && FightInput.IsTouch))
+			.Where(page => !Progress.HasSeen(page.Id) && !(page.IsOnlyForKeys && FightInput.Device != InputDevice.Keys))
 			.ToArray();
 
 		if (pages.Length > 0)

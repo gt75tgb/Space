@@ -52,7 +52,7 @@ NOT_TEXT_LINE = re.compile(
 )
 
 NOT_TEXT = re.compile(
-    r"^(margin_|utility_|key:|mouse:|AddressPanel/|Ship_\{|Enemy_\{|Use\{|HOST |JOIN |/\{0\}|"
+    r"^(margin_|utility_|seat_|key:|mouse:|AddressPanel/|Ship_\{|Enemy_\{|Use\{|HOST |JOIN |/\{0\}|"
     r"No preview scene|Previewing ship|Mount: |Selected mount|Not enough money for|Bought )|^[A-Z][a-z]+_[a-z]+$|^([A-Z][a-z]+([A-Z][a-z]+)+|Bow|CollisionShape2D|Sprite2D|M\{0\})$|^\w+(Button|Row|Toggle)$|^[\w/]+\.(png|tscn|ttf|cfg|json)$|\|\{"
 )
 

@@ -6,6 +6,7 @@ public partial class PackageCard : Button
 {
 	private static readonly Vector2 CardSize = new(316f, 206f);
 	private const float PictureSize = 36f;
+	private const float TipWidth = 300f;
 
 	// The ID of the item whose picture stands for armor
 	private const int ArmorPlating = 207;
@@ -56,6 +57,40 @@ public partial class PackageCard : Button
 
 		foreach (Reward part in package.Parts)
 			rows.AddChild(CreateRow(part, player));
+
+		// Nobody can point at a single line of it there
+		if (!Seats.IsSplit)
+			return;
+
+		GuiInput += @event =>
+		{
+			if (@event is InputEventMouseButton { Pressed: true, ButtonIndex: MouseButton.Right })
+				Explain(package, player);
+		};
+	}
+
+	// The tips of all its parts
+	private void Explain(Package package, RunState.PlayerState player)
+	{
+		var tips = new GridContainer { Columns = 2 };
+
+		tips.AddThemeConstantOverride("h_separation", 24);
+		tips.AddThemeConstantOverride("v_separation", 14);
+
+		foreach (Reward part in package.Parts)
+		{
+			var (_, name, _, tip) = Describe(part, player);
+
+			// Most of them begin with the name
+			Label label = Popup.CreateLabel(tip.Contains('\n') ? tip : Words.T($"{name}\n{tip}"), 14, Colors.White);
+
+			label.CustomMinimumSize = new Vector2(TipWidth, 0f);
+			label.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+			label.SizeFlagsVertical = SizeFlags.ShrinkBegin;
+			tips.AddChild(label);
+		}
+
+		Popup.Open(this, package.Title, tips);
 	}
 
 	private static Label CreateLabel(string text, int size, Color color)

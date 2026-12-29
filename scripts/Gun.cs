@@ -77,8 +77,8 @@ public partial class Gun : Node2D
 
 		_kick = 1f;
 
-		if (OwnerId == Multiplayer.GetUniqueId())
-			CameraShake.Kick(-Vector2.FromAngle(rotation) * _kickSize * (SlotType == SlotType.Large ? 1f : MediumFeel));
+		if (Seats.Find(OwnerId) is { } seat)
+			seat.Shake.Kick(seat, -Vector2.FromAngle(rotation) * _kickSize * (SlotType == SlotType.Large ? 1f : MediumFeel));
 	}
 
 	private void ReturnFromKick(double delta)

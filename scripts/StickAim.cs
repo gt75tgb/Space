@@ -10,12 +10,12 @@ public class StickAim
 	public const float NearAim = 140f;
 	public const float FarAim = 620f;
 
-	private readonly Run _run;
+	private readonly FightView _view;
 
 	// To know how fast enemies are. Clients only get their places.
 	private readonly Dictionary<long, (Vector2 Place, Vector2 Speed)> _seen = new();
 
-	public StickAim(Run run) => _run = run;
+	public StickAim(FightView view) => _view = view;
 
 	public void Reset() => _seen.Clear();
 
@@ -35,7 +35,7 @@ public class StickAim
 
 	public GunMountScript GetActiveMount(Ship ship)
 	{
-		return _run.ActiveMount < ship.Mounts.Count ? ship.Mounts[_run.ActiveMount] : null;
+		return _view.ActiveMount < ship.Mounts.Count ? ship.Mounts[_view.ActiveMount] : null;
 	}
 
 	// Way is zero until somebody has aimed, and then it is straight ahead. Help is in degrees.
@@ -74,7 +74,7 @@ public class StickAim
 		Enemy best = null;
 		float bestAngle = float.MaxValue;
 
-		foreach (Enemy enemy in _run.Enemies)
+		foreach (Enemy enemy in _view.Run.Enemies)
 		{
 			if (!enemy.IsAlive || enemy.IsUnseen || enemy.IsObstacle || enemy.IsFriendly)
 				continue;
@@ -122,7 +122,7 @@ public class StickAim
 
 		var now = new Dictionary<long, (Vector2, Vector2)>();
 
-		foreach (Enemy enemy in _run.Enemies)
+		foreach (Enemy enemy in _view.Run.Enemies)
 		{
 			Vector2 place = enemy.GlobalPosition;
 			Vector2 speed = _seen.TryGetValue(enemy.Id, out var last)

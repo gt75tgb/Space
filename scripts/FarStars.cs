@@ -10,6 +10,9 @@ public partial class FarStars : Node2D
 
 	private readonly Color _tint = Colors.White;
 
+	// Who sees them, see Sky
+	public SeatView Part { get; init; }
+
 	public FarStars(Color tint)
 	{
 		_tint = tint;
@@ -21,12 +24,13 @@ public partial class FarStars : Node2D
 	{
 	}
 
-	public override void _Process(double delta) => Sky.PutFarAway(this, Vector2.Zero);
+	public override void _Process(double delta) => Sky.PutFarAway(this, Vector2.Zero, Part);
 
 	public override void _Draw()
 	{
 		// Same seed, so everyone sees the same sky
 		var random = new RandomNumberGenerator { Seed = 1 };
+		var dots = new Dots();
 
 		for (int i = 0; i < Count; i++)
 		{
@@ -35,7 +39,9 @@ public partial class FarStars : Node2D
 				random.RandfRange(-Extent, Extent)
 			);
 
-			DrawCircle(position, random.RandfRange(0.5f, 1.4f), new Color(_tint, random.RandfRange(0.2f, 0.8f)));
+			dots.Add(position, random.RandfRange(0.5f, 1.4f), new Color(_tint, random.RandfRange(0.2f, 0.8f)));
 		}
+
+		dots.Draw(this);
 	}
 }

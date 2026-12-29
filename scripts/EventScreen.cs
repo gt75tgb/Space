@@ -56,12 +56,12 @@ public partial class EventScreen : Control
 		}
 
 		// Was done here before the connection was lost
-		_continueButton.Disabled = _run.HasFinishedHere;
+		_continueButton.Disabled = _run.HasFinishedHere(Seats.IdOf(this));
 
 		// Nothing happens a second time for whoever only comes back
-		_hasHeardResult = _run.IsLocalBack;
+		_hasHeardResult = _run.IsBack(Seats.IdOf(this));
 
-		if (!_run.IsLocalBack)
+		if (!_run.IsBack(Seats.IdOf(this)))
 			Sounds.Play(Sound.EventOpens);
 
 		_run.RunChanged += Refresh;
@@ -88,6 +88,10 @@ public partial class EventScreen : Control
 		GetNode<Label>("TitleLabel").Text = data.EventName;
 		_choiceList.Visible = !isDecided;
 		_continueButton.Visible = isDecided;
+
+		// In split screen it is the same page for everybody, one after the other
+		if (Seats.IsSplit)
+			_continueButton.Disabled = _run.HasFinishedHere(Seats.IdOf(this));
 
 		if (isDecided)
 			ShowResult();
@@ -125,7 +129,7 @@ public partial class EventScreen : Control
 		_text.Text = state.EventNote == ""
 			? data.GetDescription(state.EventPage)
 			: Words.T($"{state.EventNote}\n\n{data.GetDescription(state.EventPage)}");
-		_waitingLabel.Text = _lobby.IsLeader
+		_waitingLabel.Text = _lobby.IsLeading(Seats.IdOf(this))
 			? "You decide for the party"
 			: FightInput.Adapt("Click to suggest, the leader decides");
 
@@ -223,7 +227,7 @@ public partial class EventScreen : Control
 
 		_text.Text = state.EventNote;
 
-		RunState.PlayerState player = state.Players[Multiplayer.GetUniqueId()];
+		RunState.PlayerState player = state.Players[Seats.IdOf(this)];
 
 		if (player.EventItem >= 0)
 			_text.Text += Words.T($"\n\nYou got: {GameData.GetItemName(player.EventItem)}");
@@ -233,7 +237,7 @@ public partial class EventScreen : Control
 
 		ShowAugments(player);
 
-		_waitingLabel.Text = _run.DescribeWaiting("ready");
+		_waitingLabel.Text = _run.DescribeWaiting(Seats.IdOf(this), "ready");
 
 		if (_hasHeardResult)
 			return;
@@ -275,8 +279,8 @@ public partial class EventScreen : Control
 
 			card.Pressed += () => AugmentPicker.OpenPlace(
 				this,
-				_run.State.Players[Multiplayer.GetUniqueId()],
-				UiStyle.GetPlayerColor(_run.State.Players.Keys, Multiplayer.GetUniqueId()),
+				_run.State.Players[Seats.IdOf(this)],
+				UiStyle.GetPlayerColor(_run.State.Players.Keys, Seats.IdOf(this)),
 				augment,
 				place =>
 				{

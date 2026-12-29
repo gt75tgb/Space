@@ -1,3 +1,4 @@
+using System;
 using Godot;
 
 // A bar with one or more colors and an optional text on it, for example the
@@ -25,8 +26,15 @@ public partial class StatBar : Control
 
 	public void Show(string text, float max, params (float Value, Color Color)[] parts)
 	{
-		_text = Words.T(text);
-		_max = Mathf.Max(max, 0.001f);
+		text = Words.T(text);
+		max = Mathf.Max(max, 0.001f);
+
+		// Called in every frame of a fight, and drawing it takes a while
+		if (text == _text && max == _max && parts.AsSpan().SequenceEqual(_parts))
+			return;
+
+		_text = text;
+		_max = max;
 		_parts = parts;
 		QueueRedraw();
 	}

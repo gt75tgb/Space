@@ -4,6 +4,13 @@ using Godot;
 // A button that shows what something is, what it can do and what it costs.
 public partial class ItemCard : Button
 {
+	// It opens a popup with everything about it, or says it all. That is enough in split screen: a tooltip comes
+	// whenever something is chosen there, and would lie over the next ones.
+	public bool ExplainsItself { get; set; }
+
+	public override string _GetTooltip(Vector2 place) =>
+		ExplainsItself && Seats.IsSplit && !Disabled ? "" : TooltipText;
+
 	private const float SlotSize = 64f;
 
 	// For screens with many of them

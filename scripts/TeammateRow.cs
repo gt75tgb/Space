@@ -42,7 +42,7 @@ public partial class TeammateRow : HBoxContainer
 		if (!IsInsideTree())
 			return;
 
-		long ownId = Multiplayer.GetUniqueId();
+		long ownId = Seats.IdOf(this);
 		long[] others = _run.State.Players.Keys.Where(id => id != ownId).ToArray();
 
 		// Somebody has left

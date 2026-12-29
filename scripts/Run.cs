@@ -4,8 +4,9 @@ using System.Linq;
 using Godot;
 
 // Stays open for a whole run. The host simulates everything here and sends
-// snapshots. Clients send their input and show what the host reports.
-public partial class Run : Node2D, ILooks
+// snapshots. Clients send their input and show what the host reports. What only one player sees
+// or does is in FightView.
+public partial class Run : Node2D
 {
 	// Counted in physics ticks, of which there are 60 per second
 	private const int SnapshotInterval = 3;
@@ -27,9 +28,6 @@ public partial class Run : Node2D, ILooks
 	// are only found after a moment.
 	private const int TicksBeforePlan = 4;
 
-	// From here on the countdown of a fight is red
-	private const float LastSeconds = 5f;
-
 	// In a snapshot, added to the mode of a shield that is broken
 	private const int BrokenShield = 8;
 
@@ -38,21 +36,6 @@ public partial class Run : Node2D, ILooks
 
 	// How fast shields recharge in a nebula, as a part of the normal speed
 	private const float CloudRecharge = 0.3f;
-
-	// How much further away than normal players can look from, and how much one
-	// step of the wheel changes it
-	private const float MaxZoomOut = 2f;
-
-	// For the moment that shows a whole boss before the fight
-	private const float EntranceZoomOut = 3.4f;
-	private const float ZoomStep = 1.15f;
-
-	// How fast the camera follows the wheel
-	private const float ZoomSpeed = 10f;
-
-	// How far the camera looks past the edge of the arena
-	private const int CameraMargin = 250;
-	private const int NoCameraLimit = 10_000_000;
 
 	// Of everything that comes out of hyperspace or leaves that way
 	public static readonly Color JumpColor = new(1f, 1.9f, 2.8f);
@@ -107,33 +90,19 @@ public partial class Run : Node2D, ILooks
 	private Node2D _projectiles;
 	private MultiplayerSpawner _shipSpawner;
 	private MultiplayerSpawner _enemySpawner;
-	private Camera2D _camera;
 	private Node2D _content;
-	private CanvasLayer _screens;
-	private Label _statusLabel;
-	private Label _countdownLabel;
-	private FightIntro _intro;
 	private FightSounds _sounds;
-	private Label _helpLabel;
-	private PauseMenu _menu;
-	private CanvasLayer _backdrop;
-	private Control _helpPanel;
-	private Control _topGroup;
-	private Control _bottomGroup;
-	private ItemBar _itemBar;
-	private OwnStatus _ownStatus;
-	private BossBars _bossBars;
-	private HurtOverlay _hurtOverlay;
-	private HoverInfo _hoverInfo;
-	private EnemyArrows _arrows;
-	private PartyHulls _partyHulls;
-	private Label _creditsLabel;
-
-	// The pages of the story are dark in every look
-	private bool _isTellingStory;
+	public FightSounds Audio => _sounds;
 	private HullLeaks _leaks;
-	private FirstFightGuide _guide;
-	private RadioLine _radio;
+	// One for everybody at this PC. In split screen there is one more, which shows the pages
+	// that are for all of them.
+	private readonly List<FightView> _views = new();
+	private FightView _sharedView;
+
+	// Null without split screen
+	private SplitScreen _split;
+
+	public IReadOnlyList<FightView> Views => _views;
 
 	// The current fight, null on the other screens
 	public CombatEncounter Encounter { get; private set; }
@@ -155,11 +124,18 @@ public partial class Run : Node2D, ILooks
 		return _enemies.Values.Any(enemy => enemy is VeilCloud veil && veil.Covers(point));
 	}
 
-	// Of this player, null without one
-	public Ship OwnShip => _ships.GetValueOrDefault(Multiplayer.GetUniqueId());
+	// Null without one
+	public Ship FindShip(long playerId) => _ships.GetValueOrDefault(playerId);
 
-	// Index of the mount that fires, on the own ship
-	public int ActiveMount => _activeMount;
+	// Somebody at this PC flies it
+	public bool IsOwn(long playerId) => Seats.IsHere(playerId) && _ships.ContainsKey(playerId);
+
+	// Everything that a camera here looks at
+	public IEnumerable<Vector2> ViewCenters => _views.Select(view => view.ViewCenter);
+
+	// How close the cameras are, for what always has the same size on the screen. With more
+	// than one it only fits for all of them on average.
+	public float Zoom => _views.Count == 0 ? 0f : _views.Average(view => view.Zoom);
 
 	// What is left of the hull of a player, from 0 to 1
 	public float GetHullShare(long playerId)
@@ -246,34 +222,6 @@ public partial class Run : Node2D, ILooks
 	public void SendWingPlan(Wing wing, WingOrder plan, long targetId, double seconds)
 	{
 		_runManager.SendWingPlan(wing.Id, (int)plan, targetId, seconds);
-	}
-
-	// How far next to somebody a click still means them
-	private static readonly float OrderReach = FightInput.IsTouch ? 120f : 80f;
-
-	// To whatever is below the mouse. Nothing there means that they come home. Mount
-	// is -1 for all wings.
-	private void GiveOrder(int mountIndex, Vector2 place)
-	{
-		if (Encounter == null || IsPaused || _hasResult || OwnShip is not { } own)
-			return;
-
-		var options = _ships.Values
-			.Where(ship => !ship.IsQueuedForDeletion())
-			.Select(ship => (Id: ship.OwnerId, Distance: ship.GlobalPosition.DistanceTo(place) - ship.Radius))
-			.Concat(_enemies.Values
-				.Where(enemy =>
-					enemy.IsAlive &&
-					!enemy.IsUnseen &&
-					!enemy.IsObstacle &&
-					enemy is not (Missile or Mine or OwnMine or WingCraft))
-				.Select(enemy => (Id: enemy.Id, Distance: enemy.GlobalPosition.DistanceTo(place) - enemy.Size)))
-			.Where(option => option.Distance < OrderReach)
-			.OrderBy(option => option.Distance)
-			.ToArray();
-
-		_runManager.OrderWings(mountIndex, options.Length > 0 ? options[0].Id : own.OwnerId);
-		Sounds.Play(Sound.Ping);
 	}
 
 	// A small snapshot only for craft: 9 bytes for each of them. They have no turrets
@@ -366,9 +314,6 @@ public partial class Run : Node2D, ILooks
 	// Nothing moves before a fight has started
 	public bool IsPaused { get; private set; }
 
-	// Where the own ship is, or was the last time
-	public Vector2 ViewCenter { get; private set; }
-
 	// Seconds until the pause is over, null while somebody is still loading
 	private double? _pauseLeft;
 
@@ -382,55 +327,15 @@ public partial class Run : Node2D, ILooks
 	private readonly Dictionary<long, int> _hulls = new();
 	private readonly Dictionary<long, int> _armors = new();
 
-	// The list of keys, until somebody has finished a fight
-	private bool _isHelpShown = !Settings.KnowsControls;
-
 	// Once the result is shown, the objective doesn't replace it any more
 	private bool _hasResult;
+	public bool HasResult => _hasResult;
 
 	// Host only, see SpawnNextTick
 	private readonly List<(PackedScene Scene, Vector2 Position, float Rotation)> _toSpawn = new();
 
 	// Host only. Players have positive IDs and enemies negative ones.
 	private long _lastEnemyId;
-
-	// The zoom in the scene is the closest one. Zoom out is 1 there, and stays
-	// what it is for the next fights.
-	private float _closestZoom;
-	private float _zoomOut = 1f;
-
-	// How far the camera may look from the middle of the arena
-	private Vector2 _viewDistance;
-
-	// Index of the mount of the own ship that fires
-	private int _activeMount;
-
-	// One bit for every gun that fires together with others, 0 when it is only the active one
-	private int _linked;
-
-	// The mount of the hangar that the next order is for, -1 for all that are out
-	public int PickedHangar { get; private set; } = -1;
-
-	// Whether the own shield takes power to charge
-	private bool _chargesShield = true;
-
-	// What only some ships have, see ShipData.SpecialName
-	private bool _special;
-
-	private readonly Cruise _cruise = new();
-
-	// Only on a touch screen, see TouchControls
-	private TouchControls _touch;
-
-	// Only on a PC, for a controller
-	private PadAim _padAim;
-
-	public Cruise Cruise => _cruise;
-	public ItemBar ItemBar => _itemBar;
-	public bool UsesSpecial => _special;
-
-	// Nothing else is in front of the fight
-	public bool CanControl => Encounter != null && !_isFrozen && !_hasResult && !_menu.IsOpen;
 
 	private int _tick;
 
@@ -474,14 +379,14 @@ public partial class Run : Node2D, ILooks
 			if (Encounter == null || IsPaused)
 				return false;
 
-			if (GetHullShare(Multiplayer.GetUniqueId()) < TenseHull || Encounter.IsNearlyOver)
+			if (Seats.All.Any(seat => GetHullShare(seat.Id) < TenseHull) || Encounter.IsNearlyOver)
 				return true;
 
 			return _enemies.Values.Count(enemy =>
 				enemy.Counts &&
 				enemy.IsAlive &&
 				IsOpponent(enemy) &&
-				enemy.Position.DistanceTo(ViewCenter) < TenseDistance) >= TenseEnemies;
+				ViewCenters.Any(center => enemy.Position.DistanceTo(center) < TenseDistance)) >= TenseEnemies;
 		}
 	}
 
@@ -497,6 +402,7 @@ public partial class Run : Node2D, ILooks
 
 	// Between two waves of an arena: the last one is still on the screen, but nothing moves
 	private bool _isFrozen;
+	public bool IsFrozen => _isFrozen;
 
 	// Host only: the rocks and gas clouds that are left of a place, and the seed of that place
 	private (int Seed, List<(PackedScene Scene, Vector2 Position, float Rotation)> Things)? _kept;
@@ -553,9 +459,10 @@ public partial class Run : Node2D, ILooks
 	public void ShowLostShip(LostShip ship)
 	{
 		_foundShip = ship;
-		_radio.Add(Words.T($"The {ship.Name}. One of the forty-one"), false);
-		FightSounds.Play(FightSound.Found, ViewCenter);
+		ShowLine(Words.T($"The {ship.Name}. One of the forty-one"), false);
+		FightSounds.Play(FightSound.Found, ViewCenters.First());
 	}
+
 	public DamageKind NemesisKind => _runManager.State.NemesisKind;
 
 	// Host only. It has fled, and comes back in another fight.
@@ -581,10 +488,16 @@ public partial class Run : Node2D, ILooks
 
 	public void ShowRadio(string text, bool isWarning)
 	{
-		_radio.Add(Words.Read(text), isWarning);
+		ShowLine(Words.Read(text), isWarning);
 
 		if (isWarning)
 			MusicPlayer.MakeTense();
+	}
+
+	private void ShowLine(string text, bool isWarning)
+	{
+		foreach (FightView view in _views)
+			view.AddRadio(text, isWarning);
 	}
 
 	// Host only
@@ -649,7 +562,6 @@ public partial class Run : Node2D, ILooks
 			Resupply(ship, part);
 	}
 
-
 	// Clients only
 	private readonly List<Snapshot> _snapshots = new();
 	private readonly List<Shot> _shots = new();
@@ -664,94 +576,74 @@ public partial class Run : Node2D, ILooks
 		_projectiles = GetNode<Node2D>("Projectiles");
 		_shipSpawner = GetNode<MultiplayerSpawner>("ShipSpawner");
 		_enemySpawner = GetNode<MultiplayerSpawner>("EnemySpawner");
-		_camera = GetNode<Camera2D>("Camera");
-		_closestZoom = _camera.Zoom.X;
-		_menu = GetNode<PauseMenu>("/root/PauseMenu");
-		_backdrop = GetNode<CanvasLayer>("Backdrop");
-		_topGroup = GetNode<Control>("HUD/Top");
-		_bottomGroup = GetNode<Control>("HUD/Bottom");
-		_statusLabel = GetNode<Label>("HUD/Top/StatusLabel");
-		_countdownLabel = GetNode<Label>("HUD/Top/CountdownLabel");
-		_intro = GetNode<FightIntro>("HUD/FightIntro");
 		_sounds = GetNode<FightSounds>("FightSounds");
-		_helpLabel = GetNode<Label>("HUD/HelpPanel/HelpLabel");
 		_content = GetNode<Node2D>("Content");
-		_screens = GetNode<CanvasLayer>("Screens");
-		_helpPanel = GetNode<Control>("HUD/HelpPanel");
-		_itemBar = GetNode<ItemBar>("HUD/Bottom/ItemBar");
-		_ownStatus = GetNode<OwnStatus>("HUD/Bottom/ItemBar/OwnStatus");
-		_bossBars = GetNode<BossBars>("HUD/Top/BossBars");
-		_hurtOverlay = GetNode<HurtOverlay>("HUD/HurtOverlay");
-		_arrows = GetNode<EnemyArrows>("HUD/EnemyArrows");
-		_hoverInfo = new HoverInfo(this);
-		GetNode("HUD").AddChild(_hoverInfo);
-		_partyHulls = GetNode<PartyHulls>("HUD/PartyHulls");
-		_creditsLabel = GetNode<Label>("HUD/CreditsLabel");
-
-		GetNode("HUD").AddChild(new ShipButton(this, _runManager));
-
-		if (FightInput.IsTouch)
-			PrepareTouch();
-		else
-			GetNode("HUD").AddChild(_padAim = new PadAim(this));
 
 		Wings = new WingSet(this);
 		AddChild(new WingMarks(this));
 		_leaks = new HullLeaks(this);
 		AddChild(_leaks);
-		AddChild(new AimLines(this));
-
-		_guide = new FirstFightGuide();
-		GetNode("HUD").AddChild(_guide);
-
-		_radio = new RadioLine();
-		GetNode("HUD/Top").AddChild(_radio);
-		GetNode("HUD/Top").MoveChild(_radio, 1);
 
 		_shipSpawner.SpawnFunction =
 			Callable.From<Godot.Collections.Dictionary, Node>(BuildShip);
 		_enemySpawner.SpawnFunction =
 			Callable.From<Godot.Collections.Dictionary, Node>(BuildEnemy);
 
-		_statusLabel.Text = "Waiting for the other players...";
-		SetFightHud(false);
-		_runManager.RunChanged += OnRunChanged;
-		KeyBindings.Changed += ShowHelp;
-
+		CreateViews();
 		_runManager.OnRunLoaded(this);
 	}
 
-	private void PrepareTouch()
+	private void CreateViews()
 	{
-		_touch = new TouchControls(this);
-		GetNode("HUD").AddChild(_touch);
-		_ownStatus.TakePowerBar();
+		if (!Seats.IsSplit)
+		{
+			_views.Add(FightView.Create(this, null));
+			AddChild(_views[0]);
+			return;
+		}
 
-		// Below the list of enemies and everything else that is only there for a moment
-		GetNode("HUD").MoveChild(_touch, _arrows.GetIndex() + 1);
+		// The window itself only shows the pictures of the parts, and those have their own glow
+		foreach (Node2D part in GetChildren().OfType<Node2D>())
+			part.VisibilityLayer = SeatView.WorldLayer;
 
-		// Keys are nothing to read about here
-		_isHelpShown = false;
+		GetNode("Glow").Free();
 
-		// The one of the fight is a round button. This one is for all other screens.
-		var menu = GetNode<Button>("HUD/MenuButton");
+		_split = new SplitScreen(isFight: true);
+		AddChild(_split);
 
-		menu.AddThemeFontSizeOverride("font_size", 20);
-		menu.OffsetLeft = -140f;
-		menu.OffsetBottom = 74f;
-		_creditsLabel.OffsetLeft = -330f;
-		_creditsLabel.OffsetRight = -156f;
-		_creditsLabel.OffsetBottom = 74f;
-		_creditsLabel.AddThemeFontSizeOverride("font_size", 20);
+		foreach (SeatView part in _split.Parts)
+			AddView(part);
+
+		_sharedView = FightView.Create(this, _split.Shared);
+		_split.Shared.AddChild(_sharedView);
 	}
 
-	public override void _ExitTree()
+	private void AddView(SeatView part)
 	{
-		_runManager.RunChanged -= OnRunChanged;
-		KeyBindings.Changed -= ShowHelp;
-		Pointer.IsAiming = false;
-		FightInput.IsFighting = false;
-		_runManager.OnRunClosed();
+		FightView view = FightView.Create(this, part);
+
+		_views.Add(view);
+		part.AddChild(view);
+	}
+
+	// Somebody has stopped playing on this PC, or is back. Never during a fight for the second.
+	public void RemoveSeat(Seat seat)
+	{
+		_views.RemoveAll(view => view.Seat == seat);
+		_split.Remove(seat);
+		_sounds.Forget(seat);
+	}
+
+	public void AddSeat(Seat seat) => AddView(_split.Add(seat));
+
+	public override void _ExitTree() => _runManager.OnRunClosed();
+
+	// Where a page goes: once and big for everybody, or into the part of each player. Without
+	// split screen that is the same.
+	private IReadOnlyList<FightView> ShowOn(PageKind kind)
+	{
+		_split?.Arrange(kind);
+		return _split != null && kind == PageKind.Shared ? new[] { _sharedView } : _views;
 	}
 
 	// =========================
@@ -776,17 +668,19 @@ public partial class Run : Node2D, ILooks
 
 		Backdrop.Tint = Sectors.GetColor(_runManager.State.Sector);
 
+		IReadOnlyList<FightView> views = ShowOn(GetKind(phase));
+
 		switch (phase)
 		{
 			case RunManager.Phase.Map:
-				OpenScreen("res://MapScreen.tscn");
+				views[0].OpenScreen("res://MapScreen.tscn");
 
 				// Not when the run has just started, or goes on from a save
 				if (_shownSector >= 0 && _runManager.State.Sector > _shownSector)
-					_screens.AddChild(new SectorJump(_runManager.State));
+					views[0].Screens.AddChild(new SectorJump(_runManager.State));
 
 				else if (!Progress.HasSeenOpening && _foundShip == null)
-					ShowOpening();
+					views[0].ShowOpening();
 
 				_shownSector = _runManager.State.Sector;
 				break;
@@ -796,99 +690,67 @@ public partial class Run : Node2D, ILooks
 				break;
 
 			case RunManager.Phase.Market:
-				OpenScreen("res://MarketScreen.tscn");
+				OpenScreens("res://MarketScreen.tscn", views);
 				break;
 
 			case RunManager.Phase.Event:
-				OpenScreen("res://EventScreen.tscn");
+				views[0].OpenScreen("res://EventScreen.tscn");
 				break;
 
 			case RunManager.Phase.Reward:
-				if (IsArena)
-					_screens.AddChild(SheetView.Wrap(new PackageScreen()));
+				if (!IsArena)
+					OpenScreens("res://RewardScreen.tscn", views);
 				else
-					OpenScreen("res://RewardScreen.tscn");
+				{
+					foreach (FightView view in views)
+						view.OpenScreen(new PackageScreen());
+				}
 
 				break;
 
 			case RunManager.Phase.Complete:
 				MusicPlayer.PlayEnding(true, _runManager.State.IsWon);
-				ShowEnding();
+				views[0].ShowEnding();
 				break;
 		}
 
-		if (_foundShip != null && phase is not (RunManager.Phase.Encounter or RunManager.Phase.Complete))
+		// Once for everybody, so with several parts it waits for the next page that is for all
+		if (_foundShip != null && views.Count == 1 && phase is not (RunManager.Phase.Encounter or RunManager.Phase.Complete))
 		{
-			LostShips.Open(_screens, _foundShip);
+			LostShips.Open(views[0].Screens, _foundShip);
 			_foundShip = null;
 		}
 	}
 
+	private static PageKind GetKind(RunManager.Phase phase) => phase switch
+	{
+		RunManager.Phase.Encounter => PageKind.Fight,
+		RunManager.Phase.Market or RunManager.Phase.Reward => PageKind.Own,
+		_ => PageKind.Shared
+	};
+
+	private static void OpenScreens(string path, IReadOnlyList<FightView> views)
+	{
+		foreach (FightView view in views)
+			view.OpenScreen(path);
+	}
+
 	// The map stays the phase of the party while somebody is back at the last stop. Null is
-	// the map again.
-	public void ShowStop(RunManager.Phase? stop)
+	// the map again. In split screen the others watch, because only one can go at a time.
+	public void ShowStop(RunManager.Phase? stop, Seat seat)
 	{
 		ClearContent();
-		OpenScreen(stop switch
+
+		FightView view = ShowOn(PageKind.Shared)[0];
+
+		_split?.Shared.Keep(stop != null ? seat : null);
+		view.OpenScreen(stop switch
 		{
 			RunManager.Phase.Market => "res://MarketScreen.tscn",
 			RunManager.Phase.Event => "res://EventScreen.tscn",
 			RunManager.Phase.Reward => "res://RewardScreen.tscn",
 			_ => "res://MapScreen.tscn"
 		});
-	}
-
-	// Only once for every player. The party waits for them, because it can't leave the map
-	// without their vote.
-	private void ShowOpening()
-	{
-		Progress.HasSeenOpening = true;
-		SetStory(true);
-		_screens.AddChild(Opening.Create(() => SetStory(false)));
-	}
-
-	// Not in a fight, but while one is frozen in an arena, and not in the short scenes
-	public bool CanOpenShip =>
-		_runManager.CurrentPhase is RunManager.Phase.Map or RunManager.Phase.Market or RunManager.Phase.Event or RunManager.Phase.Reward &&
-		_runManager.State?.Players.ContainsKey(Multiplayer.GetUniqueId()) == true &&
-		(Encounter == null || _isFrozen) &&
-		!_isTellingStory &&
-		!_screens.GetChildren().Any(child => child is SectorJump);
-
-	private void SetStory(bool isTold)
-	{
-		_isTellingStory = isTold;
-		RefreshLook();
-	}
-
-	// The story comes before the numbers, so that nobody misses what is counted there
-	private void ShowEnding()
-	{
-		const string Result = "res://RunCompleteScreen.tscn";
-
-		if (Endings.Find(_runManager.State) is not { } ending)
-		{
-			OpenScreen(Result);
-			return;
-		}
-
-		RunState state = _runManager.State;
-		int called = state.HasFoundLostShip ? state.LostShip : -1;
-
-		if (ending == Ending.Count)
-			Progress.CalledShip = called;
-
-		Progress.SetSeen(ending);
-		SetStory(true);
-		_screens.AddChild(new EndingPages(
-			Endings.GetTitle(ending),
-			Endings.GetPages(ending, LostShips.GetName(called)),
-			() =>
-			{
-				SetStory(false);
-				OpenScreen(Result);
-			}
-		));
 	}
 
 	// Only the camera and what is in the fight. The screen above it still works.
@@ -898,25 +760,19 @@ public partial class Run : Node2D, ILooks
 
 		foreach (Node2D part in GetChildren().OfType<Node2D>())
 			part.ProcessMode = isFrozen ? ProcessModeEnum.Disabled : ProcessModeEnum.Inherit;
+
+		foreach (FightView view in _views)
+			view.SetFrozen(isFrozen);
 	}
 
 	private void Freeze()
 	{
 		SetFrozen(true);
-		SetFightHud(false);
-		_backdrop.Visible = false;
-		RefreshLook();
-		_statusLabel.Text = "";
-		_radio.Clear();
 		_sounds.Stop();
 
-		var dim = new ColorRect { Color = FrozenColor };
-
-		dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
-		_screens.AddChild(dim);
+		foreach (FightView view in _views)
+			view.Freeze();
 	}
-
-	private static readonly Color FrozenColor = new(0.01f, 0.02f, 0.05f, 0.82f);
 
 	private void ClearContent()
 	{
@@ -924,7 +780,7 @@ public partial class Run : Node2D, ILooks
 
 		// Removed right away, because the next one may use the same name. Not
 		// freed yet, because a button on it may still be handling its click.
-		foreach (Node parent in new Node[] { _content, _screens, _projectiles })
+		foreach (Node parent in new[] { _content, _projectiles })
 		{
 			foreach (Node child in parent.GetChildren())
 			{
@@ -935,12 +791,6 @@ public partial class Run : Node2D, ILooks
 
 		Encounter = null;
 		_hasResult = false;
-		_chargesShield = true;
-		_special = false;
-		PickedHangar = -1;
-		_cruise.Stop();
-		_touch?.Reset();
-		_padAim?.Reset();
 		_sounds.Stop();
 		EndPause();
 		_hulls.Clear();
@@ -952,121 +802,15 @@ public partial class Run : Node2D, ILooks
 		Wings.Clear();
 		_pings.Clear();
 		_leaks.Clear();
-		_radio.Clear();
 		_interferenceLeft = 0.0;
-		ViewCenter = Vector2.Zero;
-		_camera.Position = Vector2.Zero;
-		_camera.Offset = Vector2.Zero;
-		CameraShake.Stop();
 		_bossPlace = null;
 		_hasLostLeader = false;
 		_hasBeatenBoss = false;
-		SetCameraLimits(Vector2.One * NoCameraLimit);
-		_statusLabel.Text = "";
-		SetFightHud(false);
-	}
 
-	private void SetFightHud(bool visible)
-	{
-		_backdrop.Visible = !visible;
-		_helpPanel.Visible = visible && _isHelpShown;
-		_bottomGroup.Visible = visible;
-		_bossBars.Visible = visible;
-		_arrows.Visible = visible;
-		_partyHulls.Visible = visible;
-		_guide.Visible = visible;
-		_hoverInfo.Visible = visible;
+		foreach (FightView view in _views)
+			view.Clear();
 
-		if (_touch != null)
-			GetNode<Control>("HUD/MenuButton").Visible = !visible;
-
-		_creditsLabel.Visible = _runManager.State?.IsArena != true;
-		_countdownLabel.Visible = false;
-
-		RefreshLook();
-
-		// Don't start the next fight with red edges
-		_hurtOverlay.Show(-1f, 0f, 1f);
-	}
-
-	// These two are over space in a fight, and over a menu everywhere else
-	public void RefreshLook()
-	{
-		bool isOverMenu = _backdrop.Visible && !_isTellingStory;
-
-		_statusLabel.AddThemeColorOverride("font_color", isOverMenu ? UiStyle.Ink(UiLook.SpaceText) : UiLook.SpaceText);
-		_statusLabel.AddThemeColorOverride(
-			"font_outline_color",
-			isOverMenu && !UiLook.IsPlain ? Colors.Transparent : new Color(0f, 0f, 0f, 0.8f)
-		);
-		_creditsLabel.AddThemeColorOverride("font_color", isOverMenu ? UiStyle.Ink(UiStyle.Credits) : UiStyle.Credits);
-	}
-
-	// Every part grows from the edge of the screen that it belongs to
-	private void ScaleHud()
-	{
-		if (_touch != null)
-			KeepInSafeRoom();
-
-		foreach (var (part, corner) in new[]
-		{
-			(_partyHulls, new Vector2(0f, 0f)),
-			(_topGroup, new Vector2(0.5f, 0f)),
-			(_helpPanel, new Vector2(0f, 1f)),
-			(_bottomGroup, new Vector2(0.5f, 1f)),
-			(_intro, new Vector2(0.5f, 0.5f)),
-			(_guide, new Vector2(0.5f, 0f))
-		})
-		{
-			part.PivotOffset = part.Size * corner;
-			part.Scale = Vector2.One * (_touch == null ? Settings.HudScale : FitOnPhone(part));
-		}
-	}
-
-	// The lines of the guide have to fit beside the buttons
-	private float FitOnPhone(Control part)
-	{
-		return part == _guide ? Mathf.Min(Settings.HudScale, 1.2f) : Settings.HudScale;
-	}
-
-	// The weapons and items are as big as they fit between what the thumbs use, which always
-	// stays in the same place
-	private void FitItemBar()
-	{
-		Vector2 between = _touch.GetRoomBetween();
-
-		_itemBar.Fit((between.Y - between.X) / Settings.HudScale);
-
-		float middle = (between.X + between.Y - GetViewportRect().Size.X) / 2f;
-		float half = (between.Y - between.X) / Settings.HudScale / 2f;
-
-		_bottomGroup.OffsetLeft = middle - half;
-		_bottomGroup.OffsetRight = middle + half;
-	}
-
-	// Not below the camera of the phone or in its round corners
-	private void KeepInSafeRoom()
-	{
-		Rect2 room = SafeRoom.Get(_partyHulls);
-		Vector2 size = GetViewportRect().Size;
-
-		_partyHulls.Position = room.Position + new Vector2(20f, 14f);
-		_bottomGroup.OffsetBottom = room.End.Y - size.Y - 8f;
-		_topGroup.OffsetTop = room.Position.Y + 10f;
-		FitItemBar();
-	}
-
-	private void SetCameraLimits(Vector2 distance)
-	{
-		_camera.LimitLeft = -(int)distance.X;
-		_camera.LimitRight = (int)distance.X;
-		_camera.LimitTop = -(int)distance.Y;
-		_camera.LimitBottom = (int)distance.Y;
-	}
-
-	private void OpenScreen(string path)
-	{
-		_screens.AddChild(SheetView.Wrap(GD.Load<PackedScene>(path).Instantiate<Control>()));
+		_sharedView?.Clear();
 	}
 
 	// Host only. Seconds since the fight has started, without the pause before it.
@@ -1086,24 +830,8 @@ public partial class Run : Node2D, ILooks
 		);
 		_content.AddChild(Encounter);
 
-		_viewDistance = Encounter.ArenaSize / 2f + Vector2.One * CameraMargin;
-		_zoomOut = Mathf.Max(_zoomOut, Encounter.StartZoomOut);
-		SetFightHud(true);
-
-		// The ship can be another one than in the last fight
-		ShowHelp();
-
-		bool canHide = _runManager.State.Players.GetValueOrDefault(Multiplayer.GetUniqueId()) is { } own &&
-			GameData.GetShip(own.ShipId).CanHide;
-
-		if (!Settings.KnowsControls)
-			_guide.Begin();
-		else if (canHide && !Settings.KnowsCloak)
-			_guide.BeginCloak();
-		else if (!Settings.KnowsLinks && OwnShip is { } flown && GetLinkable(flown).Count > 1)
-			_guide.BeginLinks();
-		else
-			_guide.Stop();
+		foreach (FightView view in _views)
+			view.OpenFight();
 
 		// Until the host says that everyone is here
 		FightTime = 0.0;
@@ -1115,13 +843,8 @@ public partial class Run : Node2D, ILooks
 	// Who is in this fight. Where they are has to be found out.
 	public void ShowPreview(FightPreview preview)
 	{
-		_intro.ShowEnemies(preview.Enemies, preview.Counts, preview.Primes, Encounter.IsTargetKind, _runManager.State.BadShip);
-		_intro.ShowRules(Condition, Goal);
-		_intro.ShowWave(IsArena ? _runManager.State.Wave : 0);
-		_intro.Visible = true;
-
-		// There is only room for one of them
-		_helpPanel.Visible = false;
+		foreach (FightView view in _views)
+			view.ShowPreview(preview);
 	}
 
 	// Everyone is here, so the fight starts after this many seconds
@@ -1134,47 +857,17 @@ public partial class Run : Node2D, ILooks
 		if (Encounter?.Data.Type != NodeType.Boss || FightTime > 0.0)
 			return;
 
-		_entrance = BossEntrance.Create(Encounter.Data, _enemies.Values);
-
-		if (_entrance == null)
-			return;
-
-		// The list of enemies comes after it
-		GetNode("HUD").AddChild(_entrance);
-		ShowEntranceHud(false);
-	}
-
-	// The boss while it is shown before the fight, null at all other times
-	private BossEntrance _entrance;
-	public bool ShowsBoss => _entrance != null;
-
-	private void ShowEntranceHud(bool visible)
-	{
-		_intro.Visible = visible;
-		_topGroup.Visible = visible;
-		_bottomGroup.Visible = visible;
-		_bossBars.Visible = visible;
-		_arrows.Visible = visible;
-		_partyHulls.Visible = visible;
-	}
-
-	private void EndEntrance()
-	{
-		if (_entrance == null)
-			return;
-
-		_entrance.QueueFree();
-		_entrance = null;
-		ShowEntranceHud(true);
+		foreach (FightView view in _views)
+			view.ShowBoss();
 	}
 
 	private void EndPause()
 	{
-		EndEntrance();
 		IsPaused = false;
 		_pauseLeft = null;
-		_intro.Visible = false;
-		_helpPanel.Visible = _isHelpShown && Encounter != null;
+
+		foreach (FightView view in _views)
+			view.EndPause();
 	}
 
 	// Seconds after a phone was asleep, before a fight that nobody else is in goes on
@@ -1187,13 +880,12 @@ public partial class Run : Node2D, ILooks
 
 		if (what == NotificationApplicationPaused)
 		{
-			_touch?.LetGo();
-			_cruise.Stop();
+			_views[0].LetGo();
 
 			// The host keeps the last input that it got, and that must not be a held trigger
 			if (!Multiplayer.IsServer())
 			{
-				_runManager.SendInput(ReadLocalInput());
+				_runManager.SendInput(_views[0].ReadInput());
 				Multiplayer.Poll();
 			}
 		}
@@ -1220,18 +912,15 @@ public partial class Run : Node2D, ILooks
 				_runManager.StartWhenReady(Encounter.Prepare());
 		}
 
-		_intro.ShowTime(_pauseLeft);
+		foreach (FightView view in _views)
+			view.TickPause(_pauseLeft);
 
 		if (_pauseLeft == null)
 			return;
 
-		if (_entrance != null)
+		if (_views.All(view => view.ShowsBoss))
 		{
 			_pauseLeft -= delta;
-
-			if (_entrance.IsOver || _pauseLeft <= 0.0)
-				EndEntrance();
-
 			return;
 		}
 
@@ -1258,7 +947,7 @@ public partial class Run : Node2D, ILooks
 			return;
 
 		_hasSeenLoom = true;
-		_radio.Add(Sectors.LoomLine, false);
+		ShowLine(Sectors.LoomLine, false);
 	}
 
 	public void ShowResult(string text, bool won)
@@ -1269,11 +958,10 @@ public partial class Run : Node2D, ILooks
 			Progress.AddBeaten(Encounter.Data.EncounterId);
 
 		_hasResult = true;
-		_intro.Visible = false;
-		_isHelpShown = false;
 		Settings.KnowsControls = true;
-		_guide.Stop();
-		_statusLabel.Text = Words.Read(text);
+
+		foreach (FightView view in _views)
+			view.ShowResult(text);
 
 		_hasBeatenBoss = won && Encounter.Data.Type == NodeType.Boss;
 
@@ -1282,18 +970,7 @@ public partial class Run : Node2D, ILooks
 	}
 
 	private bool _hasBeatenBoss;
-
-	private void OnRunChanged()
-	{
-		// Not in there yet when this player is just coming back
-		if (_runManager.State.Players.TryGetValue(Multiplayer.GetUniqueId(), out var player))
-			_creditsLabel.Text = Words.T($"{player.Credits} credits");
-	}
-
-	private void OnMenuButtonPressed()
-	{
-		_menu.Open();
-	}
+	public bool HasBeatenBoss => _hasBeatenBoss;
 
 	// =========================
 	// SHIPS
@@ -2361,8 +2038,8 @@ public partial class Run : Node2D, ILooks
 		{
 			_time += delta;
 
-			if (_ships.TryGetValue(1, out Ship ownShip))
-				ownShip.SetInput(ReadLocalInput());
+			foreach (FightView view in _views)
+				view.OwnShip?.SetInput(view.ReadInput());
 
 			foreach (Ship ship in _ships.Values)
 			{
@@ -2393,13 +2070,14 @@ public partial class Run : Node2D, ILooks
 		}
 		else if (_ships.Count > 0 && _tick % InputInterval == 0)
 		{
-			_runManager.SendInput(ReadLocalInput());
+			_runManager.SendInput(_views[0].ReadInput());
 		}
 	}
 
 	public override void _Process(double delta)
 	{
-		ShowPointer();
+		foreach (FightView view in _views)
+			view.ShowPointer();
 
 		if (_isFrozen)
 			return;
@@ -2414,94 +2092,36 @@ public partial class Run : Node2D, ILooks
 		if (Encounter == null)
 			return;
 
-		// Without a ship of your own you watch somebody else
-		Ship ship = _ships.GetValueOrDefault(Multiplayer.GetUniqueId()) ??
-			_ships.Values.FirstOrDefault();
-
 		TickPings(delta);
-		_guide.Show(this, OwnShip, IsPaused || _hasResult, delta);
-		MoveCamera(ship, delta);
-		ScaleHud();
-		ShowFightStatus();
-		ListenToFight(delta);
+		ShowLife();
+
+		foreach (FightView view in _views)
+		{
+			using (Seats.As(view.Seat))
+				view.Tick(delta);
+		}
 	}
 
-	// Of linked guns the largest one decides, and one with a ring is enough
-	private void ShowPointer()
+	// Above every ship that somebody else flies, or in split screen in all views but its own
+	private void ShowLife()
 	{
-		// Whoever watches has nothing to aim
-		Ship ship = CanControl ? OwnShip : null;
-
-		Pointer.IsAiming = ship != null;
-
-		// A controller only skips the entrance of a boss
-		FightInput.IsFighting = CanControl && !ShowsBoss;
-
-		if (ship == null)
-			return;
-
-		bool isLarge = false;
-		bool hasRing = false;
-
-		for (int i = 0; i < ship.Mounts.Count; i++)
+		foreach (var (id, ship) in _ships)
 		{
-			GunMountScript mount = ship.Mounts[i];
-
-			if (!IsChosen(i) || !IsFired(mount))
+			if (!Seats.IsSplit && Seats.IsHere(id))
 				continue;
 
-			isLarge |= mount.SlotType == SlotType.Large;
-			hasRing |= mount.Weapon.FiringType == FiringType.Missile || mount.Gun.FansOut;
+			RunState.PlayerState player = _runManager.State.Players[id];
+			var (hull, armor) = GetLife(id);
+
+			ship.ShowLife((float)hull / player.MaxHull, (float)armor / RunState.GetMaxArmor(player));
 		}
-
-		Pointer.SetDot(isLarge, hasRing);
-	}
-
-	private void ListenToFight(double delta)
-	{
-		long ownId = Multiplayer.GetUniqueId();
-		Ship ownShip = _ships.GetValueOrDefault(ownId);
-		var (hull, armor) = GetLife(ownId);
-		bool isPlaying = !_menu.IsOpen && !_hasResult;
-
-		_sounds.Watch(
-			this,
-			ownShip,
-			hull,
-			_runManager.State.Players[ownId].MaxHull,
-			armor,
-			FindSoundingGun(ownShip),
-			isPlaying && FightInput.IsPressed("fire"),
-			_hasResult ? 0f : _cruise.GetThrust(!_menu.IsOpen),
-			delta
-		);
-	}
-
-	// The gun whose empty click is heard. Of linked ones only when all of them are empty.
-	private Gun FindSoundingGun(Ship ship)
-	{
-		if (ship == null)
-			return null;
-
-		Gun active = ship.Mounts[Mathf.Min(_activeMount, ship.Mounts.Count - 1)].Gun;
-
-		if (_linked != 0)
-		{
-			active = ship.Mounts
-				.Where((mount, index) => IsChosen(index))
-				.Select(mount => mount.Gun)
-				.FirstOrDefault(gun => gun.HasAmmo && ship.Power.Has(gun.NeededPower)) ?? active;
-		}
-
-		return active is Hangar ? null : active;
 	}
 
 	// Where the boss was when it was destroyed. The camera goes there when that has ended the
 	// fight. A part of it only counts until its leader is gone.
 	private Vector2? _bossPlace;
+	public Vector2? BossPlace => _bossPlace;
 	private bool _hasLostLeader;
-	private const float WreckGlide = 2.2f;
-
 	private void RememberBoss(Enemy enemy)
 	{
 		if (!enemy.IsBoss || (_hasLostLeader && !enemy.IsLeader))
@@ -2511,145 +2131,8 @@ public partial class Run : Node2D, ILooks
 		_hasLostLeader = enemy.IsLeader;
 	}
 
-	// While the key is held the camera moves toward the mouse, up to this part of the way
-	// from the middle of the screen to its edge, so that the own ship can always be seen
-	private const float LookShare = 0.75f;
-	private const float LookSpeed = 7f;
-	private Vector2 _look;
-
-	// Where the mouse is on the screen decides it and not where it is in the arena, or the
-	// camera would run after itself
-	private Vector2 GetLook()
-	{
-		if (FightInput.IsTouch || !CanControl || ShowsBoss || _hasBeatenBoss || !FightInput.IsPressed("look_ahead"))
-			return Vector2.Zero;
-
-		return FightInput.GetLook(this) * GetViewportRect().Size / 2f * LookShare / _camera.Zoom.X;
-	}
-
-	private void MoveCamera(Ship ship, double delta)
-	{
-		// Not slow like everything else then
-		double realDelta = delta / Engine.TimeScale;
-
-		if (_hasBeatenBoss && _bossPlace is { } place)
-			ViewCenter = ViewCenter.Lerp(place, 1f - Mathf.Exp(-WreckGlide * (float)realDelta));
-		else if (ship != null)
-			ViewCenter = ship.Position;
-
-		Vector2 view = ViewCenter + (Encounter?.ViewShift ?? Vector2.Zero);
-		float zoomOut = _zoomOut;
-
-		if (_entrance != null)
-		{
-			view = _entrance.GetView(view);
-			zoomOut = _entrance.GetZoomOut(_zoomOut, _closestZoom, EntranceZoomOut);
-		}
-
-		_look = _look.Lerp(GetLook(), 1f - Mathf.Exp(-LookSpeed * (float)realDelta));
-		_camera.Position = view + _look;
-
-		float zoom = Mathf.Lerp(
-			_camera.Zoom.X,
-			_closestZoom / zoomOut,
-			1f - Mathf.Exp(-ZoomSpeed * (float)delta)
-		);
-
-		_camera.Zoom = Vector2.One * zoom;
-		_camera.Offset = CameraShake.Next(ViewCenter, delta) / zoom;
-
-		// From far away more than the whole arena can be on the screen. Then it
-		// is in the middle.
-		SetCameraLimits(_viewDistance.Max(GetViewportRect().Size / 2f / zoom));
-	}
-
-	private void ShowFightStatus()
-	{
-		long ownId = Multiplayer.GetUniqueId();
-		var party = new List<PartyHulls.Row>();
-
-		foreach (var pair in _runManager.State.Players)
-		{
-			if (pair.Key == ownId)
-				continue;
-
-			RunState.PlayerState player = pair.Value;
-			Ship ship = _ships.GetValueOrDefault(pair.Key);
-			ShieldCharge shield = ship?.Shield;
-			var (hull, armor) = GetLife(pair.Key);
-
-			ship?.ShowLife(
-				(float)hull / player.MaxHull,
-				(float)armor / RunState.GetMaxArmor(player)
-			);
-
-			party.Add(new PartyHulls.Row(
-				player.Name,
-				UiStyle.GetPlayerColor(_runManager.State.Players.Keys, pair.Key),
-				hull,
-				player.MaxHull,
-				armor,
-				Mathf.CeilToInt(shield?.Current ?? 0f)
-			));
-		}
-
-		_partyHulls.Update(party);
-		_bossBars.Show(_enemies.Values);
-
-		RunState.PlayerState own = _runManager.State.Players[ownId];
-		Ship ownShip = _ships.GetValueOrDefault(ownId);
-		var (ownHull, ownArmor) = GetLife(ownId);
-
-		_itemBar.Show(ownShip);
-		_ownStatus.Visible = _ownStatus.PowerBar.Visible = ownShip != null;
-
-		if (ownShip != null)
-		{
-			_ownStatus.Show(ownShip, ownHull, own.MaxHull, ownArmor, RunState.GetMaxArmor(own), _cruise.Way);
-			_hurtOverlay.Show(ownHull + ownArmor, ownHull, own.MaxHull);
-		}
-		else
-		{
-			_hurtOverlay.Show(-1f, 0f, 1f);
-		}
-
-		float timeLeft = Encounter.TimeLeft;
-
-		_countdownLabel.Visible = timeLeft >= 0f;
-		_countdownLabel.Text = Mathf.CeilToInt(timeLeft).ToString();
-		_countdownLabel.Modulate = timeLeft <= LastSeconds ? UiStyle.Bad : Colors.White;
-
-		if (_hasResult)
-			return;
-
-		_statusLabel.Text = (IsArena ? Words.T($"Wave {_runManager.State.Wave}  ·  ") : "") + Encounter.GetStatus();
-
-		if (Encounter.Data.Type != NodeType.Boss && _arrows.CountEnemies() is { All: > 0 } enemies)
-			_statusLabel.Text += Words.T($"\nEnemies: {enemies.All} ({enemies.Lost} not found)");
-
-		if (Encounter.Hint != "")
-			_statusLabel.Text += $"\n{Words.T(Encounter.Hint)}";
-
-		if (Condition != TwistKind.None)
-			_statusLabel.Text += $"\n{Words.T(Twists.Get(Condition).Name)}";
-
-		if (Goal != BonusGoal.None)
-		{
-			string state = Encounter.Goal.IsLost ? "lost" : Words.T($"{FightGoal.GetCredits(Goal)} credits");
-			_statusLabel.Text += Words.T($"\nBonus: {FightGoal.Describe(Goal)} ({state})");
-		}
-
-		if (!_runManager.State.Players[Multiplayer.GetUniqueId()].HasShip)
-		{
-			_statusLabel.Text +=
-				Words.T(IsArena
-					? "\nYour ship was destroyed. If the others win, it comes back with half of its hull."
-					: "\nYour ship was destroyed. If the others win, you can buy a new one right after.");
-		}
-	}
-
 	// Until the next state arrives, only the snapshots know
-	private (int Hull, int Armor) GetLife(long playerId)
+	public (int Hull, int Armor) GetLife(long playerId)
 	{
 		RunState.PlayerState player = _runManager.State.Players[playerId];
 
@@ -2667,323 +2150,9 @@ public partial class Run : Node2D, ILooks
 			: _enemies.GetValueOrDefault(id)?.Mounts;
 	}
 
-	public override void _UnhandledInput(InputEvent @event)
-	{
-		if (_isFrozen)
-			return;
-
-		if (@event.IsActionPressed("thrust_forward") && !_menu.IsOpen)
-			_cruise.Press(1);
-		else if (@event.IsActionPressed("thrust_reverse") && !_menu.IsOpen)
-			_cruise.Press(-1);
-		else if (@event.IsActionPressed(PadBindings.KeepFlying))
-			_cruise.Lock(_cruise.Way != 0 ? 0 : FightInput.Thrust < 0f ? -1 : 1);
-		else if (@event.IsActionPressed("next_weapon"))
-			ChangeWeapon(1);
-		else if (@event.IsActionPressed("previous_weapon"))
-			ChangeWeapon(-1);
-		else if (@event.IsActionPressed("toggle_shield") && !FightInput.IsTouch)
-			ToggleShield();
-		else if (@event.IsActionPressed("ship_special"))
-			ToggleSpecial();
-		else if (@event.IsActionPressed("wing_order"))
-			OrderWings(FightInput.GetAim(this));
-		else if (@event.IsActionPressed("link_weapons"))
-			SwitchLinks();
-		else if (@event.IsActionPressed("next_wing"))
-			PickNextHangar();
-		else if (@event.IsActionPressed("ping"))
-			SendPing(FightInput.GetAim(this));
-		else if (@event.IsActionPressed("help"))
-			ToggleHelp();
-		else if (@event.IsActionPressed("zoom_in"))
-			ChangeZoom(1f / ZoomStep);
-		else if (@event.IsActionPressed("zoom_out"))
-			ChangeZoom(ZoomStep);
-	}
-
-	// Not on phones, the user doesn't want it there, and not for a shield that
-	// takes no power
-	private void ToggleShield()
-	{
-		if (OwnShip?.ShieldItem is not { NeedsPower: false })
-			_chargesShield = !_chargesShield;
-	}
-
-	public void ToggleSpecial() => _special = !_special;
-	public void OpenMenu() => _menu.Open();
-
 	// =========================
 	// GUNS AND WINGS
 	// =========================
-
-	// Only this one, and one that the player fires
-	public void ChooseWeapon(int mountIndex)
-	{
-		if (OwnShip is not { } ship || mountIndex >= ship.Mounts.Count || !IsFired(ship.Mounts[mountIndex]))
-			return;
-
-		_activeMount = mountIndex;
-		_linked = 0;
-	}
-
-	// Hangars only get orders
-	private static bool IsFired(GunMountScript mount)
-	{
-		return mount.Weapon is { IsAutomatic: false } && mount.Gun is not (null or Hangar);
-	}
-
-	// Whether the fire button is for this mount
-	public bool IsChosen(int mountIndex)
-	{
-		return _linked == 0 ? mountIndex == _activeMount : (_linked & (1 << mountIndex)) != 0;
-	}
-
-	public bool HasLinkedGuns => _linked != 0;
-
-	// Ships that fire everything together have nothing to link
-	private static List<int> GetLinkable(Ship ship)
-	{
-		return Enumerable.Range(0, ship.Data.FiresTogether ? 0 : ship.Mounts.Count)
-			.Where(index => IsFired(ship.Mounts[index]) && ship.Mounts[index].Gun.CanBeLinked)
-			.ToList();
-	}
-
-	// All that can be linked, or back to only one
-	private void SwitchLinks()
-	{
-		if (OwnShip is not { } ship)
-			return;
-
-		SetLinks(ship, _linked != 0 ? 0 : GetLinkable(ship).Aggregate(0, (bits, index) => bits | (1 << index)));
-		Sounds.Play(Sound.Click);
-	}
-
-	// Adds this gun to those that fire, or takes it away again
-	public void ToggleLink(int mountIndex)
-	{
-		if (OwnShip is not { } ship)
-			return;
-
-		if (!GetLinkable(ship).Contains(mountIndex))
-		{
-			ChooseWeapon(mountIndex);
-			return;
-		}
-
-		int linked = _linked != 0 ? _linked : 1 << _activeMount;
-
-		SetLinks(ship, IsChosen(mountIndex) && _linked != 0 ? linked & ~(1 << mountIndex) : linked | (1 << mountIndex));
-	}
-
-	// Only what is there and can be linked, and never only one
-	private void SetLinks(Ship ship, int links)
-	{
-		List<int> chosen = GetLinkable(ship).Where(index => (links & (1 << index)) != 0).ToList();
-
-		_linked = chosen.Count > 1 ? chosen.Aggregate(0, (bits, index) => bits | (1 << index)) : 0;
-
-		if (chosen.Count > 0 && !chosen.Contains(_activeMount))
-			_activeMount = chosen[0];
-
-		if (_linked != 0 && !Settings.KnowsLinks)
-			Settings.KnowsLinks = true;
-	}
-
-	// The next order is for this one, or for all of them with -1
-	public void PickHangar(int mountIndex) => PickedHangar = mountIndex;
-
-	// One after the other, and then all of them again
-	private void PickNextHangar()
-	{
-		if (OwnShip is not { } ship)
-			return;
-
-		int[] hangars = Enumerable.Range(0, ship.Mounts.Count).Where(index => ship.Mounts[index].Gun is Hangar).ToArray();
-
-		if (hangars.Length < 2)
-			return;
-
-		int next = Array.IndexOf(hangars, PickedHangar) + 1;
-
-		PickedHangar = next < hangars.Length ? hangars[next] : -1;
-		Sounds.Play(Sound.Click);
-	}
-
-	public void OrderWings(Vector2 place)
-	{
-		GiveOrder(PickedHangar, place);
-		PickedHangar = -1;
-	}
-
-	// 1 is the closest
-	public float ZoomOut
-	{
-		get => _zoomOut;
-		set => _zoomOut = Mathf.Clamp(value, 1f, MaxZoomOut);
-	}
-
-
-	// Marks the enemy below the mouse, or that place
-	public void SendPing(Vector2 place)
-	{
-		if (Encounter == null || _hasResult)
-			return;
-
-		Enemy enemy = _enemies.Values
-			.Where(other =>
-				other.IsAlive &&
-				!other.IsObstacle &&
-				other.GlobalPosition.DistanceTo(place) < other.Size + PingReach)
-			.MinBy(other => other.GlobalPosition.DistanceTo(place));
-
-		_runManager.SendPing(enemy?.Id ?? 0, place);
-	}
-
-	// How far next to an enemy a click still means it
-	private const float PingReach = 60f;
-
-	// With the keys that this player has chosen
-	private void ShowHelp()
-	{
-		static string Key(string action) => KeyBindings.GetName(action, true);
-
-		// Nothing to explain before the run is known
-		if (_runManager.State?.Players.GetValueOrDefault(Multiplayer.GetUniqueId()) is not { } player)
-			return;
-
-		ShipData ship = GameData.GetShip(player.ShipId);
-		string special = ship.SpecialName == ""
-			? ""
-			: Words.T($"{Key("ship_special")}  {ship.SpecialName}\n");
-
-		if (FightInput.Device == InputDevice.Pad)
-		{
-			_helpLabel.Text = DescribePad(Key, ship, special);
-			return;
-		}
-
-		_helpLabel.Text =
-			Words.T($"{Key("thrust_forward")}/{Key("thrust_reverse")}  thrust{(Settings.HasCruise ? ", twice: keep going" : "")}\n" +
-			$"{Key("rotate_left")}/{Key("rotate_right")}  turn\n" +
-			$"{Key("fire")}  fire at the cursor\n" +
-			$"{Key("previous_weapon")}/{Key("next_weapon")}  change weapon, {Key("link_weapons")} links them\n" +
-			$"Small weapons fire alone\n" +
-			$"{Key("focus")}  hold: all of them at the cursor\n" +
-			$"{Key("ping")}  mark for the others\n" +
-			$"{Key("wing_order")}  orders for your wings, {Key("next_wing")} picks one\n" +
-			$"{string.Join(" ", Enumerable.Range(1, ship.UtilitySlots).Select(i => Key($"utility_{i}")))}  utility items\n" +
-			$"{Key("toggle_shield")}  shield charging on/off\n") +
-			special +
-			Words.T($"{Key("look_ahead")}  hold: look toward the cursor\n") +
-			Words.T($"{Key("zoom_in")}/{Key("zoom_out")}  zoom\n" +
-			$"Esc  menu\n" +
-			$"{Key("help")}  hide this");
-	}
-
-	private static string DescribePad(System.Func<string, string> key, ShipData ship, string special)
-	{
-		return (Settings.HasPadSwapped
-				? Words.T("Right stick  fly and turn\nLeft stick  aim\n")
-				: Words.T("Left stick  fly and turn\nRight stick  aim\n")) +
-			Words.T($"{key(PadBindings.KeepFlying)}  keep flying, or stop that\n" +
-			$"{key("fire")}  fire\n" +
-			$"{key("previous_weapon")}/{key("next_weapon")}  change weapon\n" +
-			$"{key("link_weapons")}  link the big guns\n" +
-			$"Small weapons fire alone\n" +
-			$"{key("focus")}  hold: all of them at your aim\n" +
-			$"{key("ping")}  mark for the others\n" +
-			$"{key("wing_order")}  orders for your wings\n" +
-			$"{key("next_wing")}  pick a wing\n" +
-			$"{string.Join(" ", Enumerable.Range(1, ship.UtilitySlots).Select(i => key($"utility_{i}")))}  utility items\n" +
-			$"{key("toggle_shield")}  shield charging on/off\n") +
-			special +
-			Words.T($"{key("look_ahead")}  hold: look toward your aim\n" +
-			$"{key("zoom_in")}  zoom in\n" +
-			$"{key("zoom_out")}  zoom out\n" +
-			$"{Words.T(PadSigns.GetName(JoyButton.Start))}  menu\n" +
-			$"{key("help")}  hide this");
-	}
-
-	private void ToggleHelp()
-	{
-		_isHelpShown = !_isHelpShown;
-		_helpPanel.Visible = _isHelpShown && Encounter != null;
-	}
-
-	private void ChangeZoom(float factor)
-	{
-		_zoomOut = Mathf.Clamp(_zoomOut * factor, 1f, MaxZoomOut);
-	}
-
-	// Goes to the next mount with a gun that the player fires, 0 only leaves one
-	// without
-	private void ChangeWeapon(int step)
-	{
-		if (!_ships.TryGetValue(Multiplayer.GetUniqueId(), out Ship ship))
-			return;
-
-		int count = ship.Mounts.Count;
-		int before = _activeMount;
-
-		SetLinks(ship, step == 0 ? _linked : 0);
-
-		for (int i = 0; i < count; i++)
-		{
-			_activeMount = Mathf.PosMod(_activeMount + step, count);
-
-			if (IsFired(ship.Mounts[_activeMount]))
-				return;
-
-			step = step == 0 ? 1 : step;
-		}
-
-		// Nothing to fire, and going around would change it in every tick
-		_activeMount = Mathf.Min(before, count - 1);
-	}
-
-	private ShipInput ReadLocalInput()
-	{
-		// The ship may have other guns than in the last fight
-		ChangeWeapon(0);
-
-		// Clicks and keys are for the menu now
-		if (_menu.IsOpen)
-		{
-			return new ShipInput(
-				_cruise.GetThrust(false),
-				0f,
-				FightInput.GetAim(this),
-				false,
-				_activeMount,
-				0,
-				_chargesShield,
-				_special,
-				Linked: _linked
-			);
-		}
-
-		int utilities = 0;
-
-		for (int i = 0; i < GameData.UtilitySlots; i++)
-		{
-			if (FightInput.IsPressed($"utility_{i + 1}"))
-				utilities |= 1 << i;
-		}
-
-		return new ShipInput(
-			_cruise.GetThrust(true),
-			FightInput.Turn,
-			FightInput.GetAim(this),
-			FightInput.IsPressed("fire"),
-			_activeMount,
-			utilities,
-			_chargesShield,
-			_special,
-			FightInput.IsPressed("focus"),
-			_linked
-		);
-	}
 
 	// =========================
 	// HOST

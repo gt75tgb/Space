@@ -6,14 +6,22 @@ using Godot;
 // Shows a screen that was made for 1152 × 648 on a phone. Its parts are arranged in another
 // way there, wide and with less around them, and shown as big as they fit. What doesn't fit
 // next to each other is a tab on the left. Nothing scrolls. On a PC nothing of this is there.
+//
+// Only two parts of a split screen use it too, because they are high and narrow: the left and the
+// right half of a page are tabs there, and the bar with those is above it.
 public partial class SheetView : Control
 {
 	private static readonly Vector2 SheetSize = new(1152f, 648f);
 
 	private const float SideWidth = 140f;
+	private const float TallSideWidth = 190f;
 	private const float SideGap = 10f;
 	private const float ButtonHeight = 66f;
 	private const float Biggest = 1.6f;
+
+	// In a high part: below the buttons in the corner of every page
+	private const float TallTop = 70f;
+	private const float TallBiggest = 1.75f;
 	private const float TrimMargin = 8f;
 
 	// A button with more letters than this has smaller ones
@@ -149,10 +157,31 @@ public partial class SheetView : Control
 		["RunCompleteScreen"] = new(new[] { new Page("", Box(66f, 80f, 1020f, 540f), true) })
 	};
 
+	private static readonly Page TallGear = new("Ship", Box(680f, 56f, 456f, 584f));
+
+	// What stays on the left half needs no other place
+	private static readonly Dictionary<string, Layout> TallLayouts = new()
+	{
+		["ShipSetup"] = new(
+			new[] { new Page("Buy", Box(14f, 8f, 660f, 580f)), new Page("Ship", Box(680f, 8f, 456f, 580f)) },
+			"ReadyToggle"
+		)
+		{
+			Moved = new() { ["ReadyToggle"] = OutOfSight, ["PartyLabel"] = Box(504f, 536f, 160f, 24f) }
+		},
+		["MarketScreen"] = new(new[] { new Page("Buy", Box(14f, 8f, 670f, 628f)), TallGear }, "DoneButton")
+		{
+			Moved = new() { ["DoneButton"] = OutOfSight, ["WaitingLabel"] = Box(470f, 580f, 204f, 48f) }
+		},
+		["RewardScreen"] = new(new[] { new Page("Reward", Box(14f, 20f, 660f, 624f), true), TallGear }),
+		["PackageScreen"] = new(new[] { new Page("Packages", Box(14f, 14f, 662f, 560f)), TallGear }, "GoButton", "EndButton")
+	};
+
 	private readonly Control _sheet;
 	private readonly Layout _layout;
+	private readonly bool _isTall;
 	private readonly Control _window = new() { MouseFilter = MouseFilterEnum.Ignore };
-	private readonly VBoxContainer _side = new();
+	private readonly BoxContainer _side = new() { Vertical = true };
 	private readonly List<Button> _tabs = new();
 	private readonly List<(Button Copy, string Path)> _copies = new();
 
@@ -165,16 +194,22 @@ public partial class SheetView : Control
 	// For screens that Run opens. On a PC it is only the screen.
 	public static Node Wrap(Control sheet)
 	{
-		return FightInput.IsTouch && Layouts.TryGetValue(GetName(sheet), out Layout layout)
-			? new SheetView(sheet, layout)
-			: sheet;
+		return FindLayout(sheet) is { } layout ? new SheetView(sheet, layout) : sheet;
+	}
+
+	// Null for a page that is shown as it is
+	private static Layout FindLayout(Node page)
+	{
+		return FightInput.IsTouch ? Layouts.GetValueOrDefault(GetName(page))
+			: SplitScreen.Open is { HasTallPages: true } ? TallLayouts.GetValueOrDefault(GetName(page))
+			: null;
 	}
 
 	// For scenes that are opened by themselves: takes the screen out of them before it
 	// is there. The rest, such as the backdrop, stays.
 	public static void WrapIn(Node scene, string child)
 	{
-		if (!FightInput.IsTouch || !Layouts.TryGetValue(GetName(scene), out Layout layout))
+		if (FindLayout(scene) is not { } layout)
 			return;
 
 		var sheet = scene.GetNode<Control>(child);
@@ -197,6 +232,8 @@ public partial class SheetView : Control
 	{
 		_sheet = sheet;
 		_layout = layout;
+		_isTall = !FightInput.IsTouch;
+		_side.Vertical = !_isTall;
 		MouseFilter = MouseFilterEnum.Ignore;
 		SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 
@@ -251,9 +288,13 @@ public partial class SheetView : Control
 				Button tab = AddSideButton(_layout.Pages[i].Name);
 
 				tab.ToggleMode = true;
+				tab.AddToGroup(PadCursor.TabGroup);
 				tab.Pressed += () => ShowPage(index);
 				_tabs.Add(tab);
 			}
+
+			if (_isTall)
+				_side.AddChild(PadSigns.CreateTabHint(22));
 		}
 
 		// Tabs are at the top, and buttons at the bottom
@@ -262,6 +303,7 @@ public partial class SheetView : Control
 			_side.AddChild(new Control
 			{
 				SizeFlagsVertical = SizeFlags.ExpandFill,
+				SizeFlagsHorizontal = SizeFlags.ExpandFill,
 				MouseFilter = MouseFilterEnum.Ignore
 			});
 		}
@@ -277,14 +319,22 @@ public partial class SheetView : Control
 		var button = new Button
 		{
 			Text = text,
-			CustomMinimumSize = new Vector2(SideWidth, ButtonHeight),
+			CustomMinimumSize = new Vector2(_isTall ? TallSideWidth : SideWidth, ButtonHeight),
 			FocusMode = FocusModeEnum.None,
 			ClipText = true
 		};
 
-		button.AddThemeFontSizeOverride("font_size", 21);
+		button.AddThemeFontSizeOverride("font_size", GetFontSize(text));
 		_side.AddChild(button);
 		return button;
+	}
+
+	private int GetFontSize(string text)
+	{
+		if (_isTall)
+			return text.Length > LongName ? 21 : 28;
+
+		return text.Length > LongName ? 15 : 21;
 	}
 
 	// Presses the one in the screen, which can be out of sight
@@ -372,16 +422,30 @@ public partial class SheetView : Control
 		Rect2 part = GetPart();
 		Vector2 corner = room.Position;
 
-		_side.Position = corner;
-		_side.Size = new Vector2(SideWidth, room.Size.Y);
+		if (_isTall)
+		{
+			_side.Position = corner with { Y = TallTop };
+			_side.Size = new Vector2(room.Size.X, ButtonHeight);
+			room = room.GrowSide(Side.Top, -TallTop - (_side.GetChildCount() > 0 ? ButtonHeight : 0f));
+		}
+		else
+		{
+			_side.Position = corner;
+			_side.Size = new Vector2(SideWidth, room.Size.Y);
 
-		if (_side.GetChildCount() > 0)
-			room = room.GrowSide(Side.Left, -SideWidth - SideGap);
+			if (_side.GetChildCount() > 0)
+				room = room.GrowSide(Side.Left, -SideWidth - SideGap);
+		}
 
-		float scale = Mathf.Min(Mathf.Min(room.Size.X / part.Size.X, room.Size.Y / part.Size.Y), Biggest);
+		float scale = Mathf.Min(Mathf.Min(room.Size.X / part.Size.X, room.Size.Y / part.Size.Y), _isTall ? TallBiggest : Biggest);
 		Vector2 seen = part.Size * scale;
+		Vector2 free = room.Size - seen;
 
-		_window.Position = (room.Position + (room.Size - seen) / 2f).Floor() - new Vector2(0f, FindKeyboardShift(scale));
+		// Right below the bar, or the eye has to look for it
+		if (_isTall)
+			free.Y = Mathf.Min(free.Y, SideGap * 4f);
+
+		_window.Position = (room.Position + free / 2f).Floor() - new Vector2(0f, FindKeyboardShift(scale));
 		_window.Size = seen;
 		_sheet.Size = SheetSize;
 		_sheet.Scale = Vector2.One * scale;
@@ -400,7 +464,7 @@ public partial class SheetView : Control
 			if (copy.Text != source.Text)
 			{
 				copy.Text = source.Text;
-				copy.AddThemeFontSizeOverride("font_size", source.Text.Length > LongName ? 15 : 21);
+				copy.AddThemeFontSizeOverride("font_size", GetFontSize(source.Text));
 			}
 
 			if (source.ToggleMode)

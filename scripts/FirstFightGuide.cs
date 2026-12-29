@@ -16,16 +16,16 @@ public partial class FirstFightGuide : PanelContainer
 
 	// A line with the way to see that it was done. Without one it just stays for
 	// a moment.
-	private readonly record struct Step(Func<string> Text, Func<Ship, bool> IsDone, double Seconds = 6.0);
+	private readonly record struct Step(Func<string> Text, Func<FightView, Ship, bool> IsDone, double Seconds = 6.0);
 
 	private static string Key(string action) => KeyBindings.GetName(action, true);
 
 	private static bool UsesPad => FightInput.Device == InputDevice.Pad;
 
-	// Phones can't turn it off
+	// Phones and controllers can't turn it off
 	private static readonly Step ShieldStep = new(
 		() => Words.T($"The shield takes power to charge. {Key("toggle_shield")} turns that off and on"),
-		_ => FightInput.IsPressed("toggle_shield"));
+		(view, _) => view.Controls.IsPressed("toggle_shield"));
 
 	private static readonly Step[] Steps =
 	{
@@ -34,18 +34,18 @@ public partial class FirstFightGuide : PanelContainer
 				? "Fly with the left stick: up is forward, down is backward. Ships are heavy, so brake early"
 				: UsesPad ? "Fly with the right stick: up is forward, down is backward. Ships are heavy, so brake early"
 				: Words.T($"Fly with {Key("thrust_forward")} and {Key("thrust_reverse")}. Ships are heavy, so brake early"),
-			_ => FightInput.IsPressed("thrust_forward") || FightInput.IsPressed("thrust_reverse")),
+			(view, _) => view.Controls.IsPressed("thrust_forward") || view.Controls.IsPressed("thrust_reverse")),
 		new(() => FightInput.IsTouch || UsesPad
 				? "Push it to the left or right to turn"
 				: Words.T($"Turn with {Key("rotate_left")} and {Key("rotate_right")}"),
-			_ => FightInput.IsPressed("rotate_left") || FightInput.IsPressed("rotate_right")),
+			(view, _) => view.Controls.IsPressed("rotate_left") || view.Controls.IsPressed("rotate_right")),
 		new(() => "Red arrows point at enemies that were found. The others can be anywhere", null),
 		new(() => "Small weapons aim and fire by themselves", null),
 		new(() => FightInput.IsTouch
 				? "Tap FOCUS and aim at an enemy: all small weapons fire at it. Tap it again to stop"
 				: UsesPad ? Words.T($"Hold {Key("focus")} and aim at an enemy: all small weapons fire at it")
 				: Words.T($"Hold {Key("focus")} and point at an enemy: all small weapons fire at it"),
-			_ => FightInput.IsPressed("focus")),
+			(view, _) => view.Controls.IsPressed("focus")),
 		new(() => FightInput.IsTouch
 				? Settings.AimsByTouch
 					? "Move a finger around your ship to turn the aim. Tap to fire the big weapon, or hold FIRE"
@@ -54,19 +54,19 @@ public partial class FirstFightGuide : PanelContainer
 					? Words.T($"Aim with the left stick and fire the big weapon with {Key("fire")}. The thin line shows where it points")
 					: Words.T($"Aim with the right stick and fire the big weapon with {Key("fire")}. The thin line shows where it points")
 				: Words.T($"Fire the big weapon with {Key("fire")}. The thin line shows where it points"),
-			_ => FightInput.IsPressed("fire")),
+			(view, _) => view.Controls.IsPressed("fire")),
 		ShieldStep,
 		new(() => FightInput.IsTouch
 				? "Tap the squares below to use utility items, or to change the weapon"
 				: UsesPad ? Words.T($"Utility items are on {Key("utility_1")}, {Key("utility_2")}, {Key("utility_3")} and {Key("utility_4")}")
 				: Words.T($"Utility items are on {Key("utility_1")} to {Key("utility_4")}"),
-			ship => Array.TrueForAll(ship.Utilities, slot => slot == null) ||
-				FightInput.IsPressed("utility_1") || FightInput.IsPressed("utility_2") ||
-				FightInput.IsPressed("utility_3") || FightInput.IsPressed("utility_4")),
+			(view, ship) => Array.TrueForAll(ship.Utilities, slot => slot == null) ||
+				view.Controls.IsPressed("utility_1") || view.Controls.IsPressed("utility_2") ||
+				view.Controls.IsPressed("utility_3") || view.Controls.IsPressed("utility_4")),
 		new(() => FightInput.IsTouch
 				? "Your fighters follow orders: tap a hangar or WINGS, and then an enemy or a friend"
 				: Words.T($"Your fighters follow orders: {Key("wing_order")} on an enemy or on a friend"),
-			ship => !ship.Mounts.Exists(mount => mount.Gun is Hangar) || FightInput.IsPressed("wing_order")),
+			(view, ship) => !ship.Mounts.Exists(mount => mount.Gun is Hangar) || view.Controls.IsPressed("wing_order")),
 		new(() => FightInput.IsTouch
 				? Settings.AimsByTouch
 					? "Hold a finger on things that lie around to see what they are. Good luck!"
@@ -79,9 +79,9 @@ public partial class FirstFightGuide : PanelContainer
 	private static readonly Step[] CloakSteps =
 	{
 		new(() => Words.T($"Cloak with {Key("ship_special")}: your guns are off, and after 3 s enemies lose sight of you"),
-			_ => FightInput.IsPressed("ship_special")),
+			(view, _) => view.Controls.IsPressed("ship_special")),
 		new(() => Words.T($"Press {Key("ship_special")} again and fire your big weapon right away: double damage"),
-			_ => FightInput.IsPressed("ship_special"))
+			(view, _) => view.Controls.IsPressed("ship_special"))
 	};
 
 	// For whoever has more than one big gun for the first time
@@ -89,8 +89,9 @@ public partial class FirstFightGuide : PanelContainer
 	{
 		new(() => FightInput.IsTouch
 				? "Hold a finger on another gun below: both fire together. A tap uses only one"
+				: UsesPad ? Words.T($"Hold {Key("link_weapons")} to link your big guns: all of them fire together. Again for only one")
 				: Words.T($"{Key("link_weapons")} links your big guns: all of them fire together. Again for only one"),
-			ship => ship.Run.HasLinkedGuns)
+			(view, ship) => view.HasLinkedGuns)
 	};
 
 	private Step[] _steps = Steps;
@@ -126,7 +127,7 @@ public partial class FirstFightGuide : PanelContainer
 	public void Stop() => _step = int.MaxValue;
 
 	// Called every frame during a fight
-	public void Show(Run run, Ship ship, bool isWaiting, double delta)
+	public void Show(FightView view, Ship ship, bool isWaiting, double delta)
 	{
 		Visible = _step < _steps.Length && ship != null && !isWaiting;
 
@@ -135,8 +136,8 @@ public partial class FirstFightGuide : PanelContainer
 
 		Step step = _steps[_step];
 
-		// Nothing to turn off
-		if (step == ShieldStep && ship.ShieldItem is { NeedsPower: false })
+		// Nothing to turn off, or no button for it
+		if (step == ShieldStep && (UsesPad || ship.ShieldItem is { NeedsPower: false }))
 		{
 			GoOn();
 			Visible = false;
@@ -169,9 +170,9 @@ public partial class FirstFightGuide : PanelContainer
 			return;
 		}
 
-		_heldFor += step.IsDone(ship) ? delta : 0.0;
+		_heldFor += step.IsDone(view, ship) ? delta : 0.0;
 
-		if (_heldFor >= HoldTime || (_heldFor > 0.0 && !step.IsDone(ship)))
+		if (_heldFor >= HoldTime || (_heldFor > 0.0 && !step.IsDone(view, ship)))
 		{
 			_doneLeft = DoneTime;
 

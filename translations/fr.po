@@ -62,6 +62,9 @@ msgstr "Votre vaisseau"
 msgid "Storage: {0} of {1}"
 msgstr "Réserve : {0} sur {1}"
 
+msgid "Pick an augment, and then where it should go"
+msgstr "Choisissez un augment, puis sa nouvelle place"
+
 msgid "Drag augments between the slots and your storage. Or click one, and then where it should go"
 msgstr "Faites glisser les augments entre les places et votre réserve. Ou cliquez sur un augment, puis sur sa nouvelle place"
 
@@ -1086,6 +1089,49 @@ msgstr "Début dans {0}"
 msgid "Waiting for the other players..."
 msgstr "En attente des autres joueurs..."
 
+#: scripts/FightView.cs
+msgid "{0} credits"
+msgstr "{0} crédits"
+
+msgid "Wave {0}  ·  "
+msgstr "Vague {0}  ·  "
+
+msgid "\nEnemies: {0} ({1} not found)"
+msgstr "\nEnnemis : {0} ({1} non repérés)"
+
+msgid "\nBonus: {0} ({1})"
+msgstr "\nBonus : {0} ({1})"
+
+msgid "\nYour ship was destroyed. If the others win, it comes back with half of its hull."
+msgstr "\nVotre vaisseau a été détruit. Si les autres gagnent, il revient avec la moitié de sa coque."
+
+msgid "\nYour ship was destroyed. If the others win, you can buy a new one right after."
+msgstr "\nVotre vaisseau a été détruit. Si les autres gagnent, vous pourrez en acheter un juste après."
+
+msgid "{0}/{1}  thrust{2}\n{3}/{4}  turn\n{5}  fire at the cursor\n{6}/{7}  change weapon, {8} links them\nSmall weapons fire alone\n{9}  hold: all of them at the cursor\n{10}  mark for the others\n{11}  orders for your wings, {12} picks one\n{13}  utility items\n{14}  shield charging on/off\n"
+msgstr "{0}/{1}  voler{2}\n{3}/{4}  tourner\n{5}  tirer vers le curseur\n{6}/{7}  changer d'arme, {8} les lie\nLes petites armes tirent seules\n{9}  maintenir : toutes vers le curseur\n{10}  signaler aux autres\n{11}  ordres aux escadrilles, {12} choisit\n{13}  objets utilitaires\n{14}  charge du bouclier oui/non\n"
+
+msgid "{0}  hold: look toward the cursor\n"
+msgstr "{0}  maintenir : regarder vers le curseur\n"
+
+msgid "{0}/{1}  zoom\nEsc  menu\n{2}  hide this"
+msgstr "{0}/{1}  zoom\nÉchap  menu\n{2}  cacher ceci"
+
+msgid "Right stick  fly and turn\nLeft stick  aim\n"
+msgstr "Stick droit  voler et tourner\nStick gauche  viser\n"
+
+msgid "Left stick  fly and turn\nRight stick  aim\n"
+msgstr "Stick gauche  voler et tourner\nStick droit  viser\n"
+
+msgid "{0}  keep flying, or stop that\n{1}  fire\n{2}/{3}  change weapon\n{4}  hold: link the big guns\nSmall weapons fire alone\n{5}  hold: all of them at your aim\n{6}  mark for the others\n{7}  orders for your wings\n{8}  pick a wing\n{9}  utility items\n"
+msgstr "{0}  voler tout droit oui/non\n{1}  tirer\n{2}/{3}  changer d'arme\n{4}  tenir : lier les grosses armes\nLes petites armes tirent seules\n{5}  tenir : toutes vers le viseur\n{6}  marquer pour les autres\n{7}  ordres aux escadrilles\n{8}  choisir une escadrille\n{9}  objets utilitaires\n"
+
+msgid "{0}  hold: look toward your aim\n{1}  zoom in\n{2}  zoom out\n{3}  menu\n{4}  hide this"
+msgstr "{0}  tenir : regarder vers le viseur\n{1}  zoomer\n{2}  dézoomer\n{3}  menu\n{4}  cacher ceci"
+
+msgid ", twice: keep going"
+msgstr ", deux fois : continuer"
+
 #: scripts/FirstFightGuide.cs
 msgid "The shield takes power to charge. {0} turns that off and on"
 msgstr "Charger le bouclier coûte de la puissance. {0} l'arrête ou le relance"
@@ -1170,6 +1216,9 @@ msgstr "Rappuyez sur {0} et tirez aussitôt avec la grosse arme : dégâts doubl
 
 msgid "Hold a finger on another gun below: both fire together. A tap uses only one"
 msgstr "Gardez un doigt sur une autre arme en bas : les deux tirent ensemble. Toucher n'en utilise qu'une"
+
+msgid "Hold {0} to link your big guns: all of them fire together. Again for only one"
+msgstr "Tenez {0} pour lier vos grosses armes : elles tirent toutes ensemble. Encore une fois pour une seule"
 
 msgid "{0} links your big guns: all of them fire together. Again for only one"
 msgstr "{0} lie vos grosses armes : elles tirent toutes ensemble. Encore une fois pour une seule"
@@ -1761,6 +1810,9 @@ msgstr "Pas de combat. Chacun choisit un objet gratuit."
 msgid "The last fight of this sector."
 msgstr "Le dernier combat de ce secteur."
 
+msgid "Vote for the next stop: {0} of {1} voted"
+msgstr "Prochaine étape : {0} sur {1} ont voté"
+
 msgid "Vote for the next stop: {0} of {1} voted, the host breaks ties"
 msgstr "Votez pour la prochaine étape : {0} sur {1} ont voté, l'hôte tranche en cas d'égalité"
 
@@ -2322,12 +2374,18 @@ msgstr "Finir l'arène ici"
 msgid "Not everything fits on your ship. Click on your items to swap them"
 msgstr "Tout ne tient pas sur votre vaisseau. Cliquez sur vos objets pour les échanger"
 
+msgid "{0} of {1} players are done  ·  {2} explains a package"
+msgstr "{0} joueurs sur {1} ont fini  ·  {2} détaille un lot"
+
 msgid "{0} of {1} players are done"
 msgstr "{0} joueurs sur {1} ont fini"
 
 #: scripts/PadBindings.cs
 msgid "Keep flying, or stop that"
 msgstr "Voler tout droit oui/non"
+
+msgid "Next weapon, hold: link guns"
+msgstr "Arme suivante, tenir : lier"
 
 msgid "Hold: second set, look at aim"
 msgstr "Tenir : 2e série, regarder"
@@ -2433,11 +2491,17 @@ msgstr "Quitter le jeu"
 msgid "Code of this party: {0}"
 msgstr "Code de ce groupe : {0}"
 
-msgid "Leave to the main menu"
-msgstr "Retour au menu principal"
+msgid "Click again to stop"
+msgstr "Cliquez encore pour arrêter"
+
+msgid "Stop playing, the others go on"
+msgstr "Arrêter, les autres continuent"
 
 msgid "Leave (ends the game for everyone)"
 msgstr "Partir (fin pour tout le monde)"
+
+msgid "Leave to the main menu"
+msgstr "Retour au menu principal"
 
 msgid "Leave the game"
 msgstr "Quitter la partie"
@@ -2815,9 +2879,6 @@ msgstr "+{0} de coque et {1} % des munitions"
 msgid "You have {0} of {1} hull"
 msgstr "Vous avez {0} de coque sur {1}"
 
-msgid "{0} credits"
-msgstr "{0} crédits"
-
 msgid "To spend at the next market"
 msgstr "À dépenser au prochain marché"
 
@@ -2846,45 +2907,6 @@ msgstr "L'Œil s'ouvre, et un second rayon sort de l'autre côté !"
 #: scripts/Run.cs
 msgid "The {0}. One of the forty-one"
 msgstr "Le {0}. L'un des quarante et un"
-
-msgid "Wave {0}  ·  "
-msgstr "Vague {0}  ·  "
-
-msgid "\nEnemies: {0} ({1} not found)"
-msgstr "\nEnnemis : {0} ({1} non repérés)"
-
-msgid "\nBonus: {0} ({1})"
-msgstr "\nBonus : {0} ({1})"
-
-msgid "\nYour ship was destroyed. If the others win, it comes back with half of its hull."
-msgstr "\nVotre vaisseau a été détruit. Si les autres gagnent, il revient avec la moitié de sa coque."
-
-msgid "\nYour ship was destroyed. If the others win, you can buy a new one right after."
-msgstr "\nVotre vaisseau a été détruit. Si les autres gagnent, vous pourrez en acheter un juste après."
-
-msgid "{0}/{1}  thrust{2}\n{3}/{4}  turn\n{5}  fire at the cursor\n{6}/{7}  change weapon, {8} links them\nSmall weapons fire alone\n{9}  hold: all of them at the cursor\n{10}  mark for the others\n{11}  orders for your wings, {12} picks one\n{13}  utility items\n{14}  shield charging on/off\n"
-msgstr "{0}/{1}  voler{2}\n{3}/{4}  tourner\n{5}  tirer vers le curseur\n{6}/{7}  changer d'arme, {8} les lie\nLes petites armes tirent seules\n{9}  maintenir : toutes vers le curseur\n{10}  signaler aux autres\n{11}  ordres aux escadrilles, {12} choisit\n{13}  objets utilitaires\n{14}  charge du bouclier oui/non\n"
-
-msgid "{0}  hold: look toward the cursor\n"
-msgstr "{0}  maintenir : regarder vers le curseur\n"
-
-msgid "{0}/{1}  zoom\nEsc  menu\n{2}  hide this"
-msgstr "{0}/{1}  zoom\nÉchap  menu\n{2}  cacher ceci"
-
-msgid "Right stick  fly and turn\nLeft stick  aim\n"
-msgstr "Stick droit  voler et tourner\nStick gauche  viser\n"
-
-msgid "Left stick  fly and turn\nRight stick  aim\n"
-msgstr "Stick gauche  voler et tourner\nStick droit  viser\n"
-
-msgid "{0}  keep flying, or stop that\n{1}  fire\n{2}/{3}  change weapon\n{4}  link the big guns\nSmall weapons fire alone\n{5}  hold: all of them at your aim\n{6}  mark for the others\n{7}  orders for your wings\n{8}  pick a wing\n{9}  utility items\n{10}  shield charging on/off\n"
-msgstr "{0}  voler tout droit oui/non\n{1}  tirer\n{2}/{3}  changer d'arme\n{4}  lier les grosses armes\nLes petites armes tirent seules\n{5}  tenir : toutes vers le viseur\n{6}  marquer pour les autres\n{7}  ordres aux escadrilles\n{8}  choisir une escadrille\n{9}  objets utilitaires\n{10}  charge du bouclier oui/non\n"
-
-msgid "{0}  hold: look toward your aim\n{1}  zoom in\n{2}  zoom out\n{3}  menu\n{4}  hide this"
-msgstr "{0}  tenir : regarder vers le viseur\n{1}  zoomer\n{2}  dézoomer\n{3}  menu\n{4}  cacher ceci"
-
-msgid ", twice: keep going"
-msgstr ", deux fois : continuer"
 
 #: scripts/RunChoices.cs
 msgid "None"
@@ -3018,6 +3040,9 @@ msgstr "Les autres sont en combat. Vous les rejoindrez avec votre vaisseau à la
 msgid "The run is just starting. You join in a moment."
 msgstr "La partie commence. Vous rejoignez dans un instant."
 
+msgid "{0} can come back: press a button on a free controller"
+msgstr "{0} peut revenir : appuyez sur un bouton d'une manette libre"
+
 msgid "The others wait on the map"
 msgstr "Les autres attendent sur la carte"
 
@@ -3144,6 +3169,10 @@ msgstr "{0} ({1} sur {2} récupérées)"
 #: scripts/SavedRun.cs
 msgid "wave {0}"
 msgstr "vague {0}"
+
+#: scripts/SeatView.cs
+msgid "Press a button on a controller"
+msgstr "Appuyez sur un bouton d'une manette"
 
 #: scripts/SectorJump.cs
 msgid "Sector {0}"
@@ -3415,6 +3444,34 @@ msgstr "Vaisseau : {0} (cliquez pour changer)"
 
 msgid "You have no ship in that run"
 msgstr "Vous n'avez pas de vaisseau dans cette partie"
+
+#: scripts/SplitMenu.cs
+msgid "Player {0}"
+msgstr "Joueur {0}"
+
+msgid "Players"
+msgstr "Joueurs"
+
+msgid "The name of this player"
+msgstr "Le nom de ce joueur"
+
+msgid "Remove"
+msgstr "Retirer"
+
+msgid "Give this place back"
+msgstr "Libérer cette place"
+
+msgid "Free: press {0} on a controller"
+msgstr "Libre : appuyez sur {0} d'une manette"
+
+msgid "The controller is gone. Press a button on one"
+msgstr "Manette perdue. Appuyez sur une autre"
+
+msgid "Controller {0}"
+msgstr "Manette {0}"
+
+msgid "Everybody needs a controller, and at least two have to be there"
+msgstr "Chacun a besoin d'une manette, et il faut être au moins deux"
 
 #: scripts/StationEncounter.cs
 msgid "Station: we are taking heavy fire!"
@@ -6378,12 +6435,19 @@ msgstr "Roquettes en rafale"
 msgid "Bursts of three small rockets"
 msgstr "Rafales de trois petites roquettes"
 
+#: FightView.tscn
+msgid "W/S  thrust\nA/D  turn\nMouse  aim and fire\nQ/E  change weapon\nSmall weapons fire alone\n1-4  utility items\nC  shield charging on/off\nWheel  zoom\nEsc  menu\nF1  hide this"
+msgstr "W/S  voler\nA/D  tourner\nSouris  viser et tirer\nQ/E  changer d'arme\nLes petites armes tirent seules\n1-4  objets utilitaires\nC  charge du bouclier oui/non\nMolette  zoom\nÉchap  menu\nF1  cacher ceci"
+
 #: LanderPage.tscn
 msgid "SPACE"
 msgstr "SPACE"
 
 msgid "Singleplayer"
 msgstr "Solo"
+
+msgid "Split screen"
+msgstr "Écran partagé"
 
 msgid "Multiplayer"
 msgstr "Multijoueur"
@@ -6460,10 +6524,6 @@ msgstr "Tout le groupe utilise le même serveur"
 #: PlayerEntry.tscn
 msgid "TEXT"
 msgstr "TEXT"
-
-#: Run.tscn
-msgid "W/S  thrust\nA/D  turn\nMouse  aim and fire\nQ/E  change weapon\nSmall weapons fire alone\n1-4  utility items\nC  shield charging on/off\nWheel  zoom\nEsc  menu\nF1  hide this"
-msgstr "W/S  voler\nA/D  tourner\nSouris  viser et tirer\nQ/E  changer d'arme\nLes petites armes tirent seules\n1-4  objets utilitaires\nC  charge du bouclier oui/non\nMolette  zoom\nÉchap  menu\nF1  cacher ceci"
 
 #: RunCompleteScreen.tscn
 msgid "Back to lobby"

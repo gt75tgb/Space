@@ -49,9 +49,9 @@ public class Cruise
 	}
 
 	// Keys that are held down come first. Goes on while the menu is open.
-	public float GetThrust(bool usesKeys)
+	public float GetThrust(FightInput controls, bool usesKeys)
 	{
-		float held = usesKeys ? FightInput.Thrust : 0f;
+		float held = usesKeys ? controls.Thrust : 0f;
 
 		return held != 0f ? held : Way;
 	}

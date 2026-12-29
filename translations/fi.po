@@ -62,6 +62,9 @@ msgstr "Oma aluksesi"
 msgid "Storage: {0} of {1}"
 msgstr "Varasto: {0}/{1}"
 
+msgid "Pick an augment, and then where it should go"
+msgstr "Valitse lisäosa ja sitten paikka, johon se menee"
+
 msgid "Drag augments between the slots and your storage. Or click one, and then where it should go"
 msgstr "Vedä lisäosia paikkojen ja varaston välillä. Tai klikkaa ensin lisäosaa ja sitten paikkaa, johon se menee"
 
@@ -1086,6 +1089,49 @@ msgstr "Alkuun {0}"
 msgid "Waiting for the other players..."
 msgstr "Odotetaan muita pelaajia..."
 
+#: scripts/FightView.cs
+msgid "{0} credits"
+msgstr "{0} krediittiä"
+
+msgid "Wave {0}  ·  "
+msgstr "Aalto {0}  ·  "
+
+msgid "\nEnemies: {0} ({1} not found)"
+msgstr "\nVihollisia: {0} ({1} löytämättä)"
+
+msgid "\nBonus: {0} ({1})"
+msgstr "\nBonus: {0} ({1})"
+
+msgid "\nYour ship was destroyed. If the others win, it comes back with half of its hull."
+msgstr "\nAluksesi tuhoutui. Jos muut voittavat, se palaa puolella rungolla."
+
+msgid "\nYour ship was destroyed. If the others win, you can buy a new one right after."
+msgstr "\nAluksesi tuhoutui. Jos muut voittavat, voit ostaa heti uuden."
+
+msgid "{0}/{1}  thrust{2}\n{3}/{4}  turn\n{5}  fire at the cursor\n{6}/{7}  change weapon, {8} links them\nSmall weapons fire alone\n{9}  hold: all of them at the cursor\n{10}  mark for the others\n{11}  orders for your wings, {12} picks one\n{13}  utility items\n{14}  shield charging on/off\n"
+msgstr "{0}/{1}  lento{2}\n{3}/{4}  kääntyminen\n{5}  ammu tähtäimeen\n{6}/{7}  vaihda ase, {8} yhdistää ne\nPienet aseet ampuvat itse\n{9}  pidä: kaikki niistä tähtäimeen\n{10}  merkitse muille\n{11}  käskyt laivueille, {12} valitsee\n{13}  apuvälineet\n{14}  kilven lataus päälle/pois\n"
+
+msgid "{0}  hold: look toward the cursor\n"
+msgstr "{0}  pidä: katso kohdistinta kohti\n"
+
+msgid "{0}/{1}  zoom\nEsc  menu\n{2}  hide this"
+msgstr "{0}/{1}  zoomaus\nEsc  valikko\n{2}  piilota tämä"
+
+msgid "Right stick  fly and turn\nLeft stick  aim\n"
+msgstr "Oikea sauva  lento ja kääntyminen\nVasen sauva  tähtää\n"
+
+msgid "Left stick  fly and turn\nRight stick  aim\n"
+msgstr "Vasen sauva  lento ja kääntyminen\nOikea sauva  tähtää\n"
+
+msgid "{0}  keep flying, or stop that\n{1}  fire\n{2}/{3}  change weapon\n{4}  hold: link the big guns\nSmall weapons fire alone\n{5}  hold: all of them at your aim\n{6}  mark for the others\n{7}  orders for your wings\n{8}  pick a wing\n{9}  utility items\n"
+msgstr "{0}  jatka lentoa tai lopeta se\n{1}  ammu\n{2}/{3}  vaihda ase\n{4}  pidä: yhdistä isot aseet\nPienet aseet ampuvat itse\n{5}  pidä: kaikki ampuvat tähtäimeen\n{6}  merkitse muille\n{7}  käskyt laivueille\n{8}  valitse laivue\n{9}  apuvälineet\n"
+
+msgid "{0}  hold: look toward your aim\n{1}  zoom in\n{2}  zoom out\n{3}  menu\n{4}  hide this"
+msgstr "{0}  pidä: katso tähtäimen suuntaan\n{1}  lähennä\n{2}  loitonna\n{3}  valikko\n{4}  piilota tämä"
+
+msgid ", twice: keep going"
+msgstr ", kahdesti: jatkuu"
+
 #: scripts/FirstFightGuide.cs
 msgid "The shield takes power to charge. {0} turns that off and on"
 msgstr "Kilven lataaminen vie virtaa. {0} kytkee sen pois ja päälle"
@@ -1170,6 +1216,9 @@ msgstr "Paina {0} uudelleen ja ammu heti isolla aseella: kaksinkertainen vahinko
 
 msgid "Hold a finger on another gun below: both fire together. A tap uses only one"
 msgstr "Pidä sormea toisen aseen päällä alhaalla: molemmat ampuvat yhdessä. Napautus käyttää vain yhtä"
+
+msgid "Hold {0} to link your big guns: all of them fire together. Again for only one"
+msgstr "Pidä {0} yhdistääksesi isot aseesi: kaikki ampuvat yhdessä. Uudelleen, niin vain yksi"
 
 msgid "{0} links your big guns: all of them fire together. Again for only one"
 msgstr "{0} yhdistää isot aseesi: kaikki ampuvat yhdessä. Uudelleen, niin vain yksi"
@@ -1761,6 +1810,9 @@ msgstr "Ei taistelua. Jokainen valitsee ilmaisen esineen."
 msgid "The last fight of this sector."
 msgstr "Sektorin viimeinen taistelu."
 
+msgid "Vote for the next stop: {0} of {1} voted"
+msgstr "Äänestä: {0}/{1} äänestänyt"
+
 msgid "Vote for the next stop: {0} of {1} voted, the host breaks ties"
 msgstr "Äänestä seuraavaa pysähdystä: {0}/{1} äänestänyt, isäntä ratkaisee tasatilanteen"
 
@@ -2322,12 +2374,18 @@ msgstr "Lopeta areena tähän"
 msgid "Not everything fits on your ship. Click on your items to swap them"
 msgstr "Kaikki ei mahdu alukseesi. Klikkaa esineitäsi, niin voit vaihtaa niitä"
 
+msgid "{0} of {1} players are done  ·  {2} explains a package"
+msgstr "{0}/{1} pelaajaa on valmiina  ·  {2} kertoo paketista lisää"
+
 msgid "{0} of {1} players are done"
 msgstr "{0}/{1} pelaajaa on valmiina"
 
 #: scripts/PadBindings.cs
 msgid "Keep flying, or stop that"
 msgstr "Jatka lentoa tai lopeta se"
+
+msgid "Next weapon, hold: link guns"
+msgstr "Seuraava ase, pidä: yhdistä"
 
 msgid "Hold: second set, look at aim"
 msgstr "Pidä: toiset toiminnot, katso"
@@ -2433,11 +2491,17 @@ msgstr "Lopeta peli"
 msgid "Code of this party: {0}"
 msgstr "Tämän ryhmän koodi: {0}"
 
-msgid "Leave to the main menu"
-msgstr "Poistu päävalikkoon"
+msgid "Click again to stop"
+msgstr "Klikkaa uudelleen, niin lopetat"
+
+msgid "Stop playing, the others go on"
+msgstr "Lopeta, muut jatkavat"
 
 msgid "Leave (ends the game for everyone)"
 msgstr "Poistu (peli päättyy kaikilta)"
+
+msgid "Leave to the main menu"
+msgstr "Poistu päävalikkoon"
 
 msgid "Leave the game"
 msgstr "Poistu pelistä"
@@ -2815,9 +2879,6 @@ msgstr "+{0} runkoa ja {1} % ammuksista"
 msgid "You have {0} of {1} hull"
 msgstr "Runkosi on {0}/{1}"
 
-msgid "{0} credits"
-msgstr "{0} krediittiä"
-
 msgid "To spend at the next market"
 msgstr "Käytettäväksi seuraavassa kaupassa"
 
@@ -2846,45 +2907,6 @@ msgstr "Silmä aukeaa, ja toiselta puolelta tulee toinen säde!"
 #: scripts/Run.cs
 msgid "The {0}. One of the forty-one"
 msgstr "{0}. Yksi neljästäkymmenestäyhdestä"
-
-msgid "Wave {0}  ·  "
-msgstr "Aalto {0}  ·  "
-
-msgid "\nEnemies: {0} ({1} not found)"
-msgstr "\nVihollisia: {0} ({1} löytämättä)"
-
-msgid "\nBonus: {0} ({1})"
-msgstr "\nBonus: {0} ({1})"
-
-msgid "\nYour ship was destroyed. If the others win, it comes back with half of its hull."
-msgstr "\nAluksesi tuhoutui. Jos muut voittavat, se palaa puolella rungolla."
-
-msgid "\nYour ship was destroyed. If the others win, you can buy a new one right after."
-msgstr "\nAluksesi tuhoutui. Jos muut voittavat, voit ostaa heti uuden."
-
-msgid "{0}/{1}  thrust{2}\n{3}/{4}  turn\n{5}  fire at the cursor\n{6}/{7}  change weapon, {8} links them\nSmall weapons fire alone\n{9}  hold: all of them at the cursor\n{10}  mark for the others\n{11}  orders for your wings, {12} picks one\n{13}  utility items\n{14}  shield charging on/off\n"
-msgstr "{0}/{1}  lento{2}\n{3}/{4}  kääntyminen\n{5}  ammu tähtäimeen\n{6}/{7}  vaihda ase, {8} yhdistää ne\nPienet aseet ampuvat itse\n{9}  pidä: kaikki niistä tähtäimeen\n{10}  merkitse muille\n{11}  käskyt laivueille, {12} valitsee\n{13}  apuvälineet\n{14}  kilven lataus päälle/pois\n"
-
-msgid "{0}  hold: look toward the cursor\n"
-msgstr "{0}  pidä: katso kohdistinta kohti\n"
-
-msgid "{0}/{1}  zoom\nEsc  menu\n{2}  hide this"
-msgstr "{0}/{1}  zoomaus\nEsc  valikko\n{2}  piilota tämä"
-
-msgid "Right stick  fly and turn\nLeft stick  aim\n"
-msgstr "Oikea sauva  lento ja kääntyminen\nVasen sauva  tähtää\n"
-
-msgid "Left stick  fly and turn\nRight stick  aim\n"
-msgstr "Vasen sauva  lento ja kääntyminen\nOikea sauva  tähtää\n"
-
-msgid "{0}  keep flying, or stop that\n{1}  fire\n{2}/{3}  change weapon\n{4}  link the big guns\nSmall weapons fire alone\n{5}  hold: all of them at your aim\n{6}  mark for the others\n{7}  orders for your wings\n{8}  pick a wing\n{9}  utility items\n{10}  shield charging on/off\n"
-msgstr "{0}  jatka lentoa tai lopeta se\n{1}  ammu\n{2}/{3}  vaihda ase\n{4}  yhdistä isot aseet\nPienet aseet ampuvat itse\n{5}  pidä: kaikki ampuvat tähtäimeen\n{6}  merkitse muille\n{7}  käskyt laivueille\n{8}  valitse laivue\n{9}  apuvälineet\n{10}  kilven lataus päälle/pois\n"
-
-msgid "{0}  hold: look toward your aim\n{1}  zoom in\n{2}  zoom out\n{3}  menu\n{4}  hide this"
-msgstr "{0}  pidä: katso tähtäimen suuntaan\n{1}  lähennä\n{2}  loitonna\n{3}  valikko\n{4}  piilota tämä"
-
-msgid ", twice: keep going"
-msgstr ", kahdesti: jatkuu"
 
 #: scripts/RunChoices.cs
 msgid "None"
@@ -3018,6 +3040,9 @@ msgstr "Muut ovat taistelussa. Liityt aluksellasi, kun se on ohi."
 msgid "The run is just starting. You join in a moment."
 msgstr "Matka on juuri alkamassa. Liityt hetken kuluttua."
 
+msgid "{0} can come back: press a button on a free controller"
+msgstr "{0} voi palata: paina vapaan peliohjaimen painiketta"
+
 msgid "The others wait on the map"
 msgstr "Muut odottavat kartalla"
 
@@ -3144,6 +3169,10 @@ msgstr "{0} ({1}/{2} kerätty)"
 #: scripts/SavedRun.cs
 msgid "wave {0}"
 msgstr "aalto {0}"
+
+#: scripts/SeatView.cs
+msgid "Press a button on a controller"
+msgstr "Paina jonkin peliohjaimen painiketta"
 
 #: scripts/SectorJump.cs
 msgid "Sector {0}"
@@ -3415,6 +3444,34 @@ msgstr "Alus: {0} (klikkaa ja vaihda)"
 
 msgid "You have no ship in that run"
 msgstr "Sinulla ei ole alusta siinä matkassa"
+
+#: scripts/SplitMenu.cs
+msgid "Player {0}"
+msgstr "Pelaaja {0}"
+
+msgid "Players"
+msgstr "Pelaajat"
+
+msgid "The name of this player"
+msgstr "Tämän pelaajan nimi"
+
+msgid "Remove"
+msgstr "Poista"
+
+msgid "Give this place back"
+msgstr "Vapauta tämä paikka"
+
+msgid "Free: press {0} on a controller"
+msgstr "Vapaa: paina {0} peliohjaimesta"
+
+msgid "The controller is gone. Press a button on one"
+msgstr "Peliohjain katosi. Paina jonkin painiketta"
+
+msgid "Controller {0}"
+msgstr "Peliohjain {0}"
+
+msgid "Everybody needs a controller, and at least two have to be there"
+msgstr "Jokainen tarvitsee peliohjaimen, ja pelaajia pitää olla ainakin kaksi"
 
 #: scripts/StationEncounter.cs
 msgid "Station: we are taking heavy fire!"
@@ -6378,12 +6435,19 @@ msgstr "Sarjaraketit"
 msgid "Bursts of three small rockets"
 msgstr "Kolmen pienen raketin sarjoja"
 
+#: FightView.tscn
+msgid "W/S  thrust\nA/D  turn\nMouse  aim and fire\nQ/E  change weapon\nSmall weapons fire alone\n1-4  utility items\nC  shield charging on/off\nWheel  zoom\nEsc  menu\nF1  hide this"
+msgstr "W/S  lento\nA/D  kääntyminen\nHiiri  tähtää ja ammu\nQ/E  vaihda ase\nPienet aseet ampuvat itse\n1-4  apuvälineet\nC  kilven lataus päälle/pois\nRulla  zoomaus\nEsc  valikko\nF1  piilota tämä"
+
 #: LanderPage.tscn
 msgid "SPACE"
 msgstr "SPACE"
 
 msgid "Singleplayer"
 msgstr "Yksinpeli"
+
+msgid "Split screen"
+msgstr "Jaettu näyttö"
 
 msgid "Multiplayer"
 msgstr "Moninpeli"
@@ -6460,10 +6524,6 @@ msgstr "Kaikki ryhmässä käyttävät samaa palvelinta"
 #: PlayerEntry.tscn
 msgid "TEXT"
 msgstr "TEXT"
-
-#: Run.tscn
-msgid "W/S  thrust\nA/D  turn\nMouse  aim and fire\nQ/E  change weapon\nSmall weapons fire alone\n1-4  utility items\nC  shield charging on/off\nWheel  zoom\nEsc  menu\nF1  hide this"
-msgstr "W/S  lento\nA/D  kääntyminen\nHiiri  tähtää ja ammu\nQ/E  vaihda ase\nPienet aseet ampuvat itse\n1-4  apuvälineet\nC  kilven lataus päälle/pois\nRulla  zoomaus\nEsc  valikko\nF1  piilota tämä"
 
 #: RunCompleteScreen.tscn
 msgid "Back to lobby"

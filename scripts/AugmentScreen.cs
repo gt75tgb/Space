@@ -46,7 +46,7 @@ public partial class AugmentScreen : Control
 	// The one that is on its way, by dragging or after a click
 	public AugmentSlot Picked { get; private set; }
 
-	private RunState.PlayerState Player => _run.State.Players.GetValueOrDefault(Multiplayer.GetUniqueId());
+	private RunState.PlayerState Player => _run.State.Players.GetValueOrDefault(Seats.IdOf(this));
 
 	// Godot creates one of these without arguments when it loads the script
 	public AugmentScreen()
@@ -110,7 +110,7 @@ public partial class AugmentScreen : Control
 	private void BuildShip(RunState.PlayerState player)
 	{
 		var place = new Vector2((PanelSize.X - ShipRoom.X) / 2f, 0f);
-		Color color = UiStyle.GetPlayerColor(_run.State.Players.Keys, Multiplayer.GetUniqueId());
+		Color color = UiStyle.GetPlayerColor(_run.State.Players.Keys, Seats.IdOf(this));
 		Sprite2D ship = ShipLayout.CreatePicture(player, GameData.GetShip(player.ShipId), color, ShipRoom);
 
 		ship.Position += place;
@@ -287,7 +287,9 @@ public partial class AugmentScreen : Control
 	{
 		_name.Text = "";
 		_waste.Disabled = true;
-		_text.Text = FightInput.Adapt("Drag augments between the slots and your storage. Or click one, and then where it should go");
+		_text.Text = Seats.IsSplit
+			? "Pick an augment, and then where it should go"
+			: FightInput.Adapt("Drag augments between the slots and your storage. Or click one, and then where it should go");
 		_target.Text = "";
 		UiStyle.SetTextColor(_text, UiStyle.Quiet);
 	}

@@ -50,6 +50,9 @@ public partial class Sky : Node2D
 	// Only so that there is something to draw on
 	private static ImageTexture _blank;
 
+	// The part of the split screen that sees it, null for the whole window
+	public SeatView Part { get; init; }
+
 	private readonly SkyKind _kind;
 	private readonly Vector2 _place;
 	private readonly float _size;
@@ -145,9 +148,9 @@ public partial class Sky : Node2D
 
 	// For something that is drawn in pixels of the screen around its own middle. Place is where
 	// it is on the screen when the camera is in the middle of the arena.
-	public static void PutFarAway(Node2D node, Vector2 place)
+	public static void PutFarAway(Node2D node, Vector2 place, SeatView part)
 	{
-		if (node.GetViewport().GetCamera2D() is not { } camera)
+		if (FindCamera(node, part) is not { } camera)
 			return;
 
 		float zoom = camera.Zoom.X;
@@ -159,6 +162,15 @@ public partial class Sky : Node2D
 		node.Position = center + (place - center * Move) * size / zoom;
 	}
 
+	// Null while there is nobody to look
+	private static Camera2D FindCamera(Node2D node, SeatView part)
+	{
+		// They can stop playing in the middle of a fight
+		return part == null ? node.GetViewport().GetCamera2D() : IsInstanceValid(part) ? part.GetCamera2D() : null;
+	}
+
+	private Vector2 ScreenSize => Part == null ? GetViewportRect().Size : IsInstanceValid(Part) ? Part.GetVisibleRect().Size : _drawn;
+
 	private static float GetFarZoom(float zoom) => Mathf.Pow(zoom / NormalZoom, ZoomShare);
 
 	public override void _Process(double delta)
@@ -168,16 +180,16 @@ public partial class Sky : Node2D
 
 		if (!IsHaze)
 		{
-			PutFarAway(this, _place);
+			PutFarAway(this, _place, Part);
 			return;
 		}
 
-		if (GetViewport().GetCamera2D() is not { } camera)
+		if (FindCamera(this, Part) is not { } camera)
 			return;
 
 		// Always fills the screen, and only what it shows moves
 		Vector2 center = camera.GetScreenCenterPosition();
-		Vector2 size = GetViewportRect().Size;
+		Vector2 size = ScreenSize;
 
 		Position = center;
 		Scale = Vector2.One / camera.Zoom.X;
@@ -198,7 +210,7 @@ public partial class Sky : Node2D
 			return;
 
 		_blank ??= ImageTexture.CreateFromImage(Image.CreateEmpty(2, 2, false, Image.Format.Rgba8));
-		_drawn = GetViewportRect().Size;
+		_drawn = ScreenSize;
 
 		Vector2 size = IsHaze ? _drawn * Margin : Vector2.One * _size;
 		DrawTextureRect(_blank, new Rect2(-size / 2f, size), false);

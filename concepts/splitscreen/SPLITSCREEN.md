@@ -1,8 +1,26 @@
 # Split screen
 
-Plan from 28 December 2026, for version 0.9.4 and Godot 4.7.1. **Only a plan. Nothing of it is built or approved.**
+Plan from 28 December 2026, for version 0.9.4 and Godot 4.7.1. **Built on 28 December 2026.** How it works now is in the section Split screen of [CLAUDE.md](../../CLAUDE.md). The rest of this file is the plan from before, and says why.
 
 **Goal:** two to four players on one PC, each with a ship, a part of the screen and a controller, or one of them with mouse and keys. A whole run, from the lobby to the last screen. Friends can still join over IP.
+
+## What the user decided
+
+1. Up to four players.
+2. More likely from a sofa, so pages have to be readable.
+3. Everybody has a controller. Mouse and keys are only for playing without split screen, for now.
+4. No network in split screen, for now. So step 6 and friends over IP in the steps before weren't built.
+
+## What became different from the plan
+
+- **Two players are always side by side, also on the pages.** They aren't one above the other, but high and narrow, with tabs (`SheetView.TallLayouts`). So nobody has to look for their part when the page changes.
+- **Three and four** have the normal pages in half the size. That is the weak point on a sofa, and only a bigger screen helps.
+- **A menu of its own** ("Split screen") instead of places in the normal lobby, because there is no network.
+- **No cursors in the menus.** The user wanted it like on a console: a frame around what is chosen, and the stick goes from one to the next.
+- **`SeatPad` instead of `SeatInput`,** and `Seats` is a static class, not an autoload.
+- **Faster than expected:** a boss fight at 1920 × 1080 takes about 7 ms for each picture with four players and 4 ms with two (debug build, on the PC of the user). For that the bars, hatching and stars are drawn in fewer steps, which also helps with one player (7 to 2.3 ms).
+
+**Not tested:** real controllers, several sounds at once by ear, rumble, reading it from a sofa, and an exported build.
 
 ## The idea
 
@@ -168,7 +186,7 @@ Each one can be played by itself. After step 2 we know if it is worth going on.
 - XP and unlocks for guests.
 - **Several players on one ship** ([SHARED_SHIP.md](../crew/SHARED_SHIP.md)) is a plan of its own, but goes well with this: two on one ship could share one big view, so nothing would be small. It needs the seats from here.
 
-## Questions for the user
+## Questions for the user (answered, see above)
 
 1. **Two or up to four?** I would build it for four, because it is hardly more work, but only make sure that two is comfortable to read.
 2. **From where do you play?** From a sofa the pages one above the other are needed (step 5), and then I would do that before joining and leaving (step 4). At a desk they may not be.

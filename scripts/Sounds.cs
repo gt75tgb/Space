@@ -172,7 +172,7 @@ public partial class Sounds : Node
 	{
 		// Lists are often built again, and then the mouse enters a new button
 		// without moving
-		Vector2 mouse = GetViewport().GetMousePosition();
+		Vector2 mouse = button.GetViewport().GetMousePosition();
 
 		if (button.Disabled || mouse == _hoveredAt)
 			return;

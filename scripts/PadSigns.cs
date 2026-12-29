@@ -2,8 +2,8 @@ using System;
 using System.Linq;
 using Godot;
 
-// What the buttons of the controller are called that is used now. Godot only knows their
-// places: the lowest of the four on the right is always JoyButton.A, whatever is printed on it.
+// What the buttons of the controller are called that is used now, or by whoever is meant in
+// split screen (Seats.Current). Godot only knows their places: the lowest of the four on the right is always JoyButton.A, whatever is printed on it.
 public static class PadSigns
 {
 	// Triggers are no buttons for Godot, but they are for us
@@ -20,17 +20,32 @@ public static class PadSigns
 	private const int Sony = 0x054c;
 	private const int Nintendo = 0x057e;
 
-	private static PadKind _kind;
+	// By the name of the controller, because asking for all of it takes longer
+	private static readonly System.Collections.Generic.Dictionary<string, PadKind> _kinds = new();
 
-	public static void Look(int device)
+	private static PadKind Kind
 	{
-		string name = Input.GetJoyName(device);
+		get
+		{
+			int device = Seats.Current.Pad.Device;
+
+			if (device < 0)
+				return PadKind.Xbox;
+
+			string name = Input.GetJoyName(device);
+
+			return _kinds.TryGetValue(name, out PadKind known) ? known : _kinds[name] = Find(device, name);
+		}
+	}
+
+	private static PadKind Find(int device, string name)
+	{
 		Godot.Collections.Dictionary info = Input.GetJoyInfo(device);
 		int vendor = info.TryGetValue("vendor_id", out Variant id) && int.TryParse(id.AsString(), out int number) ? number : 0;
 
 		bool Has(params string[] words) => words.Any(word => name.Contains(word, StringComparison.OrdinalIgnoreCase));
 
-		_kind = vendor == Sony || Has("playstation", "ps3", "ps4", "ps5", "dualshock", "dualsense") ? PadKind.PlayStation
+		return vendor == Sony || Has("playstation", "ps3", "ps4", "ps5", "dualshock", "dualsense") ? PadKind.PlayStation
 			: vendor == Nintendo || Has("nintendo", "switch", "joy-con") ? PadKind.Nintendo
 			: PadKind.Xbox;
 	}
@@ -60,7 +75,16 @@ public static class PadSigns
 		_ => "B" + button
 	};
 
-	private static string Pick(string xbox, string playStation, string nintendo) => _kind switch
+	// Beside tabs that these two buttons go through
+	public static Label CreateTabHint(int size)
+	{
+		Label hint = Popup.CreateLabel($"{GetName(JoyButton.LeftShoulder)} / {GetName(JoyButton.RightShoulder)}", size, UiStyle.Quiet);
+
+		hint.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+		return hint;
+	}
+
+	private static string Pick(string xbox, string playStation, string nintendo) => Kind switch
 	{
 		PadKind.PlayStation => playStation,
 		PadKind.Nintendo => nintendo,

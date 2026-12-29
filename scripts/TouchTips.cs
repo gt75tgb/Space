@@ -31,7 +31,7 @@ public partial class TouchTips : CanvasLayer
 
 	public override void _Input(InputEvent @event)
 	{
-		if (FightInput.Touch?.Visible == true)
+		if (Seats.First.Controls.Touch?.Visible == true)
 			return;
 
 		switch (@event)

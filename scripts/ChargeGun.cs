@@ -79,6 +79,7 @@ public partial class ChargeGun : Gun
 
 		_hum = new AudioStreamPlayer2D
 		{
+			PanningStrength = FightSounds.Panning,
 			Bus = FightSounds.EffectsBus,
 			Stream = FightSounds.MakeLoop(ChargeSound),
 			MaxDistance = 2200f,

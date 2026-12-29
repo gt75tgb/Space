@@ -536,10 +536,6 @@ def beam_painter():
     return 0.16, loop([("sine", 523, 0.35), ("sine", 525, 0.35), ("sine", 1046, 0.08), ("noise", 2000, 0.15)])
 
 
-def leak_loop():
-    return 0.30, around(loop([("noise", 2600, 1.6), ("noise", 5200, 0.5)]), 5200)
-
-
 def engine_loop():
     return 0.42, around(drive(loop([("triangle", 46, 0.8), ("sine", 69, 0.35), ("sine", 46.5, 0.5), ("noise", 260, 3.2)]), 1.2), 420)
 
@@ -838,7 +834,7 @@ MUSIC = (run_won, run_lost)
 
 FIGHT = tuple(value for name, value in list(globals().items())
               if callable(value) and name.startswith(("gun_", "beam_", "enemy_", "hit_", "hurt_", "explosion_", "warn_", "use_"))
-              or name in ("boss_phase", "wormhole", "wormhole_close", "rift", "flare", "engine_loop", "leak_loop", "mine_drop", "bump", "jump", "jump_warning", "collect", "reloaded", "empty",
+              or name in ("boss_phase", "wormhole", "wormhole_close", "rift", "flare", "engine_loop", "mine_drop", "bump", "jump", "jump_warning", "collect", "reloaded", "empty",
                           "zap", "hiss", "door_shut", "found"))
 
 # ---------------------------------------------------------------- Writing

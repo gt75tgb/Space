@@ -27,6 +27,16 @@ public static class Settings
 		set => Save("player", "name", value);
 	}
 
+	// Who sits where in split screen. The first one is the player of this PC.
+	public static string GetSeatName(long place)
+	{
+		string name = File.GetValue("player", $"seat_{place}", "").AsString();
+
+		return name != "" ? name : place == 1 ? PlayerName : "";
+	}
+
+	public static void SetSeatName(long place, string name) => Save("player", $"seat_{place}", name);
+
 	public static string LastAddress
 	{
 		get => File.GetValue("player", "last_address", "").AsString();

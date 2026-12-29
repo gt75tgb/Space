@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 // Your own ship during a fight: a red ball that is as full as the hull, with the
@@ -60,6 +62,9 @@ public partial class OwnStatus : Control
 	private int _cruise;
 	private bool _hasPowerBar;
 
+	// What was drawn last
+	private string _shown;
+
 	// On a phone the power is right below the ball, because that isn't in the middle there
 	public void TakePowerBar()
 	{
@@ -80,7 +85,15 @@ public partial class OwnStatus : Control
 		_armor = armor;
 		_maxArmor = maxArmor;
 		ReadShield(ship);
-		QueueRedraw();
+
+		// It is made of many pieces, so only when something on it has changed
+		string shown = $"{hull}/{_maxHull} {armor}/{maxArmor} {_shield:0.0}/{_maxShield} {_shieldColor} {_shieldNote} {cruise} {Settings.Style} {Words.Language}";
+
+		if (shown != _shown)
+		{
+			_shown = shown;
+			QueueRedraw();
+		}
 
 		PowerBar.Show(
 			Words.T($"Power {Mathf.FloorToInt(ship.Power.Current)}/{ship.Power.Max:0}"),
@@ -317,18 +330,12 @@ public partial class OwnStatus : Control
 			outer[i] = middle + way * (MoonRadius + width);
 		}
 
-		for (int i = 0; i < MoonPieces; i++)
+		FillMoon(inner, outer, 1f, UiLook.IsLogbook ? UiLook.Card : BackColor);
+		FillMoon(inner, outer, part, UiLook.IsLogbook ? UiLook.Shade(color) : color);
+
+		for (int i = 0; UiLook.IsLogbook && i < MoonPieces; i += 2)
 		{
-			float filled = Mathf.Clamp(part * MoonPieces - i, 0f, 1f);
-
-			DrawPiece(inner, outer, i, 1f, UiLook.IsLogbook ? UiLook.Card : BackColor);
-
-			if (filled <= 0.02f)
-				continue;
-
-			DrawPiece(inner, outer, i, filled, UiLook.IsLogbook ? UiLook.Shade(color) : color);
-
-			if (UiLook.IsLogbook && i % 2 == 0 && filled > 0.9f)
+			if (part * MoonPieces - i > 0.9f)
 				DrawLine(inner[i], outer[i + 1], UiLook.Stroke(color), 1.5f, true);
 		}
 
@@ -344,21 +351,32 @@ public partial class OwnStatus : Control
 		DrawPolyline(edge, UiLook.IsLogbook ? UiLook.Ink : EdgeColor, UiLook.IsLogbook ? 1.3f : 1f, true);
 	}
 
-	private void DrawPiece(Vector2[] inner, Vector2[] outer, int i, float part, Color color)
+	// In one piece, from below up to this part of it
+	private void FillMoon(Vector2[] inner, Vector2[] outer, float part, Color color)
 	{
-		DrawColoredPolygon(
-			new[]
-			{
-				inner[i],
-				outer[i],
-				outer[i].Lerp(outer[i + 1], part),
-				inner[i].Lerp(inner[i + 1], part)
-			},
-			color
-		);
+		float end = part * MoonPieces;
+		int whole = Mathf.Min((int)end, MoonPieces);
+		float rest = end - whole;
+
+		if (end <= 0.02f)
+			return;
+
+		var inside = new List<Vector2>(inner[..(whole + 1)]);
+		var outside = new List<Vector2>(outer[..(whole + 1)]);
+
+		if (whole < MoonPieces && rest > 0.02f)
+		{
+			inside.Add(inner[whole].Lerp(inner[whole + 1], rest));
+			outside.Add(outer[whole].Lerp(outer[whole + 1], rest));
+		}
+
+		if (inside.Count < 2)
+			return;
+
+		outside.Reverse();
+		DrawColoredPolygon(inside.Concat(outside).ToArray(), color);
 	}
 
-	// Place is the left end of the line, in the middle of its height
 	private void Write(string text, Vector2 place, float width, int size, HorizontalAlignment alignment)
 	{
 		// Next to the ball there is space, or a plate

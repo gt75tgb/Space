@@ -13,6 +13,9 @@ public partial class SolarFlare : FightCondition
 
 	private const float ShadowLength = 900f;
 
+	// Each player sees rays at least this much further than their screen goes
+	private const float RayRoom = 1000f;
+
 	// Ships don't have to be in there completely
 	private const float ShadowPart = 1.05f;
 
@@ -155,13 +158,24 @@ public partial class SolarFlare : FightCondition
 
 		// Rays that show where it comes from
 		float move = Mathf.PosMod(Time.GetTicksMsec() * 0.7f, 520f);
+		var centers = new List<Vector2>();
 
-		for (int x = -6; x <= 6; x++)
+		// Players who are close to each other see the same ones
+		foreach (Vector2 center in Run.ViewCenters)
 		{
-			for (int y = -6; y <= 6; y++)
+			if (centers.TrueForAll(other => other.DistanceTo(center) > RayRoom))
+				centers.Add(center);
+		}
+
+		foreach (Vector2 center in centers)
+		{
+			for (int x = -6; x <= 6; x++)
 			{
-				Vector2 from = side * x * 390f + _way * (y * 520f + move) + Run.ViewCenter;
-				DrawLine(from, from + _way * 150f, new Color(SunColor, 0.16f), 2f);
+				for (int y = -6; y <= 6; y++)
+				{
+					Vector2 from = side * x * 390f + _way * (y * 520f + move) + center;
+					DrawLine(from, from + _way * 150f, new Color(SunColor, 0.16f), 2f);
+				}
 			}
 		}
 	}

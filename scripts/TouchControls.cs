@@ -111,7 +111,7 @@ public partial class TouchControls : Control
 
 	private readonly record struct Finger(Vector2 Start, Vector2 Place, double Time, bool HasMoved);
 
-	private readonly Run _run;
+	private readonly FightView _view;
 	private readonly StickAim _aim;
 	private readonly Stick _left = new();
 	private readonly Stick _right = new();
@@ -170,10 +170,10 @@ public partial class TouchControls : Control
 	private Vector2 _tipPlace;
 	private double _tipLeft;
 
-	public TouchControls(Run run)
+	public TouchControls(FightView view)
 	{
-		_run = run;
-		_aim = new StickAim(run);
+		_view = view;
+		_aim = new StickAim(view);
 		MouseFilter = MouseFilterEnum.Ignore;
 		SetAnchorsAndOffsetsPreset(LayoutPreset.FullRect);
 	}
@@ -200,14 +200,14 @@ public partial class TouchControls : Control
 	private bool IsAiming =>
 		_fingers.TryGetValue(_aimFinger, out Finger finger) && (finger.HasMoved || _time - finger.Time >= TapTime);
 
-	private bool IsActive => _run?.CanControl == true;
+	private bool IsActive => _view?.CanControl == true;
 
-	public override void _EnterTree() => FightInput.Touch = this;
+	public override void _EnterTree() => _view.Controls.Touch = this;
 
 	public override void _ExitTree()
 	{
-		if (FightInput.Touch == this)
-			FightInput.Touch = null;
+		if (_view.Controls.Touch == this)
+			_view.Controls.Touch = null;
 	}
 
 	// For a new fight, or when something else is in front of it
@@ -298,13 +298,13 @@ public partial class TouchControls : Control
 			return;
 		}
 
-		if (_run.ItemBar.FindWeapon(place) is { } mount)
+		if (_view.ItemBar.FindWeapon(place) is { } mount)
 		{
 			PressWeapon(finger, mount);
 			return;
 		}
 
-		if (_run.ItemBar.FindUtility(place) is { } slot)
+		if (_view.ItemBar.FindUtility(place) is { } slot)
 		{
 			_onItem[finger] = slot;
 			return;
@@ -353,16 +353,16 @@ public partial class TouchControls : Control
 	{
 		Sounds.Play(Sound.Click);
 
-		if (_run.OwnShip?.Mounts[mount].Gun is not Hangar)
+		if (_view.OwnShip?.Mounts[mount].Gun is not Hangar)
 		{
 			_onGun[finger] = (mount, _time);
 			return;
 		}
 
-		bool wasPicked = _armed == Key.Wings && _run.PickedHangar == mount;
+		bool wasPicked = _armed == Key.Wings && _view.PickedHangar == mount;
 
 		_armed = wasPicked ? null : Key.Wings;
-		_run.PickHangar(wasPicked ? -1 : mount);
+		_view.PickHangar(wasPicked ? -1 : mount);
 
 		if (!wasPicked)
 			_onHangar = finger;
@@ -377,7 +377,7 @@ public partial class TouchControls : Control
 				continue;
 
 			_onGun.Remove(finger);
-			_run.ToggleLink(mount);
+			_view.ToggleLink(mount);
 			Sounds.Play(Sound.Click);
 			return;
 		}
@@ -399,7 +399,7 @@ public partial class TouchControls : Control
 			stick.Way = way / Radius;
 
 			if (stick == _left)
-				_run.Cruise.Stop();
+				_view.Cruise.Stop();
 			else
 				FollowRight();
 
@@ -435,7 +435,7 @@ public partial class TouchControls : Control
 			_fingers[finger] = second with { HasMoved = true };
 			_pinch = (other, finger);
 			_pinchFrom = Mathf.Max(first.Place.DistanceTo(second.Place), 40f);
-			_zoomFrom = _run.ZoomOut;
+			_zoomFrom = _view.ZoomOut;
 			return true;
 		}
 
@@ -461,10 +461,10 @@ public partial class TouchControls : Control
 	// away from it moves the aim away
 	private void TurnAim(Vector2 from, Vector2 to)
 	{
-		if (_run.OwnShip is not { } ship || _aimPlace == null)
+		if (_view.OwnShip is not { } ship || _aimPlace == null)
 			return;
 
-		Vector2 middle = _run.GetViewport().CanvasTransform * ship.GlobalPosition;
+		Vector2 middle = _view.GetViewport().CanvasTransform * ship.GlobalPosition;
 		Vector2 aim = _aimGoal - middle;
 
 		if (aim.Length() < 1f)
@@ -483,13 +483,13 @@ public partial class TouchControls : Control
 	// zooms there. The aim goes with it, or it would turn without a finger.
 	private void FollowShip()
 	{
-		if (_run.OwnShip is not { } ship || _aimPlace is not { } aim)
+		if (_view.OwnShip is not { } ship || _aimPlace is not { } aim)
 		{
 			_shipPlace = null;
 			return;
 		}
 
-		Vector2 middle = _run.GetViewport().CanvasTransform * ship.GlobalPosition;
+		Vector2 middle = _view.GetViewport().CanvasTransform * ship.GlobalPosition;
 		Vector2 step = middle - (_shipPlace ?? middle);
 
 		_shipPlace = middle;
@@ -530,7 +530,7 @@ public partial class TouchControls : Control
 
 		// Apart is closer
 		if (_pinch is var (first, second) && (finger == first || finger == second))
-			_run.ZoomOut = _zoomFrom * _pinchFrom / Mathf.Max(_fingers[first].Place.DistanceTo(_fingers[second].Place), 1f);
+			_view.ZoomOut = _zoomFrom * _pinchFrom / Mathf.Max(_fingers[first].Place.DistanceTo(_fingers[second].Place), 1f);
 
 		foreach (Stick stick in new[] { _left, _right })
 		{
@@ -574,15 +574,15 @@ public partial class TouchControls : Control
 		isTap &= _left.Finger != finger && _right.Finger != finger && !wasHolding;
 
 		if (!isCanceled && _onGun.TryGetValue(finger, out var gun))
-			_run.ChooseWeapon(gun.Mount);
+			_view.ChooseWeapon(gun.Mount);
 
 		// From the hangar to the target without lifting the finger
-		if (!isCanceled && _onHangar == finger && _armed == Key.Wings && !_run.ItemBar.GetGlobalRect().Grow(12f).HasPoint(place))
+		if (!isCanceled && _onHangar == finger && _armed == Key.Wings && !_view.ItemBar.GetGlobalRect().Grow(12f).HasPoint(place))
 			Tap(place);
 
 		// Let go above or below the stick, and the ship keeps flying
 		if (_left.Finger == finger && !isCanceled && FindLock() is var way and not 0)
-			_run.Cruise.Lock(way);
+			_view.Cruise.Lock(way);
 
 		Forget(finger);
 
@@ -615,7 +615,7 @@ public partial class TouchControls : Control
 
 	private void WaitForShot(double delta)
 	{
-		if (_shotLeft <= 0.0 || _run.OwnShip is not { } ship || _aim.GetActiveMount(ship) is not { Gun: not (null or Hangar) })
+		if (_shotLeft <= 0.0 || _view.OwnShip is not { } ship || _aim.GetActiveMount(ship) is not { Gun: not (null or Hangar) })
 		{
 			_shotLeft = _shotTime = 0.0;
 			return;
@@ -650,7 +650,7 @@ public partial class TouchControls : Control
 
 		// Some ships fire all of their big weapons together, and not all of them reach there
 		List<GunMountScript> guns = ship.Mounts
-			.Where((mount, index) => ship.Data.FiresTogether || _run.IsChosen(index))
+			.Where((mount, index) => ship.Data.FiresTogether || _view.IsChosen(index))
 			.Where(mount => mount.Weapon is { IsAutomatic: false } && mount.Gun is not (null or Hangar))
 			.ToList();
 
@@ -660,7 +660,7 @@ public partial class TouchControls : Control
 			_tapped[mount.Gun] = mount.Gun.CooldownLeft;
 
 		// Linked ones fire at the same moment, so the first one waits for those that still turn
-		if (_run.HasLinkedGuns && guns.Any(mount => mount.Gun.HasAmmo && mount.Gun.CooldownLeft <= 0.0 && !IsLoaded(mount)))
+		if (_view.HasLinkedGuns && guns.Any(mount => mount.Gun.HasAmmo && mount.Gun.CooldownLeft <= 0.0 && !IsLoaded(mount)))
 			return;
 
 		if (_tapped.Count > 0)
@@ -733,12 +733,12 @@ public partial class TouchControls : Control
 
 	private void Tap(Vector2 place)
 	{
-		Vector2 world = _run.GetViewport().CanvasTransform.AffineInverse() * place;
+		Vector2 world = _view.GetViewport().CanvasTransform.AffineInverse() * place;
 
 		if (_armed == Key.Mark)
-			_run.SendPing(world);
+			_view.SendPing(world);
 		else if (_armed == Key.Wings)
-			_run.OrderWings(world);
+			_view.OrderWings(world);
 		else
 		{
 			_tipPlace = world;
@@ -758,34 +758,34 @@ public partial class TouchControls : Control
 				_isFocusing = !_isFocusing;
 				break;
 			case Key.Special:
-				_run.ToggleSpecial();
+				_view.ToggleSpecial();
 				break;
 			case Key.Mark:
 			case Key.Wings:
 				// The button is for all wings, also when only one was picked
-				_armed = _armed == key && _run.PickedHangar < 0 ? null : key;
-				_run.PickHangar(-1);
+				_armed = _armed == key && _view.PickedHangar < 0 ? null : key;
+				_view.PickHangar(-1);
 				break;
 			case Key.Menu:
 				LetGo();
-				_run.OpenMenu();
+				_view.OpenMenu();
 				break;
 		}
 	}
 
 	private bool IsShown(Key key) => key switch
 	{
-		Key.Special => _run.OwnShip?.Data.CanHide == true,
-		Key.Wings => _run.OwnShip?.Mounts.Exists(mount => mount.Gun is Hangar) == true,
+		Key.Special => _view.OwnShip?.Data.CanHide == true,
+		Key.Wings => _view.OwnShip?.Mounts.Exists(mount => mount.Gun is Hangar) == true,
 		Key.Menu => true,
-		_ => _run.OwnShip != null
+		_ => _view.OwnShip != null
 	};
 
 	private bool IsOn(Key key) => key switch
 	{
 		Key.Focus => _isFocusing,
-		Key.Special => _run.UsesSpecial,
-		Key.Wings => _armed == key && _run.PickedHangar < 0,
+		Key.Special => _view.UsesSpecial,
+		Key.Wings => _armed == key && _view.PickedHangar < 0,
 		_ => _armed == key || _onButton.ContainsValue(key)
 	};
 
@@ -795,9 +795,9 @@ public partial class TouchControls : Control
 
 	private void FindAim()
 	{
-		if (_run.OwnShip is not { } ship)
+		if (_view.OwnShip is not { } ship)
 		{
-			Aim = _run.ViewCenter;
+			Aim = _view.ViewCenter;
 			return;
 		}
 
@@ -816,7 +816,7 @@ public partial class TouchControls : Control
 	// the enemy.
 	private void FindTouchAim(Ship ship)
 	{
-		Transform2D canvas = _run.GetViewport().CanvasTransform;
+		Transform2D canvas = _view.GetViewport().CanvasTransform;
 
 		if (_aimPlace == null)
 		{
@@ -842,7 +842,7 @@ public partial class TouchControls : Control
 		if (help <= 0f)
 			return null;
 
-		return _run.Enemies
+		return _view.Run.Enemies
 			.Where(enemy => enemy.IsAlive && !enemy.IsUnseen && !enemy.IsObstacle && !enemy.IsFriendly)
 			.Select(enemy => (Enemy: enemy, Distance: enemy.GlobalPosition.DistanceTo(place)))
 
@@ -863,7 +863,7 @@ public partial class TouchControls : Control
 	{
 		_time += delta;
 		_tipLeft -= delta;
-		Visible = IsActive && !_run.ShowsBoss;
+		Visible = IsActive && !_view.ShowsBoss;
 
 		if (!Visible)
 		{
@@ -886,7 +886,7 @@ public partial class TouchControls : Control
 
 		if (_fingers.TryGetValue(_aimFinger, out Finger finger) && !finger.HasMoved && _holdFinger < 0 && _time - finger.Time > AskTime)
 		{
-			_tipPlace = _run.GetViewport().CanvasTransform.AffineInverse() * finger.Start;
+			_tipPlace = _view.GetViewport().CanvasTransform.AffineInverse() * finger.Start;
 			_tipLeft = TipTime;
 		}
 
@@ -950,7 +950,7 @@ public partial class TouchControls : Control
 
 	public override void _Draw()
 	{
-		if (_run?.OwnShip != null)
+		if (_view?.OwnShip != null)
 		{
 			DrawStick(_left, GetHome(!Settings.HasSticksSwapped), false);
 
@@ -987,7 +987,7 @@ public partial class TouchControls : Control
 			return;
 
 		// On an enemy it shows where the shot goes, and orange that a tap still waits for it
-		Vector2 place = _run.GetViewport().CanvasTransform * Aim;
+		Vector2 place = _view.GetViewport().CanvasTransform * Aim;
 		Color color = isHeld || IsHolding || _shotLeft > 0.0 ? FireColor : new Color(1f, 1f, 1f, 0.8f);
 
 		DrawArc(place, CrossSize, 0f, Mathf.Tau, 32, color, 2f, true);
@@ -1031,7 +1031,7 @@ public partial class TouchControls : Control
 				place + new Vector2(11f, way * 6f)
 			};
 
-			DrawPolyline(arrow, locked == way || _run.Cruise.Way == way ? OnColor : LineColor, 4f, true);
+			DrawPolyline(arrow, locked == way || _view.Cruise.Way == way ? OnColor : LineColor, 4f, true);
 		}
 	}
 

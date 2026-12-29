@@ -31,7 +31,7 @@ public partial class MarketScreen : Control
 	// What the lists were last built from
 	private string _shown;
 
-	private RunState.PlayerState Player => _run.State.Players[Multiplayer.GetUniqueId()];
+	private RunState.PlayerState Player => _run.State.Players[Seats.IdOf(this)];
 
 	private ShipData Ship => GameData.GetShip(Player.ShipId);
 
@@ -65,7 +65,7 @@ public partial class MarketScreen : Control
 		RefreshWaiting();
 
 		// Was done here before the connection was lost
-		_doneButton.Disabled = _run.HasFinishedHere;
+		_doneButton.Disabled = _run.HasFinishedHere(Seats.IdOf(this));
 	}
 
 	public override void _ExitTree()
@@ -130,6 +130,7 @@ public partial class MarketScreen : Control
 	{
 		RunState.MarketOffer offer = player.Market[offerIndex];
 		ItemCard card = ItemCard.ForItem(CardSize, offer.ItemId, true);
+		card.ExplainsItself = true;
 		bool canAfford = player.Credits >= offer.Price;
 
 		card.SetPrice(offer.Price);
@@ -152,6 +153,7 @@ public partial class MarketScreen : Control
 		var (first, second) = RunState.GetOffer(player, item.ItemId);
 		int missing = player.MarketUpgradePrice - player.Credits;
 		var card = new ItemCard(CardSize, item.Icon, Words.T($"{item.ItemName} +{1}"), UiStyle.GetFrame(item), true);
+		card.ExplainsItself = true;
 
 		card.SetCategory("Upgrade", UiStyle.Good);
 		card.SetText(Words.T($"{ItemUpgrades.Get(item, first).Name} or {ItemUpgrades.Get(item, second).Name}"), "");
@@ -175,6 +177,7 @@ public partial class MarketScreen : Control
 	{
 		RunState.AugmentOffer offer = player.MarketAugments[index];
 		ItemCard card = ItemCard.ForNewAugment(CardSize, player, offer.Augment, true);
+		card.ExplainsItself = true;
 		int missing = offer.Price - player.Credits;
 
 		card.SetPrice(offer.Price);
@@ -186,7 +189,7 @@ public partial class MarketScreen : Control
 		card.Pressed += () => AugmentPicker.OpenPlace(
 			this,
 			Player,
-			UiStyle.GetPlayerColor(_run.State.Players.Keys, Multiplayer.GetUniqueId()),
+			UiStyle.GetPlayerColor(_run.State.Players.Keys, Seats.IdOf(this)),
 			offer.Augment,
 			place => _run.BuyAugment(index, place),
 			offer.Price
@@ -197,6 +200,7 @@ public partial class MarketScreen : Control
 	private void AddShip(RunState.PlayerState player, ShipData ship)
 	{
 		var card = new ItemCard(CardSize, ship.Icon, ship.ShipName, null, true);
+		card.ExplainsItself = true;
 		int price = RunState.GetShipPrice(player, ship);
 		int missing = price - player.Credits;
 
@@ -356,7 +360,7 @@ public partial class MarketScreen : Control
 	{
 		_gear.ShowPlayer(
 			Player,
-			UiStyle.GetPlayerColor(_run.State.Players.Keys, Multiplayer.GetUniqueId()),
+			UiStyle.GetPlayerColor(_run.State.Players.Keys, Seats.IdOf(this)),
 			_run.State.Depth,
 			_run.State.Unlocks
 		);
@@ -411,6 +415,6 @@ public partial class MarketScreen : Control
 
 	private void RefreshWaiting()
 	{
-		_waitingLabel.Text = _run.DescribeWaiting("done");
+		_waitingLabel.Text = _run.DescribeWaiting(Seats.IdOf(this), "done");
 	}
 }

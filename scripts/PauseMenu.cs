@@ -1,7 +1,7 @@
 using Godot;
 
 // Opens with Esc on every screen. The game goes on behind it, because the
-// others are still playing.
+// others are still playing. In split screen every part has one of its own besides.
 public partial class PauseMenu : CanvasLayer
 {
 	private const float PanelWidth = 340f;
@@ -11,9 +11,20 @@ public partial class PauseMenu : CanvasLayer
 	private NetworkManager _network;
 	private Label _codeLabel;
 	private Button _leaveButton;
+	private Button _stopButton;
+
+	// The part of the screen that it is for, null for the whole window
+	private readonly SeatView _part;
 
 	// Leaving needs a second click
 	private bool _isLeaveSure;
+	private bool _isStopSure;
+
+	public PauseMenu()
+	{
+	}
+
+	public PauseMenu(SeatView part) => _part = part;
 
 	public override void _Ready()
 	{
@@ -21,6 +32,18 @@ public partial class PauseMenu : CanvasLayer
 		Layer = 50;
 		Visible = false;
 
+		if (_part == null)
+			PrepareGame();
+
+		Build();
+
+		if (FightInput.IsTouch)
+			AddChild(new TouchTips());
+	}
+
+	// Only once, when the game starts
+	private void PrepareGame()
+	{
 		Words.Apply(GetWindow());
 
 		// First, because everything that is made in code asks for its colors
@@ -29,19 +52,17 @@ public partial class PauseMenu : CanvasLayer
 		else
 			VisualStyle.Apply(GetWindow());
 
-		Build();
-
+		// Letters stay sharp when a screen is shown bigger, see SheetView
 		if (FightInput.IsTouch)
-		{
-			AddChild(new TouchTips());
-
-			// Letters stay sharp when a screen is shown bigger, see SheetView
 			GetWindow().OversamplingOverride = 3f;
-		}
 
 		if (Settings.IsFullscreen)
 			OptionsMenu.ApplyFullscreen(GetWindow());
+	}
 
+	public override void _ExitTree()
+	{
+		_network.CodeChanged -= Refresh;
 	}
 
 	private void Build()
@@ -78,6 +99,9 @@ public partial class PauseMenu : CanvasLayer
 		AddButton(list, "Back to the game").Pressed += Close;
 
 		AddButton(list, "Options").Pressed += () => OptionsMenu.Open(this);
+
+		_stopButton = AddButton(list, "");
+		_stopButton.Pressed += OnStopPressed;
 		_leaveButton = AddButton(list, "");
 		_leaveButton.Pressed += OnLeavePressed;
 		AddButton(list, "Quit game").Pressed += () => GetTree().Quit();
@@ -127,7 +151,7 @@ public partial class PauseMenu : CanvasLayer
 
 	public void Open()
 	{
-		_isLeaveSure = false;
+		_isLeaveSure = _isStopSure = false;
 		Refresh();
 		Visible = true;
 		Sounds.Play(Sound.PopupOpen);
@@ -144,12 +168,33 @@ public partial class PauseMenu : CanvasLayer
 		_codeLabel.Visible = _network.IsInGame && _network.Code != "";
 		_codeLabel.Text = Words.T($"Code of this party: {_network.Code}");
 		_leaveButton.Visible = _network.IsInGame;
+		_stopButton.Visible = _part != null && GetNode<RunManager>("/root/RunManager").CanLeaveSeat;
+		_stopButton.Text = _isStopSure ? FightInput.Adapt("Click again to stop") : "Stop playing, the others go on";
 
-		string leave = _network.IsAlone ? "Leave to the main menu"
+		string leave = Seats.IsSplit ? "Leave (ends the game for everyone)"
+			: _network.IsAlone ? "Leave to the main menu"
 			: Multiplayer.IsServer() ? "Leave (ends the game for everyone)"
 			: "Leave the game";
 
-		_leaveButton.Text = _isLeaveSure ? "Click again to leave" : leave;
+		_leaveButton.Text = _isLeaveSure ? FightInput.Adapt("Click again to leave") : leave;
+	}
+
+	// Only this person
+	private void OnStopPressed()
+	{
+		if (!_isStopSure)
+		{
+			_isStopSure = true;
+			Refresh();
+			return;
+		}
+
+		// The view goes away with everything that is on it, so not in the middle of its click
+		Seat seat = Seats.Of(this);
+		var run = GetNode<RunManager>("/root/RunManager");
+
+		Close();
+		Callable.From(() => run.LeaveSeat(seat)).CallDeferred();
 	}
 
 	private void OnLeavePressed()

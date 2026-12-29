@@ -23,7 +23,7 @@ public partial class NetworkManager : Node
 
 	// First the server for codes has to answer, and then the host
 	private const double CodeTimeout = 12.0;
-	private const int MaxNameLength = 20;
+	public const int MaxNameLength = 20;
 
 	// Answers with the address it was asked from, and nothing else
 	private const string AddressService = "https://api.ipify.org";
@@ -174,6 +174,17 @@ public partial class NetworkManager : Node
 		IsAlone = true;
 		LastMessage = "";
 		EmitSignal(SignalName.Hosted, CleanName(playerName));
+	}
+
+	// The same for everybody who sits in front of this PC (Seats), without a connection
+	public void PlaySplit(System.Collections.Generic.IEnumerable<(string Name, int Device)> people)
+	{
+		CloseConnection();
+		Seats.Begin(people.ToArray());
+
+		IsAlone = true;
+		LastMessage = "";
+		EmitSignal(SignalName.Hosted, "");
 	}
 
 	// =========================
@@ -655,7 +666,7 @@ public partial class NetworkManager : Node
 
 		CloseConnection();
 		LastMessage = message;
-		GetTree().ChangeSceneToFile(message == "" ? MainMenuScene : MultiplayerScene);
+		SplitScreen.ChangeScene(GetTree(), message == "" ? MainMenuScene : MultiplayerScene);
 	}
 
 	private void CloseConnection()

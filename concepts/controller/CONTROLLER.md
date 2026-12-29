@@ -25,11 +25,10 @@ Names are those of an Xbox controller. All but the sticks and Start can be chang
 | Right stick | Aim, further out is further away | Right stick | Look toward the aim |
 | RT | Fire | | |
 | LT | Hold: small weapons at the aim | | |
-| RB | Next weapon | RB | Previous weapon |
+| RB | Next weapon. Held for 1.5 seconds: link the big guns, or only one again | RB | Previous weapon |
 | A, X, B, Y | Utility items 1 to 4 | A | Utility item 5 |
-| | | X | Shield charging on or off |
 | D-pad up | Mark something | D-pad up | Zoom in |
-| D-pad down | Link the big guns | D-pad down | Zoom out |
+| | | D-pad down | Zoom out |
 | D-pad right | Orders for your wings | | |
 | D-pad left | Pick a wing | | |
 | Left stick pressed | Keep flying, again to stop | | |
@@ -129,7 +128,7 @@ Tested with made-up events. Not tested yet: a real controller, and tooltips. How
 
 ## Left out
 
-- Two players on one PC. The game has one player for each copy.
+- Two players on one PC. Built later, see [SPLITSCREEN.md](../splitscreen/SPLITSCREEN.md).
 - Aiming by tilting the controller, and lights on it.
 - A ship that turns by itself to where the left stick points. It would make flying easier, but flying backward is a big part of the game and would need a button of its own.
 

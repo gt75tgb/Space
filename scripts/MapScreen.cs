@@ -138,7 +138,9 @@ public partial class MapScreen : Control, ILooks
 		int votes = players.Keys.Count(_run.HasVoted);
 
 		_titleLabel.Text = players.Count > 1
-			? Words.T($"Vote for the next stop: {votes} of {players.Count} voted, the host breaks ties")
+			? Seats.IsSplit
+				? Words.T($"Vote for the next stop: {votes} of {players.Count} voted")
+				: Words.T($"Vote for the next stop: {votes} of {players.Count} voted, the host breaks ties")
 			: "Choose where to go next";
 
 		string where = Words.T($"Sector {_run.State.Sector + 1} of {Sectors.Count}: {Sectors.GetPlace(_run.State.Depth)}");
@@ -174,7 +176,7 @@ public partial class MapScreen : Control, ILooks
 	private bool CanGoBackTo(int index)
 	{
 		return index == _run.State.Position &&
-			_run.State.FindOpenStop(Multiplayer.GetUniqueId()) != null;
+			_run.State.FindOpenStop(Seats.IdOf(this)) != null;
 	}
 
 	private void AddNode(int index, MapNode node)
@@ -194,7 +196,7 @@ public partial class MapScreen : Control, ILooks
 			IconAlignment = HorizontalAlignment.Center,
 			Size = Vector2.One * size,
 			Position = center - Vector2.One * size / 2f,
-			TooltipText = CanGoBackTo(index) ? "You are here. Click to go back in." : Explain(node),
+			TooltipText = CanGoBackTo(index) ? FightInput.Adapt("You are here. Click to go back in.") : Explain(node),
 			Disabled = !isOpen && !CanGoBackTo(index),
 			MouseFilter = FightInput.IsTouch ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop
 		};
@@ -232,6 +234,11 @@ public partial class MapScreen : Control, ILooks
 
 		button.AddThemeConstantOverride("icon_max_width", (int)(size * 0.55f));
 		button.Pressed += () => _run.SelectNode(index);
+		button.AddToGroup(PadCursor.RoundGroup);
+
+		if (isOpen)
+			button.AddToGroup(PadCursor.FirstGroup);
+
 		_nodes.AddChild(button);
 
 		Label name = Popup.CreateLabel(GetName(node), NameSize, front);

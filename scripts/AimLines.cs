@@ -16,13 +16,13 @@ public partial class AimLines : Node2D
 	private readonly record struct Line(Vector2 From, Vector2 To, bool Hits, bool IsReady);
 	private readonly record struct Circle(Vector2 Center, float Radius, bool IsReady);
 
-	private readonly Run _run;
+	private readonly FightView _view;
 	private readonly List<Line> _lines = new();
 	private readonly List<Circle> _circles = new();
 
-	public AimLines(Run run)
+	public AimLines(FightView view)
 	{
-		_run = run;
+		_view = view;
 		ZIndex = 1;
 	}
 
@@ -37,7 +37,7 @@ public partial class AimLines : Node2D
 		_lines.Clear();
 		_circles.Clear();
 
-		if (_run?.Encounter != null && Settings.ShowsAimLine && _run.OwnShip is { } ship)
+		if (_view?.Run.Encounter != null && Settings.ShowsAimLine && _view.OwnShip is { } ship)
 		{
 			for (int i = 0; i < ship.Mounts.Count; i++)
 			{
@@ -48,8 +48,8 @@ public partial class AimLines : Node2D
 
 				// The one that is chosen, or all that can fire at the mouse
 				if (ship.Data.FiresTogether
-					? mount.CanPointAt(FightInput.GetAim(this))
-					: _run.IsChosen(i))
+					? mount.CanPointAt(_view.Controls.GetAim(this))
+					: _view.IsChosen(i))
 				{
 					if (mount.Gun.HasAimLine)
 						_lines.Add(Cast(mount));
@@ -96,7 +96,7 @@ public partial class AimLines : Node2D
 		// Shells fly over everything and land where the mouse is
 		if (gun.LandsAtMouse)
 		{
-			float distance = Mathf.Min(from.DistanceTo(FightInput.GetAim(this)), range);
+			float distance = Mathf.Min(from.DistanceTo(_view.Controls.GetAim(this)), range);
 			return new Line(from, from + way * distance, true, isReady);
 		}
 

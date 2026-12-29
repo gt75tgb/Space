@@ -19,6 +19,9 @@ public partial class HurtOverlay : TextureRect
 	// Seconds that a controller shakes
 	private const float RumbleTime = 0.18f;
 
+	// Whose controller shakes
+	public Seat Seat { get; set; }
+
 	private float _last = -1f;
 	private float _flash;
 	private bool _isLow;
@@ -57,7 +60,7 @@ public partial class HurtOverlay : TextureRect
 			float strength = Mathf.Clamp((_last - life) / maxHull / StrongHit, 0.35f, 1f);
 
 			_flash = Mathf.Max(_flash, strength);
-			Gamepad.Rumble(strength, RumbleTime);
+			Seat?.Pad.Rumble(strength, RumbleTime);
 		}
 
 		_last = life;

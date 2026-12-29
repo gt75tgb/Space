@@ -142,7 +142,7 @@ public class WingSet
 
 		wing.ShowOrder(order, targetId);
 
-		if (isNewAttack && !wing.IsOwn && targetId == _run.OwnShip?.OwnerId)
+		if (isNewAttack && !wing.IsOwn && _run.IsOwn(targetId))
 			FightSounds.PlayWarning(FightSound.WarnAim);
 	}
 
@@ -154,7 +154,7 @@ public class WingSet
 	{
 		Find(id)?.ShowPlan(plan, targetId, seconds);
 
-		if (plan == WingOrder.Attack && targetId == _run.OwnShip?.OwnerId)
+		if (plan == WingOrder.Attack && _run.IsOwn(targetId))
 			FightSounds.PlayWarning(FightSound.WarnAim);
 	}
 

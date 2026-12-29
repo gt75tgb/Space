@@ -25,6 +25,9 @@ public partial class Shop : Control
 	private GridContainer _itemList;
 	private Label _partyLabel;
 	private LobbyManager _lobby;
+
+	// Whose loadout this is
+	private Seat _seat;
 	private Node2D _previewShip;
 	private GunMountScript _selectedMount;
 	private bool _isReady;
@@ -32,9 +35,10 @@ public partial class Shop : Control
 	public override void _Ready()
 	{
 		_lobby = GetNode<LobbyManager>("/root/LobbyManager");
+		_seat = Seats.Of(this);
 
 		// Every loadout starts with nothing but a few small weapons
-		_lobby.LocalItems.Clear();
+		_seat.Items.Clear();
 
 		CreateShipPreview();
 		_money = RunState.StartingCredits;
@@ -48,7 +52,7 @@ public partial class Shop : Control
 
 
 		_utilitySquares = GetNode<UtilitySquares>("UtilitySquares");
-		_utilitySquares.SetCount(_lobby.LocalShip.UtilitySlots);
+		_utilitySquares.SetCount(_seat.Ship.UtilitySlots);
 		_utilitySquares.Clicked += slot => OpenOwned(GameData.UtilityMount + slot);
 
 		_shieldSlot = new ItemSlot(60f);
@@ -74,7 +78,7 @@ public partial class Shop : Control
 			: MouseFilterEnum.Ignore;
 
 		// Alone there is nobody to wait for
-		bool isAlone = GetNode<NetworkManager>("/root/NetworkManager").IsAlone;
+		bool isAlone = GetNode<NetworkManager>("/root/NetworkManager").IsAlone && !Seats.IsSplit;
 
 		GetNode<Button>("StartButton").Visible = isAlone;
 		GetNode<Button>("ReadyToggle").Visible = !isAlone;
@@ -92,7 +96,7 @@ public partial class Shop : Control
 
 	private void ShowTexts()
 	{
-		ShipData ship = _lobby.LocalShip;
+		ShipData ship = _seat.Ship;
 
 		_language = Words.Language;
 		GetNode<Label>("HelpLabel").Text = FightInput.Adapt(_helpText);
@@ -136,9 +140,23 @@ public partial class Shop : Control
 	// Opens the screen again, which also gives back what was bought
 	private void OnShipButtonPressed()
 	{
-		_lobby.SelectNextShip();
+		LobbyManager.SelectNextShip(_seat);
 		_lobby.SetLocalReady(false);
-		GetTree().ReloadCurrentScene();
+
+		if (!Seats.IsSplit)
+		{
+			GetTree().ReloadCurrentScene();
+			return;
+		}
+
+		// Only the one in this part of the screen
+		Node page = this;
+
+		while (page.GetParent() is not Viewport)
+			page = page.GetParent();
+
+		page.QueueFree();
+		page.GetParent().AddChild(GD.Load<PackedScene>("res://ShipSetup.tscn").Instantiate());
 	}
 
 	private void OnStartButtonPressed()
@@ -155,20 +173,20 @@ public partial class Shop : Control
 
 	private void CreateShipPreview()
 	{
-		if (_lobby.LocalShip == null)
+		if (_seat.Ship == null)
 		{
 			GD.PrintErr("LocalShip is null!");
 			return;
 		}
 
 		PackedScene shipScenePreview =
-			_lobby.LocalShip.ShipScenePreview;
+			_seat.Ship.ShipScenePreview;
 
 		if (shipScenePreview == null)
 		{
 			GD.PrintErr(
 				$"No preview scene assigned for " +
-				$"{_lobby.LocalShip.ShipName}!"
+				$"{_seat.Ship.ShipName}!"
 			);
 			return;
 		}
@@ -201,7 +219,7 @@ public partial class Shop : Control
 
 		GD.Print(
 			$"Previewing ship: " +
-			$"{_lobby.LocalShip.ShipName}"
+			$"{_seat.Ship.ShipName}"
 		);
 
 		FindShipSprite();
@@ -266,7 +284,7 @@ public partial class Shop : Control
 			if (!mount.Fits(weapon))
 				continue;
 
-			if (!_lobby.LocalItems.ContainsKey(mount.MountId))
+			if (!_seat.Items.ContainsKey(mount.MountId))
 				return mount;
 
 			occupied ??= mount;
@@ -285,7 +303,7 @@ public partial class Shop : Control
 			if (FindFreeMount(weapon) is not { } mount)
 				break;
 
-			_lobby.LocalItems[mount.MountId] = weapon;
+			_seat.Items[mount.MountId] = weapon;
 			_money -= weapon.Price;
 		}
 
@@ -295,20 +313,20 @@ public partial class Shop : Control
 	private GunMountScript FindFreeMount(WeaponData weapon)
 	{
 		return _mountButtons.Keys.FirstOrDefault(mount =>
-			mount.Fits(weapon) && !_lobby.LocalItems.ContainsKey(mount.MountId));
+			mount.Fits(weapon) && !_seat.Items.ContainsKey(mount.MountId));
 	}
 
 	// Two weapons change places when there is one already
 	private void MoveWeapon(int fromId, int toId)
 	{
-		ItemData moved = _lobby.LocalItems[fromId];
+		ItemData moved = _seat.Items[fromId];
 
-		if (_lobby.LocalItems.Remove(toId, out ItemData other))
-			_lobby.LocalItems[fromId] = other;
+		if (_seat.Items.Remove(toId, out ItemData other))
+			_seat.Items[fromId] = other;
 		else
-			_lobby.LocalItems.Remove(fromId);
+			_seat.Items.Remove(fromId);
 
-		_lobby.LocalItems[toId] = moved;
+		_seat.Items[toId] = moved;
 		UpdateMountButtons();
 
 		// The host already has the old loadout
@@ -328,10 +346,10 @@ public partial class Shop : Control
 		_equippedWeapon = weapon;
 
 		// Nothing has been used yet, so what was there gives back its price
-		if (_lobby.LocalItems.Remove(target.MountId, out ItemData replaced))
+		if (_seat.Items.Remove(target.MountId, out ItemData replaced))
 			_money += replaced.Price;
 
-		_lobby.LocalItems[target.MountId] = weapon;
+		_seat.Items[target.MountId] = weapon;
 		UpdateMountButtons();
 
 		// The host already has the old loadout
@@ -344,7 +362,7 @@ public partial class Shop : Control
 		foreach (var pair in _mountButtons)
 		{
 			ItemData weapon =
-				_lobby.LocalItems.GetValueOrDefault(pair.Key.MountId);
+				_seat.Items.GetValueOrDefault(pair.Key.MountId);
 
 			pair.Value.ShowItem(weapon?.ItemId, UiStyle.GetShortName(pair.Key.SlotType));
 		}
@@ -366,7 +384,7 @@ public partial class Shop : Control
 			$"Selected mount: {mount.Name}"
 		);
 
-		if (_lobby.LocalItems.ContainsKey(mount.MountId))
+		if (_seat.Items.ContainsKey(mount.MountId))
 			OpenOwned(mount.MountId);
 	}
 	private void FindShipSprite()
@@ -382,7 +400,7 @@ public partial class Shop : Control
 		GD.Print($"Found ship sprite: {sprite.Texture}");
 
 		// The ships are dark, and so is space
-		Color color = UiStyle.GetPlayerColor(_lobby.Players.Keys, Multiplayer.GetUniqueId());
+		Color color = UiStyle.GetPlayerColor(_lobby.Players.Keys, Seats.IdOf(this));
 		Sprite2D outline = UiStyle.CreateOutline(sprite.Texture, color);
 
 		_previewShip.AddChild(outline);
@@ -397,7 +415,7 @@ public partial class Shop : Control
 			return;
 		}
 
-		if (_lobby.LocalShip == null)
+		if (_seat.Ship == null)
 		{
 			GD.PrintErr("No ship selected!");
 			return;
@@ -406,7 +424,7 @@ public partial class Shop : Control
 		// Find which slot types are available on the current ship
 		HashSet<SlotType> availableSlotTypes = new();
 
-		PackedScene shipScene = _lobby.LocalShip.ShipScenePreview;
+		PackedScene shipScene = _seat.Ship.ShipScenePreview;
 
 		if (shipScene == null)
 		{
@@ -426,11 +444,11 @@ public partial class Shop : Control
 			return;
 		}
 
-		GetNode<ComingUp>("ComingUp").ShowAfter(0, availableSlotTypes, _lobby.LocalShip, _lobby.Unlocks);
+		GetNode<ComingUp>("ComingUp").ShowAfter(0, availableSlotTypes, _seat.Ship, _lobby.Unlocks);
 
 		foreach (ItemData item in StartingOffers.Pick(
-			new Random(_lobby.LoadoutSeed),
-			_lobby.LocalShip.ShipId,
+			new Random(_seat.LoadoutSeed),
+			_seat.Ship.ShipId,
 			_lobby.Players.Count > 1,
 			_lobby.Unlocks))
 		{
@@ -441,14 +459,14 @@ public partial class Shop : Control
 	// How the ship flies with this engine
 	private string DescribeFlying(EngineData engine)
 	{
-		ShipData ship = _lobby.LocalShip;
+		ShipData ship = _seat.Ship;
 
 		return Words.T($"{ship.MaxSpeed * engine.Speed:0} speed  ·  " +
 			$"{ship.Acceleration * engine.Acceleration:0.#} accel  ·  " +
 			$"{ship.TurnSpeed * engine.Turning:0}°/s turn");
 	}
 
-	private EngineData BuiltInEngine => GameData.GetBuiltInEngine(_lobby.LocalShip.ShipId);
+	private EngineData BuiltInEngine => GameData.GetBuiltInEngine(_seat.Ship.ShipId);
 
 	private void FindEnabledSlotTypes(
 		Node node,
@@ -471,6 +489,7 @@ public partial class Shop : Control
 	private void CreateItemButton(ItemData item)
 	{
 		ItemCard card = ItemCard.ForItem(CardSize, item.ItemId);
+		card.ExplainsItself = true;
 
 		card.SetPrice(item.Price);
 		card.Pressed += () => OpenOffer(item);
@@ -481,7 +500,7 @@ public partial class Shop : Control
 	// Shows what can still be bought, and what is already on the ship
 	private void UpdateCard(ItemData item, ItemCard card)
 	{
-		bool isOwned = _lobby.LocalItems.ContainsValue(item);
+		bool isOwned = _seat.Items.ContainsValue(item);
 
 		card.SetBright(isOwned || _money >= item.Price);
 
@@ -510,18 +529,18 @@ public partial class Shop : Control
 			return;
 		}
 
-		if (_lobby.LocalItems.ContainsValue(item))
+		if (_seat.Items.ContainsValue(item))
 		{
-			OpenOwned(_lobby.LocalItems.First(pair => pair.Value == item).Key);
+			OpenOwned(_seat.Items.First(pair => pair.Value == item).Key);
 			return;
 		}
 
-		ItemPopup.Open(this, item.ItemId, _lobby.LocalShip, CreateBuyAction(item));
+		ItemPopup.Open(this, item.ItemId, _seat.Ship, CreateBuyAction(item));
 	}
 
 	private static bool IsSmall(ItemData item) => item is WeaponData { SlotType: SlotType.Small };
 
-	private int CountOwned(ItemData item) => _lobby.LocalItems.Values.Count(other => other == item);
+	private int CountOwned(ItemData item) => _seat.Items.Values.Count(other => other == item);
 
 	// There are many mounts for small weapons, so several of them can be the same
 	private void OpenSmallOffer(WeaponData weapon)
@@ -535,7 +554,7 @@ public partial class Shop : Control
 
 		if (CountOwned(weapon) > 0)
 		{
-			int mountId = _lobby.LocalItems.Last(pair => pair.Value == weapon).Key;
+			int mountId = _seat.Items.Last(pair => pair.Value == weapon).Key;
 
 			actions.Add(new PopupAction(
 				Words.T($"Give one back for {weapon.Price}"),
@@ -545,7 +564,7 @@ public partial class Shop : Control
 			));
 		}
 
-		ItemPopup.Open(this, weapon.ItemId, _lobby.LocalShip, actions.ToArray());
+		ItemPopup.Open(this, weapon.ItemId, _seat.Ship, actions.ToArray());
 	}
 
 	private PopupAction CreateBuyAction(ItemData item)
@@ -568,22 +587,22 @@ public partial class Shop : Control
 			default:
 				int mountId = item is EngineData ? GameData.EngineMount : GameData.ShieldMount;
 
-				return _lobby.LocalItems.ContainsKey(mountId)
+				return _seat.Items.ContainsKey(mountId)
 					? new PopupAction("Give the other one back first", null, false)
 					: new PopupAction(buy, () => BuyForMount(item, mountId), true, Sound.Buy);
 		}
 	}
 
 	private bool HasFreeUtilitySlot => Enumerable
-		.Range(GameData.UtilityMount, _lobby.LocalShip.UtilitySlots)
-		.Any(mountId => !_lobby.LocalItems.ContainsKey(mountId));
+		.Range(GameData.UtilityMount, _seat.Ship.UtilitySlots)
+		.Any(mountId => !_seat.Items.ContainsKey(mountId));
 
 	// About something on the ship. What it comes with can't be given back.
 	private void OpenOwned(int mountId)
 	{
 		var actions = new List<PopupAction>();
 
-		if (!_lobby.LocalItems.TryGetValue(mountId, out ItemData item))
+		if (!_seat.Items.TryGetValue(mountId, out ItemData item))
 		{
 			item = mountId == GameData.EngineMount
 				? BuiltInEngine
@@ -612,7 +631,7 @@ public partial class Shop : Control
 			));
 		}
 
-		ItemPopup.Open(this, item.ItemId, _lobby.LocalShip, actions.ToArray());
+		ItemPopup.Open(this, item.ItemId, _seat.Ship, actions.ToArray());
 	}
 
 	private static void ShowNote(ItemCard card, (string Text, Color Color) note)
@@ -625,26 +644,26 @@ public partial class Shop : Control
 		return ItemComparison.DescribeEngine(
 			engine.ItemId,
 			BuiltInEngine.ItemId,
-			_lobby.LocalShip
+			_seat.Ship
 		);
 	}
 
 	// A shield or an engine, instead of the one that is free
 	private void BuyForMount(ItemData item, int mountId)
 	{
-		if (_money >= item.Price && _lobby.LocalItems.TryAdd(mountId, item))
+		if (_money >= item.Price && _seat.Items.TryAdd(mountId, item))
 			ChangeMoney(-item.Price);
 	}
 
 	// One of each, into the first free square
 	private void BuyUtility(UtilityData utility)
 	{
-		if (_money < utility.Price || _lobby.LocalItems.ContainsValue(utility))
+		if (_money < utility.Price || _seat.Items.ContainsValue(utility))
 			return;
 
-		for (int i = 0; i < _lobby.LocalShip.UtilitySlots; i++)
+		for (int i = 0; i < _seat.Ship.UtilitySlots; i++)
 		{
-			if (!_lobby.LocalItems.TryAdd(GameData.UtilityMount + i, utility))
+			if (!_seat.Items.TryAdd(GameData.UtilityMount + i, utility))
 				continue;
 
 			ChangeMoney(-utility.Price);
@@ -655,7 +674,7 @@ public partial class Shop : Control
 	// Nothing has been used yet, so it gives back the full price
 	private void ReturnItem(int mountId)
 	{
-		if (!_lobby.LocalItems.Remove(mountId, out ItemData item))
+		if (!_seat.Items.Remove(mountId, out ItemData item))
 			return;
 
 		UpdateMountButtons();
@@ -674,12 +693,12 @@ public partial class Shop : Control
 
 	private void ShowItems()
 	{
-		_lobby.LocalItems.TryGetValue(GameData.ShieldMount, out ItemData shield);
+		_seat.Items.TryGetValue(GameData.ShieldMount, out ItemData shield);
 		shield ??= GameData.GetItem(RunState.StartingShieldId);
 
 		_shieldSlot.ShowItem(shield.ItemId, "");
 
-		_lobby.LocalItems.TryGetValue(GameData.EngineMount, out ItemData engine);
+		_seat.Items.TryGetValue(GameData.EngineMount, out ItemData engine);
 		engine ??= BuiltInEngine;
 
 		_engineSlot.ShowItem(engine.ItemId, "");
@@ -687,7 +706,7 @@ public partial class Shop : Control
 			Words.T($"{engine.ItemName}\n{DescribeFlying((EngineData)engine)}\n{engine.Description}");
 
 		_utilitySquares.Update(slot =>
-			_lobby.LocalItems.GetValueOrDefault(GameData.UtilityMount + slot));
+			_seat.Items.GetValueOrDefault(GameData.UtilityMount + slot));
 
 		UpdateMoneyDisplay();
 

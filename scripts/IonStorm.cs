@@ -1,3 +1,4 @@
+using System.Linq;
 using Godot;
 
 // Energy weapons need less power, and shields charge slower. Lightning far away
@@ -37,10 +38,11 @@ public partial class IonStorm : FightCondition
 		QueueRedraw();
 	}
 
-	// Somewhere around what this player sees
+	// Somewhere around what the players here see
 	private Vector2[] CreateBolt()
 	{
-		Vector2 place = Run.ViewCenter +
+		Vector2[] centers = Run.ViewCenters.ToArray();
+		Vector2 place = centers[GD.Randi() % centers.Length] +
 			Vector2.FromAngle(Run.Luck.Randf() * Mathf.Tau) * Run.Luck.RandfRange(250.0f, 1100.0f);
 		Vector2 way = Vector2.FromAngle(Run.Luck.Randf() * Mathf.Tau) * 46f;
 		var points = new Vector2[10];

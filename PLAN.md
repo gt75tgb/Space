@@ -22,11 +22,15 @@
 - **Test with a real controller:** all but phones is built and tested with made-up buttons. Try menus, a run, rumble, tooltips and the names of the buttons.
   Done when the user says that it feels good
 
+**Split screen** (planned in [SPLITSCREEN.md](concepts/splitscreen/SPLITSCREEN.md))
+
+- **Test with real controllers:** all is built and tested with made-up ones. Try two and more from the sofa: size of letters, sound, rumble,
+  pulling a plug. Done when the user says that it feels good
+
 ## IDEAS
 
 **Playing together**
 
-- **Split screen:** two to four players on one PC, each with a controller and a part of the screen. Planned in [SPLITSCREEN.md](concepts/splitscreen/SPLITSCREEN.md), with four questions for the user at the end
 - **Several players on one ship:** one flies and uses utility items, the others have weapon slots. Designed in [SHARED_SHIP.md](concepts/crew/SHARED_SHIP.md), with four questions for the user at the end
 - **Rent a server for codes:** try the [relay server](relay%20server/README.md) on this PC with one friend first, then rent one (UpCloud or No Ack) and write its address into `RelayClient.DefaultServer`
 - **Epic, and later Steam:** codes with their servers instead of ours, if the game is sold. Planned in the old plan under "joining friends without opening a port"

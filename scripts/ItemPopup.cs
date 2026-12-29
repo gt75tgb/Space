@@ -67,7 +67,7 @@ public partial class ItemPopup : CanvasLayer
 	// a click changes what is in there.
 	public static ItemPopup OpenMounted(Node parent, RunManager run, int mountId, params PopupAction[] actions)
 	{
-		RunState.PlayerState player = run.State.Players[parent.Multiplayer.GetUniqueId()];
+		RunState.PlayerState player = run.State.Players[Seats.IdOf(parent)];
 		int itemId = player.Equipped[mountId];
 
 		if (GameData.GetItem(itemId) is not WeaponData)
@@ -96,7 +96,7 @@ public partial class ItemPopup : CanvasLayer
 	{
 		if (!IsInsideTree() ||
 			IsQueuedForDeletion() ||
-			!_run.State.Players.TryGetValue(Multiplayer.GetUniqueId(), out RunState.PlayerState player) ||
+			!_run.State.Players.TryGetValue(Seats.IdOf(this), out RunState.PlayerState player) ||
 			Describe(player, _mountId) == _shown)
 		{
 			return;

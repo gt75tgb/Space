@@ -46,23 +46,15 @@ public partial class LobbyManager : Node
 	// What the host has unlocked, which counts for everybody
 	public FactionLevels Unlocks { get; private set; }
 
-	public ShipData LocalShip { get; private set; }
-
-	// Decides what the loadout offers, so that changing the ship doesn't
-	// offer something new every time
-	public int LoadoutSeed { get; set; }
-
 	// The day of the daily run that is about to start, 0 for any other run. The host sets
 	// it once, so that midnight between the loadout and the first stop changes nothing.
 	public int DailyDate { get; set; }
 
-	// Mount ID -> item for this machine's player. Without a shield in here they
-	// get the basic one.
-	public Dictionary<int, ItemData> LocalItems { get; } = new();
-
 	public bool IsHost => Multiplayer.IsServer();
 
-	public bool IsLeader => LeaderId == Multiplayer.GetUniqueId();
+	public bool IsLeader => IsLeading(Multiplayer.GetUniqueId());
+
+	public bool IsLeading(long playerId) => LeaderId == playerId;
 
 	private NetworkManager _network;
 	private RunManager _run;
@@ -75,8 +67,6 @@ public partial class LobbyManager : Node
 		_network = GetNode<NetworkManager>("/root/NetworkManager");
 		_run = GetNode<RunManager>("/root/RunManager");
 
-		LocalShip = Starters[0];
-
 		_network.Hosted += OnHosted;
 		_network.Joined += OnJoined;
 		_network.PeerJoined += OnPeerJoined;
@@ -85,23 +75,23 @@ public partial class LobbyManager : Node
 	}
 
 	// The ships that a run can start with
-	private static ShipData[] Starters =>
+	public static ShipData[] Starters =>
 		GameData.Ships.Ships.Where(ship => ship.IsStarter).ToArray();
 
 	// With only one there is nothing to choose
 	public static bool CanChooseShip => Starters.Length > 1;
 
-	public void SelectNextShip()
+	public static void SelectNextShip(Seat seat)
 	{
 		ShipData[] ships = Starters;
-		LocalShip = ships[(System.Array.IndexOf(ships, LocalShip) + 1) % ships.Length];
-		LocalItems.Clear();
+		seat.Ship = ships[(System.Array.IndexOf(ships, seat.Ship) + 1) % ships.Length];
+		seat.Items.Clear();
 	}
 
 	// Tells everyone what this player flies. The ready mark sends it again.
 	public void SendLocalShip()
 	{
-		RpcId(1, MethodName.RequestShip, LocalShip.ShipId);
+		RpcId(1, MethodName.RequestShip, Seats.Current.Ship.ShipId);
 	}
 
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
@@ -151,8 +141,7 @@ public partial class LobbyManager : Node
 		return Players.Count > 0;
 	}
 
-	public bool IsLocalReady =>
-		Players.TryGetValue(Multiplayer.GetUniqueId(), out PlayerInfo player) && player.Ready;
+	public bool IsReady(long id) => Players.TryGetValue(id, out PlayerInfo player) && player.Ready;
 
 	// Host only, for somebody who comes back and was done already
 	public void MarkReady(long id)
@@ -178,7 +167,10 @@ public partial class LobbyManager : Node
 	{
 		_isGuest = false;
 		LeaderId = 1;
-		AddPlayer(1, playerName == "" ? "Host" : playerName);
+
+		foreach (Seat seat in Seats.All)
+			AddPlayer(seat.Id, Seats.IsSplit ? seat.Name : playerName == "" ? "Host" : playerName);
+
 		OpenLobby();
 	}
 
@@ -191,7 +183,9 @@ public partial class LobbyManager : Node
 	// Also after a run. Whoever plays alone has a page without a party.
 	public void OpenLobby()
 	{
-		GetTree().ChangeSceneToFile(_network.IsAlone ? "res://SoloMenu.tscn" : "res://Lobby.tscn");
+		SplitScreen.ChangeScene(GetTree(), Seats.IsSplit ? "res://SplitMenu.tscn"
+			: _network.IsAlone ? "res://SoloMenu.tscn"
+			: "res://Lobby.tscn");
 	}
 
 	private void OnPeerJoined(long id, string playerName)
@@ -207,13 +201,42 @@ public partial class LobbyManager : Node
 		BroadcastLobbyState();
 	}
 
+	// Somebody at this PC takes a place, or gives it back
+	public void AddSeat(Seat seat)
+	{
+		AddPlayer(seat.Id, seat.Name);
+
+		if (_run.CurrentPhase == RunManager.Phase.Lobby)
+			LeadWithFirst();
+	}
+
+	public void RemoveSeat(long id) => OnPeerLeft(id);
+
+	// The one whose faction and levels count is also the one who decides
+	private void LeadWithFirst()
+	{
+		if (LeaderId == Seats.First.Id)
+			return;
+
+		LeaderId = Seats.First.Id;
+		BroadcastLobbyState();
+	}
+
+	// Two with the same name couldn't come back to their own ships
+	public void RenameSeat(Seat seat, string name)
+	{
+		seat.Name = Seats.FindFreeName(name, seat);
+		Players[seat.Id].Name = seat.Name;
+		BroadcastLobbyState();
+	}
+
 	private void OnPeerLeft(long id)
 	{
 		if (!Players.Remove(id, out PlayerInfo player))
 			return;
 
 		if (LeaderId == id)
-			LeaderId = 1;
+			LeaderId = Seats.IsSplit ? Seats.First.Id : 1;
 
 		// Before the others hear about it, because that can already open the next stop
 		_run.RemovePlayer(id, player.Ready);
@@ -226,7 +249,8 @@ public partial class LobbyManager : Node
 		LeaderId = 1;
 
 		// The next host may not have unlocked all of it
-		LocalItems.Clear();
+		Seats.End();
+		Seats.First.Items.Clear();
 
 		if (!_isGuest)
 			return;
@@ -327,7 +351,9 @@ public partial class LobbyManager : Node
 		var mountIds = new List<int>();
 		var weaponIds = new List<int>();
 
-		foreach (var pair in LocalItems)
+		Seat seat = Seats.Current;
+
+		foreach (var pair in seat.Items)
 		{
 			mountIds.Add(pair.Key);
 			weaponIds.Add(pair.Value.ItemId);
@@ -338,7 +364,7 @@ public partial class LobbyManager : Node
 			MethodName.RequestReady,
 			(int)_run.CurrentPhase,
 			ready,
-			LocalShip.ShipId,
+			seat.Ship.ShipId,
 			mountIds.ToArray(),
 			weaponIds.ToArray()
 		);
@@ -409,7 +435,7 @@ public partial class LobbyManager : Node
 		player = null;
 
 		return Multiplayer.IsServer() &&
-			Players.TryGetValue(Multiplayer.GetRemoteSenderId(), out player);
+			Players.TryGetValue(Seats.GetAsker(Multiplayer), out player);
 	}
 
 	private void BroadcastLobbyState()

@@ -31,6 +31,8 @@ public class PadTargets
 
 	private readonly record struct Part(Control Control, Rect2 Area, Rect2 Seen, Control.MouseFilterEnum Filter, int Layer);
 
+	private readonly Rect2 _whole;
+
 	// From the one at the bottom to the one at the top
 	private List<Part> _parts = new();
 
@@ -42,9 +44,10 @@ public class PadTargets
 	// The open list of an OptionButton, null without one. Its lines are no nodes.
 	public PopupMenu OpenList { get; private set; }
 
-	public PadTargets(Window root)
+	public PadTargets(Viewport root)
 	{
-		Collect(root, 0, root.GetVisibleRect());
+		_whole = root.GetVisibleRect();
+		Collect(root, 0, _whole);
 
 		// Stable, so that those of the same layer stay in the order of the tree
 		_parts = _parts.OrderBy(part => part.Layer).ToList();
@@ -78,12 +81,15 @@ public class PadTargets
 
 			switch (child)
 			{
-				case Window:
+				case Viewport:
 				case CanvasLayer { Visible: false }:
 				case CanvasItem { Visible: false }:
 					continue;
 				case CanvasLayer canvas:
 					own = canvas.Layer;
+
+					// A popup isn't cut off by the page that has opened it
+					inside = _whole;
 					break;
 				case Control control:
 					var area = control.GetGlobalTransformWithCanvas() * new Rect2(Vector2.Zero, control.Size);
@@ -125,6 +131,15 @@ public class PadTargets
 		{
 			var handle = part.Area.Position + part.Area.Size * new Vector2((float)slider.Ratio, 0.5f);
 			return IsInFront(part, handle.Clamp(part.Area.Position + Vector2.One, part.Area.End - Vector2.One)) ? handle : null;
+		}
+
+		// Nobody sees the cursor there, and tooltips begin below it and not in front of the text
+		if (Seats.IsSplit)
+		{
+			var low = new Vector2(part.Seen.GetCenter().X, part.Seen.End.Y - 2f);
+
+			if (IsInFront(part, low))
+				return low;
 		}
 
 		foreach (Vector2 point in Points)
@@ -174,16 +189,27 @@ public class PadTargets
 		var enabled = All.Where(target => target.IsEnabled).ToList();
 
 		return enabled.LastOrDefault(target => target.Control.IsInGroup(PadCursor.FirstGroup)) ??
+			// Pressing the same button once more must not leave a shop or a choice there
+			(Seats.IsSplit ? enabled.Find(target => target.Control is ItemCard or PackageCard or AugmentCard) : null) ??
 			enabled.Where(target => target.Control.ThemeTypeVariation == "MainButton").MaxBy(target => target.Place.Y) ??
 			enabled.FirstOrDefault();
 	}
 
-	public Target FindNext(Target from, Vector2 place, Vector2I way)
+	// For when the one that was there is gone
+	public Target FindNearest(Vector2 place)
 	{
-		return Find(from, place, way, Widest) ?? Find(from, place, way, float.MaxValue);
+		return All.MinBy(target =>
+			(target.Area.HasPoint(place) ? 0f : target.Area.GetCenter().DistanceTo(place) + 1f) * (target.IsEnabled ? 1f : DisabledCost) +
+			target.Place.DistanceTo(place) * 0.01f);
 	}
 
-	private Target Find(Target from, Vector2 place, Vector2I way, float widest)
+	public Target FindNext(Target from, Vector2 place, Vector2I way)
+	{
+		return Find(from, place, way, Widest) ?? Find(from, place, way, float.MaxValue, Seats.IsSplit);
+	}
+
+	// Without a cursor to see, a jump far to the side is only good for something to press
+	private Target Find(Target from, Vector2 place, Vector2I way, float widest, bool onlyEnabled = false)
 	{
 		Rect2 start = from?.Area ?? new Rect2(place, Vector2.Zero);
 		Vector2 middle = start.GetCenter();
@@ -193,7 +219,7 @@ public class PadTargets
 
 		foreach (Target target in All)
 		{
-			if (target.Control == from?.Control)
+			if (target.Control == from?.Control || (onlyEnabled && !target.IsEnabled))
 				continue;
 
 			Vector2 step = target.Area.GetCenter() - middle;

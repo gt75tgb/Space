@@ -8,10 +8,15 @@ public enum InputDevice
 	Touch
 }
 
-// What the player wants in a fight, no matter if it comes from a mouse and keys or from
-// fingers. Whatever needs to know that asks here, and never Input itself.
-public static class FightInput
+// What one person wants in a fight, no matter if it comes from a mouse and keys, a controller or
+// from fingers. Whatever needs to know that asks here, and never Input itself. There is one for
+// every Seat, and what is static counts for all of them.
+public class FightInput
 {
+	private readonly Seat _seat;
+
+	public FightInput(Seat seat) => _seat = seat;
+
 	// Fingers instead of a mouse. On a PC "-- --touch" turns it on, to try it out.
 	public static bool IsTouch { get; } =
 		OS.HasFeature("mobile") || OS.GetCmdlineUserArgs().Contains("--touch");
@@ -19,14 +24,15 @@ public static class FightInput
 	// What was used last. A mouse belongs to the keys.
 	public static InputDevice Device { get; set; } = IsTouch ? InputDevice.Touch : InputDevice.Keys;
 
-	// A ship can be flown right now, and nothing is in front of it. Set by Run in every frame.
-	public static bool IsFighting { get; set; }
+	// A ship can be flown right now, and nothing is in front of it. Set by the FightView in every
+	// frame.
+	public bool IsFighting { get; set; }
 
 	// Only there during a run
-	public static PadAim Pad { get; set; }
+	public PadAim Pad { get; set; }
 
 	// Only there during a run on a touch screen
-	public static TouchControls Touch { get; set; }
+	public TouchControls Touch { get; set; }
 
 	// The mouse is pressed by the first finger, so it must not fire. Keys still work, for
 	// whoever has a keyboard.
@@ -42,23 +48,26 @@ public static class FightInput
 		}
 	}
 
-	public static bool IsPressed(string action)
+	public bool IsPressed(string action)
 	{
-		return Input.IsActionPressed(action) || Touch?.IsPressed(action) == true || (action == "look_ahead" && Gamepad.IsLooking);
+		if (Seats.IsSplit)
+			return _seat.Pad.IsHeld(action) || (action == "look_ahead" && _seat.Pad.IsLooking);
+
+		return Input.IsActionPressed(action) || Touch?.IsPressed(action) == true || (action == "look_ahead" && _seat.Pad.IsLooking);
 	}
 
 	// A controller also presses the actions, but those only know everything or nothing
-	public static float Thrust => Device == InputDevice.Pad
-		? -Gamepad.FlyStick.Y
+	public float Thrust => Device == InputDevice.Pad
+		? -_seat.Pad.FlyStick.Y
 		: Add(Input.GetAxis("thrust_reverse", "thrust_forward"), Touch?.Thrust ?? 0f);
-	public static float Turn => Device == InputDevice.Pad
-		? Gamepad.FlyStick.X
+	public float Turn => Device == InputDevice.Pad
+		? _seat.Pad.FlyStick.X
 		: Add(Input.GetAxis("rotate_left", "rotate_right"), Touch?.Turn ?? 0f);
 
 	private static float Add(float keys, float stick) => Mathf.Clamp(keys + stick, -1f, 1f);
 
 	// The point in the arena that the player aims at
-	public static Vector2 GetAim(CanvasItem from)
+	public Vector2 GetAim(CanvasItem from)
 	{
 		return IsTouch && Touch != null ? Touch.Aim
 			: Device == InputDevice.Pad && Pad != null ? Pad.Aim
@@ -66,10 +75,10 @@ public static class FightInput
 	}
 
 	// Which part of the way from the middle of the screen to its edge, for looking ahead
-	public static Vector2 GetLook(CanvasItem from)
+	public Vector2 GetLook(CanvasItem from)
 	{
 		if (Device == InputDevice.Pad)
-			return Gamepad.AimStick;
+			return _seat.Pad.AimStick;
 
 		Vector2 half = from.GetViewportRect().Size / 2f;
 
@@ -112,6 +121,15 @@ public static class FightInput
 		["es"] = new[] { ("Haz clic", "Toca"), ("haz clic", "toca") }
 	};
 
+	// And in split screen, where there is nothing to click with
+	private static readonly System.Collections.Generic.Dictionary<string, (string Click, string Press)[]> ChooseWords = new()
+	{
+		["en"] = new[] { ("Click on", "Select"), ("Click", "Select"), ("click", "select") },
+		["fi"] = new[] { ("Klikkaa", "Paina"), ("klikkaa", "paina") },
+		["fr"] = new[] { ("Cliquez", "Appuyez"), ("cliquez", "appuyez") },
+		["es"] = new[] { ("Haz clic", "Pulsa"), ("haz clic", "pulsa") }
+	};
+
 	// Texts about items talk about the mouse. Also translates it. Always is for the page about
 	// a controller, which can be read with a mouse.
 	public static string Adapt(string text, bool isAlways = false)
@@ -124,10 +142,10 @@ public static class FightInput
 		foreach (var (mouse, aim) in AimWords[Words.Language])
 			text = text.Replace(mouse, aim);
 
-		if (!IsTouch)
+		if (!IsTouch && !Seats.IsSplit)
 			return text;
 
-		foreach (var (click, tap) in TapWords[Words.Language])
+		foreach (var (click, tap) in (IsTouch ? TapWords : ChooseWords)[Words.Language])
 			text = text.Replace(click, tap);
 
 		return text;

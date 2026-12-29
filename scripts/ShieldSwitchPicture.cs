@@ -74,7 +74,7 @@ public partial class ShieldSwitchPicture : NewsPicture
 	// The key of this player, with an arrow to what it does
 	private void DrawKey(Vector2 middle)
 	{
-		string key = KeyBindings.GetShortName("toggle_shield");
+		string key = KeyBindings.GetKeyName("toggle_shield", true);
 		Font font = GetThemeDefaultFont();
 		float width = Mathf.Max(KeySize.X, font.GetStringSize(key, fontSize: 24).X + 20f);
 		var place = new Rect2(middle - new Vector2(width, KeySize.Y) / 2f, new Vector2(width, KeySize.Y));

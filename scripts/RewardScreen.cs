@@ -51,9 +51,9 @@ public partial class RewardScreen : Control
 	private string _language = Words.Language;
 	private int _lastCredits;
 
-	private RunState.PlayerState Player => _run.State.Players[Multiplayer.GetUniqueId()];
+	private RunState.PlayerState Player => _run.State.Players[Seats.IdOf(this)];
 
-	private Color PlayerColor => UiStyle.GetPlayerColor(_run.State.Players.Keys, Multiplayer.GetUniqueId());
+	private Color PlayerColor => UiStyle.GetPlayerColor(_run.State.Players.Keys, Seats.IdOf(this));
 
 	public override void _Ready()
 	{
@@ -64,7 +64,7 @@ public partial class RewardScreen : Control
 		_waitingLabel = GetNode<Label>("WaitingLabel");
 
 		// Those two only when the connection was lost here
-		_isDone = _run.HasFinishedHere;
+		_isDone = _run.HasFinishedHere(Seats.IdOf(this));
 		bool isFittingOut = Player.IsFittingOut && !_isDone;
 
 		_wasDestroyed = !Player.HasShip || isFittingOut;
@@ -215,6 +215,9 @@ public partial class RewardScreen : Control
 		Reward reward = player.Rewards[index];
 		ItemCard card = CreateCard(player, reward, _run.State.Rules, _cardSize);
 
+		// The tooltip would say hardly more than the card
+		card.ExplainsItself = true;
+
 		card.Pressed += () =>
 		{
 			if (reward.Kind == RewardKind.Upgrade)
@@ -297,7 +300,10 @@ public partial class RewardScreen : Control
 		if (_isDone && !Player.HasShip && Player.Credits > _lastCredits)
 		{
 			_isDone = false;
-			_lobby.SetLocalReady(false);
+
+			// Nobody has clicked on this page for it
+			using (Seats.As(Seats.Of(this)))
+				_lobby.SetLocalReady(false);
 		}
 
 		if (!_isDone)
@@ -476,6 +482,6 @@ public partial class RewardScreen : Control
 
 	private void RefreshWaiting()
 	{
-		_waitingLabel.Text = _run.DescribeWaiting("are done");
+		_waitingLabel.Text = _run.DescribeWaiting(Seats.IdOf(this), "are done");
 	}
 }

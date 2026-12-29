@@ -59,34 +59,42 @@ public partial class FightSounds : Node
 	// when they are ready again
 	private const float SlowReload = 1f;
 
+	// From the left or the right only when there is one screen. In split screen everybody hears
+	// the same speakers, and what is on the left for one is on the right for another. Everything
+	// comes from the middle then, and only gets quieter further away.
+	public static float Panning => Seats.IsSplit ? 0f : 1f;
+
 	private static FightSounds _instance;
 
 	private readonly Dictionary<FightSound, AudioStream> _streams = new();
 	private readonly Dictionary<AudioStream, double> _lastPlayed = new();
 	private readonly List<AudioStreamPlayer2D> _players = new();
 	private readonly List<AudioStreamPlayer> _warnings = new();
-	private AudioStreamPlayer _engine;
-	private AudioStreamPlayer _leak;
-
-	// Below this part of the hull the own ship hisses
-	private const float LeakHull = 0.2f;
 
 	private double _time;
 	private double _duckLeft;
 	private float _duck;
 
-	// What the own ship was like in the last frame
-	private Ship _ship;
-	private bool _wasBroken;
-	private bool _isLow;
-	private int _lastHull;
-	private int _lastArmor;
-	private float _thrust;
+	// The ship of somebody at this PC, and what it was like in the last frame
+	private sealed class OwnShip
+	{
+		public AudioStreamPlayer Engine;
+		public Ship Ship;
+		public bool WasBroken;
+		public bool IsLow;
+		public int LastHull;
+		public int LastArmor;
+		public float Thrust;
+		public double EmptyIn;
+		public readonly HashSet<Gun> Reloading = new();
+	}
+
+	private readonly Dictionary<Seat, OwnShip> _own = new();
+
+	// These are for all of them together, or everybody would hear the same warning twice
 	private double _missileIn;
 	private double _torpedoIn;
-	private double _emptyIn;
 	private int _lastSecond;
-	private readonly HashSet<Gun> _reloading = new();
 
 	public override void _Ready()
 	{
@@ -101,7 +109,8 @@ public partial class FightSounds : Node
 			{
 				Bus = EffectsBus,
 				MaxDistance = MaxDistance,
-				Attenuation = Attenuation
+				Attenuation = Attenuation,
+				PanningStrength = Panning
 			};
 
 			_players.Add(player);
@@ -115,33 +124,28 @@ public partial class FightSounds : Node
 			_warnings.Add(player);
 			AddChild(player);
 		}
-
-		_engine = new AudioStreamPlayer
-		{
-			Bus = EffectsBus,
-			Stream = MakeLoop(Load("engine_loop")),
-			VolumeDb = -80f
-		};
-		AddChild(_engine);
-
-		_leak = new AudioStreamPlayer
-		{
-			Bus = EffectsBus,
-			Stream = MakeLoop(Load("leak_loop")),
-			VolumeDb = -80f
-		};
-		AddChild(_leak);
 	}
 
-	private void HearLeak(bool isLeaking, double delta)
+	private OwnShip Find(Seat seat)
 	{
-		if (isLeaking && !_leak.Playing)
-			_leak.Play();
+		if (_own.TryGetValue(seat, out OwnShip own))
+			return own;
 
-		_leak.VolumeDb = Mathf.MoveToward(_leak.VolumeDb, isLeaking ? -15f : -80f, 45f * (float)delta);
+		own = _own[seat] = new OwnShip { Engine = CreateLoop("engine_loop") };
+		return own;
+	}
 
-		if (_leak.Playing && _leak.VolumeDb <= -79f)
-			_leak.Stop();
+	private AudioStreamPlayer CreateLoop(string file)
+	{
+		var player = new AudioStreamPlayer
+		{
+			Bus = EffectsBus,
+			Stream = MakeLoop(Load(file)),
+			VolumeDb = -80f
+		};
+
+		AddChild(player);
+		return player;
 	}
 
 	public override void _ExitTree()
@@ -192,7 +196,7 @@ public partial class FightSounds : Node
 		if (ownerId == 0)
 			return EnemyVolume;
 
-		return ownerId == _instance?.Multiplayer.GetUniqueId() ? 0f : TeammateVolume;
+		return Seats.IsHere(ownerId) ? 0f : TeammateVolume;
 	}
 
 	public static void PlayBlast(BlastKind kind, float radius, Vector2 position, float volume)
@@ -222,11 +226,8 @@ public partial class FightSounds : Node
 	// An enemy shows where it is going to attack
 	public static void PlayAttackWarning(Enemy enemy)
 	{
-		if (_instance?._ship == null ||
-			enemy.GlobalPosition.DistanceTo(_instance._ship.GlobalPosition) > WarningDistance)
-		{
+		if (_instance?.IsCloseToOwn(enemy) != true)
 			return;
-		}
 
 		// There are too many of those for a real warning
 		if (enemy is Dart)
@@ -236,6 +237,12 @@ public partial class FightSounds : Node
 		}
 
 		_instance.Warn(enemy is Lancer or TorpedoBomber or Reaver or HiveHead ? FightSound.WarnAim : FightSound.WarnCharge);
+	}
+
+	private bool IsCloseToOwn(Enemy enemy)
+	{
+		return _own.Values.Any(own =>
+			IsInstanceValid(own.Ship) && enemy.GlobalPosition.DistanceTo(own.Ship.GlobalPosition) <= WarningDistance);
 	}
 
 	private void Start(AudioStream stream, Vector2 position, float volume)
@@ -282,6 +289,8 @@ public partial class FightSounds : Node
 	{
 		_time += delta;
 		_duckLeft -= delta;
+		_missileIn -= delta;
+		_torpedoIn -= delta;
 		SetDuck(Mathf.MoveToward(_duck, _duckLeft > 0.0 ? DuckedVolume : 0f, DuckSpeed * (float)delta));
 	}
 
@@ -296,9 +305,10 @@ public partial class FightSounds : Node
 	// THE OWN SHIP
 	// =========================
 
-	// Called every frame during a fight. Ship is null without one, and active
-	// is the gun that the player fires.
+	// Called every frame during a fight, for everybody at this PC. Ship is null without one,
+	// and active is the gun that the player fires.
 	public void Watch(
+		Seat seat,
 		Run run,
 		Ship ship,
 		int hull,
@@ -309,83 +319,103 @@ public partial class FightSounds : Node
 		float thrust,
 		double delta)
 	{
-		HearEngine(ship == null || run.IsPaused ? 0f : thrust, ship != null, delta);
+		OwnShip own = Find(seat);
 
-		if (ship != _ship)
+		HearEngine(own, ship == null || run.IsPaused ? 0f : thrust, ship != null, delta);
+
+		if (ship != own.Ship)
 		{
-			_ship = ship;
-			_lastHull = hull;
-			_lastArmor = armor;
-			_wasBroken = false;
-			_isLow = hull < maxHull * LowHull;
-			_reloading.Clear();
+			own.Ship = ship;
+			own.LastHull = hull;
+			own.LastArmor = armor;
+			own.WasBroken = false;
+			own.IsLow = hull < maxHull * LowHull;
+			own.Reloading.Clear();
 		}
 
 		HearCountdown(run.Encounter);
-		HearLeak(ship != null && hull > 0 && hull < maxHull * LeakHull, delta);
 
 		if (ship == null)
 			return;
 
-		HearShield(ship);
-		HearHull(ship, hull, maxHull, armor);
-		HearGuns(ship, active, wantsToFire && !run.IsPaused, delta);
-		HearMissiles(run, ship, delta);
+		HearShield(own, ship);
+		HearHull(own, ship, hull, maxHull, armor);
+		HearGuns(own, ship, active, wantsToFire && !run.IsPaused, delta);
+		HearMissiles(run, ship);
 	}
 
 	// After a fight
 	public void Stop()
 	{
-		_ship = null;
+		foreach (OwnShip own in _own.Values)
+			Silence(own);
+
 		_lastSecond = int.MaxValue;
-		_engine.Stop();
-		_leak.Stop();
-		_leak.VolumeDb = -80f;
 	}
 
-	private void HearEngine(float thrust, bool hasShip, double delta)
+	// Somebody doesn't play any more
+	public void Forget(Seat seat)
 	{
-		if (hasShip && !_engine.Playing)
-			_engine.Play();
+		if (!_own.Remove(seat, out OwnShip own))
+			return;
+
+		own.Engine.QueueFree();
+	}
+
+	private static void Silence(OwnShip own)
+	{
+		own.Ship = null;
+		own.Engine.Stop();
+	}
+
+	// Several engines at once are quieter, because all of them are heard as if they were close
+	private float EngineQuieter => (_own.Count - 1) * -2.5f;
+
+	private void HearEngine(OwnShip own, float thrust, bool hasShip, double delta)
+	{
+		AudioStreamPlayer engine = own.Engine;
+
+		if (hasShip && !engine.Playing)
+			engine.Play();
 
 		// Gets going and quiet again slowly, like a heavy ship
-		_thrust = Mathf.MoveToward(_thrust, Mathf.Abs(thrust), (float)delta * 1.6f);
-		_engine.VolumeDb = hasShip ? Mathf.Lerp(-30f, -11f, _thrust) : -80f;
-		_engine.PitchScale = Mathf.Lerp(0.75f, 1.1f, _thrust);
+		own.Thrust = Mathf.MoveToward(own.Thrust, Mathf.Abs(thrust), (float)delta * 1.6f);
+		engine.VolumeDb = hasShip ? Mathf.Lerp(-30f, -11f, own.Thrust) + EngineQuieter : -80f;
+		engine.PitchScale = Mathf.Lerp(0.75f, 1.1f, own.Thrust);
 	}
 
-	private void HearShield(Ship ship)
+	private void HearShield(OwnShip own, Ship ship)
 	{
 		bool isBroken = ship.Shield?.IsBroken == true;
 
-		if (isBroken != _wasBroken)
+		if (isBroken != own.WasBroken)
 			Warn(isBroken ? FightSound.WarnShieldBroken : FightSound.WarnShieldBack);
 
-		_wasBroken = isBroken;
+		own.WasBroken = isBroken;
 	}
 
-	private void HearHull(Ship ship, int hull, int maxHull, int armor)
+	private void HearHull(OwnShip own, Ship ship, int hull, int maxHull, int armor)
 	{
-		if (hull < _lastHull)
+		if (hull < own.LastHull)
 			Play(FightSound.HurtHull, ship.GlobalPosition);
-		else if (armor < _lastArmor)
+		else if (armor < own.LastArmor)
 			Play(FightSound.HurtArmor, ship.GlobalPosition);
 
-		_lastHull = hull;
-		_lastArmor = armor;
+		own.LastHull = hull;
+		own.LastArmor = armor;
 
-		if (!_isLow && hull < maxHull * LowHull)
+		if (!own.IsLow && hull < maxHull * LowHull)
 		{
-			_isLow = true;
+			own.IsLow = true;
 			Warn(FightSound.WarnLowHull);
 		}
 		else if (hull > maxHull * FineHull)
 		{
-			_isLow = false;
+			own.IsLow = false;
 		}
 	}
 
-	private void HearGuns(Ship ship, Gun active, bool wantsToFire, double delta)
+	private void HearGuns(OwnShip own, Ship ship, Gun active, bool wantsToFire, double delta)
 	{
 		foreach (GunMountScript mount in ship.Mounts)
 		{
@@ -393,29 +423,26 @@ public partial class FightSounds : Node
 				continue;
 
 			if (gun.CooldownLeft > 0.0 && 1f / gun.FireRate >= SlowReload)
-				_reloading.Add(gun);
-			else if (_reloading.Remove(gun) && gun.HasAmmo)
+				own.Reloading.Add(gun);
+			else if (own.Reloading.Remove(gun) && gun.HasAmmo)
 				StartOwn(FightSound.Reloaded);
 		}
 
-		_emptyIn -= delta;
+		own.EmptyIn -= delta;
 
 		bool isEmpty =
 			active != null &&
 			(!active.HasAmmo || !ship.Power.Has(active.NeededPower));
 
-		if (!wantsToFire || !isEmpty || active.CooldownLeft > 0.0 || _emptyIn > 0.0)
+		if (!wantsToFire || !isEmpty || active.CooldownLeft > 0.0 || own.EmptyIn > 0.0)
 			return;
 
-		_emptyIn = EmptyPause;
+		own.EmptyIn = EmptyPause;
 		StartOwn(FightSound.Empty);
 	}
 
-	private void HearMissiles(Run run, Ship ship, double delta)
+	private void HearMissiles(Run run, Ship ship)
 	{
-		_missileIn -= delta;
-		_torpedoIn -= delta;
-
 		foreach (Enemy enemy in run.Enemies)
 		{
 			if (enemy is not Missile || !enemy.IsAlive)

@@ -74,7 +74,7 @@ public abstract partial class RunChoices : Control
 
 	protected void OnShipButtonPressed()
 	{
-		Lobby.SelectNextShip();
+		LobbyManager.SelectNextShip(Seats.First);
 		Lobby.SendLocalShip();
 		ShowShip();
 	}

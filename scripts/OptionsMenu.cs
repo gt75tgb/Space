@@ -73,6 +73,9 @@ public partial class OptionsMenu : CanvasLayer
 		if (!FightInput.IsTouch)
 			AddTab(tabs, pages, "Controller", _padPage = new PadPage());
 
+		if (Seats.IsSplit)
+			tabs.AddChild(PadSigns.CreateTabHint(14));
+
 		ShowTab(_firstTab);
 
 		Button close = CreateButton("Close", 160f);
@@ -122,6 +125,7 @@ public partial class OptionsMenu : CanvasLayer
 
 		tab.SizeFlagsHorizontal = Control.SizeFlags.ExpandFill;
 		tab.ToggleMode = true;
+		tab.AddToGroup(PadCursor.TabGroup);
 		tab.Pressed += () => ShowTab(index);
 		tabs.AddChild(tab);
 		pages.AddChild(page);

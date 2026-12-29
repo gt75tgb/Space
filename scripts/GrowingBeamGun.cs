@@ -50,6 +50,7 @@ public partial class GrowingBeamGun : Gun
 
 		_hum = new AudioStreamPlayer2D
 		{
+			PanningStrength = FightSounds.Panning,
 			Bus = FightSounds.EffectsBus,
 			Stream = FightSounds.MakeLoop(FireSound),
 			MaxDistance = 2200f,
