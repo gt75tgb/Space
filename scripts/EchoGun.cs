@@ -49,7 +49,7 @@ public partial class EchoGun : Gun
 		base.SpawnBullet(parent, position, rotation, dealsDamage, distance);
 
 		// What is true now, because an ambush or an upgrade may be over by then
-		float power = DamageFactor * EchoPower;
+		float power = DamageFactor * Weakness * EchoPower;
 
 		for (int i = 1; i <= Repeats; i++)
 		{

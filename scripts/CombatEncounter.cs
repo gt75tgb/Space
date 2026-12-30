@@ -499,13 +499,13 @@ public partial class CombatEncounter : Node2D
 			.ToArray();
 		// Prime ones have a line of their own
 		var kinds = enemies
-			.GroupBy(member => (member.Enemy.ResourcePath, IsPrime: member.Variant == EnemyVariant.Prime))
+			.GroupBy(member => (member.Enemy.ResourcePath, IsPrime: member.Variant == EnemyVariant.Prime, member.Trick))
 			.ToArray();
 
 		return new FightPreview(
 			kinds.Select(kind => kind.Key.ResourcePath).ToArray(),
 			kinds.Select(kind => kind.Sum(member => member.Count)).ToArray(),
-			kinds.Select(kind => kind.Key.IsPrime ? 1 : 0).ToArray()
+			kinds.Select(kind => kind.Key.IsPrime ? 1 + (int)kind.Key.Trick : 0).ToArray()
 		);
 	}
 
@@ -799,6 +799,15 @@ public partial class CombatEncounter : Node2D
 		if (_waiting.Count > 0 || !HasRoom)
 			return false;
 
+		SendSquad(share);
+		return true;
+	}
+
+	// Host only. For a prime enemy that has called for help. They wait when there is no room.
+	public void CallHelp(float share) => SendSquad(share);
+
+	private void SendSquad(float share)
+	{
 		PlannedWave wave = FightPlanner.PlanMore(
 			Data,
 			Run.PlayerCount,
@@ -813,8 +822,6 @@ public partial class CombatEncounter : Node2D
 
 		if (wave != null)
 			Send(wave);
-
-		return true;
 	}
 
 	// Host only. Some of one kind from an edge, for what squads don't have
@@ -908,7 +915,8 @@ public partial class CombatEncounter : Node2D
 			arrival.Variant,
 			arrival.IsLeader,
 			arrival.Toughness,
-			chain: arrival.Chain
+			chain: arrival.Chain,
+			trick: arrival.Trick
 		);
 
 		_leaderArrived |= enemy.IsLeader;

@@ -96,7 +96,7 @@ public partial class PackageScreen : Control
 		_endButton.AddThemeFontSizeOverride("font_size", 13);
 		_endButton.Pressed += OnEndPressed;
 
-		_gear = new GearPanel(OpenOwned, false) { Position = GearPlace };
+		_gear = new GearPanel(null, false) { Position = GearPlace };
 		AddChild(_gear);
 
 		_run.RunChanged += Refresh;
@@ -270,53 +270,6 @@ public partial class PackageScreen : Control
 		// Also reached without a click
 		using (Seats.As(Seats.Of(this)))
 			_lobby.SetLocalReady(true);
-	}
-
-	// =========================
-	// WHAT YOU HAVE
-	// =========================
-
-	private void OpenOwned(GearPanel.Selection place)
-	{
-		if (GearPanel.GetItem(Player, place) is not int itemId)
-			return;
-
-		ItemData item = GameData.GetItem(itemId);
-		var actions = new List<PopupAction>();
-
-		if (place.IsStored)
-		{
-			actions.Add(RunState.GetMounts(Player).Values.Contains(item.SlotType)
-				? new PopupAction("Put on the ship", () => PutOnShip(itemId), true, Sound.Equip)
-				: new PopupAction("Doesn't fit your ship", null, false));
-		}
-		else if (!RunState.IsBuiltIn(itemId))
-		{
-			actions.Add(new PopupAction("Put in storage", () => _run.StoreItem(place.Index), true, Sound.Equip));
-		}
-
-		if (place.IsStored)
-			ItemPopup.Open(this, itemId, GameData.GetShip(Player.ShipId), actions.ToArray());
-		else
-			ItemPopup.OpenMounted(this, _run, place.Index, actions.ToArray());
-	}
-
-	private void PutOnShip(int itemId)
-	{
-		if (!MountPicker.IsNeeded(Player, itemId))
-		{
-			_run.EquipStored(itemId);
-			return;
-		}
-
-		MountPicker.Open(
-			this,
-			Player,
-			UiStyle.GetPlayerColor(_run.State.Players.Keys, Seats.IdOf(this)),
-			itemId,
-			place => _run.EquipStoredAt(itemId, place),
-			false
-		);
 	}
 
 	// =========================

@@ -60,7 +60,8 @@ public static class EnemyBook
 			new("obelisk", "Two shots, then a pause, so that the others could run. There are no others any more."),
 			new("basalt", "Cut one open and you find rings, like in a tree. The last one is black."),
 			new("monolith", "It stood in front of a human city for sixty years, and nobody got past it. It thinks that it still does."),
-			new("geode", "If you hold an ear against it, you hear names. It still calls its pilots home every evening.")
+			new("geode", "If you hold an ear against it, you hear names. It still calls its pilots home every evening."),
+			new("cairn", "Six of them held on to each other when the tuning began. They still do, for as long as they can.")
 		}),
 		new("Insectoids", new Entry[]
 		{

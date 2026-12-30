@@ -3,11 +3,11 @@ using System.Linq;
 using Godot;
 
 // The own ship with all of its weapons around it, the augment slots of each one below it, and
-// the storage for augments. They are moved by dragging. Open with the button of the run scene,
-// any time but in a fight and in the short scenes, see ShipButton.
+// the storage for augments. They are moved by dragging, and weapons too, from mount to mount.
+// One half of the ShipPage.
 public partial class AugmentScreen : Control
 {
-	private static readonly Vector2 PanelSize = new(1080f, 480f);
+	public static readonly Vector2 PanelSize = new(1080f, 480f);
 	private static readonly Vector2 ShipRoom = new(270f, 350f);
 
 	// The weapons are in up to four rows on both sides of the ship
@@ -58,8 +58,6 @@ public partial class AugmentScreen : Control
 		_run = run;
 		CustomMinimumSize = PanelSize;
 	}
-
-	public static Popup Open(Node parent, RunManager run) => Popup.Open(parent, "Your ship", new AugmentScreen(run));
 
 	public override void _Ready()
 	{
@@ -117,9 +115,12 @@ public partial class AugmentScreen : Control
 
 		var mounts = new List<(int Id, Vector2 Place)>();
 
+		// Empty ones too, because a weapon can go there
+		var types = RunState.GetMounts(player);
+
 		foreach (Node node in ship.FindChildren("*", "Node2D", true, false))
 		{
-			if (node is GunMountScript mount && RunState.CountSlots(player, mount.MountId) > 0)
+			if (node is GunMountScript mount && types.ContainsKey(mount.MountId))
 				mounts.Add((mount.MountId, ship.Position + mount.Position * ship.Scale));
 		}
 
@@ -171,16 +172,21 @@ public partial class AugmentScreen : Control
 	// Place is the middle of its upper edge, end where it is on the ship
 	private void AddWeapon(RunState.PlayerState player, int mountId, Vector2 place, Vector2 end)
 	{
-		int itemId = player.Equipped[mountId];
+		int? itemId = player.Equipped.TryGetValue(mountId, out int there) ? there : null;
 		float weaponSize = WeaponSize * _scale;
 		float slotSize = SlotSize * _scale;
 		int count = RunState.CountSlots(player, mountId);
 		var augments = RunState.GetAugments(player, mountId);
-		var weapon = new ItemSlot(weaponSize) { Position = place - new Vector2(weaponSize / 2f, 0f), Size = Vector2.One * weaponSize };
+		var weapon = new GearSlot(weaponSize, mountId, itemId)
+		{
+			Disabled = itemId == null,
+			Position = place - new Vector2(weaponSize / 2f, 0f),
+			Size = Vector2.One * weaponSize
+		};
 
-		weapon.ShowItem(itemId, "");
+		weapon.ShowItem(itemId, UiStyle.GetShortName(RunState.GetMounts(player)[mountId]));
 		weapon.TooltipText = "";
-		weapon.Pressed += () => ItemPopup.OpenMounted(this, _run, mountId);
+		weapon.Pressed += () => GearPanel.OpenGear(this, _run, new GearPanel.Selection(false, mountId));
 		weapon.MouseEntered += () => PointAt(mountId);
 		AddChild(weapon);
 

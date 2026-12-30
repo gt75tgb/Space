@@ -121,7 +121,7 @@ public partial class ShipLayout : Control
 		if (!player.HasShip)
 		{
 			AddText(texts, "Destroyed", 16, UiStyle.Bad);
-			AddText(texts, "Buy a new ship on the left. It is empty, but comes with credits and a shop.", 14, UiStyle.Quiet);
+			AddText(texts, "Buy a new ship on the left. It is empty and comes with credits, or has your old items.", 14, UiStyle.Quiet);
 			return;
 		}
 

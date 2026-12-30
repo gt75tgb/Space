@@ -23,6 +23,10 @@ public static class MountPicker
 			(mounts.Length > 1 || mounts.Any(player.Equipped.ContainsKey));
 	}
 
+	// For something that is on the ship and goes to another mount
+	public static void OpenMove(Node parent, RunState.PlayerState player, Color playerColor, int itemId, Action<int> pick) =>
+		Open(parent, player, playerColor, itemId, pick, false, true);
+
 	// Pick gets what RunState.ToMount says, or RunState.ToStorage. Without the button for the
 	// storage it is for something that is already there.
 	public static void Open(
@@ -31,7 +35,8 @@ public static class MountPicker
 		Color playerColor,
 		int itemId,
 		Action<int> pick,
-		bool canStore = true)
+		bool canStore = true,
+		bool isMove = false)
 	{
 		ItemData item = GameData.GetItem(itemId);
 		int[] mounts = RunState.GetFittingMounts(player, item);
@@ -69,7 +74,9 @@ public static class MountPicker
 			texts.AddChild(CreateRow(player, mounts, Choose));
 
 		// The parts that belong to the ship are just gone until they are needed again
-		if (mounts.Any(mountId => player.Equipped.TryGetValue(mountId, out int old) && !RunState.IsBuiltIn(old)))
+		if (isMove)
+			AddText(texts, "What is already there takes its place", 14, UiStyle.Quiet);
+		else if (mounts.Any(mountId => player.Equipped.TryGetValue(mountId, out int old) && !RunState.IsBuiltIn(old)))
 			AddText(texts, "What it replaces goes into your storage", 14, UiStyle.Quiet);
 
 		var buttons = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.End };

@@ -298,6 +298,26 @@ def geode():
     return c
 
 
+def cairn():
+    """Drone carrier. One boulder, already cracked into the six pieces that become Shards. It has
+    no engine and no weapon, only light in the cracks."""
+    c = canvas(300, 320)
+    for x, y, tx, ty, w, light in ((216, 70, 254, 22, 30, 1), (246, 214, 291, 244, 26, 0), (70, 232, 30, 284, 32, 0), (92, 246, 74, 307, 24, 1), (52, 96, 14, 72, 24, 0)):
+        crystal(c, x, y, tx, ty, w, 3.6, light)
+    ring = [(96, 28), (168, 14), (232, 46), (276, 112), (280, 186), (244, 262), (176, 302), (104, 294), (44, 238), (20, 160), (38, 82)]
+    chunk(c, ring, 46, 311, 0, 4.6)
+    # From the middle to the edge, never straight
+    m = (150, 160)
+    cracks = ([m, (134, 122), (144, 84), (130, 50), (136, 24)], [m, (186, 134), (190, 98), (222, 76), (250, 74)], [m, (194, 166), (228, 156), (252, 168), (278, 160)],
+              [m, (172, 202), (188, 232), (184, 262), (206, 284)], [m, (122, 196), (106, 222), (84, 232), (68, 260)], [m, (108, 154), (82, 160), (52, 148), (24, 146)])
+    for width, color in ((17, X0), (12, B2), (8, B3), (3, B5)):
+        for crack in cracks:
+            for i, (a, b) in enumerate(zip(crack, crack[1:])):
+                c.line(a, b, max(width * (1 - i * 0.17), 1), color)
+    muzzle(c, *m, 17)
+    return c
+
+
 def colossus():
     """Flagship. Three pieces as big as ships of their own, and a barrel through all of them."""
     c = canvas(380, 760)
@@ -423,7 +443,7 @@ def slug():
 
 PICTURES = {
     "Shard": shard, "Flint": flint, "Basalt": basalt, "Obelisk": obelisk, "Monolith": monolith, "Monolith_plate": monolith_plate,
-    "Geode": geode, "Colossus": colossus,
+    "Geode": geode, "Cairn": cairn, "Colossus": colossus,
     "Lithoid_gun": small_gun, "Lithoid_cannon": cannon, "Lithoid_turret": turret, "Lithoid_guard": guard, "Lithoid_slug": slug,
     "Spike": spike,
 }

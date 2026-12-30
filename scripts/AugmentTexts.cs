@@ -20,6 +20,11 @@ public static class AugmentTexts
 		Augment.ChainReaction => "Chain reaction",
 		Augment.Undertow => "Undertow",
 		Augment.Recycler => "Recycler",
+		Augment.Finisher => "Finisher",
+		Augment.BlindSide => "Blind side",
+		Augment.Rampage => "Rampage",
+		Augment.Suppression => "Suppression",
+		Augment.Bypass => "Bypass",
 		Augment.HeavyRounds => "Heavy rounds",
 		Augment.Piercing => "Piercing",
 		Augment.Ranging => "Ranging",
@@ -95,6 +100,21 @@ public static class AugmentTexts
 
 			case Augment.Recycler:
 				return Words.T($"{AugmentRules.RecyclerPower:0} power for each destroyed missile or craft, and ammo for every {AugmentRules.RecyclerKills}");
+
+			case Augment.Finisher:
+				return Words.T($"{AugmentRules.FinisherDamage * 100f:0}% more damage to enemies with less than {AugmentRules.FinisherHull * 100f:0}% hull");
+
+			case Augment.BlindSide:
+				return Words.T($"{AugmentRules.BlindSideDamage * 100f:0}% more damage to enemies that face away from you");
+
+			case Augment.Rampage:
+				return Words.T($"Each destroyed enemy adds {AugmentRules.RampagePerKill * 100f:0}% damage for {AugmentRules.RampageTime:0} s, up to {AugmentRules.RampageMost * 100f:0}%");
+
+			case Augment.Suppression:
+				return Words.T($"Guns of enemies that it hits do {(1f - AugmentRules.WeakDamage) * 100f:0}% less damage for {AugmentRules.WeakTime:0} s");
+
+			case Augment.Bypass:
+				return Words.T($"{AugmentRules.BypassPart * 100f:0}% of its damage skips shield and armor");
 
 			case Augment.HeavyRounds:
 			case Augment.HotLoads:
@@ -204,7 +224,10 @@ public static class AugmentTexts
 	{
 		string need = augment switch
 		{
-			Augment.Electrified => "no steady beams",
+			Augment.Electrified => "only weapons that do damage, no steady beams",
+			Augment.PlasmaFire or Augment.DeepFrost or Augment.Siphon or Augment.Grudge or Augment.PointBlank or
+				(>= Augment.Finisher and <= Augment.Bypass) =>
+				"only weapons that do damage",
 			Augment.HighVelocity => "only kinetic weapons and missiles",
 			>= Augment.HeavyRounds and <= Augment.FastStart => "only medium and large",
 			>= Augment.QuickStart and <= Augment.Efficient => "only steady beams",
@@ -215,6 +238,31 @@ public static class AugmentTexts
 		};
 
 		return need == "" ? GetStyles(augment) : Words.T($"{GetStyles(augment)}  ·  {need}");
+	}
+
+	// All of that in one short line, for cards that have no room for more
+	public static string GetShortTarget(Augment augment)
+	{
+		// All missiles, but only some of the others
+		if (augment == Augment.HighVelocity)
+			return "Missile, kinetic Bullet and Artillery";
+
+		WeaponStyle styles = Augments.Get(augment).Styles;
+		string names = styles == WeaponStyle.Any ? "All styles" : JoinNames(styles);
+		string need = augment switch
+		{
+			Augment.Electrified => "damage, no steady beams",
+			Augment.PlasmaFire or Augment.DeepFrost or Augment.Siphon or Augment.Grudge or Augment.PointBlank or
+				(>= Augment.Finisher and <= Augment.Bypass) => "does damage",
+			>= Augment.HeavyRounds and <= Augment.FastStart => "only medium and large",
+			>= Augment.QuickStart and <= Augment.Efficient => "only steady beams",
+			>= Augment.HighVoltage and <= Augment.Paralysis => "only lightning",
+			>= Augment.HotLoads and <= Augment.RapidFire => "only small",
+			>= Augment.StrongBeam and <= Augment.Afterglow => "only ones that help",
+			_ => ""
+		};
+
+		return need == "" ? names : Words.T($"{names}  ·  {need}");
 	}
 
 	private static string JoinNames(WeaponStyle styles)

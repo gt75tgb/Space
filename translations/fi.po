@@ -56,9 +56,6 @@ msgid "Page {0}/{1}"
 msgstr "Sivu {0}/{1}"
 
 #: scripts/AugmentScreen.cs
-msgid "Your ship"
-msgstr "Oma aluksesi"
-
 msgid "Storage: {0} of {1}"
 msgstr "Varasto: {0}/{1}"
 
@@ -104,6 +101,21 @@ msgstr "Pohjavirta"
 
 msgid "Recycler"
 msgstr "Kierrättäjä"
+
+msgid "Finisher"
+msgstr "Viimeistelijä"
+
+msgid "Blind side"
+msgstr "Selusta"
+
+msgid "Rampage"
+msgstr "Raivo"
+
+msgid "Suppression"
+msgstr "Lamautustuli"
+
+msgid "Bypass"
+msgstr "Ohitus"
 
 msgid "Heavy rounds"
 msgstr "Raskaat ammukset"
@@ -237,6 +249,21 @@ msgstr "Vetää muita vihollisia kohti sitä, johon osui"
 msgid "{0} power for each destroyed missile or craft, and ammo for every {1}"
 msgstr "Tuhottu ohjus tai kone antaa {0} tehoa, joka {1}. ammuksia"
 
+msgid "{0}% more damage to enemies with less than {1}% hull"
+msgstr "{0} % enemmän vahinkoa, kun kohteen runkoa on alle {1} %"
+
+msgid "{0}% more damage to enemies that face away from you"
+msgstr "{0} % enemmän vahinkoa sinusta poispäin osoittaviin"
+
+msgid "Each destroyed enemy adds {0}% damage for {1} s, up to {2}%"
+msgstr "Jokainen tuhottu lisää vahinkoa {0} % {1} s ajaksi, enintään {2} %"
+
+msgid "Guns of enemies that it hits do {0}% less damage for {1} s"
+msgstr "Osuman saaneiden aseet tekevät {0} % vähemmän vahinkoa {1} s"
+
+msgid "{0}% of its damage skips shield and armor"
+msgstr "{0} % vahingosta ohittaa kilven ja panssarin"
+
 msgid "50% more damage"
 msgstr "50 % enemmän vahinkoa"
 
@@ -330,8 +357,11 @@ msgstr "Kaikki tyylit"
 msgid "Styles: {0}"
 msgstr "Tyylit: {0}"
 
-msgid "no steady beams"
-msgstr "ei jatkuville säteille"
+msgid "only weapons that do damage, no steady beams"
+msgstr "vain vahinkoa tekeville, ei jatkuville säteille"
+
+msgid "only weapons that do damage"
+msgstr "vain vahinkoa tekeville aseille"
 
 msgid "only kinetic weapons and missiles"
 msgstr "vain kineettisille ja ohjuksille"
@@ -350,6 +380,18 @@ msgstr "vain pienet"
 
 msgid "only weapons that help others"
 msgstr "vain muita auttaville aseille"
+
+msgid "Missile, kinetic Bullet and Artillery"
+msgstr "Ohjus, kineettinen luoti ja tykistö"
+
+msgid "damage, no steady beams"
+msgstr "vahinko, ei jatkuvat"
+
+msgid "does damage"
+msgstr "tekee vahinkoa"
+
+msgid "only ones that help"
+msgstr "vain auttavat"
 
 msgid "Fits on nothing that you have right now"
 msgstr "Ei sovi mihinkään, mitä sinulla nyt on"
@@ -637,6 +679,10 @@ msgstr "Plasma: tehoaa runkoon"
 msgid "{0} ({1} left)"
 msgstr "{0} ({1} jäljellä)"
 
+#: scripts/DistressCallTrick.cs
+msgid "A prime enemy calls for help. Destroy it before anybody comes"
+msgstr "Huippuvihollinen kutsuu apua. Tuhotkaa se, ennen kuin kukaan ehtii tulla"
+
 #: scripts/EndingPages.cs
 msgid "Next"
 msgstr "Seuraava"
@@ -906,6 +952,9 @@ msgstr "Se seisoi ihmisten kaupungin edessä kuusikymmentä vuotta, eikä kukaan
 msgid "If you hold an ear against it, you hear names. It still calls its pilots home every evening."
 msgstr "Jos painat korvasi sitä vasten, kuulet nimiä. Se kutsuu yhä joka ilta lentäjänsä kotiin."
 
+msgid "Six of them held on to each other when the tuning began. They still do, for as long as they can."
+msgstr "Kuusi heistä tarttui toisiinsa, kun virittäminen alkoi. He pitävät yhä kiinni, niin kauan kuin voivat."
+
 msgid "Insectoids"
 msgstr "Insektoidit"
 
@@ -1071,11 +1120,11 @@ msgid "{0} (transport {1}%)"
 msgstr "{0} (kuljetusalus {1} %)"
 
 #: scripts/EventScreen.cs
-msgid "You decide for the party"
-msgstr "Sinä päätät ryhmän puolesta"
+msgid "Vote on what to do: {0} of {1} voted"
+msgstr "Äänestäkää mitä tehdään: {0}/{1} äänestänyt"
 
-msgid "Click to suggest, the leader decides"
-msgstr "Klikkaa ja ehdota, johtaja päättää"
+msgid "Vote on what to do: {0} of {1} voted, the host breaks ties"
+msgstr "Äänestäkää mitä tehdään: {0}/{1} äänestänyt, isäntä ratkaisee tasapelit"
 
 msgid "  ({0}%: a fight)"
 msgstr "  ({0} %: taistelu)"
@@ -1229,6 +1278,12 @@ msgstr "valikko"
 
 msgid "item {0}"
 msgstr "esine {0}"
+
+msgid "Jumps 450 px toward the mouse"
+msgstr "Hyppää 450 px hiiren suuntaan"
+
+msgid "Jumps 450 px the way you steer"
+msgstr "Hyppää 450 px ohjaussuuntaan"
 
 #: scripts/FightIntro.cs
 msgid "Wave {0}"
@@ -1469,6 +1524,15 @@ msgstr "Varastossasi: {0}"
 msgid "Stored augments: {0}"
 msgstr "Lisäosia varastossa: {0}"
 
+msgid "Put on the ship"
+msgstr "Asenna alukseen"
+
+msgid "Doesn't fit your ship"
+msgstr "Ei sovi alukseesi"
+
+msgid "Move"
+msgstr "Siirrä"
+
 #: scripts/Harvester.cs
 msgid "It is choking! Hit it now"
 msgstr "Se tukehtuu! Iske nyt"
@@ -1491,10 +1555,6 @@ msgstr "{0} ({1} jäljellä{2})"
 #: scripts/ItemBar.cs
 msgid "{0} left"
 msgstr "{0} jäljellä"
-
-#: scripts/ItemCard.cs
-msgid "Augment"
-msgstr "Lisäosa"
 
 #: scripts/ItemComparison.cs
 msgid "free slot"
@@ -1658,6 +1718,9 @@ msgstr "Panssari"
 msgid "Shield"
 msgstr "Kilpi"
 
+msgid "Your ship"
+msgstr "Oma aluksesi"
+
 msgid "Enemies and other players"
 msgstr "Viholliset ja muut pelaajat"
 
@@ -1710,12 +1773,16 @@ msgstr "Kun niitä on {0}, ymmärrät taas yhden heidän esineistään"
 msgid "Story"
 msgstr "Tarina"
 
+#: scripts/MapButton.cs
+msgid "Map"
+msgstr "Kartta"
+
 #: scripts/MapScreen.cs
 msgid "A fight. Everyone gets credits and picks a reward."
 msgstr "Taistelu. Kaikki saavat krediittejä ja valitsevat palkinnon."
 
-msgid "Something happens, and the leader decides what to do."
-msgstr "Jotain tapahtuu, ja johtaja päättää, mitä tehdään."
+msgid "Something happens, and everyone votes on what to do."
+msgstr "Jotain tapahtuu, ja kaikki äänestävät mitä tehdään."
 
 msgid "A strong enemy. More credits and better rewards."
 msgstr "Vahva vihollinen. Enemmän krediittejä ja paremmat palkinnot."
@@ -1835,12 +1902,6 @@ msgstr "{0} {1} krediittiä"
 msgid "+{0} for {1} credits"
 msgstr "+{0} hintaan {1} krediittiä"
 
-msgid "Put on the ship"
-msgstr "Asenna alukseen"
-
-msgid "Doesn't fit your ship"
-msgstr "Ei sovi alukseesi"
-
 msgid "Sell for {0}"
 msgstr "Myy: {0}"
 
@@ -1867,6 +1928,9 @@ msgstr "Liiton aluksia"
 #: scripts/MountPicker.cs
 msgid "Click the place where it should go"
 msgstr "Klikkaa paikkaa, johon se laitetaan"
+
+msgid "What is already there takes its place"
+msgstr "Siellä jo oleva siirtyy sen paikalle"
 
 msgid "What it replaces goes into your storage"
 msgstr "Se, minkä tämä korvaa, menee varastoosi"
@@ -2441,6 +2505,73 @@ msgstr "Valmis"
 msgid "Not ready"
 msgstr "Ei valmis"
 
+#: scripts/PrimeTricks.cs
+msgid "Battle orders"
+msgstr "Taistelukäskyt"
+
+msgid "others near it fire faster"
+msgstr "lähellä olevat ampuvat nopeammin"
+
+msgid "Hot guns"
+msgstr "Kuumat aseet"
+
+msgid "weak while its guns cool"
+msgstr "heikko, kun sen aseet jäähtyvät"
+
+msgid "Self-repair"
+msgstr "Itsekorjaus"
+
+msgid "repairs itself when left alone"
+msgstr "korjaa itseään, jos sen jättää rauhaan"
+
+msgid "Last stand"
+msgstr "Viimeinen vastarinta"
+
+msgid "closes its plates near the end"
+msgstr "sulkee panssarinsa lopun lähellä"
+
+msgid "Avenger"
+msgstr "Kostaja"
+
+msgid "stronger with every loss near it"
+msgstr "vahvistuu jokaisesta tappiosta lähellään"
+
+msgid "Blood bond"
+msgstr "Veriside"
+
+msgid "shares its damage with another"
+msgstr "jakaa vahinkonsa toisen kanssa"
+
+msgid "Adaptive plating"
+msgstr "Mukautuva panssari"
+
+msgid "gets used to one kind of damage"
+msgstr "tottuu yhteen vahinkotyyppiin"
+
+msgid "Decoys"
+msgstr "Harhakuvat"
+
+msgid "makes two images of itself"
+msgstr "tekee itsestään kaksi kuvaa"
+
+msgid "Static field"
+msgstr "Staattinen kenttä"
+
+msgid "ships near it charge half as fast"
+msgstr "lähellä virta latautuu puolet hitaammin"
+
+msgid "Distress call"
+msgstr "Hätäkutsu"
+
+msgid "calls for help when it is hurt"
+msgstr "kutsuu apua, kun se vaurioituu"
+
+msgid "Vendetta"
+msgstr "Verikosto"
+
+msgid "hunts whoever hurts it the most"
+msgstr "jahtaa sitä, joka vahingoittaa sitä eniten"
+
 #: scripts/Radio.cs
 msgid "Swarm"
 msgstr "Parvi"
@@ -2618,6 +2749,12 @@ msgstr "Geodi"
 
 msgid "A Geode, full of Shards"
 msgstr "Geodi, täynnä Sirpaleita"
+
+msgid "Cairn"
+msgstr "Kivikasa"
+
+msgid "A Cairn. Break it before it is close"
+msgstr "Kivikasa. Rikkokaa se ennen kuin se on lähellä"
 
 msgid "Barbs"
 msgstr "Väkäset"
@@ -3300,8 +3437,8 @@ msgid "Shots take {0} times the ammo"
 msgstr "Laukaukset kuluttavat {0}-kertaisesti ammuksia"
 
 #: scripts/ShipLayout.cs
-msgid "Buy a new ship on the left. It is empty, but comes with credits and a shop."
-msgstr "Osta uusi alus vasemmalta. Se on tyhjä, mutta mukana tulee krediittejä ja kauppa."
+msgid "Buy a new ship on the left. It is empty and comes with credits, or has your old items."
+msgstr "Osta uusi alus vasemmalta. Se on tyhjä ja mukana tulee krediittejä, tai siinä on vanhat varusteesi."
 
 #: scripts/ShipOffer.cs
 msgid "Look at another ship"
@@ -3313,8 +3450,36 @@ msgstr "Uusi alus: {0}, {1} krediittiä\n"
 msgid "Empty, but with {0} credits and a shop"
 msgstr "Tyhjä, mutta mukana {0} krediittiä ja kauppa"
 
-msgid "What was on your old ship is gone. Upgrades and an opened large mount stay"
-msgstr "Vanhan aluksesi varusteet ovat poissa. Parannukset ja avattu suuri asepaikka säilyvät"
+msgid "Without what was on your old ship. Upgrades and an opened large mount stay"
+msgstr "Ilman vanhan aluksesi varusteita. Parannukset ja avattu suuri asepaikka säilyvät"
+
+msgid "With your old items: you get {0} credits"
+msgstr "Vanhoin varustein: saat {0} krediittiä"
+
+msgid "With your old items: {0} credits"
+msgstr "Vanhoin varustein: {0} krediittiä"
+
+msgid "{0} of {1} items fit, the others are stored"
+msgstr "{0}/{1} esineestä mahtuu, loput varastoon"
+
+msgid "Everything that was on your old ship"
+msgstr "Kaikki, mitä vanhassa aluksessasi oli"
+
+msgid "The ship and all of these at their full price, minus the {0} credits of an empty one:"
+msgstr "Alus ja kaikki nämä täyteen hintaan, miinus tyhjän aluksen {0} krediittiä:"
+
+#: scripts/ShipPage.cs
+msgid "Drag things between the ship and your storage, or click one"
+msgstr "Vedä tavaroita aluksen ja varaston välillä, tai klikkaa yhtä"
+
+msgid "Pick something to move it"
+msgstr "Valitse jotain siirtääksesi sen"
+
+msgid "Weapons and augments"
+msgstr "Aseet ja lisäosat"
+
+msgid "Equipment and storage"
+msgstr "Varusteet ja varasto"
 
 #: scripts/Shop.cs
 msgid " (click to change)"
@@ -4003,9 +4168,6 @@ msgstr "Täysi kilpi"
 
 msgid "Your shield is also full when they save you"
 msgstr "Myös kilpesi on täynnä, kun ne pelastavat sinut"
-
-msgid "Last stand"
-msgstr "Viimeinen vastarinta"
 
 msgid "All your weapons fire twice as fast for 6 seconds after it"
 msgstr "Kaikki aseesi ampuvat sen jälkeen tuplanopeudella 6 sekuntia"
@@ -4725,9 +4887,6 @@ msgstr "Savu on niin sakeaa, että rahtilaivan on kysyttävä, missä se on. Kun
 
 msgid "a smoke screen"
 msgstr "savuverho"
-
-msgid "Distress call"
-msgstr "Hätäkutsu"
 
 msgid "A freighter is calling for help. Its engines are dead, and something is moving around it."
 msgstr "Rahtilaiva pyytää apua. Sen moottorit ovat hiljaa, ja jokin liikkuu sen ympärillä."
@@ -5897,9 +6056,6 @@ msgstr "Korjaa 22 runkoa kerran taistelussa"
 msgid "Teleporter"
 msgstr "Teleportti"
 
-msgid "Jumps 450 px toward the mouse"
-msgstr "Hyppää 450 px hiiren suuntaan"
-
 msgid "Directed shield"
 msgstr "Suunnattu kilpi"
 
@@ -6627,6 +6783,10 @@ msgstr "Tuhoa se, niin pienet aseet ampuvat hetken ohi"
 #: enemies/bulwark.tscn
 msgid "Shoot it from behind"
 msgstr "Ammu sitä takaapäin"
+
+#: enemies/cairn.tscn
+msgid "Breaks into six Shards when it is close. Destroy it far away"
+msgstr "Hajoaa lähellä kuudeksi Sirpaleeksi. Tuhoa se kaukana"
 
 #: enemies/capital_core.tscn
 msgid "Protected until the rest is gone"

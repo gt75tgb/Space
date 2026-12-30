@@ -61,6 +61,17 @@ public partial class Ship : RigidBody2D, IDamageable
 	// For energy weapons, the shield and utility items
 	public PowerReserve Power { get; private set; }
 
+	private double _powerSlowedFor;
+	private float _powerPart = 1f;
+
+	// Host only, again and again for as long as something keeps its power from coming back.
+	// Part is what is left of it.
+	public void SlowPower(float part, double seconds)
+	{
+		_powerPart = part;
+		_powerSlowedFor = seconds;
+	}
+
 	// The shield of a teammate that also protects this ship. Can be over
 	// already.
 	public ShieldLink Link { get; set; }
@@ -82,6 +93,9 @@ public partial class Ship : RigidBody2D, IDamageable
 
 	// Where the owner points at. Host only.
 	public Vector2 Aim => _input.Aim;
+
+	// Where a teleporter goes, see ShipInput
+	public Vector2 JumpWay => _input.JumpWay;
 
 	// What all small weapons go for while the owner holds the focus key, null
 	// without it. Host only.
@@ -695,7 +709,8 @@ public partial class Ship : RigidBody2D, IDamageable
 		HandleTrail();
 		HandleHangars(delta);
 		Projector?.Recharge(delta);
-		Power.Refill(delta);
+		_powerSlowedFor -= delta;
+		Power.Refill(_powerSlowedFor > 0.0 ? delta * _powerPart : delta);
 
 		if (_chargeLeft > 0.0)
 		{

@@ -1,80 +1,41 @@
 using Godot;
 
-// Opens the AugmentScreen from every screen of a run. It is a part of the run scene, like the
-// button of the menu, and closes what it has opened when a fight or a short scene starts.
-public partial class ShipButton : Button
+// Opens the ShipPage from every screen of a run, but not in a fight or a short scene
+public partial class ShipButton : CornerButton
 {
-	private readonly FightView _view;
-	private readonly RunManager _run;
-	private Popup _popup;
+	public const float Width = 140f;
+	public const float TouchWidth = 164f;
 
 	// Godot creates one of these without arguments when it loads the script
 	public ShipButton()
 	{
 	}
 
-	public ShipButton(FightView view, RunManager run)
+	public ShipButton(FightView view, RunManager run) : base(view, run, "Your ship")
 	{
-		_view = view;
-		_run = run;
-		Text = "Your ship";
-		FocusMode = FocusModeEnum.None;
-		SetAnchorsPreset(LayoutPreset.TopRight);
-
-		OffsetTop = 14f;
-		OffsetBottom = FightInput.IsTouch ? 74f : 48f;
-
-		if (FightInput.IsTouch)
-			AddThemeFontSizeOverride("font_size", 20);
-
-		Pressed += Open;
 	}
 
-	public override void _Ready()
-	{
-		_run.RunChanged += Refresh;
-		Refresh();
-	}
+	protected override bool CanOpen => View.CanOpenShip;
 
-	public override void _ExitTree()
-	{
-		_run.RunChanged -= Refresh;
-	}
+	protected override Popup CreatePopup() => ShipPage.Open(View, Run);
 
-	public override void _Process(double delta)
-	{
-		bool canOpen = _view.CanOpenShip;
-
-		if (Visible == canOpen)
-			return;
-
-		Visible = canOpen;
-
-		if (!canOpen && IsInstanceValid(_popup))
-			_popup.QueueFree();
-	}
+	// Left of the credits, or in their place where there are none
+	public static float GetRight(bool isArena) => FightInput.IsTouch
+		? isArena ? -156f : -346f
+		: isArena ? -125f : -260f;
 
 	// Stands out while there is something to do
-	private void Refresh()
+	protected override void Refresh()
 	{
-		if (!IsInsideTree() || _run.State?.Players.TryGetValue(_view.PlayerId, out var player) != true)
+		if (!Run.State.Players.TryGetValue(View.PlayerId, out var player))
 			return;
 
-		// Left of the credits, or in their place where there are none
-		OffsetRight = FightInput.IsTouch
-			? _run.State.IsArena ? -156f : -346f
-			: _run.State.IsArena ? -125f : -260f;
-		OffsetLeft = OffsetRight - (FightInput.IsTouch ? 164f : 140f);
+		OffsetRight = GetRight(Run.State.IsArena);
+		OffsetLeft = OffsetRight - (FightInput.IsTouch ? TouchWidth : Width);
 
 		bool hasNew = RunState.HasAugmentToPlace(player);
 
 		ThemeTypeVariation = hasNew ? "MainButton" : "";
 		TooltipText = hasNew ? "An augment in your storage fits on one of your weapons" : "";
-	}
-
-	private void Open()
-	{
-		if (!IsInstanceValid(_popup) || _popup.IsQueuedForDeletion())
-			_popup = AugmentScreen.Open(_view, _run);
 	}
 }

@@ -116,6 +116,7 @@
 [ext_resource type="PackedScene" path="res://enemies/obelisk.tscn" id="obelisk"]
 [ext_resource type="PackedScene" path="res://enemies/monolith.tscn" id="monolith"]
 [ext_resource type="PackedScene" path="res://enemies/geode.tscn" id="geode"]
+[ext_resource type="PackedScene" path="res://enemies/cairn.tscn" id="cairn"]
 [ext_resource type="PackedScene" path="res://enemies/colossus.tscn" id="colossus"]
 [ext_resource type="PackedScene" path="res://enemies/barb.tscn" id="barb"]
 [ext_resource type="PackedScene" path="res://enemies/sickle.tscn" id="sickle"]
@@ -792,6 +793,33 @@ IsRare = true
 NeverEarly = true
 Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Geode_0"), SubResource("Member_Geode_1"), SubResource("Member_Geode_2")])
 
+[sub_resource type="Resource" id="Member_Cairn_0"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("cairn")
+Count = 1
+Max = 1
+
+[sub_resource type="Resource" id="Member_Cairn_1"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("flint")
+Count = 0
+Max = 2
+
+[sub_resource type="Resource" id="Member_Cairn_2"]
+script = ExtResource("54_squadmember")
+Enemy = ExtResource("obelisk")
+Count = 0
+Max = 1
+IsBehind = true
+
+[sub_resource type="Resource" id="Squad_Cairn"]
+script = ExtResource("53_squaddata")
+SquadName = "Cairn"
+KeepsTogether = true
+IsRare = true
+NeverEarly = true
+Members = Array[ExtResource("54_squadmember")]([SubResource("Member_Cairn_0"), SubResource("Member_Cairn_1"), SubResource("Member_Cairn_2")])
+
 [sub_resource type="Resource" id="Member_Barbs_0"]
 script = ExtResource("54_squadmember")
 Enemy = ExtResource("barb")
@@ -1090,7 +1118,7 @@ FirstRow = 1
 EncounterScene = ExtResource("16_asteroidfield")
 Threat = 11
 FirstArrival = 5
-Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Patrol"), SubResource("Squad_Raiders"), SubResource("Squad_Missile_nest"), SubResource("Squad_Bombers"), SubResource("Squad_Strike_wing"), SubResource("Squad_Fog"), SubResource("Squad_Battery"), SubResource("Squad_Escorted"), SubResource("Squad_Darts"), SubResource("Squad_Corsairs"), SubResource("Squad_Assault"), SubResource("Squad_Tether"), SubResource("Squad_Flints"), SubResource("Squad_Obelisks"), SubResource("Squad_Monoliths"), SubResource("Squad_Ticks"), SubResource("Squad_Pendulums"), SubResource("Squad_Sundials")])
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Patrol"), SubResource("Squad_Raiders"), SubResource("Squad_Missile_nest"), SubResource("Squad_Bombers"), SubResource("Squad_Strike_wing"), SubResource("Squad_Fog"), SubResource("Squad_Battery"), SubResource("Squad_Escorted"), SubResource("Squad_Darts"), SubResource("Squad_Corsairs"), SubResource("Squad_Assault"), SubResource("Squad_Tether"), SubResource("Squad_Flints"), SubResource("Squad_Obelisks"), SubResource("Squad_Monoliths"), SubResource("Squad_Ticks"), SubResource("Squad_Pendulums"), SubResource("Squad_Sundials"), SubResource("Squad_Cairn")])
 
 [sub_resource type="Resource" id="Wave_3_0"]
 script = ExtResource("3_wavedata")
@@ -1828,7 +1856,7 @@ FirstRow = 15
 UsesLayouts = true
 EncounterScene = ExtResource("8_combatencounter")
 Threat = 18
-Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Wall"), SubResource("Squad_Missile_nest"), SubResource("Squad_Raiders"), SubResource("Squad_Cruiser"), SubResource("Squad_Aegis"), SubResource("Squad_Screen"), SubResource("Squad_Escorted"), SubResource("Squad_Corsairs"), SubResource("Squad_Scrappers"), SubResource("Squad_Assault"), SubResource("Squad_Flares"), SubResource("Squad_Battle_carrier"), SubResource("Squad_Pincers"), SubResource("Squad_Husk"), SubResource("Squad_Harrow"), SubResource("Squad_Monoliths"), SubResource("Squad_Basalts"), SubResource("Squad_Geode"), SubResource("Squad_Ticks"), SubResource("Squad_Pendulums"), SubResource("Squad_Sundials"), SubResource("Squad_Hourglass"), SubResource("Squad_Escapement")])
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Wall"), SubResource("Squad_Missile_nest"), SubResource("Squad_Raiders"), SubResource("Squad_Cruiser"), SubResource("Squad_Aegis"), SubResource("Squad_Screen"), SubResource("Squad_Escorted"), SubResource("Squad_Corsairs"), SubResource("Squad_Scrappers"), SubResource("Squad_Assault"), SubResource("Squad_Flares"), SubResource("Squad_Battle_carrier"), SubResource("Squad_Pincers"), SubResource("Squad_Husk"), SubResource("Squad_Harrow"), SubResource("Squad_Monoliths"), SubResource("Squad_Basalts"), SubResource("Squad_Geode"), SubResource("Squad_Ticks"), SubResource("Squad_Pendulums"), SubResource("Squad_Sundials"), SubResource("Squad_Hourglass"), SubResource("Squad_Escapement"), SubResource("Squad_Cairn")])
 
 [sub_resource type="Resource" id="Wave_20_0"]
 script = ExtResource("3_wavedata")
@@ -2788,7 +2816,7 @@ LastRow = 19
 UsesLayouts = true
 EncounterScene = ExtResource("8_combatencounter")
 Threat = 12
-Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Flints"), SubResource("Squad_Shards"), SubResource("Squad_Basalts"), SubResource("Squad_Obelisks"), SubResource("Squad_Monoliths"), SubResource("Squad_Geode")])
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Flints"), SubResource("Squad_Shards"), SubResource("Squad_Basalts"), SubResource("Squad_Obelisks"), SubResource("Squad_Monoliths"), SubResource("Squad_Geode"), SubResource("Squad_Cairn")])
 
 [sub_resource type="Resource" id="Encounter_geode"]
 script = ExtResource("2_encounterdata")
@@ -2801,7 +2829,7 @@ LastRow = 19
 UsesLayouts = true
 EncounterScene = ExtResource("8_combatencounter")
 Threat = 13
-Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Geode"), SubResource("Squad_Flints"), SubResource("Squad_Basalts"), SubResource("Squad_Obelisks"), SubResource("Squad_Monoliths"), SubResource("Squad_Shards")])
+Squads = Array[ExtResource("53_squaddata")]([SubResource("Squad_Geode"), SubResource("Squad_Flints"), SubResource("Squad_Basalts"), SubResource("Squad_Obelisks"), SubResource("Squad_Monoliths"), SubResource("Squad_Shards"), SubResource("Squad_Cairn")])
 
 [sub_resource type="Resource" id="Wave_colossus_0"]
 script = ExtResource("3_wavedata")

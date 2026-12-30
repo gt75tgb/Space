@@ -31,7 +31,7 @@
 
 **Playing together**
 
-- **Several players on one ship:** one flies and uses utility items, the others have weapon slots. Designed in [SHARED_SHIP.md](concepts/crew/SHARED_SHIP.md), with four questions for the user at the end
+- **Several players on one ship:** one flies and uses utility items, the others have weapon slots. Planned in steps in [SHARED_SHIP.md](concepts/crew/SHARED_SHIP.md), first in split screen, with five questions for the user at the end
 - **Rent a server for codes:** try the [relay server](relay%20server/README.md) on this PC with one friend first, then rent one (UpCloud or No Ack) and write its address into `RelayClient.DefaultServer`
 - **Epic, and later Steam:** codes with their servers instead of ours, if the game is sold. Planned in the old plan under "joining friends without opening a port"
 - **Snapshots, craft and input without `UnreliableOrdered`:** only needed for Epic and Steam
@@ -39,12 +39,12 @@
 
 **Balance**
 
-- **Weapons against bosses:** the Laser was changed on 24 December and has to be measured again (others do 65 to 76 damage per second), and a Plasma caster or Scatter cannon ends the bosses of sector 1 in under a minute. Compare all weapons, then change those
+- **Weapons against bosses:** in the logs up to 30 December the Laser does 13 to 30 damage per second against The Vanguard, and Gatling gun, Mass driver and Burst emitter 52 to 79. Compare all weapons, then change those
+- **Drone swarm as the first fight:** 5 of 12 were lost, all with fewer than two small guns besides the Point defense turrets. Make it easier there, or let it come later
 - **Playtest first:** play a few runs and read them with `python tools/read_runs.py`. What to look at is in the old plan under "To try with a real mouse, keyboard and ears"
 
 **Enemies and fights**
 
-- **Tricks for prime enemies:** Commander, Adaptive plating, Last stand or Stolen weapon, so that they are more than higher numbers. In the old plan under "what prime enemies could do"
 - **Arena:** fights made only for it, a round arena with a crowd of The Skarn, rewards that only exist there, and one arena a day with the same seed for everybody
 - **More arena layouts**
 

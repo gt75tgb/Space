@@ -11,6 +11,9 @@ public partial class RewardScreen : Control
 	private static readonly Vector2 WideCard = new(520f, 112f);
 	private static readonly Vector2 NarrowCard = new(316f, 112f);
 
+	// A new ship on a phone, where two of them are next to each other
+	private static readonly Vector2 ShipCard = new(480f, 112f);
+
 	private static readonly Vector2 GearPlace = FightInput.IsTouch ? SheetView.GearPlace : new Vector2(688f, 62f);
 
 	// With more rewards than this they are next to each other
@@ -69,7 +72,6 @@ public partial class RewardScreen : Control
 
 		_wasDestroyed = !Player.HasShip || isFittingOut;
 
-		// Only augments can be changed here
 		_gear = new GearPanel(null, false) { Position = GearPlace };
 		AddChild(_gear);
 		ShowGear();
@@ -324,7 +326,11 @@ public partial class RewardScreen : Control
 		_rewardList.Columns = 1;
 
 		_cardSize = WideCard;
-		var offer = new ShipOffer(player, _cardSize);
+
+		// A phone is wide but low
+		var offer = FightInput.IsTouch
+			? new ShipOffer(player, ShipCard, false)
+			: new ShipOffer(player, _cardSize, true);
 
 		offer.Bought += _run.BuyShip;
 		_rewardList.AddChild(offer);

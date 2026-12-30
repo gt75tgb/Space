@@ -107,4 +107,26 @@ public static class AugmentRules
 	public const int RecyclerKills = 5;
 	public const float RecyclerAmmo = 0.05f;
 	public const int MostReloads = 6;
+
+	// Finisher: only the hull matters, not armor or shield
+	public const float FinisherDamage = 1f;
+	public const float FinisherHull = 0.3f;
+
+	// Blind side: how far the ship has to be behind the enemy, 0 is right beside it and -1
+	// right behind it. Below 0, or it would come and go with everybody who circles.
+	public const float BlindSideDamage = 0.4f;
+	public const float BlindSideBehind = -0.25f;
+
+	// Rampage: every kill starts the time again
+	public const float RampagePerKill = 0.1f;
+	public const float RampageMost = 0.8f;
+	public const double RampageTime = 8.0;
+
+	// Suppression: what is left of the damage of its guns. Bosses only lose half as much.
+	public const double WeakTime = 3.0;
+	public const float WeakDamage = 0.8f;
+	public const float WeakBossDamage = 0.9f;
+
+	// Bypass: how much of the damage goes right to the hull
+	public const float BypassPart = 0.25f;
 }

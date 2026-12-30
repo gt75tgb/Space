@@ -17,6 +17,11 @@ public enum Augment
 	ChainReaction = 70,
 	Undertow = 71,
 	Recycler = 72,
+	Finisher = 73,
+	BlindSide = 74,
+	Rampage = 75,
+	Suppression = 76,
+	Bypass = 77,
 
 	// And these change the gun and its shots. 100 and more is the bit of the Upgrade that
 	// they are, see Augments.GetUpgrade.

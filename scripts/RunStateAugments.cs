@@ -323,6 +323,8 @@ public partial class RunState
 	{
 		data["augment_mounts"] = player.Augments.SelectMany(pair => pair.Value.Select(_ => pair.Key)).ToArray();
 		data["augments"] = ToNumbers(player.Augments.Values.SelectMany(augments => augments));
+		data["wreck_augment_mounts"] = player.WreckAugments.SelectMany(pair => pair.Value.Select(_ => pair.Key)).ToArray();
+		data["wreck_augments"] = ToNumbers(player.WreckAugments.Values.SelectMany(augments => augments));
 		data["stored_augments"] = ToNumbers(player.StoredAugments);
 		data["augment_offers"] = ToNumbers(player.AugmentOffers);
 		data["event_augments"] = ToNumbers(player.EventAugments);
@@ -349,6 +351,19 @@ public partial class RunState
 		{
 			if (global::Augments.IsKnown((Augment)number))
 				PutOn(player, mountId, (Augment)number);
+		}
+
+		// Older saves don't have it
+		if (data.TryGetValue("wreck_augment_mounts", out var wreckMounts))
+		{
+			foreach (var (mountId, number) in wreckMounts.AsInt32Array().Zip(data["wreck_augments"].AsInt32Array()))
+			{
+				if (!global::Augments.IsKnown((Augment)number))
+					continue;
+
+				player.WreckAugments.TryAdd(mountId, new List<Augment>());
+				player.WreckAugments[mountId].Add((Augment)number);
+			}
 		}
 
 		player.StoredAugments = ReadAugments(data, "stored_augments");

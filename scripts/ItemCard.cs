@@ -21,6 +21,9 @@ public partial class ItemCard : Button
 	// tap opens the rest.
 	public static readonly Vector2 TileSize = new(187f, 140f);
 	private const float TileSlotSize = 60f;
+
+	// Smaller, because where an augment fits needs two lines
+	private const float TileAugmentSize = 44f;
 	private bool _isTile;
 
 	private Label _title;
@@ -59,7 +62,7 @@ public partial class ItemCard : Button
 		Augments.Info info = Augments.Get(augment);
 		var card = new ItemCard(
 			size,
-			pictureSize => new AugmentPicture(augment, pictureSize),
+			pictureSize => new AugmentPicture(augment, size == TileSize ? TileAugmentSize : pictureSize),
 			AugmentTexts.GetName(augment),
 			isCompact
 		)
@@ -69,7 +72,17 @@ public partial class ItemCard : Button
 		var (fit, fits) = AugmentTexts.DescribeFit(player, augment);
 
 		UiStyle.SetTextColor(card._title, Rarities.GetColor(info.Rarity));
-		card.SetCategory(size == TileSize ? "Augment" : AugmentTexts.GetStyles(augment), UiStyle.Good);
+		card.SetCategory(AugmentTexts.GetShortTarget(augment), UiStyle.Good);
+
+		// A tile is too narrow for it in one line
+		if (card._isTile)
+		{
+			card._category.ClipText = false;
+			card._category.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+			card._category.MaxLinesVisible = 2;
+			card._category.AddThemeConstantOverride("line_spacing", 0);
+		}
+
 		card.SetText(AugmentTexts.Describe(augment), "");
 		card.SetNote(fit, fits ? UiStyle.Quiet : UiStyle.Bad);
 

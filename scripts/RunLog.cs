@@ -66,6 +66,19 @@ public class RunLog
 		public double Seconds { get; set; }
 
 		public List<PlayerEntry> Players { get; set; } = new();
+
+		// Older files don't have it
+		public List<PrimeEntry> Primes { get; set; } = new();
+	}
+
+	private class PrimeEntry
+	{
+		public string Name { get; set; }
+		public string Trick { get; set; }
+
+		// From when it came until it was destroyed, or the end of the fight
+		public double Seconds { get; set; }
+		public bool IsDestroyed { get; set; }
 	}
 
 	private class PlayerEntry
@@ -144,6 +157,9 @@ public class RunLog
 	private readonly Dictionary<long, PlayerEntry> _players = new();
 	private readonly Dictionary<Attacker, WeaponEntry> _weapons = new();
 
+	// Those that are still there, and when they came
+	private readonly Dictionary<long, (PrimeEntry Entry, double Since)> _primes = new();
+
 	public RunLog(RunState state, bool isContinued)
 	{
 		DateTime now = DateTime.Now;
@@ -172,6 +188,7 @@ public class RunLog
 
 		_players.Clear();
 		_weapons.Clear();
+		_primes.Clear();
 		_fight = new FightEntry
 		{
 			Stop = state.Stop + 1,
@@ -293,6 +310,30 @@ public class RunLog
 		player.Seconds = seconds;
 	}
 
+	public void AddPrime(Enemy enemy, double seconds)
+	{
+		if (_fight == null)
+			return;
+
+		var entry = new PrimeEntry
+		{
+			Name = Enemy.GetName(enemy.SceneFilePath),
+			Trick = enemy.TrickKind.ToString()
+		};
+
+		_primes[enemy.Id] = (entry, seconds);
+		_fight.Primes.Add(entry);
+	}
+
+	public void EndPrime(Enemy enemy, double seconds)
+	{
+		if (!_primes.Remove(enemy.Id, out var prime))
+			return;
+
+		prime.Entry.Seconds = seconds - prime.Since;
+		prime.Entry.IsDestroyed = true;
+	}
+
 	// What still happens after this doesn't count
 	public void EndFight(bool isWon, double seconds)
 	{
@@ -305,6 +346,10 @@ public class RunLog
 		foreach (PlayerEntry player in _fight.Players.Where(player => !player.IsDestroyed))
 			player.Seconds = seconds;
 
+		foreach (var (entry, since) in _primes.Values)
+			entry.Seconds = seconds - since;
+
+		_primes.Clear();
 		_run.Fights.Add(_fight);
 		_fight = null;
 		Save();

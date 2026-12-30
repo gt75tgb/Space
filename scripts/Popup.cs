@@ -1,8 +1,8 @@
 using Godot;
 
 // A panel over everything else that closes with Esc, a click next to it or its
-// button. For lists that only explain something. One with buttons of its own
-// doesn't close with a click next to it, so that nothing is missed by accident.
+// button. For lists that only explain something. One with buttons of its own only
+// closes with a click next to it when it says so, so that nothing is missed by accident.
 public partial class Popup : CanvasLayer
 {
 	private const int PopupLayer = 10;
@@ -10,13 +10,13 @@ public partial class Popup : CanvasLayer
 	private static readonly Color DimColor = new(0f, 0f, 0.02f, 0.7f);
 
 	// Puts the content into a new one and opens that
-	public static Popup Open(Node parent, string title, Control content, Control buttons = null)
+	public static Popup Open(Node parent, string title, Control content, Control buttons = null, bool closesOutside = false)
 	{
 		// One that opens from another one has to be above it. With the same layer, the order
 		// would depend on where they are among their siblings.
 		var popup = new Popup { Layer = GetLayer(parent) };
 
-		popup.Build(title, content, buttons);
+		popup.Build(title, content, buttons, closesOutside || buttons == null);
 		parent.AddChild(popup);
 		Sounds.Play(Sound.PopupOpen);
 		return popup;
@@ -31,13 +31,13 @@ public partial class Popup : CanvasLayer
 		return parent is CanvasLayer below ? below.Layer + 1 : PopupLayer;
 	}
 
-	private void Build(string title, Control content, Control buttons)
+	private void Build(string title, Control content, Control buttons, bool closesOutside)
 	{
 		var dim = new ColorRect { Color = DimColor };
 		dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
 		dim.GuiInput += @event =>
 		{
-			if (@event is InputEventMouseButton { Pressed: true } && buttons == null)
+			if (@event is InputEventMouseButton { Pressed: true } && closesOutside)
 				Close();
 		};
 		AddChild(dim);

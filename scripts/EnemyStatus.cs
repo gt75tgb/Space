@@ -21,6 +21,7 @@ public partial class EnemyStatus : Node2D
 
 	private readonly Enemy _enemy;
 
+	private static readonly Color WeakColor = new(0.8f, 0.88f, 1f, 0.9f);
 	private static readonly Color MarkColor = new(2.2f, 0.7f, 1.8f);
 
 	// To hear when it gets hit
@@ -51,6 +52,10 @@ public partial class EnemyStatus : Node2D
 	// Clients get whole numbers, and welders add a bit at a time
 	private void HearHits()
 	{
+		// Or every hit would be heard three times
+		if (_enemy.IsImage)
+			return;
+
 		if (_enemy.IsAlive && _enemy.Hull < _lastHull - 0.01f)
 			FightSounds.Play(FightSound.HitHull, GlobalPosition);
 		else if (_enemy.IsAlive && _enemy.Armor < _lastArmor - 0.01f)
@@ -86,11 +91,17 @@ public partial class EnemyStatus : Node2D
 		if (_enemy.IsMarked)
 			DrawMark();
 
+		if (_enemy.IsWeak && !_enemy.IsUnseen)
+			DrawWeak();
+
 		if (_enemy.Variant != EnemyVariant.None)
 			DrawVariant();
 
 		if (_enemy.Title != "")
 			DrawTitle();
+
+		if (_enemy.TrickKind != PrimeTrick.None && !_enemy.IsUnseen)
+			DrawTrick();
 
 		ShieldCharge shield = _enemy.Shield;
 		bool isUnhurt =
@@ -137,6 +148,7 @@ public partial class EnemyStatus : Node2D
 	}
 
 	private const int TitleSize = 20;
+	private static readonly Color TrickColor = new(1f, 0.55f, 0.6f);
 
 	private void DrawTitle()
 	{
@@ -147,6 +159,23 @@ public partial class EnemyStatus : Node2D
 
 		DrawStringOutline(font, place, title, fontSize: TitleSize, size: 5, modulate: Colors.Black);
 		DrawString(font, place, title, fontSize: TitleSize, modulate: new Color(1f, 0.8f, 0.7f));
+	}
+
+	// Big enough to read it when the camera is far away
+	private const int TrickSize = 27;
+
+	// Its name, and whatever shows what it does right now
+	private void DrawTrick()
+	{
+		_enemy.Trick?.Draw(this);
+
+		Font font = ThemeDB.FallbackFont;
+		string name = PrimeTricks.GetName(_enemy.TrickKind);
+		Vector2 size = font.GetStringSize(name, fontSize: TrickSize);
+		var place = new Vector2(-size.X / 2f, -_enemy.Size - LifeBars.Gap - 60f);
+
+		DrawStringOutline(font, place, name, fontSize: TrickSize, size: 5, modulate: Colors.Black);
+		DrawString(font, place, name, fontSize: TrickSize, modulate: TrickColor);
 	}
 
 	// Four corners around it, from a target painter
@@ -163,6 +192,19 @@ public partial class EnemyStatus : Node2D
 
 			DrawLine(corner, corner - x * length, MarkColor, 3f);
 			DrawLine(corner, corner - y * length, MarkColor, 3f);
+		}
+	}
+
+	// Two arrows down beside it: its guns do less damage
+	private void DrawWeak()
+	{
+		var top = new Vector2(_enemy.Size * 1.15f + 14f, -10f);
+
+		for (int i = 0; i < 2; i++)
+		{
+			Vector2 tip = top + Vector2.Down * (i * 10f + 7f);
+
+			DrawPolyline(new[] { tip + new Vector2(-9f, -7f), tip, tip + new Vector2(9f, -7f) }, WeakColor, 3f);
 		}
 	}
 

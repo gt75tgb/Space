@@ -179,7 +179,7 @@ public partial class GrowingBeam : Node2D
 
 		float growTime = _gun.Upgrades.HasFlag(Upgrade.QuickStart) ? GrowTime / 2f : GrowTime;
 
-		_pending += Mathf.Lerp(StartDamage, Damage, Strength) * Growth * _power * Rate * (float)delta;
+		_pending += Mathf.Lerp(StartDamage, Damage, Strength) * Growth * _power * _gun.Weakness * Rate * (float)delta;
 
 		if (Strength >= 1f)
 			_strongFor += (float)delta;

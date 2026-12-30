@@ -1,10 +1,11 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
 // Everything that this player has: what is on the ship, the storage and a picture of the
-// ship. The same in markets and on the reward screen. Only markets sell and move
-// items, but the augments of a weapon can be changed everywhere, see ItemPopup.OpenMounted.
+// ship. The same in markets, on the reward screen and on the ShipPage. Everything can be moved
+// everywhere, by dragging (GearSlot) or with the buttons of its popup, but only markets sell.
 public partial class GearPanel : Control
 {
 	public static readonly Vector2 PanelSize = new(440f, 570f);
@@ -28,6 +29,8 @@ public partial class GearPanel : Control
 	private const float OtherRowGap = 8f;
 	private const float StorageSlotSize = 56f;
 	private const float AugmentButtonWidth = 170f;
+	private static readonly Vector2 StoragePlace = new(0f, 204f);
+	private static readonly Vector2 StorageRoom = new(440f, 120f);
 
 	// Two rows. More than that is on the next page.
 	private const int StoragePage = 14;
@@ -38,7 +41,7 @@ public partial class GearPanel : Control
 
 	private readonly Action<Selection> _open;
 	private readonly bool _showsComingUp;
-	private readonly bool _isWide = FightInput.IsTouch;
+	private readonly bool _isWide;
 
 	private Label _title;
 	private HBoxContainer _shipRow;
@@ -57,10 +60,13 @@ public partial class GearPanel : Control
 	private FactionLevels _unlocks;
 	private int _page;
 
-	// Open is what a click on something does, null to only show what it is. A phone always has
-	// the wide one.
-	public GearPanel(Action<Selection> open, bool showsComingUp)
+	// What the button for the stored augments does, null for a page of its own
+	public Action OpensAugments { get; init; }
+
+	// Open is what a click on something does, null for OpenGear. A phone always has the wide one.
+	public GearPanel(Action<Selection> open, bool showsComingUp, bool isWide = false)
 	{
+		_isWide = isWide || FightInput.IsTouch;
 		_open = open;
 		_showsComingUp = showsComingUp;
 		Size = CustomMinimumSize = _isWide ? WideSize : PanelSize;
@@ -98,13 +104,22 @@ public partial class GearPanel : Control
 			FocusMode = FocusModeEnum.None
 		};
 		_augmentButton.AddThemeFontSizeOverride("font_size", 13);
-		_augmentButton.Pressed += () => AugmentScreen.Open(this, GetNode<RunManager>("/root/RunManager"));
+		_augmentButton.Pressed += () =>
+		{
+			if (OpensAugments != null)
+				OpensAugments();
+			else
+				ShipPage.Open(this, GetNode<RunManager>("/root/RunManager"));
+		};
 		AddChild(_augmentButton);
+
+		AddChild(new GearStorage { Position = StoragePlace, Size = StorageRoom });
 
 		_storageGrid = new GridContainer
 		{
-			Position = new Vector2(0f, 204f),
-			Size = new Vector2(PanelSize.X, 120f),
+			Position = StoragePlace,
+			Size = StorageRoom,
+			MouseFilter = MouseFilterEnum.Ignore,
 			Columns = 7
 		};
 		_storageGrid.AddThemeConstantOverride("h_separation", 8);
@@ -254,7 +269,7 @@ public partial class GearPanel : Control
 	private void AddSlot(Container list, float size, Selection place, string emptyText)
 	{
 		int? itemId = GetItem(_player, place);
-		var slot = new ItemSlot(size) { Disabled = itemId == null };
+		var slot = new GearSlot(size, place.IsStored ? RunState.ItemStorage : place.Index, itemId) { Disabled = itemId == null };
 
 		slot.ShowItem(itemId, emptyText);
 		slot.ShowAmmo(itemId);
@@ -270,10 +285,84 @@ public partial class GearPanel : Control
 	{
 		if (_open != null)
 			_open(place);
-		else if (!place.IsStored)
-			ItemPopup.OpenMounted(this, GetNode<RunManager>("/root/RunManager"), place.Index);
-		else if (itemId is int id)
-			ItemPopup.Open(this, id, GameData.GetShip(_player.ShipId));
+		else if (itemId != null)
+			OpenGear(this, GetNode<RunManager>("/root/RunManager"), place);
+	}
+
+	// =========================
+	// MOVING THINGS
+	// =========================
+
+	// About something of the own player, with buttons to move it
+	public static void OpenGear(Node parent, RunManager run, Selection place)
+	{
+		if (!run.State.Players.TryGetValue(Seats.IdOf(parent), out RunState.PlayerState player) ||
+			GetItem(player, place) is not int itemId)
+		{
+			return;
+		}
+
+		var actions = new List<PopupAction>();
+
+		if (place.IsStored && player.HasShip)
+		{
+			actions.Add(RunState.GetFittingMounts(player, GameData.GetItem(itemId)).Length > 0
+				? new PopupAction("Put on the ship", () => PutOnShip(parent, run, itemId), true, Sound.Equip)
+				: new PopupAction("Doesn't fit your ship", null, false));
+		}
+		else if (!place.IsStored && !RunState.IsBuiltIn(itemId))
+		{
+			actions.Add(new PopupAction("Put in storage", () => run.StoreItem(place.Index), true, Sound.Equip));
+
+			if (CreateMove(parent, run, player, place.Index) is { } move)
+				actions.Add(move);
+		}
+
+		if (place.IsStored)
+			ItemPopup.Open(parent, itemId, GameData.GetShip(player.ShipId), actions.ToArray());
+		else
+			ItemPopup.OpenMounted(parent, run, place.Index, actions.ToArray());
+	}
+
+	// To another mount, null when there is no other one that it fits on
+	public static PopupAction? CreateMove(Node parent, RunManager run, RunState.PlayerState player, int mountId)
+	{
+		int itemId = player.Equipped[mountId];
+
+		if (RunState.IsBuiltIn(itemId) || RunState.GetFittingMounts(player, GameData.GetItem(itemId)).Length < 2)
+			return null;
+
+		return new PopupAction("Move", () => MountPicker.OpenMove(
+			parent,
+			player,
+			UiStyle.GetPlayerColor(run.State.Players.Keys, Seats.IdOf(parent)),
+			itemId,
+			choice =>
+			{
+				if (choice != RunState.ToMount(mountId))
+					run.MoveItem(itemId, mountId, choice - 1);
+			}
+		), true, Sound.Equip);
+	}
+
+	private static void PutOnShip(Node parent, RunManager run, int itemId)
+	{
+		RunState.PlayerState player = run.State.Players[Seats.IdOf(parent)];
+
+		if (!MountPicker.IsNeeded(player, itemId))
+		{
+			run.EquipStored(itemId);
+			return;
+		}
+
+		MountPicker.Open(
+			parent,
+			player,
+			UiStyle.GetPlayerColor(run.State.Players.Keys, Seats.IdOf(parent)),
+			itemId,
+			place => run.EquipStoredAt(itemId, place),
+			false
+		);
 	}
 
 	// Null when there is nothing in that place

@@ -100,6 +100,12 @@ public class FightPlanner
 	// Whether the last of them comes later, and how many enemies there can be at the
 	// start
 	private readonly bool _hasReinforcements;
+
+	// Whether a prime enemy may call for more
+	private readonly bool _canCallHelp;
+
+	// See GetBudget, with everything that takes a part of it
+	private float _difficulty;
 	private readonly int _mostAtStart;
 
 	private SquadData _lastSquad;
@@ -119,6 +125,7 @@ public class FightPlanner
 		_random = random;
 		_hasReinforcements =
 			canReinforce && !data.KeepsComing && _random.NextDouble() < ReinforcementChance;
+		_canCallHelp = canReinforce && !data.KeepsComing && !data.FromHangar && data.Squads.Count > 0;
 		_mostAtStart = mostAtStart;
 		_rules = rules;
 		_data = data;
@@ -338,6 +345,8 @@ public class FightPlanner
 
 	private void SpendBudget(float difficulty)
 	{
+		_difficulty = difficulty;
+
 		float budget = GetBudget(difficulty);
 		float left = 0f;
 
@@ -583,7 +592,7 @@ public class FightPlanner
 			? Late(ElitePrimeChance, LateElitePrimeChance)
 			: Late(PrimeChance, LatePrimeChance);
 
-		if (!_rules.AlwaysHasPrime && (_row < PrimeRow || _random.NextDouble() >= chance))
+		if (!_rules.AlwaysHasPrime && TestPrimes.Trick == null && (_row < PrimeRow || _random.NextDouble() >= chance))
 			return left;
 
 		var options = Squads
@@ -596,17 +605,25 @@ public class FightPlanner
 			return left;
 
 		var (wave, picked) = options[_random.Next(options.Length)];
+
+		// It takes the place of one of them, which has already been paid for
+		int paid = GameData.GetEnemy(picked.Enemy).Cost;
+		float after = left - paid * (Enemy.PrimeCostFactor - 1);
+		float help = GetBudget(_difficulty * DistressCallTrick.Help) * (1f + BudgetPerExtraPlayer * (_players - 1));
+		PrimeTrick trick = PickTrick(picked, after >= help);
+
+		if (trick == PrimeTrick.DistressCall)
+			after -= help;
+
 		var prime = new PlannedMember
 		{
 			Enemy = picked.Enemy,
 			Count = 1,
 			Variant = EnemyVariant.Prime,
+			Trick = trick,
 			IsBehind = picked.IsBehind,
 			MinPlayers = picked.MinPlayers
 		};
-
-		// It takes the place of one of them, which has already been paid for
-		int paid = GameData.GetEnemy(picked.Enemy).Cost;
 
 		picked.Count--;
 		wave.Members.Add(prime);
@@ -614,10 +631,28 @@ public class FightPlanner
 		if (picked.Count == 0)
 			wave.Members.Remove(picked);
 
-		return left - (prime.Cost - paid);
+		return after;
 	}
 
-	// Drones would be gone too soon to notice
+	private PrimeTrick PickTrick(PlannedMember member, bool canPayHelp)
+	{
+		var fight = new PrimeTricks.Fight(
+			_row,
+			_players,
+			_waves.Sum(CountEnemies) - 1,
+			_canCallHelp && canPayHelp,
+			_waves.SelectMany(wave => wave.Members)
+				.Where(other => other.Variant == EnemyVariant.Prime)
+				.Select(other => other.Trick)
+				.ToArray()
+		);
+
+		return PrimeTricks.Pick(GameData.GetEnemy(member.Enemy), fight, _random);
+	}
+
+	// Drones and the like would be gone too soon to notice
+	private const float LeastPrimeHull = 20f;
+
 	private static bool CanBePrime(PlannedMember member, float left)
 	{
 		GameData.EnemyInfo info = GameData.GetEnemy(member.Enemy);
@@ -626,6 +661,7 @@ public class FightPlanner
 			info.Counts &&
 			!info.IsDrone &&
 			!info.IsFriendly &&
+			info.MaxHull >= LeastPrimeHull &&
 			info.Cost * (Enemy.PrimeCostFactor - 1) <= left;
 	}
 

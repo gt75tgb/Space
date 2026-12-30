@@ -5,6 +5,7 @@ using Godot;
 public readonly record struct Arrival(
 	PackedScene Enemy,
 	EnemyVariant Variant,
+	PrimeTrick Trick,
 	bool IsLeader,
 	bool IsFixed,
 	Vector2 Position,

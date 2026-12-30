@@ -9,6 +9,9 @@ public class PlannedMember
 	public int Count;
 	public EnemyVariant Variant;
 
+	// Only for prime ones
+	public PrimeTrick Trick;
+
 	// In the second row of a squad
 	public bool IsBehind;
 

@@ -107,6 +107,9 @@ public partial class Gun : Node2D
 	// How much stronger than normal it is, from upgrades
 	public float DamageFactor = 1.0f;
 
+	// What is left of its damage right now, see Enemy.Weaken
+	public float Weakness = 1.0f;
+
 	// How much faster its shots live: they fly and turn faster, but not further. See
 	// ShipAugments.
 	public float Pace = 1.0f;
@@ -293,7 +296,7 @@ public partial class Gun : Node2D
 		CooldownLeft = 1.0 / FireRate;
 		FightSounds.PlayShot(FireSound, position, OwnerId);
 		KickBack(rotation);
-		FireShells(parent, position, rotation, dealsDamage, distance, DamageFactor, FindBody());
+		FireShells(parent, position, rotation, dealsDamage, distance, DamageFactor * Weakness, FindBody());
 	}
 
 	// The ship that it is on, of either side

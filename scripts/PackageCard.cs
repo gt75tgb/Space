@@ -6,6 +6,9 @@ public partial class PackageCard : Button
 {
 	private static readonly Vector2 CardSize = new(316f, 206f);
 	private const float PictureSize = 36f;
+
+	// Of parts with only one line, see IsLow
+	private const float LowPictureSize = 18f;
 	private const float TipWidth = 300f;
 
 	// The ID of the item whose picture stands for armor
@@ -29,8 +32,11 @@ public partial class PackageCard : Button
 		_content = new MarginContainer { MouseFilter = MouseFilterEnum.Ignore };
 		_content.SetAnchorsPreset(LayoutPreset.FullRect);
 
+		// Augments have a third line, for what they fit. Everything else has to be lower then.
+		bool isTight = package.Parts.Any(part => part.Kind == RewardKind.Augment);
+
 		foreach (string side in new[] { "left", "top", "right", "bottom" })
-			_content.AddThemeConstantOverride($"margin_{side}", 8);
+			_content.AddThemeConstantOverride($"margin_{side}", isTight && side is ("top" or "bottom") ? 5 : 8);
 
 		// The lines and edges of the PC looks need some room
 		if (!UiLook.IsPlain)
@@ -44,7 +50,7 @@ public partial class PackageCard : Button
 		var rows = new VBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
 		var top = new HBoxContainer { MouseFilter = MouseFilterEnum.Ignore };
 
-		rows.AddThemeConstantOverride("separation", 5);
+		rows.AddThemeConstantOverride("separation", isTight ? 2 : 5);
 		_content.AddChild(rows);
 		rows.AddChild(top);
 
@@ -56,7 +62,7 @@ public partial class PackageCard : Button
 		top.AddChild(_note);
 
 		foreach (Reward part in package.Parts)
-			rows.AddChild(CreateRow(part, player));
+			rows.AddChild(CreateRow(part, player, isTight && IsLow(part)));
 
 		// Nobody can point at a single line of it there
 		if (!Seats.IsSplit)
@@ -103,7 +109,10 @@ public partial class PackageCard : Button
 		return label;
 	}
 
-	private static HBoxContainer CreateRow(Reward part, RunState.PlayerState player)
+	// What only fills up a package says enough in one line
+	private static bool IsLow(Reward part) => part.Kind is RewardKind.MaxHull or RewardKind.Repair or RewardKind.Armor;
+
+	private static HBoxContainer CreateRow(Reward part, RunState.PlayerState player, bool isLow)
 	{
 		var (picture, name, text, tip) = Describe(part, player);
 		ItemData item = part.Kind == RewardKind.Item ? GameData.GetItem(part.Value) : null;
@@ -120,10 +129,10 @@ public partial class PackageCard : Button
 		Label title = CreateLabel(name, 14, item == null ? Colors.White : Rarities.GetColor(item.Rarity));
 
 		row.AddThemeConstantOverride("separation", 9);
-		texts.AddThemeConstantOverride("separation", -2);
+		texts.AddThemeConstantOverride("separation", part.Kind == RewardKind.Augment ? -3 : -2);
 		row.AddChild(part.Kind == RewardKind.Augment
 			? new AugmentPicture((Augment)part.Value, PictureSize)
-			: UiStyle.CreatePicture(picture, PictureSize, item == null ? null : UiStyle.GetFrame(item)));
+			: UiStyle.CreatePicture(picture, isLow ? LowPictureSize : PictureSize, item == null ? null : UiStyle.GetFrame(item)));
 		row.AddChild(texts);
 		texts.AddChild(first);
 		title.SizeFlagsHorizontal = SizeFlags.ExpandFill;
@@ -150,7 +159,24 @@ public partial class PackageCard : Button
 			first.AddChild(place);
 		}
 
-		texts.AddChild(CreateLabel(text, 12, UiStyle.Quiet));
+		Label about = CreateLabel(text, 12, UiStyle.Quiet);
+
+		if (isLow)
+		{
+			title.ClipText = false;
+			title.TextOverrunBehavior = TextServer.OverrunBehavior.NoTrimming;
+			title.SizeFlagsHorizontal = SizeFlags.Fill;
+			about.HorizontalAlignment = HorizontalAlignment.Right;
+			about.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+			first.AddChild(about);
+			return row;
+		}
+
+		texts.AddChild(about);
+
+		if (part.Kind == RewardKind.Augment)
+			texts.AddChild(CreateLabel(AugmentTexts.GetShortTarget((Augment)part.Value), 12, UiStyle.Good));
+
 		return row;
 	}
 

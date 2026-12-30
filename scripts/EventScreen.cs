@@ -2,8 +2,8 @@ using System.Collections.Generic;
 using System.Linq;
 using Godot;
 
-// Something happens, and the leader decides what to do about it. The others
-// click to suggest. Then everyone reads what came out of it, or the next page.
+// Something happens, and everyone votes on what to do about it, like on the map. Then
+// everyone reads what came out of it, or the next page.
 public partial class EventScreen : Control
 {
 	private const float ChoiceWidth = 560f;
@@ -129,9 +129,14 @@ public partial class EventScreen : Control
 		_text.Text = state.EventNote == ""
 			? data.GetDescription(state.EventPage)
 			: Words.T($"{state.EventNote}\n\n{data.GetDescription(state.EventPage)}");
-		_waitingLabel.Text = _lobby.IsLeading(Seats.IdOf(this))
-			? "You decide for the party"
-			: FightInput.Adapt("Click to suggest, the leader decides");
+
+		int votes = state.Players.Keys.Count(_run.Suggestions.ContainsKey);
+
+		_waitingLabel.Text = state.Players.Count == 1
+			? ""
+			: Seats.IsSplit
+			? Words.T($"Vote on what to do: {votes} of {state.Players.Count} voted")
+			: Words.T($"Vote on what to do: {votes} of {state.Players.Count} voted, the host breaks ties");
 
 		// Hidden ones don't count for the width of the list, which they would until they are gone
 		foreach (Control child in _choiceList.GetChildren().Cast<Control>())
@@ -176,7 +181,7 @@ public partial class EventScreen : Control
 		// Say why something can't be chosen instead of only graying it out
 		string problem = state.FindProblem(choice, playerId);
 
-		string suggestedBy = string.Join(
+		string votedBy = string.Join(
 			", ",
 			_run.Suggestions
 				.Where(pair =>
@@ -200,8 +205,8 @@ public partial class EventScreen : Control
 
 		if (problem != null)
 			text += Words.T($"{next}{(isSmall ? $"({problem})" : problem)}");
-		else if (suggestedBy != "")
-			text += Words.T($"{next}▲ {suggestedBy:raw}");
+		else if (votedBy != "")
+			text += Words.T($"{next}▲ {votedBy:raw}");
 
 		var button = new Button
 		{

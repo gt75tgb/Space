@@ -50,6 +50,7 @@ public partial class FightView : Node, ILooks
 	private Label _creditsLabel;
 	private Control _menuButton;
 	private Control _shipButton;
+	private Control _mapButton;
 	private Control _helpPanel;
 	private Control _topGroup;
 	private Control _bottomGroup;
@@ -183,6 +184,7 @@ public partial class FightView : Node, ILooks
 		_hoverInfo = new HoverInfo(this);
 		_hud.AddChild(_hoverInfo);
 		_hud.AddChild(_shipButton = new ShipButton(this, _runManager));
+		_hud.AddChild(_mapButton = new MapButton(this, _runManager));
 
 		if (FightInput.IsTouch)
 			PrepareTouch();
@@ -423,7 +425,7 @@ public partial class FightView : Node, ILooks
 		float scale = SplitScreen.Open?.HasTallPages == true ? SplitScale : 1f;
 
 		// All of them grow from the corner, so that they never lie on each other
-		foreach (Control control in new[] { _creditsLabel, _menuButton, _shipButton })
+		foreach (Control control in new[] { _creditsLabel, _menuButton, _shipButton, _mapButton })
 		{
 			control.PivotOffset = new Vector2(ScreenSize.X - control.Position.X, -control.Position.Y);
 			control.Scale = Vector2.One * scale;
@@ -1176,11 +1178,17 @@ public partial class FightView : Node, ILooks
 		}
 
 		int utilities = 0;
+		Vector2 jumpWay = Vector2.Zero;
 
 		for (int i = 0; i < GameData.UtilitySlots; i++)
 		{
-			if (Controls.IsPressed($"utility_{i + 1}"))
-				utilities |= 1 << i;
+			if (!Controls.IsPressed($"utility_{i + 1}"))
+				continue;
+
+			utilities |= 1 << i;
+
+			if (OwnShip is { } ship && ship.Utilities[i]?.Data.Kind == UtilityKind.Teleport)
+				jumpWay = FindJumpWay(ship);
 		}
 
 		return new ShipInput(
@@ -1193,7 +1201,20 @@ public partial class FightView : Node, ILooks
 			_chargesShield,
 			_special,
 			Controls.IsPressed("focus"),
-			_linked
+			_linked,
+			jumpWay
 		);
+	}
+
+	// Toward the mouse, or where a controller steers. As a direction, because the ship is already
+	// further on the host than here, and a mouse close to it would be on its other side there.
+	private Vector2 FindJumpWay(Ship ship)
+	{
+		if (Controls.FlyWay is var stick && stick != Vector2.Zero)
+			return stick.Rotated(ship.Rotation).Normalized();
+
+		Vector2 way = Aim - ship.Position;
+
+		return way.LengthSquared() > 1f ? way.Normalized() : Vector2.Up.Rotated(ship.Rotation);
 	}
 }

@@ -13,7 +13,7 @@ The ships of the players are capital ships, 285 px long in the case of the Haule
 | Tiny (30 to 40 px) | Drone, Thief, Strike craft, Breacher, Leech, Dart, Cutter, Shard, Barb |
 | Small (45 to 120 px long) | Tick, Welder, Shield tender, Gunship, Phantom, Jammer, Lancer, Torpedo bomber, Minelayer, Missile frigate, Screener, Veil, Fire ship, Swarm frigate, Tether ship, Flint, Sickle |
 | Middle (100 to 210 px) | Assault gunship, Bulwark, Splitter, Ace, Freighter, Monitor, Aegis, Corsair, Bandit, Trebuchet, Basalt, Obelisk, Monolith, Pincer, Spindle, Husk, Pendulum, Sundial, Hourglass |
-| As big as the players | Cruiser, Carrier, Battle carrier, Minefield captain, The Warden, The Reaver, Geode, Harrow, Escapement, The Colossus, The Maw, Midnight |
+| As big as the players | Cruiser, Carrier, Battle carrier, Minefield captain, The Warden, The Reaver, Geode, Cairn, Harrow, Escapement, The Colossus, The Maw, Midnight |
 | Bigger than everything | Capital ship, The Flagship, The Kraken, The Ring |
 
 Small ones have a thin red line around them, because they are dark.
@@ -80,6 +80,7 @@ Two fleets only belong to one sector each, see [The two fleets](#the-two-fleets)
 | Basalt | 125 | 115 | – | 50 | Two cannons, small guns, Spikes | 13 to 24 |
 | Monolith | 100 | 120 | – | 44 | Cannon, small guns, Spikes, behind a wall of stone | 13 to 24 |
 | Geode (rare) | 240 | 170 | – | 43 | 7 Shards, Spikes, two turrets | 13 to 24 |
+| Cairn (rare) | 150 | 320 | – | 58 | None, breaks into 6 Shards | 13 to 24 |
 | The Colossus (elite) | 560 | 340 | – | 40 | 3 heavy slugs along a line, four cannons, Shards, Spikes | 13 to 24 |
 
 | Insectoid | Hull | Armor | Shield | Speed | Attack | From stop |
@@ -158,6 +159,7 @@ The newer elites. Sector 1 has the Minefield captain, The Warden, The Aces, The 
 | Obelisks | Obelisk, Flint | Obelisk, Flint |
 | Monoliths | Monolith | Monolith, Obelisk, 2 Flints |
 | Geode (rare) | Geode | Monolith, 2 Flints |
+| Cairn (rare) | Cairn | 2 Flints, Obelisk |
 | Barbs | 5 Barbs | 4 more |
 | Sickles | 2 Sickles | 2 Sickles, 3 Barbs |
 | Pincers | Pincer | Pincer, 2 Sickles |
@@ -206,7 +208,7 @@ Leaders, boss parts, freighters and other fixed parts of a fight always come and
 | 6 | Carrier, Corsair, Tether pair (both together), Sickle, Obelisk |
 | 7 | Monitor, Monolith, Spindle, Pendulum |
 | 8 | Aegis, Trebuchet, Basalt, Pincer, Sundial |
-| 10 | Cruiser, Battle carrier, Husk, Hourglass |
+| 10 | Cruiser, Battle carrier, Husk, Hourglass, Cairn (with its six Shards) |
 | 12 | Geode |
 | 13 | Harrow, Escapement |
 
@@ -229,7 +231,23 @@ Leaders, boss parts, freighters and other fixed parts of a fight always come and
 - **Charged (blue):** extra shield, so use kinetic.
 - **Volatile (orange):** explodes when it is destroyed. It also hurts other enemies, so destroy it next to them.
 
-**Prime enemies.** From the seventh stop on, 30% of fights (60% of elites) have one enemy that is a stronger version of its kind (in an arena every fight where one fits, from the first wave on). That grows to 75% (90%) at the end of a run, and from three players on, or in the third sector, there can be a second. It is red all over, with a red line around it and a red diamond above it, and the list before the fight names it, for example "Prime Gunship". It has 80% more hull, armor and shield, its guns do 25% more damage, and it releases missiles and mines 25% more often. It costs twice the threat, so there are fewer others. Never drones, leaders or bosses, and never also plated, charged or volatile. Damage that doesn't come from guns or launched things, such as rams and beams of its own, is as usual.
+**Prime enemies.** From the seventh stop on, 30% of fights (60% of elites) have one enemy that is a stronger version of its kind (in an arena every fight where one fits, from the first wave on). That grows to 75% (90%) at the end of a run, and from three players on, or in the third sector, there can be a second. It is red all over, with a red line around it and a red diamond above it, and the list before the fight names it, for example "Prime Gunship". It has 80% more hull, armor and shield (50% with a trick that makes it tougher anyway), its guns do 25% more damage (10% with Battle orders and Last stand), and it releases missiles and mines 25% more often. It costs twice the threat, so there are fewer others. Never drones, leaders, bosses or anything with less than 20 hull, and never also plated, charged or volatile. Damage that doesn't come from guns or launched things, such as rams and beams of its own, is as usual.
+
+Every prime enemy has **one trick**. Its name is above it in the fight, and the list before the fight says what it does. There is no pay for destroying one. The first four come in every sector, the others from the second one on. Two in one fight never have the same, and Battle orders and Avenger never come together. Why they are like this is in [PRIMES.md](concepts/primes/PRIMES.md).
+
+| Trick | What it does | What to do |
+|---|---|---|
+| Battle orders | Others within 500 px fire 25% faster. Thin lines show which ones | Destroy it first |
+| Hot guns | Takes 30% less damage. After 6 seconds of firing it cools for 3: it can't fire then and takes 60% more | Save the big shot for the steam |
+| Self-repair | 2 seconds without a hit, and it repairs 4% of its hull and armor every second | Stay on it, one small weapon is enough |
+| Last stand | Once, below 35% hull: plates close over it, which are armor worth 25% of its hull. Then it fires 60% faster for 5 seconds | Keep a strong shot for the end |
+| Avenger | Every enemy that is lost within 600 px gives it 12% hull and 10% damage, three times at most. Red wedges count them | Destroy it first, or the others far away from it |
+| Blood bond | The closest other enemy within 450 px takes half of its damage. A thick line shows which one | Shoot it on purpose, and hurt both |
+| Adaptive plating | Every 8 seconds it gets used to the kind of damage that has hurt it the most, and takes 30% less of it. The ring has the color of that kind | Change weapons |
+| Decoys | Once, below 60% hull: two images fly and fire beside it, without doing any damage. Any hit removes one. Only Gunships, Assault gunships and Flints | Look where the small weapons shoot, they never aim at an image |
+| Static field | Ships within 380 px get half of their power back | Keep out of the red circle |
+| Distress call | Once, below 60% hull: it calls for 5 seconds. When it is still there then, a small squad comes, which the fight has already paid for | Hurry, or leave it above 60% until the others are gone |
+| Vendetta | From two players on: goes for whoever has hurt it the most, and changes its mind every 10 seconds at most. A line shows who that is | That one flies away, and the others shoot |
 
 ## Surprises and conditions
 
@@ -346,7 +364,7 @@ Fighters and bombers are about as big as a missile, have 5 hull, and fly in wing
 |---|---|
 | 1 per second | Escapement, Screener, Cruiser, Carrier, Basalt, Monolith, Pincer, Husk, all elites but The Aces, all bosses (one with many parts counts as one ship) |
 | 1 every 2 seconds | Gunship, Shield tender, Torpedo bomber, Veil, Fire ship, Bulwark, Splitter, Monitor, Aegis, Corsair, Escort carrier, Assault gunship, Swarm frigate, Pendulum, Sundial, Hourglass, Flint, Obelisk, Sickle, Spindle, The Aces |
-| None | Drone, Thief, Strike craft, Dart, Leech, Breacher, Cutter, Phantom, Jammer, Welder, Minelayer, Missile frigate, Lancer, Freighter, Tether pair, Shard, Barb, Tick, and the Battle carrier, Geode, Harrow, Colossus and Maw without their turrets |
+| None | Drone, Thief, Strike craft, Dart, Leech, Breacher, Cutter, Phantom, Jammer, Welder, Minelayer, Missile frigate, Lancer, Freighter, Tether pair, Shard, Cairn, Barb, Tick, and the Battle carrier, Geode, Harrow, Colossus and Maw without their turrets |
 
 - Some of those without any sometimes use their main weapon against craft instead: Lancers, Missile frigates and Darts go for them, Phantoms and Jammers turn their guns, Cutters saw through what they touch, and mines also go off next to craft.
 
@@ -603,8 +621,9 @@ Heavy ships of stone with crystals in them. Nearly all of them have more armor t
 - **Obelisk:** stays about 880 px away. A line follows you for 2.2 seconds, stands still and turns bright for the last 0.7, and then the slugs fly along it.
 - **Monolith:** like a Bulwark, with a wall that nothing gets through. Its Spikes fly over that wall.
 - **Geode (rare):** the carrier. Shards that come back for as long as it is there, one Spike at a time, and two turrets and point defences with a hull of their own.
+- **Cairn (rare):** a boulder with more armor than any other normal enemy, and without a weapon. It flies right at you, and breaks into six Shards about 110 px away from your ship, or when it is destroyed. The Shards are the same either way, so the only question is where they come out.
 
-**How to beat them:** they turn slowly, so keep flying. Leave the line when it gets bright. Small weapons shoot down Spikes, and flying aside works too, because they are slow at first. Turn the Monolith around, or let a teammate go behind it.
+**How to beat them:** break a Cairn while it is far away, with plasma or energy, because kinetic only does half to its armor. A decoy makes it break too. Most ships are faster, so you can also deal with the others first. They turn slowly, so keep flying. Leave the line when it gets bright. Small weapons shoot down Spikes, and flying aside works too, because they are slow at first. Turn the Monolith around, or let a teammate go behind it.
 
 ### Insectoids
 
@@ -914,7 +933,7 @@ Most walls can't be destroyed. Blocks of 2 × 2 squares next to a corridor can (
 - **Crew decks:** loose cables hang across the corridor in two places, and inside them the rules of a nebula count too.
 - **Live cables:** two of them across the corridor. They flicker for 1.2 seconds and then spark for 0.6 seconds every 11.2 seconds, which does 15 energy damage to everyone who touches them, enemies too.
 
-**Wreck field:** a few winding paths lead from the left side through debris that fills everything else, with 200 px or more of it between two paths. They are mostly 1,100 px wide or more, with a short narrow place now and then (never below 480 px). Side ways end in pockets where the lifepods wait. A pod can only be seen from within 500 px, but every 15 seconds it calls, and a faint green ring grows somewhere within 300 px of it. Once found it has an arrow, and enemies attack it (60 hull). When the time is up the pods that are left are lost.
+**Wreck field:** a few winding paths lead from the left side through debris that fills everything else, with 200 px or more of it between two paths. They are mostly 1,100 px wide or more, with a short narrow place now and then (never below 480 px). Side ways end in pockets where the lifepods wait. A pod can only be seen from within 500 px, but every 15 seconds it calls, and a faint green ring grows somewhere within 300 px of it. Once found it has an arrow. Nothing can hit it or bump into it, and enemies leave it alone. When the time is up the pods that are left are lost.
 
 ## What more players change
 

@@ -56,9 +56,6 @@ msgid "Page {0}/{1}"
 msgstr "Page {0}/{1}"
 
 #: scripts/AugmentScreen.cs
-msgid "Your ship"
-msgstr "Votre vaisseau"
-
 msgid "Storage: {0} of {1}"
 msgstr "Réserve : {0} sur {1}"
 
@@ -104,6 +101,21 @@ msgstr "Ressac"
 
 msgid "Recycler"
 msgstr "Recycleur"
+
+msgid "Finisher"
+msgstr "Coup de grâce"
+
+msgid "Blind side"
+msgstr "Angle mort"
+
+msgid "Rampage"
+msgstr "Carnage"
+
+msgid "Suppression"
+msgstr "Suppression"
+
+msgid "Bypass"
+msgstr "Contournement"
 
 msgid "Heavy rounds"
 msgstr "Obus lourds"
@@ -237,6 +249,21 @@ msgstr "Attire les autres ennemis vers celui qui est touché"
 msgid "{0} power for each destroyed missile or craft, and ammo for every {1}"
 msgstr "{0} d'énergie par missile ou appareil, munitions tous les {1}"
 
+msgid "{0}% more damage to enemies with less than {1}% hull"
+msgstr "{0} % de dégâts en plus aux ennemis à moins de {1} % de coque"
+
+msgid "{0}% more damage to enemies that face away from you"
+msgstr "{0} % de dégâts en plus aux ennemis qui vous tournent le dos"
+
+msgid "Each destroyed enemy adds {0}% damage for {1} s, up to {2}%"
+msgstr "Chaque ennemi détruit : +{0} % de dégâts pendant {1} s, max. {2} %"
+
+msgid "Guns of enemies that it hits do {0}% less damage for {1} s"
+msgstr "Les armes des ennemis touchés font {0} % de dégâts en moins, {1} s"
+
+msgid "{0}% of its damage skips shield and armor"
+msgstr "{0} % des dégâts ignorent bouclier et blindage"
+
 msgid "50% more damage"
 msgstr "50 % de dégâts en plus"
 
@@ -330,14 +357,17 @@ msgstr "Tous les styles"
 msgid "Styles: {0}"
 msgstr "Styles : {0}"
 
-msgid "no steady beams"
-msgstr "sauf rayons continus"
+msgid "only weapons that do damage, no steady beams"
+msgstr "armes à dégâts seulement, sauf rayons continus"
+
+msgid "only weapons that do damage"
+msgstr "armes qui font des dégâts seulement"
 
 msgid "only kinetic weapons and missiles"
 msgstr "armes cinétiques et missiles seulement"
 
 msgid "only medium and large"
-msgstr "moyens et grands seulement"
+msgstr "sauf petites"
 
 msgid "only steady beams"
 msgstr "rayons continus seulement"
@@ -346,10 +376,22 @@ msgid "only lightning"
 msgstr "foudre seulement"
 
 msgid "only small"
-msgstr "petites seulement"
+msgstr "petites"
 
 msgid "only weapons that help others"
 msgstr "armes qui aident seulement"
+
+msgid "Missile, kinetic Bullet and Artillery"
+msgstr "Missile, balle et artillerie cinétiques"
+
+msgid "damage, no steady beams"
+msgstr "dégâts, non continu"
+
+msgid "does damage"
+msgstr "avec dégâts"
+
+msgid "only ones that help"
+msgstr "aide seulement"
 
 msgid "Fits on nothing that you have right now"
 msgstr "Ne va sur rien de ce que vous avez"
@@ -637,6 +679,10 @@ msgstr "Plasma : forte contre la coque"
 msgid "{0} ({1} left)"
 msgstr "{0} ({1} restants)"
 
+#: scripts/DistressCallTrick.cs
+msgid "A prime enemy calls for help. Destroy it before anybody comes"
+msgstr "Un ennemi alpha appelle à l'aide. Détruisez-le avant l'arrivée des renforts"
+
 #: scripts/EndingPages.cs
 msgid "Next"
 msgstr "Suivant"
@@ -906,6 +952,9 @@ msgstr "Il s'est tenu devant une ville humaine pendant soixante ans, et personne
 msgid "If you hold an ear against it, you hear names. It still calls its pilots home every evening."
 msgstr "Si vous y collez l'oreille, vous entendez des noms. Elle rappelle encore ses pilotes chaque soir."
 
+msgid "Six of them held on to each other when the tuning began. They still do, for as long as they can."
+msgstr "Six d'entre eux se sont accrochés les uns aux autres quand l'accordage a commencé. Ils tiennent encore, tant qu'ils peuvent."
+
 msgid "Insectoids"
 msgstr "Insectoïdes"
 
@@ -1071,11 +1120,11 @@ msgid "{0} (transport {1}%)"
 msgstr "{0} (transport {1} %)"
 
 #: scripts/EventScreen.cs
-msgid "You decide for the party"
-msgstr "Vous décidez pour le groupe"
+msgid "Vote on what to do: {0} of {1} voted"
+msgstr "Votez pour la suite : {0} sur {1} ont voté"
 
-msgid "Click to suggest, the leader decides"
-msgstr "Cliquez pour proposer, le chef décide"
+msgid "Vote on what to do: {0} of {1} voted, the host breaks ties"
+msgstr "Votez pour la suite : {0} sur {1} ont voté, l'hôte départage les égalités"
 
 msgid "  ({0}%: a fight)"
 msgstr "  ({0} % : un combat)"
@@ -1229,6 +1278,12 @@ msgstr "le menu"
 
 msgid "item {0}"
 msgstr "objet {0}"
+
+msgid "Jumps 450 px toward the mouse"
+msgstr "Saute de 450 px vers la souris"
+
+msgid "Jumps 450 px the way you steer"
+msgstr "Saute de 450 px là où vous dirigez"
 
 #: scripts/FightIntro.cs
 msgid "Wave {0}"
@@ -1469,6 +1524,15 @@ msgstr "Dans votre réserve : {0}"
 msgid "Stored augments: {0}"
 msgstr "Augments en réserve : {0}"
 
+msgid "Put on the ship"
+msgstr "Installer"
+
+msgid "Doesn't fit your ship"
+msgstr "Ne va pas sur ce vaisseau"
+
+msgid "Move"
+msgstr "Déplacer"
+
 #: scripts/Harvester.cs
 msgid "It is choking! Hit it now"
 msgstr "Il s'étouffe ! Frappez maintenant"
@@ -1491,10 +1555,6 @@ msgstr "{0} ({1} restants{2})"
 #: scripts/ItemBar.cs
 msgid "{0} left"
 msgstr "reste {0}"
-
-#: scripts/ItemCard.cs
-msgid "Augment"
-msgstr "Augment"
 
 #: scripts/ItemComparison.cs
 msgid "free slot"
@@ -1658,6 +1718,9 @@ msgstr "Blindage"
 msgid "Shield"
 msgstr "Bouclier"
 
+msgid "Your ship"
+msgstr "Votre vaisseau"
+
 msgid "Enemies and other players"
 msgstr "Ennemis et autres joueurs"
 
@@ -1710,12 +1773,16 @@ msgstr "Avec {0} d'entre eux, vous comprendrez un de leurs objets de plus"
 msgid "Story"
 msgstr "Histoire"
 
+#: scripts/MapButton.cs
+msgid "Map"
+msgstr "Carte"
+
 #: scripts/MapScreen.cs
 msgid "A fight. Everyone gets credits and picks a reward."
 msgstr "Un combat. Chacun reçoit des crédits et choisit une récompense."
 
-msgid "Something happens, and the leader decides what to do."
-msgstr "Il se passe quelque chose, et le chef décide quoi faire."
+msgid "Something happens, and everyone votes on what to do."
+msgstr "Il se passe quelque chose, et tout le monde vote pour la suite."
 
 msgid "A strong enemy. More credits and better rewards."
 msgstr "Un ennemi puissant. Plus de crédits et de meilleures récompenses."
@@ -1835,12 +1902,6 @@ msgstr "{0} {1} crédits"
 msgid "+{0} for {1} credits"
 msgstr "+{0} pour {1} crédits"
 
-msgid "Put on the ship"
-msgstr "Installer"
-
-msgid "Doesn't fit your ship"
-msgstr "Ne va pas sur ce vaisseau"
-
 msgid "Sell for {0}"
 msgstr "Vendre : {0}"
 
@@ -1867,6 +1928,9 @@ msgstr "Vaisseaux de l'Accord"
 #: scripts/MountPicker.cs
 msgid "Click the place where it should go"
 msgstr "Cliquez sur l'emplacement voulu"
+
+msgid "What is already there takes its place"
+msgstr "Ce qui s'y trouve déjà prend sa place"
 
 msgid "What it replaces goes into your storage"
 msgstr "Ce qu'il remplace va dans votre réserve"
@@ -2441,6 +2505,73 @@ msgstr "Prêt"
 msgid "Not ready"
 msgstr "Pas prêt"
 
+#: scripts/PrimeTricks.cs
+msgid "Battle orders"
+msgstr "Ordres de bataille"
+
+msgid "others near it fire faster"
+msgstr "les autres tirent plus vite près de lui"
+
+msgid "Hot guns"
+msgstr "Canons brûlants"
+
+msgid "weak while its guns cool"
+msgstr "faible quand ses canons refroidissent"
+
+msgid "Self-repair"
+msgstr "Autoréparation"
+
+msgid "repairs itself when left alone"
+msgstr "se répare si on le laisse tranquille"
+
+msgid "Last stand"
+msgstr "Baroud d'honneur"
+
+msgid "closes its plates near the end"
+msgstr "ferme ses plaques vers la fin"
+
+msgid "Avenger"
+msgstr "Vengeur"
+
+msgid "stronger with every loss near it"
+msgstr "plus fort à chaque perte près de lui"
+
+msgid "Blood bond"
+msgstr "Lien de sang"
+
+msgid "shares its damage with another"
+msgstr "partage ses dégâts avec un autre"
+
+msgid "Adaptive plating"
+msgstr "Blindage adaptatif"
+
+msgid "gets used to one kind of damage"
+msgstr "s'habitue à un type de dégâts"
+
+msgid "Decoys"
+msgstr "Leurres"
+
+msgid "makes two images of itself"
+msgstr "crée deux images de lui-même"
+
+msgid "Static field"
+msgstr "Champ statique"
+
+msgid "ships near it charge half as fast"
+msgstr "près de lui, on recharge deux fois moins vite"
+
+msgid "Distress call"
+msgstr "Appel de détresse"
+
+msgid "calls for help when it is hurt"
+msgstr "appelle à l'aide quand il est touché"
+
+msgid "Vendetta"
+msgstr "Vendetta"
+
+msgid "hunts whoever hurts it the most"
+msgstr "chasse celui qui le blesse le plus"
+
 #: scripts/Radio.cs
 msgid "Swarm"
 msgstr "Essaim"
@@ -2618,6 +2749,12 @@ msgstr "Géode"
 
 msgid "A Geode, full of Shards"
 msgstr "Une Géode, pleine d'Éclats"
+
+msgid "Cairn"
+msgstr "Cairn"
+
+msgid "A Cairn. Break it before it is close"
+msgstr "Un Cairn. Brisez-le avant qu'il soit proche"
 
 msgid "Barbs"
 msgstr "Épines"
@@ -3300,8 +3437,8 @@ msgid "Shots take {0} times the ammo"
 msgstr "Les tirs prennent {0} fois plus de munitions"
 
 #: scripts/ShipLayout.cs
-msgid "Buy a new ship on the left. It is empty, but comes with credits and a shop."
-msgstr "Achetez un nouveau vaisseau à gauche. Il est vide, mais vient avec des crédits et une boutique."
+msgid "Buy a new ship on the left. It is empty and comes with credits, or has your old items."
+msgstr "Achetez un nouveau vaisseau à gauche. Il est vide et vient avec des crédits, ou il a vos anciens objets."
 
 #: scripts/ShipOffer.cs
 msgid "Look at another ship"
@@ -3313,8 +3450,36 @@ msgstr "Nouveau vaisseau : {0}, {1} crédits\n"
 msgid "Empty, but with {0} credits and a shop"
 msgstr "Vide, mais avec {0} crédits et une boutique"
 
-msgid "What was on your old ship is gone. Upgrades and an opened large mount stay"
-msgstr "Ce qui était sur l'ancien vaisseau est perdu. Les améliorations et un grand emplacement ouvert restent"
+msgid "Without what was on your old ship. Upgrades and an opened large mount stay"
+msgstr "Sans ce qui était sur l'ancien vaisseau. Les améliorations et un grand emplacement ouvert restent"
+
+msgid "With your old items: you get {0} credits"
+msgstr "Avec vos anciens objets : +{0} crédits"
+
+msgid "With your old items: {0} credits"
+msgstr "Avec vos anciens objets : {0} crédits"
+
+msgid "{0} of {1} items fit, the others are stored"
+msgstr "{0} objets sur {1} montés, le reste en stock"
+
+msgid "Everything that was on your old ship"
+msgstr "Tout ce qui était sur l'ancien vaisseau"
+
+msgid "The ship and all of these at their full price, minus the {0} credits of an empty one:"
+msgstr "Le vaisseau et tous ces objets au prix fort, moins les {0} crédits d'un vaisseau vide :"
+
+#: scripts/ShipPage.cs
+msgid "Drag things between the ship and your storage, or click one"
+msgstr "Faites glisser les objets entre le vaisseau et la réserve, ou cliquez sur l'un d'eux"
+
+msgid "Pick something to move it"
+msgstr "Choisissez un objet pour le déplacer"
+
+msgid "Weapons and augments"
+msgstr "Armes et augments"
+
+msgid "Equipment and storage"
+msgstr "Équipement et réserve"
 
 #: scripts/Shop.cs
 msgid " (click to change)"
@@ -4003,9 +4168,6 @@ msgstr "Bouclier plein"
 
 msgid "Your shield is also full when they save you"
 msgstr "Votre bouclier est aussi plein quand elles vous sauvent"
-
-msgid "Last stand"
-msgstr "Baroud d'honneur"
 
 msgid "All your weapons fire twice as fast for 6 seconds after it"
 msgstr "Toutes vos armes tirent ensuite deux fois plus vite pendant 6 secondes"
@@ -4725,9 +4887,6 @@ msgstr "La fumée est si épaisse que le cargo doit demander où il est. Quand e
 
 msgid "a smoke screen"
 msgstr "un écran de fumée"
-
-msgid "Distress call"
-msgstr "Appel de détresse"
 
 msgid "A freighter is calling for help. Its engines are dead, and something is moving around it."
 msgstr "Un cargo appelle à l'aide. Ses moteurs sont morts, et quelque chose bouge autour de lui."
@@ -5897,9 +6056,6 @@ msgstr "Répare 22 de coque, une fois"
 msgid "Teleporter"
 msgstr "Téléporteur"
 
-msgid "Jumps 450 px toward the mouse"
-msgstr "Saute de 450 px vers la souris"
-
 msgid "Directed shield"
 msgstr "Bouclier dirigé"
 
@@ -6627,6 +6783,10 @@ msgstr "Détruisez-le, et les petites armes ratent un moment"
 #: enemies/bulwark.tscn
 msgid "Shoot it from behind"
 msgstr "Tirez-lui dessus par derrière"
+
+#: enemies/cairn.tscn
+msgid "Breaks into six Shards when it is close. Destroy it far away"
+msgstr "Se brise en six Éclats quand il est proche. Détruisez-le de loin"
 
 #: enemies/capital_core.tscn
 msgid "Protected until the rest is gone"

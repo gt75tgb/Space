@@ -60,7 +60,7 @@ public partial class RunManager : Node
 	// until the first screen of a run.
 	private Dictionary<string, int> _logged;
 
-	// Player ID -> the map node they vote for, or the event choice they suggest,
+	// Player ID -> the map node or the choice of an event that they vote for,
 	// see GetSuggestion
 	public Dictionary<long, int> Suggestions { get; } = new();
 
@@ -140,6 +140,11 @@ public partial class RunManager : Node
 			? index
 			: null;
 
+		// The numbers of these change with the party, so everybody forgets them
+		var choices = CurrentPhase == Phase.Event
+			? Suggestions.Select(pair => (pair.Key, ReadSuggestion(pair.Value).Index, ReadSuggestion(pair.Value).PlayerId)).ToArray()
+			: Array.Empty<(long, int, long)>();
+
 		// Gone again before they were really back
 		if (!State.SetAway(id, wasReady, vote, CurrentPhase == Phase.Encounter))
 		{
@@ -148,6 +153,12 @@ public partial class RunManager : Node
 		}
 
 		BroadcastState();
+
+		foreach (var (voter, choice, about) in choices)
+		{
+			if (State.Players.ContainsKey(voter) && (about == 0 || State.Players.ContainsKey(about)))
+				Rpc(MethodName.ReceiveSuggestion, voter, GetSuggestion(choice, about));
+		}
 
 		// The only one who fights has left
 		if (CurrentPhase == Phase.Encounter && State.IsDuelLost && !State.IsPartyDestroyed)
@@ -169,6 +180,7 @@ public partial class RunManager : Node
 		{
 			StartFightWhenAllReady();
 			TravelWhenAllVoted();
+			ChooseWhenAllVoted();
 			return;
 		}
 
@@ -276,6 +288,7 @@ public partial class RunManager : Node
 		// Only now, because everything above has to arrive before the next stop
 		_arriving.Remove(id);
 		TravelWhenAllVoted();
+		ChooseWhenAllVoted();
 		OnLobbyUpdated();
 	}
 
@@ -567,6 +580,13 @@ public partial class RunManager : Node
 		return index + place * MostChoices;
 	}
 
+	private (int Index, long PlayerId) ReadSuggestion(int suggestion)
+	{
+		int place = suggestion / MostChoices;
+
+		return (suggestion % MostChoices, place == 0 ? 0 : State.Players.Keys.Order().ElementAtOrDefault(place - 1));
+	}
+
 	// Host only. The state has to be sent first, because the next screen
 	// reads it.
 	private void ChangePhase(Phase phase)
@@ -743,20 +763,18 @@ public partial class RunManager : Node
 			return;
 		}
 
-		TravelToWinner();
+		TravelTo(FindWinner());
 	}
 
-	private void TravelToWinner()
+	// What has the most votes. In a tie it is what the host wants.
+	private int FindWinner()
 	{
-		// The stop with the most votes. In a tie it is the one that the host wants.
-		int winner = State.Players.Keys
+		return State.Players.Keys
 			.GroupBy(id => Suggestions[id])
 			.OrderByDescending(votes => votes.Count())
 			.ThenByDescending(votes => votes.Contains(1))
 			.First()
 			.Key;
-
-		TravelTo(winner);
 	}
 
 	private void TravelTo(int index)
@@ -968,10 +986,12 @@ public partial class RunManager : Node
 		}
 	}
 
-	// In a market, or anywhere else for players whose ship was destroyed
-	public void BuyShip(int shipId)
+	// In a market, or anywhere else for players whose ship was destroyed. Those can also get
+	// back what was on it. That is in the same number, because a message with more in it would
+	// break playing together with older builds, which don't know such a ship and ignore it.
+	public void BuyShip(int shipId, bool withItems = false)
 	{
-		RpcId(1, MethodName.RequestShip, shipId);
+		RpcId(1, MethodName.RequestShip, withItems ? -1 - shipId : shipId);
 	}
 
 	// RunState.SendAmount at a time
@@ -985,10 +1005,14 @@ public partial class RunManager : Node
 	{
 		long id = Seats.GetAsker(Multiplayer);
 		bool isMarket = IsAt(id, Phase.Market);
+		bool withItems = shipId < 0;
+
+		if (withItems)
+			shipId = -1 - shipId;
 
 		if (Multiplayer.IsServer() &&
 			(isMarket || IsAt(id, Phase.Reward)) &&
-			State.TryBuyShip(id, shipId, isMarket, State.CreateRandom(SeedUse.NewShip)))
+			State.TryBuyShip(id, shipId, isMarket, withItems, State.CreateRandom(SeedUse.NewShip)))
 		{
 			BroadcastState();
 		}
@@ -1042,11 +1066,29 @@ public partial class RunManager : Node
 		RpcId(1, MethodName.RequestEquip, itemId);
 	}
 
-	// Only in an arena
-	public void EquipStoredAt(int itemId, int place)
+	// Place is RunState.ToMount
+	public void EquipStoredAt(int itemId, int place) => MoveItem(itemId, RunState.ItemStorage, place - 1);
+
+	// In the place of an augment: it is about an item. An own message would break playing together
+	// with older builds, which just ignore this.
+	private const int ItemMove = -100;
+
+	// From and to are a mount or the storage (RunState.ItemStorage). What is there takes its place.
+	public void MoveItem(int itemId, int from, int to)
 	{
-		SendPlaces(new[] { place });
-		EquipStored(itemId);
+		if (to == RunState.ItemStorage)
+		{
+			StoreItem(from);
+		}
+		else if (from == RunState.ItemStorage && State.IsArena)
+		{
+			SendPlaces(new[] { RunState.ToMount(to) });
+			EquipStored(itemId);
+		}
+		else
+		{
+			RpcId(1, MethodName.RequestMoveAugment, ItemMove, from, to, itemId);
+		}
 	}
 
 	// Host only: where players want what they ask for next, see SendPlaces
@@ -1086,10 +1128,10 @@ public partial class RunManager : Node
 			(IsAt(playerId, Phase.Market) || (IsAt(playerId, Phase.Reward) && State.IsFittingOut(playerId)));
 	}
 
-	// There is nothing to buy in an arena, but what is on the ship can be changed between waves
+	// Any time between two fights, because the user wants that
 	private bool CanChangeEquipment(long playerId)
 	{
-		return CanTrade(playerId) || (Multiplayer.IsServer() && CurrentPhase == Phase.Reward && State.IsArena);
+		return CanTrade(playerId) || (CanChangeAugments(playerId) && State.Players[playerId].HasShip);
 	}
 
 	// Players only say what they want. The host looks up the price and checks
@@ -1130,7 +1172,7 @@ public partial class RunManager : Node
 		if (CanChangeEquipment(Seats.GetAsker(Multiplayer)) &&
 			State.TryStore(Seats.GetAsker(Multiplayer), mountId))
 		{
-			BroadcastState();
+			FinishChange();
 		}
 	}
 
@@ -1143,7 +1185,7 @@ public partial class RunManager : Node
 				itemId,
 				TakePlaces(Seats.GetAsker(Multiplayer)).FirstOrDefault()))
 		{
-			BroadcastState();
+			FinishChange();
 		}
 	}
 
@@ -1287,7 +1329,7 @@ public partial class RunManager : Node
 		OpenStop(Phase.Reward);
 	}
 
-	// The leader decides, everyone else suggests it.
+	// A vote, which can be changed until everyone has voted, like on the map.
 	// Player is for choices that only one of them does, 0 for all others.
 	public void ChooseInEvent(int index, long playerId = 0)
 	{
@@ -1297,19 +1339,39 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestChoice(int index, long playerId)
 	{
-		if (!Multiplayer.IsServer() || CurrentPhase != Phase.Event)
-			return;
+		long id = Seats.GetAsker(Multiplayer);
 
-		if (!SenderIsLeader())
+		if (!Multiplayer.IsServer() ||
+			CurrentPhase != Phase.Event ||
+			!State.Players.ContainsKey(id) ||
+			!State.CanChoose(index, playerId))
 		{
-			Rpc(
-				MethodName.ReceiveSuggestion,
-				Seats.GetAsker(Multiplayer),
-				GetSuggestion(index, playerId)
-			);
 			return;
 		}
 
+		Rpc(MethodName.ReceiveSuggestion, id, GetSuggestion(index, playerId));
+		ChooseWhenAllVoted();
+	}
+
+	// Host only. Also reached when somebody leaves, so the rest never wait for them.
+	private void ChooseWhenAllVoted()
+	{
+		if (CurrentPhase != Phase.Event || State.IsEventDecided || _arriving.Count > 0)
+			return;
+
+		// What it needs can be in a storage by now
+		foreach (var (voter, suggestion) in Suggestions.ToArray())
+		{
+			var (choice, about) = ReadSuggestion(suggestion);
+
+			if (!State.CanChoose(choice, about))
+				Rpc(MethodName.ReceiveSuggestion, voter, NoNode);
+		}
+
+		if (!State.Players.Keys.All(Suggestions.ContainsKey))
+			return;
+
+		var (index, playerId) = ReadSuggestion(FindWinner());
 		Random random = State.CreateRandom(SeedUse.Choice, State.EventPage * MostChoices + index);
 
 		if (!State.TryChoose(index, playerId, random))
@@ -1423,7 +1485,7 @@ public partial class RunManager : Node
 	}
 
 	// On the map the run was saved before this
-	private void FinishAugments()
+	private void FinishChange()
 	{
 		if (CurrentPhase == Phase.Map)
 			SavedRun.Save(State);
@@ -1443,8 +1505,16 @@ public partial class RunManager : Node
 	{
 		long id = Seats.GetAsker(Multiplayer);
 
+		if (augment == ItemMove)
+		{
+			if (CanChangeEquipment(id) && State.TryMoveItem(id, without, from, to))
+				FinishChange();
+
+			return;
+		}
+
 		if (CanChangeAugments(id) && State.TryMoveAugment(id, (Augment)augment, from, to, (Augment)without))
-			FinishAugments();
+			FinishChange();
 	}
 
 	// The free one after strong enemies. Place is where it goes (RunState.ToMount, ToStorage),
@@ -1635,6 +1705,24 @@ public partial class RunManager : Node
 	// The linked guns share a number with the utility items. An older host then only sees the
 	// active gun, instead of not understanding the message at all.
 	private const int LinkedShift = 8;
+	private const int LinkedBits = 0xffff;
+
+	// Above them, in one of so many directions, and 0 for none. Only there while a teleporter is
+	// pressed, because the big guns wait on an older host for as long.
+	private const int JumpShift = 24;
+	private const int JumpWays = 127;
+
+	private static int WriteJumpWay(Vector2 way)
+	{
+		return way == Vector2.Zero ? 0 : (Mathf.PosMod(Mathf.RoundToInt(way.Angle() / Mathf.Tau * JumpWays), JumpWays) + 1) << JumpShift;
+	}
+
+	private static Vector2 ReadJumpWay(int utilities)
+	{
+		int number = (utilities >> JumpShift) & JumpWays;
+
+		return number == 0 ? Vector2.Zero : Vector2.FromAngle((number - 1) * Mathf.Tau / JumpWays);
+	}
 
 	public void SendInput(ShipInput input)
 	{
@@ -1646,7 +1734,7 @@ public partial class RunManager : Node
 			input.Aim,
 			input.Fire,
 			input.Weapon,
-			input.Utilities | (input.Linked << LinkedShift),
+			input.Utilities | (input.Linked << LinkedShift) | WriteJumpWay(input.JumpWay),
 			input.ChargesShield,
 			input.Special,
 			input.Focuses
@@ -1686,7 +1774,8 @@ public partial class RunManager : Node
 				chargesShield,
 				special,
 				focuses,
-				utilities >> LinkedShift
+				(utilities >> LinkedShift) & LinkedBits,
+				ReadJumpWay(utilities)
 			)
 		);
 	}

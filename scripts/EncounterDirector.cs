@@ -77,7 +77,8 @@ public class EncounterDirector
 	// don't have to.
 	public bool MayAttack(Enemy enemy)
 	{
-		if (!enemy.TakesTurns || _turns.ContainsKey(enemy))
+		// Images would take the turns of real ones
+		if (enemy.IsImage || !enemy.TakesTurns || _turns.ContainsKey(enemy))
 			return true;
 
 		int limit = TurnsAtOnce[Mathf.Clamp(_run.Ships.Count, 1, TurnsAtOnce.Length) - 1];

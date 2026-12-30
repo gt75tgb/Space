@@ -69,7 +69,7 @@ public partial class CounterMissile : Bullet
 	// What it is made for. Everything else that flies is ignored.
 	private static bool IsPrey(Enemy enemy)
 	{
-		if (!enemy.IsAlive || enemy.IsFriendly || enemy.IsObstacle)
+		if (!enemy.IsAlive || enemy.IsFriendly || enemy.IsObstacle || enemy.IsImage)
 			return false;
 
 		return enemy is Missile or WingCraft ||

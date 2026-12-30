@@ -176,6 +176,36 @@ def show_weapons(fights):
                 if size == "Small" else "")
 
 
+def show_primes(fights):
+    found = defaultdict(list)
+
+    for fight in fights:
+        # Fights from before there were tricks don't have it
+        for prime in fight.get("Primes") or []:
+            found[prime["Trick"]].append((prime, fight))
+
+    rows = []
+
+    for trick, entries in sorted(found.items()):
+        # Every fight only once, also when two of them were there
+        there = {id(fight): fight for _, fight in entries}.values()
+        players = [player for fight in there for player in fight["Players"]]
+        gone = [prime["Seconds"] for prime, _ in entries if prime["IsDestroyed"]]
+
+        rows.append([
+            trick,
+            few(len(entries)),
+            share(len(gone), len(entries)),
+            f"{sum(gone) / len(gone):.0f} s" if gone else "-",
+            share(sum(fight["IsWon"] for fight in there), len(there)),
+            share(sum(player["HullLost"] for player in players), sum(player["MaxHull"] for player in players)),
+        ])
+
+    if rows:
+        table("Prime enemies by trick", ["", "Seen", "Destroyed", "After", "Fights won", "Hull lost"], rows,
+              "Hull lost is in the whole fight, for one player, as a part of its hull.")
+
+
 def show_upgrades(runs):
     found = defaultdict(lambda: [0, 0])
 
@@ -240,6 +270,7 @@ def main():
     show_runs(runs)
     show_fights(fights, options.mode)
     show_weapons(fights)
+    show_primes(fights)
     show_upgrades(runs)
     show_augments(runs)
 

@@ -41,7 +41,15 @@ public static class GameData
 		EnemyRole Role,
 		bool Counts,
 		bool IsDrone,
-		bool IsFriendly);
+		bool IsFriendly,
+
+		// The rest is for the tricks of prime enemies, see PrimeTricks
+		float MaxHull,
+		bool HasGuns,
+		bool HasLasers,
+		bool EndsWithBang,
+		bool CanHaveImages,
+		bool IsPair);
 
 	// For things without a hitbox of their own
 	private const float NormalBodySize = 100f;
@@ -145,6 +153,7 @@ public static class GameData
 
 		// The numbers are part of the scene, so open it once to look
 		Enemy enemy = scene.Instantiate<Enemy>();
+		var parts = enemy.FindChildren("*", "Node2D", true, false);
 
 		info = new EnemyInfo(
 			Enemy.GetName(scene.ResourcePath),
@@ -157,7 +166,13 @@ public static class GameData
 			enemy.Role,
 			enemy.Counts,
 			enemy is Drone,
-			enemy.IsFriendly
+			enemy.IsFriendly,
+			enemy.MaxHull,
+			parts.OfType<GunMountScript>().Any(),
+			enemy.HasNode("Lasers") || parts.OfType<GrowingBeamGun>().Any(),
+			enemy is Splitter or Cairn or FireShip or Dart,
+			enemy is Gunship or AssaultGunship or Flint,
+			enemy is TetherShip
 		);
 		enemy.Free();
 		_enemies[scene.ResourcePath] = info;

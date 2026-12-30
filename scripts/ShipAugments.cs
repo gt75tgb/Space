@@ -25,6 +25,7 @@ public sealed class ShipAugments
 		public float Pull;
 		public double ColdUntil;
 		public bool IsNewlyCold;
+		public bool IsNewlyWeak;
 
 		// For every weapon with a Grudge, by its mount
 		public readonly Dictionary<int, (double Since, double Until)> Grudges = new();
@@ -52,6 +53,9 @@ public sealed class ShipAugments
 	private float _siphoned;
 	private int _recycled;
 	private int _reloads;
+
+	// For every weapon with a Rampage, by its mount
+	private readonly Dictionary<int, (float Bonus, double Until)> _rampages = new();
 
 	private Attacker Self => new(_ship.OwnerId, Attacker.Augment);
 
@@ -110,6 +114,15 @@ public sealed class ShipAugments
 		if (Has(Augment.Ambush, itemId) && enemy.LifePart >= AugmentRules.AmbushLife)
 			factor += AugmentRules.AmbushDamage;
 
+		if (Has(Augment.Finisher, itemId) && enemy.Hull < enemy.MaxHull * AugmentRules.FinisherHull)
+			factor += AugmentRules.FinisherDamage;
+
+		if (Has(Augment.BlindSide, itemId) && IsBehind(enemy))
+			factor += AugmentRules.BlindSideDamage;
+
+		if (Has(Augment.Rampage, itemId))
+			factor += GetRampage(Attacker.GetMount(itemId));
+
 		if (Has(Augment.Grudge, itemId) &&
 			_marks.TryGetValue(enemy.Id, out Mark mark) &&
 			mark.Grudges.TryGetValue(Attacker.GetMount(itemId), out var grudge) &&
@@ -120,6 +133,25 @@ public sealed class ShipAugments
 		}
 
 		return factor;
+	}
+
+	// It counts from the ship, also for craft and missiles, so that players know where to fly
+	private bool IsBehind(Enemy enemy)
+	{
+		Vector2 ahead = Vector2.Up.Rotated(enemy.GlobalRotation);
+
+		return ahead.Dot(enemy.GlobalPosition.DirectionTo(_ship.GlobalPosition)) < AugmentRules.BlindSideBehind;
+	}
+
+	private float GetRampage(int mountId) =>
+		_rampages.TryGetValue(mountId, out var rampage) && _time < rampage.Until ? rampage.Bonus : 0f;
+
+	// How much of a hit goes past shield and armor. Nothing when there is neither.
+	public float GetBypass(int itemId, Enemy enemy)
+	{
+		bool isCovered = enemy.Armor > 0f || enemy.Shield is { Current: > 0f };
+
+		return isCovered && CanBeMarked(enemy) && Has(Augment.Bypass, itemId) ? AugmentRules.BypassPart : 0f;
 	}
 
 	// What an enemy has really lost: from its shield, and from armor and hull
@@ -156,6 +188,9 @@ public sealed class ShipAugments
 			mark.IsNewlyCold = true;
 		}
 
+		if (Has(Augment.Suppression, itemId))
+			mark.IsNewlyWeak = true;
+
 		if (Has(Augment.Grudge, itemId))
 		{
 			int mountId = Attacker.GetMount(itemId);
@@ -185,11 +220,24 @@ public sealed class ShipAugments
 		if (_marks.TryGetValue(enemy.Id, out Mark mark) && _time < mark.ColdUntil)
 			_deaths.Add(new Death(Augment.DeepFrost, enemy.Position, GetBlast(life * AugmentRules.SplinterPart), DamageKind.Kinetic));
 
+		if (enemy.Counts && Has(Augment.Rampage, itemId))
+			GoOn(Attacker.GetMount(itemId));
+
 		if (enemy.Counts && Has(Augment.ChainReaction, itemId))
 			_deaths.Add(new Death(Augment.ChainReaction, enemy.Position, GetBlast(life * AugmentRules.ChainPart), DamageKind.Normal));
 
 		if (enemy.Overkill > 0f && Has(Augment.Overkill, itemId))
 			_deaths.Add(new Death(Augment.Overkill, enemy.Position, enemy.Overkill * AugmentRules.OverkillPart, kind));
+	}
+
+	private void GoOn(int mountId)
+	{
+		float bonus = Mathf.Min(GetRampage(mountId) + AugmentRules.RampagePerKill, AugmentRules.RampageMost);
+
+		_rampages[mountId] = (bonus, _time + AugmentRules.RampageTime);
+
+		// The place of a target is the mount here, because only that weapon glows
+		Show(Augment.Rampage, bonus, _ship.Position, mountId);
 	}
 
 	// Also worth it for a drone, and never a bomb when a boss is gone
@@ -276,10 +324,12 @@ public sealed class ShipAugments
 			ShowOn(Augment.PlasmaFire, marks.Where(mark => mark.BurnSteps > 0));
 
 		ShowOn(Augment.DeepFrost, marks.Where(mark => mark.IsNewlyCold));
+		ShowOn(Augment.Suppression, marks.Where(mark => mark.IsNewlyWeak));
 
 		foreach (Mark mark in marks)
 		{
 			mark.IsNewlyCold = false;
+			mark.IsNewlyWeak = false;
 
 			if (mark.BurnSteps > 0)
 			{

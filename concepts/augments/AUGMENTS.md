@@ -49,6 +49,11 @@ C is common (200 credits), U uncommon (300), R rare (450).
 | Chain reaction | R | Missile, Artillery, Craft | | Destroyed enemies blow up, for 25% of their hull and armor |
 | Undertow | U | Missile, Artillery | | Pulls other enemies to the one that was hit |
 | Recycler | C | Missile, Bullet, Artillery, Craft | | 8 power for each destroyed missile or craft, and ammo for every 5 |
+| Finisher | C | All | not those that help | 100% more to enemies with less than 30% hull. Armor and shield don't matter |
+| Blind side | C | All | not those that help | 40% more to enemies that face away from the ship, also for its craft and missiles |
+| Rampage | R | All | not those that help | Each destroyed enemy adds 10% for 8 s, up to 80%, only for this weapon, which has a thin outline meanwhile. Every kill starts the time again. Missiles and craft don't count |
+| Suppression | U | All | not those that help | Guns of enemies that it hits do 20% less damage for 3 s, those of bosses 10%. Two of them don't add up |
+| Bypass | R | All | not those that help | 25% of the damage skips shield and armor. The plate of a Bulwark and the bubble of an Aegis still stop everything |
 | Heavy rounds | C | Bullet | medium, large | 50% more damage |
 | Piercing | U | Bullet | medium, large | Flies on through the first enemy |
 | Ranging | C | Bullet | medium, large | Every hit in a row adds 10%, up to 60% |
@@ -101,6 +106,7 @@ The last one that is offered can be anything, also in markets, so it may fit on 
 - Augments are dragged between slots, storage and Throw away. Clicking one and then the place does the same. Dropping one on another swaps them. Where it can go is marked.
 - Clicking a weapon on the ship shows its numbers and slots. Clicking a slot there opens the choice from the storage, or takes it out.
 - Whoever gets one picks the weapon on a picture of the ship, or the storage.
+- Every card says all rules about what it fits (`AugmentTexts.GetTarget`, or `GetShortTarget` where there is only one line), because the user wants that.
 - Small marks on the square of a weapon show how many slots are full.
 
 Utility items have no augments. They keep the choice between their two options.

@@ -62,6 +62,20 @@ public static class AugmentEffects
 				run.AddEffect(new PullRing(position, AugmentRules.PullRange));
 				break;
 
+			// Only this makes them weaker, also for the host
+			case Augment.Suppression:
+				foreach (Enemy enemy in FindTargets(run, targets))
+					enemy.Weaken(AugmentRules.WeakTime);
+
+				break;
+
+			case Augment.Rampage:
+				// Only the weapon itself, the targets are its mount
+				foreach (GunMountScript mount in ship.Mounts.Where(mount => mount.Gun != null && targets.Contains(mount.MountId)))
+					RampageOutline.Show(mount.Gun, strength / AugmentRules.RampageMost);
+
+				break;
+
 			case Augment.Recycler:
 				FightSounds.Play(FightSound.Collect, position, volume);
 				ClingingEffect.AddTo(ship, Effects.Load("res://weapons/effects/charging.tscn"), GlowSeconds);

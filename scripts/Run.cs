@@ -536,6 +536,10 @@ public partial class Run : Node2D
 				});
 				break;
 
+			case TwistView.Trick:
+				ShowTrick(-(long)place.X, (int)place.Y);
+				break;
+
 			case TwistView.GoalLost:
 				Encounter?.Goal.ShowLost();
 				break;
@@ -1071,6 +1075,14 @@ public partial class Run : Node2D
 			return;
 		}
 
+		// Nothing is there
+		if (body is Enemy { IsImage: true } image)
+		{
+			ship.FlyOn();
+			RemoveImage(image);
+			return;
+		}
+
 		// The same force acts on both, so both get the same damage. It goes
 		// right to the hull, and shields and armor don't help.
 		float damage = speed * GetBumpMass(ship, body) * DamagePerBumpSpeed;
@@ -1185,10 +1197,10 @@ public partial class Run : Node2D
 			.MinBy(other => other.Position.DistanceSquaredTo(point));
 	}
 
-	// Toward the mouse, null when everything is blocked.
+	// Where the player wants, null when everything is blocked. Older builds only send the aim.
 	private Vector2? FindTeleportTarget(Ship ship, float distance)
 	{
-		Vector2 direction = (ship.Aim - ship.Position).Normalized();
+		Vector2 direction = ship.JumpWay != Vector2.Zero ? ship.JumpWay : (ship.Aim - ship.Position).Normalized();
 
 		for (float length = distance; length <= distance * MaxTeleport; length += TeleportStep)
 		{
@@ -1732,11 +1744,13 @@ public partial class Run : Node2D
 		float toughness = 1f,
 		string title = "",
 		long ownerId = 0,
-		int chain = 0)
+		int chain = 0,
+		PrimeTrick trick = PrimeTrick.None,
+		bool isImage = false)
 	{
 		_lastEnemyId--;
 
-		return (Enemy)_enemySpawner.Spawn(new Godot.Collections.Dictionary
+		var enemy = (Enemy)_enemySpawner.Spawn(new Godot.Collections.Dictionary
 		{
 			["id"] = _lastEnemyId,
 			["scene"] = scene.ResourcePath,
@@ -1748,12 +1762,53 @@ public partial class Run : Node2D
 			["toughness"] = toughness,
 			["title"] = title,
 			["owner"] = ownerId,
-			["chain"] = chain
+			["chain"] = chain,
+			["trick"] = (int)trick,
+			["image"] = isImage
 		});
+
+		if (enemy.IsPrime && !isImage)
+			_runManager.Log?.AddPrime(enemy, FightTime);
+
+		return enemy;
 	}
 
 	// Host only. It belongs to another group from now on, see Enemy.Chain.
 	public void SendChain(Enemy enemy, int chain) => _runManager.SendChain(enemy.Id, chain);
+
+	// Host only. What the trick of a prime enemy does has changed, see Trick.State.
+	public void SendTrick(Enemy enemy, int state)
+	{
+		SendTwist(TwistView.Trick, new Vector2(-enemy.Id, state), 0f, 0f);
+	}
+
+	private void ShowTrick(long enemyId, int state)
+	{
+		if (_enemies.TryGetValue(enemyId, out Enemy enemy))
+			enemy.Trick?.Show(state);
+	}
+
+	// Host only. Looks like that enemy, but can't do anything.
+	public void SpawnImage(Enemy original, Vector2 place)
+	{
+		Enemy image = SpawnEnemy(
+			Effects.Load(original.SceneFilePath),
+			place,
+			original.Rotation,
+			original.Variant,
+			trick: original.TrickKind,
+			isImage: true
+		);
+
+		image.Original = original;
+	}
+
+	// Host only
+	public void RemoveImage(Enemy image)
+	{
+		if (RemoveEnemy(image))
+			Flash(image.Position, image.Size * 1.3f, Enemy.PrimeColor, BlastKind.Silent);
+	}
 
 	public void ShowChain(long enemyId, int chain)
 	{
@@ -1789,6 +1844,13 @@ public partial class Run : Node2D
 			bad.Build(copy);
 			title = copy.Title;
 		}
+
+		// Older hosts don't send these two
+		if (data.TryGetValue("trick", out Variant trick))
+			enemy.TrickKind = (PrimeTrick)trick.AsInt32();
+
+		if (data.TryGetValue("image", out Variant image))
+			enemy.IsImage = image.AsBool();
 
 		enemy.Setup(
 			this,
@@ -1872,6 +1934,12 @@ public partial class Run : Node2D
 	// Host only, when its hull is gone
 	public void DestroyEnemy(Enemy enemy)
 	{
+		if (enemy.IsImage)
+		{
+			RemoveImage(enemy);
+			return;
+		}
+
 		bool breaksApart = enemy.BreaksApart && _enemies.ContainsKey(enemy.Id);
 
 		// Before it is gone, because everybody makes the wreck out of what they still see
@@ -1887,8 +1955,13 @@ public partial class Run : Node2D
 		if (IsOpponent(enemy) && EnemyBook.Find(enemy.SceneFilePath) is { } known)
 			_runManager.State.AddDestroyed(known);
 
+		// What is left at the end of a fight comes here too
+		if (enemy.IsPrime && !enemy.IsAlive)
+			_runManager.Log?.EndPrime(enemy, FightTime);
+
 		Encounter.OnEnemyDestroyed(enemy);
 		enemy.OnDestroyed();
+		TellTricks(enemy);
 
 		if (enemy.Variant == EnemyVariant.Volatile)
 		{
@@ -1904,6 +1977,19 @@ public partial class Run : Node2D
 		// A wreck explodes a bit later, by itself
 		if (!breaksApart)
 			Flash(enemy.Position, enemy.WreckRadius, ExplosionColor);
+	}
+
+	// Some prime enemies get stronger when others are lost
+	private void TellTricks(Enemy lost)
+	{
+		if (!IsOpponent(lost) || !lost.Counts)
+			return;
+
+		foreach (Enemy enemy in _enemies.Values)
+		{
+			if (enemy.IsAlive)
+				enemy.Trick?.OnLoss(lost);
+		}
 	}
 
 	public void ShowWreck(long enemyId)

@@ -38,6 +38,7 @@ public static class Radio
 		["Obelisks"] = "Obelisks. Leave their line when it turns bright",
 		["Monoliths"] = "Monoliths. Get behind their wall",
 		["Geode"] = "A Geode, full of Shards",
+		["Cairn"] = "A Cairn. Break it before it is close",
 		["Barbs"] = "Barbs. Small, but each one has a laser",
 		["Sickles"] = "Sickles. Get out of their beams",
 		["Pincers"] = "A Pincer. One of its two lasers is always ready",

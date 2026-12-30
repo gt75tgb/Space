@@ -344,6 +344,7 @@ public class ArrivalPlanner
 			arrivals.Add(new Arrival(
 				unit.Enemy,
 				unit.Variant,
+				unit.Trick,
 				false,
 				false,
 				_encounter.PickHangarPlace(),
@@ -370,6 +371,7 @@ public class ArrivalPlanner
 			arrivals.Add(new Arrival(
 				units[i].Enemy,
 				units[i].Variant,
+				units[i].Trick,
 				wave.IsLeader,
 				wave.IsFixed,
 				middle + side * (i - (units.Count - 1) / 2f),
@@ -485,6 +487,7 @@ public class ArrivalPlanner
 			arrivals.Add(new Arrival(
 				units[i].Enemy,
 				units[i].Variant,
+				units[i].Trick,
 				false,
 				false,
 				place,
@@ -624,6 +627,7 @@ public class ArrivalPlanner
 				arrivals.Add(new Arrival(
 					unit.Enemy,
 					unit.Variant,
+					unit.Trick,
 					false,
 					false,
 					place,
@@ -643,6 +647,7 @@ public class ArrivalPlanner
 		arrivals.Add(new Arrival(
 			unit.Enemy,
 			unit.Variant,
+			unit.Trick,
 			false,
 			false,
 			FindPlace(wanted, GetSize(unit.Enemy), _isStart ? StartDistance : ShipRoom, arrivals),

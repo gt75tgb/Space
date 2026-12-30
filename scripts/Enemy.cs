@@ -20,10 +20,8 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	private const float PlatedPart = 0.6f;
 	private const float ChargedPart = 0.6f;
 
-	// What prime enemies get: more hull, armor and shield, more damage from their
-	// guns, and more missiles, mines and the like. They cost more threat for it.
-	private const float PrimeHealth = 1.8f;
-	private const float PrimeDamage = 1.25f;
+	// What prime enemies get: more missiles, mines and the like. How much more hull and
+	// damage says their trick, see PrimeTricks. They cost more threat for it.
 	private const float PrimeLaunchRate = 1.25f;
 	public const int PrimeCostFactor = 2;
 	public static readonly Color PrimeColor = new(1f, 0.2f, 0.32f);
@@ -230,6 +228,17 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 
 	public bool IsPrime => Variant == EnemyVariant.Prime;
 
+	// What is special about a prime one. Set before Setup.
+	public PrimeTrick TrickKind { get; set; }
+
+	// Does it, null for all others and for images
+	public Trick Trick { get; private set; }
+
+	// Only looks like the original: it hurts nobody, and any hit makes it disappear. Also set
+	// before Setup. Only the host knows the original.
+	public bool IsImage { get; set; }
+	public Enemy Original { get; set; }
+
 	// Somebody with a name, empty for all others
 	public string Title { get; private set; } = "";
 
@@ -403,10 +412,10 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	}
 
 	// Weapons that fire by themselves never aim at it, because that is for the players to do
-	public virtual bool LeftAlone => false;
+	public virtual bool LeftAlone => IsImage;
 
 	// Whether something at the edge of the screen points at it
-	public virtual bool HasArrow => Counts || IsFriendly;
+	public virtual bool HasArrow => Counts || IsFriendly || IsImage;
 
 	// For guns whose shots land somewhere, see MortarShell
 	public virtual float ShotDistance => 0f;
@@ -528,8 +537,20 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 
 		if (IsPrime)
 		{
-			toughness *= PrimeHealth;
+			toughness *= PrimeTricks.GetHealth(TrickKind);
 			LaunchInterval /= PrimeLaunchRate;
+		}
+
+		// After its hull, which has to be the same as that of the original
+		if (IsImage)
+		{
+			Counts = false;
+			Launches = null;
+		}
+		else if (PrimeTricks.Create(TrickKind) is { } trick)
+		{
+			Trick = trick;
+			Trick.Setup(run, this);
 		}
 
 		MaxHull *= toughness;
@@ -569,7 +590,10 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 
 			// Times what is there, because some ships have turned their guns down
 			if (IsPrime)
-				mount.Gun.DamageFactor *= PrimeDamage;
+				mount.Gun.DamageFactor *= PrimeTricks.GetDamage(TrickKind);
+
+			if (IsImage)
+				mount.Gun.DamageFactor = 0f;
 		}
 
 		Lasers?.Setup(this, Mounts);
@@ -624,7 +648,7 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	private void AddOutline()
 	{
 		// Prime ones have one in their own color, however big they are
-		if ((Size > OutlineSize && !IsPrime) || !Counts || IsObstacle || IsFriendly || Stage > 0 ||
+		if ((Size > OutlineSize && !IsPrime) || (!Counts && !IsImage) || IsObstacle || IsFriendly || Stage > 0 ||
 			GetNodeOrNull<Sprite2D>("Sprite2D") is not { } sprite)
 		{
 			return;
@@ -648,12 +672,20 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 		}
 
 		WarningLeft -= delta;
+		_hurriedFor -= delta;
 		_shockedFor -= delta;
 		_markedFor -= delta;
 		_quietFor -= delta;
+
+		if (_weakFor > 0.0 && (_weakFor -= delta) <= 0.0)
+			SetWeakness(1f);
+
 		HideInClouds(delta);
 
 		if (!_simulated || !IsAlive || Run.IsPaused)
+			return;
+
+		if (IsImage && !CopyOriginal())
 			return;
 
 		if (Age <= 0.0)
@@ -694,6 +726,7 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 			return;
 		}
 
+		Trick?.Tick(delta);
 		FindTarget(delta);
 
 		if (Refuge is Vector2 refuge)
@@ -725,11 +758,71 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 			return;
 
 		_gunTarget = GunsFightCraft ? PickCraft() : null;
-		Target = (HuntsCraft ? PickCraft() : null) ?? PickTarget();
+
+		Node2D found = PickTarget();
+
+		// A decoy of the players also works on those with a mind of their own
+		if (found is not Decoy)
+			found = Trick?.PickTarget() ?? found;
+
+		Target = (HuntsCraft ? PickCraft() : null) ?? found;
 	}
 
 	// Null when there is nothing to attack
 	protected virtual Node2D PickTarget() => Run.Encounter.Director.PickTarget(this);
+
+	// =========================
+	// TRICKS OF PRIME ENEMIES
+	// =========================
+
+	private double _hurriedFor;
+	private float _hurry = 1f;
+
+	// Host only. It fires this much faster for a moment.
+	public void FireFaster(float speed, double seconds)
+	{
+		_hurry = speed;
+		_hurriedFor = seconds;
+	}
+
+	private float FireSpeed => (_hurriedFor > 0.0 ? _hurry : 1f) * (Trick?.FireSpeed ?? 1f);
+
+	// Host only. Whatever it launches comes right away.
+	public void LaunchNow() => LaunchIn = 0.0;
+
+	// Host only
+	public void AddArmor(float amount) => _armor = Mathf.Min(_armor + amount, MaxArmor);
+
+	// Host only. A part of the damage of another one. Nothing passes it on again, and no
+	// augment works on it.
+	public void TakeShare(float damage, DamageKind kind, Attacker attacker)
+	{
+		if (!CanBeHurt)
+			return;
+
+		float before = Life;
+
+		attacker = attacker with { ItemId = Attacker.WithoutMount(attacker.ItemId) };
+		WakeUp();
+		Hurt(damage, kind, false);
+		Run.CreditDamage(attacker, this, before - Life);
+
+		if (!IsAlive)
+			Run.CreditKill(attacker, this, kind);
+	}
+
+	// Host only. False when the original is gone, and the image with it.
+	private bool CopyOriginal()
+	{
+		if (!IsInstanceValid(Original) || !Original.IsAlive || Original.IsQueuedForDeletion())
+		{
+			Run.RemoveImage(this);
+			return false;
+		}
+
+		ShowState(Original.Hull, Original.Armor, Original.Shield?.Current ?? 0f);
+		return true;
+	}
 
 	// =========================
 	// HARPOONS AND MARKS
@@ -757,6 +850,27 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	{
 		_markPower = IsMarked ? Mathf.Max(_markPower, power) : power;
 		_markedFor = Mathf.Max(_markedFor, seconds);
+	}
+
+	private double _weakFor;
+
+	public bool IsWeak => _weakFor > 0.0;
+
+	// Called on every machine. Its guns do less damage for a while. More of it only makes it
+	// longer.
+	public void Weaken(double seconds)
+	{
+		_weakFor = Mathf.Max(_weakFor, seconds);
+		SetWeakness(Run.IsBoss(this) ? AugmentRules.WeakBossDamage : AugmentRules.WeakDamage);
+	}
+
+	private void SetWeakness(float factor)
+	{
+		foreach (GunMountScript mount in Mounts)
+		{
+			if (mount.Gun != null)
+				mount.Gun.Weakness = factor;
+		}
 	}
 
 	// Host only. Only small ones can be pulled.
@@ -1209,7 +1323,7 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 		bool isAtCraft = IsInstanceValid(_gunTarget) && _gunTarget.IsAlive && !_gunTarget.IsQueuedForDeletion();
 		Vector2 aim = isAtCraft ? _gunTarget.GlobalPosition : Target.GlobalPosition;
 		float distance = GlobalPosition.DistanceTo(aim);
-		bool wantsToFire = distance < FireRange && WantsToFire && _quietFor <= 0.0;
+		bool wantsToFire = distance < FireRange && WantsToFire && !IsQuiet;
 
 		if (ShotSpeed > 0f)
 			aim += (isAtCraft ? _gunTarget.Velocity : TargetVelocity) * distance / ShotSpeed;
@@ -1229,17 +1343,21 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 				? Lasers.IsBurning(mount) && !IsQuiet
 				: wantsToFire && isAimed && MayFire(i) && Run.Encounter.Director.MayAttack(this);
 
-			if (mount.Gun.TryFire(fires, delta))
+			// Lasers count their own time
+			if (mount.Gun.TryFire(fires, mount.Gun is GrowingBeamGun ? delta : delta * FireSpeed))
+			{
 				Run.FireGun(Id, Mounts, i);
+				Trick?.OnFired();
+			}
 		}
 	}
 
 	private void LaunchMore(double delta)
 	{
-		if (Launches == null || _quietFor > 0.0 || (RestsWhileProtected && IsProtected))
+		if (Launches == null || IsQuiet || (RestsWhileProtected && IsProtected))
 			return;
 
-		LaunchIn -= delta;
+		LaunchIn -= delta * FireSpeed;
 
 		if (LaunchIn > 0.0 || !WantsToLaunch)
 			return;
@@ -1272,7 +1390,7 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	protected bool IsStunned => _stunnedFor > 0.0;
 
 	// Something keeps it from firing for a moment
-	protected bool IsQuiet => _quietFor > 0.0;
+	protected bool IsQuiet => _quietFor > 0.0 || Trick?.MayFire == false;
 
 	// Host only. It does nothing at all for a while.
 	public virtual void Stun(double seconds)
@@ -1289,6 +1407,12 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 		Attacker attacker = default,
 		bool ignoresShields = false)
 	{
+		if (IsImage)
+		{
+			Run.RemoveImage(this);
+			return;
+		}
+
 		bool wasAlive = IsAlive;
 		float before = Life;
 		float shield = Shield?.Current ?? 0f;
@@ -1298,8 +1422,23 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 			damage *= augments.GetFactor(attacker.ItemId, this);
 
 		WakeUp();
-		Hurt(IsMarked ? damage * (1f + MarkPart * _markPower) : damage, kind, ignoresShields);
+
+		if (Trick != null && CanBeHurt)
+			damage = Trick.Share(damage * Trick.GetFactor(kind), kind, attacker);
+
+		if (IsMarked)
+			damage *= 1f + MarkPart * _markPower;
+
+		// Asked before the hit, which can break the shield
+		float bypass = augments?.GetBypass(attacker.ItemId, this) ?? 0f;
+
+		Hurt(damage * (1f - bypass), kind, ignoresShields);
+
+		if (bypass > 0f && CanBeHurt)
+			HurtHull(damage * bypass, kind);
+
 		Run.CreditDamage(attacker, this, before - Life);
+		TellTrick(before - Life, kind, attacker);
 
 		if (augments != null)
 		{
@@ -1314,6 +1453,12 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	// From a collision. Goes right to the hull, past shield and armor.
 	public void TakeImpact(float damage, Attacker attacker)
 	{
+		if (IsImage)
+		{
+			Run.RemoveImage(this);
+			return;
+		}
+
 		WakeUp();
 
 		if (!CanBeHurt)
@@ -1323,9 +1468,16 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 
 		HurtHull(damage, DamageKind.Normal);
 		Run.CreditDamage(attacker, this, before - Life);
+		TellTrick(before - Life, DamageKind.Normal, attacker);
 
 		if (!IsAlive)
 			Run.CreditKill(attacker, this);
+	}
+
+	private void TellTrick(float lost, DamageKind kind, Attacker attacker)
+	{
+		if (IsAlive && lost > 0f)
+			Trick?.OnHurt(lost, kind, attacker);
 	}
 
 	// Everything that is between it and its end

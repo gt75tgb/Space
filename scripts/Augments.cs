@@ -48,6 +48,11 @@ public static class Augments
 		For(Augment.ChainReaction, Rarity.Rare, WeaponStyle.Missile | WeaponStyle.Artillery | WeaponStyle.Craft),
 		For(Augment.Undertow, Rarity.Uncommon, WeaponStyle.Missile | WeaponStyle.Artillery),
 		For(Augment.Recycler, Rarity.Common, WeaponStyle.Missile | WeaponStyle.Bullet | WeaponStyle.Artillery | WeaponStyle.Craft),
+		For(Augment.Finisher, Rarity.Common, WeaponStyle.Any),
+		For(Augment.BlindSide, Rarity.Common, WeaponStyle.Any),
+		For(Augment.Rampage, Rarity.Rare, WeaponStyle.Any),
+		For(Augment.Suppression, Rarity.Uncommon, WeaponStyle.Any),
+		For(Augment.Bypass, Rarity.Rare, WeaponStyle.Any),
 
 		For(Augment.HeavyRounds, Rarity.Common, WeaponStyle.Bullet, FiringType.Gun),
 		For(Augment.Piercing, Rarity.Uncommon, WeaponStyle.Bullet, FiringType.Gun),

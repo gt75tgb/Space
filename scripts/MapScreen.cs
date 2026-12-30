@@ -57,13 +57,22 @@ public partial class MapScreen : Control, ILooks
 	private static readonly Dictionary<NodeType, string> Explanations = new()
 	{
 		[NodeType.Combat] = "A fight. Everyone gets credits and picks a reward.",
-		[NodeType.Event] = "Something happens, and the leader decides what to do.",
+		[NodeType.Event] = "Something happens, and everyone votes on what to do.",
 		[NodeType.Elite] = "A strong enemy. More credits and better rewards.",
 		[NodeType.Repair] = "Everyone repairs and refills ammo, or upgrades any weapon.",
 		[NodeType.Shop] = "Buy and sell weapons, upgrades and ships.",
 		[NodeType.Salvage] = "No fight. Everyone picks a free item.",
 		[NodeType.Boss] = "The last fight of this sector."
 	};
+
+	// What is shown of it in a popup, and how big: everything but the title and the party
+	private static readonly Rect2 LookPart = FightInput.IsTouch
+		? new Rect2(6f, 44f, TouchWidth, 482f)
+		: new Rect2(16f, 44f, 1120f, 482f);
+	private const float LookScale = 0.95f;
+
+	// Between two stops everyone votes here. At a stop it is only there to look at.
+	private bool _isOnlyToLook;
 
 	private LobbyManager _lobby;
 	private RunManager _run;
@@ -76,6 +85,26 @@ public partial class MapScreen : Control, ILooks
 	// Made again for every new map
 	private MapLayout _layout;
 	private int _seed;
+
+	public static Popup OpenToLook(Node parent)
+	{
+		var map = GD.Load<PackedScene>("res://MapScreen.tscn").Instantiate<MapScreen>();
+		var room = new Control
+		{
+			CustomMinimumSize = LookPart.Size * LookScale,
+			ClipContents = true,
+			MouseFilter = MouseFilterEnum.Ignore
+		};
+
+		map._isOnlyToLook = true;
+		map.SetAnchorsPreset(LayoutPreset.TopLeft);
+		map.MouseFilter = MouseFilterEnum.Ignore;
+		map.Position = -LookPart.Position * LookScale;
+		map.Size = new Vector2(1152f, 648f);
+		map.Scale = Vector2.One * LookScale;
+		room.AddChild(map);
+		return Popup.Open(parent, "Map", room);
+	}
 
 	public override void _Ready()
 	{
@@ -92,6 +121,11 @@ public partial class MapScreen : Control, ILooks
 		if (FightInput.IsTouch)
 			PrepareTouch();
 		_partyList = GetNode<HBoxContainer>("PartyList");
+		_titleLabel.Visible = _partyList.Visible = !_isOnlyToLook;
+
+		if (_isOnlyToLook)
+			_whereLabel.Size = new Vector2(LookPart.Position.X * 2f + LookPart.Size.X, 20f);
+
 
 		_run.RunChanged += Refresh;
 		_lobby.LobbyUpdated += Refresh;
@@ -175,7 +209,8 @@ public partial class MapScreen : Control, ILooks
 	// The stop where the party is, as long as this player has something to do there
 	private bool CanGoBackTo(int index)
 	{
-		return index == _run.State.Position &&
+		return !_isOnlyToLook &&
+			index == _run.State.Position &&
 			_run.State.FindOpenStop(Seats.IdOf(this)) != null;
 	}
 
@@ -197,7 +232,7 @@ public partial class MapScreen : Control, ILooks
 			Size = Vector2.One * size,
 			Position = center - Vector2.One * size / 2f,
 			TooltipText = CanGoBackTo(index) ? FightInput.Adapt("You are here. Click to go back in.") : Explain(node),
-			Disabled = !isOpen && !CanGoBackTo(index),
+			Disabled = _isOnlyToLook || (!isOpen && !CanGoBackTo(index)),
 			MouseFilter = FightInput.IsTouch ? MouseFilterEnum.Ignore : MouseFilterEnum.Stop
 		};
 
@@ -251,7 +286,9 @@ public partial class MapScreen : Control, ILooks
 		name.AddThemeColorOverride("font_outline_color", NameHalo);
 		_nodes.AddChild(name);
 
-		AddVotes(index, center + new Vector2(0f, size / 2f + NameHeight - 2f));
+		// At an event the votes are about something else
+		if (!_isOnlyToLook)
+			AddVotes(index, center + new Vector2(0f, size / 2f + NameHeight - 2f));
 	}
 
 	// =========================
@@ -275,7 +312,7 @@ public partial class MapScreen : Control, ILooks
 		AddChild(area);
 	}
 
-	private bool CanPick(int index) => _run.State.CanTravelTo(index) || CanGoBackTo(index);
+	private bool CanPick(int index) => !_isOnlyToLook && (_run.State.CanTravelTo(index) || CanGoBackTo(index));
 
 	private void Tap(Vector2 place)
 	{
@@ -284,7 +321,7 @@ public partial class MapScreen : Control, ILooks
 
 		foreach (int index in _run.State.Map.Nodes.Keys)
 		{
-			float reach = TouchReach * (CanPick(index) ? 1f : ClosedReach);
+			float reach = TouchReach * (_isOnlyToLook || CanPick(index) ? 1f : ClosedReach);
 			float distance = Layout.GetPlace(index).DistanceTo(place) / reach;
 
 			if (distance >= best)

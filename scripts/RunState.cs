@@ -109,6 +109,12 @@ public partial class RunState
 		// Mount ID -> item ID. Shields and utility items have mounts too.
 		public Dictionary<int, int> Equipped = new();
 
+		// What was on the ship that was lost, and the augments of its weapons, by mount like
+		// above. Its owner can buy all of it back together with a new ship. Without what every
+		// ship comes with, and empty for everybody who has a ship.
+		public Dictionary<int, int> Wreck = new();
+		public Dictionary<int, List<Augment>> WreckAugments = new();
+
 		// IDs of the items this player owns but doesn't have on the ship
 		public List<int> Storage = new();
 
@@ -1516,17 +1522,19 @@ public partial class RunState
 	}
 
 	// False when the choice doesn't exist or isn't possible.
-	public bool TryChoose(int index, long playerId, Random random)
+	public bool CanChoose(int index, long playerId)
 	{
 		var choices = GameData.GetEvent(EventId).GetChoices(EventPage);
 
-		if (EventChoice != None || index < 0 || index >= choices.Count)
+		return !IsEventDecided && index >= 0 && index < choices.Count && FindProblem(choices[index], playerId) == null;
+	}
+
+	public bool TryChoose(int index, long playerId, Random random)
+	{
+		if (!CanChoose(index, playerId))
 			return false;
 
-		EventChoiceData choice = choices[index];
-
-		if (FindProblem(choice, playerId) != null)
-			return false;
+		EventChoiceData choice = GameData.GetEvent(EventId).GetChoices(EventPage)[index];
 
 		// The price has to be paid either way
 		EventFailed = choice.Fails != null && random.NextDouble() < choice.FailChance;
@@ -1830,8 +1838,8 @@ public partial class RunState
 
 	// Markets sell one to everybody, and everything they own moves to it. Whoever has lost
 	// theirs can always get a new starter, also after a fight. False when it isn't for sale
-	// or the player can't pay.
-	public bool TryBuyShip(long playerId, int shipId, bool isMarket, Random random)
+	// or the player can't pay. WithItems is for those who want back what was on the lost one.
+	public bool TryBuyShip(long playerId, int shipId, bool isMarket, bool withItems, Random random)
 	{
 		ShipData ship = GameData.GetShip(shipId);
 
@@ -1842,7 +1850,7 @@ public partial class RunState
 		}
 
 		if (!player.HasShip)
-			return TryReplaceShip(player, ship, random);
+			return TryReplaceShip(player, ship, withItems, random);
 
 		if (!isMarket || !player.ShipsForSale.Contains(shipId) || player.Credits < GetShipPrice(player, ship))
 			return false;
@@ -1870,23 +1878,54 @@ public partial class RunState
 		player.ArmorWear = 0f;
 	}
 
-	// Somebody has lost theirs. The new one is always a starter and empty, and comes with
-	// credits and a shop. Upgrades and an opened large mount stay, because they belong to
-	// the player.
-	private bool TryReplaceShip(PlayerState player, ShipData ship, Random random)
+	// What a new ship costs with everything that was on the lost one. The credits that come
+	// with an empty one are a part of the payment, so this is below 0 when there was little on
+	// it, and then the player gets the rest.
+	public static int GetRestoredPrice(PlayerState player, ShipData ship)
 	{
-		if (!ship.IsStarter || player.Credits < ship.Price)
+		return ship.Price + player.Wreck.Values.Sum(itemId => GameData.GetItem(itemId).Price) - NewShipCredits;
+	}
+
+	// How many of those items have a mount on the new ship. The others go into the storage.
+	public static int CountRestored(PlayerState player, ShipData ship)
+	{
+		SlotType[] mounts = GetMounts(ship.ShipId, player.HasLargeMount).Values.ToArray();
+
+		return player.Wreck.Values
+			.GroupBy(itemId => GameData.GetItem(itemId).SlotType)
+			.Sum(items => Math.Min(items.Count(), mounts.Count(type => type == items.Key)));
+	}
+
+	// Somebody has lost theirs. The new one is always a starter, and comes with a shop. It is
+	// either empty and comes with credits, or has everything that was on the old one. Upgrades
+	// and an opened large mount stay, because they belong to the player.
+	private bool TryReplaceShip(PlayerState player, ShipData ship, bool withItems, Random random)
+	{
+		// Before the price, because it writes down what was on the wreck
+		LoseEverything(player);
+
+		if (!ship.IsStarter || (withItems && player.Wreck.Count == 0))
 			return false;
 
-		LoseEverything(player);
-		player.Credits += NewShipCredits - ship.Price;
+		int price = withItems ? GetRestoredPrice(player, ship) : ship.Price;
+
+		if (player.Credits < price)
+			return false;
+
+		player.Credits -= withItems ? price : price - NewShipCredits;
 		player.ShipId = ship.ShipId;
 		player.MaxHull = ship.MaxHull + Unlocks.ExtraHull;
 		player.Hull = player.MaxHull;
 		player.HullWear = 0f;
 		player.Armor = ship.StartingArmor + player.ExtraArmor;
 		player.ArmorWear = 0f;
-		player.Equipped[GameData.ShieldMount] = StartingShieldId;
+
+		if (withItems)
+			RestoreWreck(player);
+
+		player.Wreck.Clear();
+		player.WreckAugments.Clear();
+		player.Equipped.TryAdd(GameData.ShieldMount, StartingShieldId);
 		AddBuiltIns(player);
 
 		player.IsFittingOut = true;
@@ -1905,9 +1944,63 @@ public partial class RunState
 		return true;
 	}
 
-	// What was on a wreck is gone. An opened large mount stays, like upgrades and augments.
+	// Everything back to where it was, for a ship with nothing on it yet. What has no mount of
+	// its own there goes to a free one, or into the storage.
+	private static void RestoreWreck(PlayerState player)
+	{
+		var mounts = GetMounts(player);
+
+		bool IsSame(int mountId, int itemId) =>
+			mounts.TryGetValue(mountId, out SlotType type) && type == GameData.GetItem(itemId).SlotType;
+
+		// Those with the same mount first, so that nothing else takes it
+		foreach (var (oldMount, wreckId) in player.Wreck.OrderBy(pair => IsSame(pair.Key, pair.Value) ? 0 : 1).ToArray())
+		{
+			// A utility item can have been upgraded since then
+			int itemId = WithUpgrades(player, wreckId);
+			int? mountId = IsSame(oldMount, itemId) ? oldMount : FindFreeMount(player, GameData.GetItem(itemId));
+
+			if (mountId is not int place)
+			{
+				player.Storage.Add(itemId);
+				player.FullPlatings += IsPlating(itemId) ? 1 : 0;
+				continue;
+			}
+
+			player.Equipped[place] = itemId;
+
+			// They were in the storage since the ship was lost. Some can be thrown away by now.
+			foreach (Augment augment in player.WreckAugments.GetValueOrDefault(oldMount, new List<Augment>()))
+			{
+				if (player.StoredAugments.Remove(augment))
+					PutOn(player, place, augment);
+			}
+		}
+
+		FitWeapons(player);
+
+		// It was paid like new
+		RestoreAmmo(player, 100);
+		FillPlating(player);
+	}
+
+	// What was on a wreck is gone, unless its owner pays for it. An opened large mount stays,
+	// like upgrades and augments.
 	private static void LoseEverything(PlayerState player)
 	{
+		// Only once for every lost ship, because this is called again after every fight
+		if (player.Wreck.Count == 0)
+		{
+			foreach (var (mountId, itemId) in player.Equipped)
+			{
+				// Every ship has these for free
+				if (!IsBuiltIn(itemId) && GameData.GetItem(itemId).ItemId != StartingShieldId)
+					player.Wreck[mountId] = WithoutAugments(itemId);
+			}
+
+			player.WreckAugments = player.Augments.ToDictionary(pair => pair.Key, pair => pair.Value.ToList());
+		}
+
 		StoreAllAugments(player);
 		player.Equipped.Clear();
 		player.Storage.Clear();
@@ -2358,6 +2451,54 @@ public partial class RunState
 		return true;
 	}
 
+	// Where an item can be, other than on a mount
+	public const int ItemStorage = -1;
+
+	// From and to are a mount or the storage
+	public static bool CanMoveItem(PlayerState player, int itemId, int from, int to)
+	{
+		if (from == to || !player.HasShip)
+			return false;
+
+		bool isThere = from == ItemStorage
+			? player.Storage.Contains(itemId)
+			: player.Equipped.TryGetValue(from, out int there) && there == itemId && !IsBuiltIn(itemId);
+
+		return isThere &&
+			(to == ItemStorage || GetFittingMounts(player, GameData.GetItem(itemId)).Contains(to));
+	}
+
+	// What is already there goes into the storage, or to the mount where this one comes from
+	public bool TryMoveItem(long playerId, int itemId, int from, int to)
+	{
+		if (!Players.TryGetValue(playerId, out PlayerState player) || !CanMoveItem(player, itemId, from, to))
+			return false;
+
+		if (from == ItemStorage)
+			return TryEquip(playerId, itemId, ToMount(to));
+
+		if (to == ItemStorage)
+			return TryStore(playerId, from);
+
+		// Augments go with their weapon
+		Swap(player.Equipped, from, to);
+		Swap(player.Augments, from, to);
+		FitWeapons(player);
+		return true;
+	}
+
+	private static void Swap<T>(IDictionary<int, T> all, int first, int second)
+	{
+		bool hasFirst = all.Remove(first, out T one);
+		bool hasSecond = all.Remove(second, out T two);
+
+		if (hasFirst)
+			all[second] = one;
+
+		if (hasSecond)
+			all[first] = two;
+	}
+
 	public static int[] GetFittingMounts(PlayerState player, ItemData item)
 	{
 		return GetMounts(player)
@@ -2464,6 +2605,8 @@ public partial class RunState
 			["fitting_out"] = player.IsFittingOut,
 			["mounts"] = player.Equipped.Keys.ToArray(),
 			["items"] = player.Equipped.Values.ToArray(),
+			["wreck_mounts"] = player.Wreck.Keys.ToArray(),
+			["wreck_items"] = player.Wreck.Values.ToArray(),
 			["storage"] = player.Storage.ToArray(),
 			["upgraded"] = player.Upgrades.Keys.ToArray(),
 			["upgrades"] = player.Upgrades.Values.ToArray(),
@@ -2660,6 +2803,16 @@ public partial class RunState
 		{
 			if (IsKnown(items[i]))
 				player.Equipped[mounts[i]] = items[i];
+		}
+
+		// Older saves don't have it
+		if (data.TryGetValue("wreck_mounts", out var wreckMounts))
+		{
+			foreach (var (mountId, itemId) in wreckMounts.AsInt32Array().Zip(data["wreck_items"].AsInt32Array()))
+			{
+				if (IsKnown(itemId))
+					player.Wreck[mountId] = itemId;
+			}
 		}
 
 		player.Storage.AddRange(data["storage"].AsInt32Array().Where(IsKnown));

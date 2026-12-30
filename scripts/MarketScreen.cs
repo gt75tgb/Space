@@ -258,7 +258,7 @@ public partial class MarketScreen : Control
 
 		if (!player.HasShip)
 		{
-			var offer = new ShipOffer(player, OfferSize);
+			var offer = new ShipOffer(player, OfferSize, false);
 
 			offer.Bought += _run.BuyShip;
 			list.AddChild(offer);
@@ -388,6 +388,9 @@ public partial class MarketScreen : Control
 		else if (!RunState.IsBuiltIn(itemId))
 		{
 			actions.Add(new PopupAction("Put in storage", () => _run.StoreItem(place.Index), true, Sound.Equip));
+
+			if (GearPanel.CreateMove(this, _run, Player, place.Index) is { } move)
+				actions.Add(move);
 		}
 
 		if (price > 0)

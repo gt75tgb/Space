@@ -64,7 +64,7 @@ public partial class TetherShip : Enemy
 
 		Vector2 side = Vector2.Right.Rotated(Rotation) * Size * 3f;
 		Vector2 place = Run.Encounter.KeepInside(Position + side);
-		Enemy other = Run.SpawnEnemy(Other, place, Rotation, Variant, chain: (int)Id);
+		Enemy other = Run.SpawnEnemy(Other, place, Rotation, Variant, chain: (int)Id, trick: TrickKind);
 
 		if (!IsAwake)
 			other.FallAsleep();

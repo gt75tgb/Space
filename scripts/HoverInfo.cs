@@ -40,6 +40,7 @@ public partial class HoverInfo : Control
 				enemy.Tip != "" &&
 				enemy.IsAlive &&
 				!enemy.IsUnseen &&
+				!enemy.IsImage &&
 				(!enemy.Counts || enemy.Speed <= 0f) &&
 				enemy.GlobalPosition.DistanceTo(place) < Mathf.Max(enemy.Size, SmallestReach))
 			.MinBy(enemy => enemy.Size);

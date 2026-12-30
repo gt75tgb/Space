@@ -15,7 +15,7 @@ public static class SavedRun
 	};
 
 	// Raise this when old saves can't be read any more
-	private const int Format = 15;
+	private const int Format = 16;
 
 	// Arenas from before this had a map with markets
 	private const int OldestArenaFormat = 10;
@@ -23,8 +23,9 @@ public static class SavedRun
 	// 6 is from before the factions, 7 from before a sector could have two bosses, 8 from
 	// before there were arenas, 10 from before daily runs and lost ships, 11 from before
 	// players could go back to a stop, 12 from
-	// before augments, 13 from when weapons of a kind still got better together, and 14 from
-	// when there were lost ships instead of clues. What they
+	// before augments, 13 from when weapons of a kind still got better together, 14 from
+	// when there were lost ships instead of clues, and 15 from before the items of a lost
+	// ship could be bought back. What they
 	// don't have is filled in when they are read.
 	private const int OldestFormat = 6;
 

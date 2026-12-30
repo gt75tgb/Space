@@ -64,6 +64,10 @@ public class FightInput
 		? _seat.Pad.FlyStick.X
 		: Add(Input.GetAxis("rotate_left", "rotate_right"), Touch?.Turn ?? 0f);
 
+	// Where the stick that flies is pushed: up is forward and not up on the screen. Zero without a
+	// controller.
+	public Vector2 FlyWay => Device == InputDevice.Pad ? _seat.Pad.FlyStick : Vector2.Zero;
+
 	private static float Add(float keys, float stick) => Mathf.Clamp(keys + stick, -1f, 1f);
 
 	// The point in the arena that the player aims at
@@ -130,10 +134,19 @@ public class FightInput
 		["es"] = new[] { ("Haz clic", "Pulsa"), ("haz clic", "pulsa") }
 	};
 
+	// What works in another way with a controller, and not only with another word for the mouse
+	private static readonly System.Collections.Generic.Dictionary<string, string> PadTexts = new()
+	{
+		["Jumps 450 px toward the mouse"] = "Jumps 450 px the way you steer"
+	};
+
 	// Texts about items talk about the mouse. Also translates it. Always is for the page about
 	// a controller, which can be read with a mouse.
 	public static string Adapt(string text, bool isAlways = false)
 	{
+		if (Device == InputDevice.Pad && text != null && PadTexts.TryGetValue(text, out string other))
+			text = other;
+
 		text = Words.T(text);
 
 		if ((Device == InputDevice.Keys && !isAlways) || text == null)

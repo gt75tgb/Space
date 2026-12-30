@@ -16,5 +16,8 @@ public enum TwistView
 	Cloud,
 
 	// A place, its size and how many seconds everybody can hide in it
-	Ink
+	Ink,
+
+	// The ID of a prime enemy without its minus, and the new state of its trick
+	Trick
 }

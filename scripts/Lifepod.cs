@@ -3,9 +3,9 @@ using Godot;
 
 // Somebody waiting in the debris. Nobody sees it until a ship is close, but now and
 // then it calls, and a faint ring shows roughly where it is. A ship that stays
-// next to it for a moment takes the survivors on board. Enemies go for it once it
-// has been found. Every machine finds it and counts by itself, because all of them
-// see the same ships.
+// next to it for a moment takes the survivors on board. Nothing can hit it or bump
+// into it, and enemies leave it alone, so only the time can take it. Every machine
+// finds it and counts by itself, because all of them see the same ships.
 public partial class Lifepod : Enemy
 {
 	private const float FoundDistance = 500f;
@@ -32,15 +32,15 @@ public partial class Lifepod : Enemy
 
 	private double _progress;
 	private double _offset;
-	private uint _layer;
 
 	public override void _Ready()
 	{
 		base._Ready();
 
-		// Shots fly past it until it is found
-		_layer = CollisionLayer;
+		// Shots and ships go right through it. Its shape is only for its size.
 		CollisionLayer = 0;
+		CollisionMask = 0;
+		GetNode<CollisionShape2D>("CollisionShape2D").SetDeferred(CollisionShape2D.PropertyName.Disabled, true);
 		GetNode<Sprite2D>("Sprite2D").Visible = false;
 
 		// Not all of them at the same time, but the same on every machine
@@ -64,10 +64,14 @@ public partial class Lifepod : Enemy
 		_progress = Mathf.Clamp(_progress + (isClose ? delta : -delta * 2.0), 0.0, RescueTime);
 	}
 
+	// Also not by what reaches everything around it
+	protected override void Hurt(float damage, DamageKind kind, bool ignoresShields)
+	{
+	}
+
 	private void Find()
 	{
 		IsFound = true;
-		CollisionLayer = _layer;
 		GetNode<Sprite2D>("Sprite2D").Visible = true;
 		FightSounds.Play(FightSound.Found, Position);
 	}

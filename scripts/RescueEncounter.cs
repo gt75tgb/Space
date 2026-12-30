@@ -1,9 +1,9 @@
 using System.Linq;
 using Godot;
 
-// Survivors wait in lifepods somewhere in the debris. Over when every pod is saved
-// or destroyed, or when the time is up and their air has run out. The reward
-// depends on how many were saved. Progress is that number.
+// Survivors wait in lifepods somewhere in the debris. Over when every pod is saved,
+// or when the time is up and their air has run out. The reward depends on how many
+// were saved. Progress is that number.
 public partial class RescueEncounter : CombatEncounter
 {
 	[Export]
@@ -24,6 +24,9 @@ public partial class RescueEncounter : CombatEncounter
 	public override string ResultText => $"You saved {Progress} of {ProgressMax} survivors";
 
 	public override bool IsWon => _hasStarted && !Run.Enemies.Any(enemy => enemy is Lifepod && enemy.IsAlive);
+
+	// Nothing can hit the pods, so nobody should waste shots on them
+	public override bool MayTarget(Enemy enemy, Node2D target) => target is not Lifepod;
 
 	// The enemies have nothing left to look for
 	public override bool LeftoversEscape => true;
