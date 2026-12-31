@@ -27,6 +27,11 @@
 - **Test with real controllers:** all is built and tested with made-up ones. Try two and more from the sofa: size of letters, sound, rumble,
   pulling a plug. Done when the user says that it feels good
 
+**Invasion** (branch `pvp-mode`, planned in [INVASION.md](concepts/invasion/INVASION.md))
+
+- **Playtest with friends:** all is built and tested with made-up players. Play one against one to three, then read it with `python tools/read_runs.py --mode invasion`.
+  Done when flown enemies are worth their price and the user says that it is fun
+
 ## IDEAS
 
 **Playing together**

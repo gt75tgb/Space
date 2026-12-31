@@ -24,6 +24,10 @@ public partial class Leech : ClingingEnemy
 			return false;
 
 		shield.Take(DrainPerSecond * (float)delta);
+
+		if (Run.IsInvasion)
+			Run.CreditEnemy(AsAttacker, DrainPerSecond * (float)delta);
+
 		return true;
 	}
 }

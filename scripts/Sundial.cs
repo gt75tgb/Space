@@ -20,6 +20,7 @@ public partial class Sundial : OrbitingEnemy
 
 	// Where the shot goes doesn't depend on where a gun points, so it fires them by itself
 	protected override bool WantsToFire => false;
+	public override double? StrikeIn => _nextIn;
 
 	public override void _Ready()
 	{

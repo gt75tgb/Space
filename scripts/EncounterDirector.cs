@@ -16,7 +16,7 @@ public class EncounterDirector
 	private const float MoreTurnsLate = 0.3f;
 
 	// Seconds that a turn takes, and until the same enemy can have another
-	private const double TurnTime = 2.6;
+	public const double TurnTime = 2.6;
 	private const double TurnPause = 1.0;
 	private const double LateTurnPause = 0.35;
 
@@ -44,10 +44,16 @@ public class EncounterDirector
 		_run = run;
 	}
 
+	// After every turn
+	public double Pause => Mathf.Lerp(TurnPause, LateTurnPause, Sectors.GetAggression(_run.Hardness));
+
+	// How long an invader keeps a turn after they let go of the trigger
+	private const double InvaderTurn = 0.4;
+
 	public void Tick(double delta)
 	{
 		foreach (Enemy enemy in CountDown(_turns, delta))
-			_pauses[enemy] = Mathf.Lerp(TurnPause, LateTurnPause, Sectors.GetAggression(_run.Hardness));
+			_pauses[enemy] = Pause;
 
 		CountDown(_pauses, delta);
 	}
@@ -77,6 +83,16 @@ public class EncounterDirector
 	// don't have to.
 	public bool MayAttack(Enemy enemy)
 	{
+		// An invader decides by themselves. They still count as one of those that attack, so the
+		// others wait more.
+		if (enemy.Pilot is { } pilot)
+		{
+			if (pilot.HoldsTrigger && enemy.TakesTurns)
+				_turns[enemy] = InvaderTurn;
+
+			return pilot.HoldsTrigger;
+		}
+
 		// Images would take the turns of real ones
 		if (enemy.IsImage || !enemy.TakesTurns || _turns.ContainsKey(enemy))
 			return true;

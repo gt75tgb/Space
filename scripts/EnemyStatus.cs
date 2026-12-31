@@ -103,6 +103,8 @@ public partial class EnemyStatus : Node2D
 		if (_enemy.TrickKind != PrimeTrick.None && !_enemy.IsUnseen)
 			DrawTrick();
 
+		DrawFlier(_enemy.Flier);
+
 		ShieldCharge shield = _enemy.Shield;
 		bool isUnhurt =
 			_enemy.Hull >= _enemy.MaxHull &&
@@ -159,6 +161,23 @@ public partial class EnemyStatus : Node2D
 
 		DrawStringOutline(font, place, title, fontSize: TitleSize, size: 5, modulate: Colors.Black);
 		DrawString(font, place, title, fontSize: TitleSize, modulate: new Color(1f, 0.8f, 0.7f));
+	}
+
+	private static readonly Color FlierColor = new(1f, 0.62f, 0.66f);
+
+	// The invader who flies it, above everything else that is written there
+	private void DrawFlier(string name)
+	{
+		if (name == "")
+			return;
+
+		Font font = ThemeDB.FallbackFont;
+		Vector2 size = font.GetStringSize(name, fontSize: TitleSize);
+		bool isHigher = _enemy.Title != "" || _enemy.TrickKind != PrimeTrick.None || _enemy.Variant != EnemyVariant.None;
+		var place = new Vector2(-size.X / 2f, -_enemy.Size - LifeBars.Gap - (isHigher ? 92f : 40f));
+
+		DrawStringOutline(font, place, name, fontSize: TitleSize, size: 5, modulate: Colors.Black);
+		DrawString(font, place, name, fontSize: TitleSize, modulate: FlierColor);
 	}
 
 	// Big enough to read it when the camera is far away

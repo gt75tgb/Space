@@ -299,6 +299,7 @@ Enemy missiles and mines are kinetic, so they are dangerous to your shield, but 
 
 ## Rules for all of them
 
+- **Flown by an invader** (only in an invasion): everything below about hull, speed, turning, warnings and pauses stays the same. Only where it goes, what it aims at and when it attacks is decided by a player, and it doesn't fly around rocks by itself.
 - **Target:** they prefer close ships that aren't attacked by many others yet. A decoy within 1,000 px comes first.
 - **Shields (blue bubble, blue bar):** take damage first. They recharge after 6 seconds without a hit and need 10 seconds to fill up.
 - **Armor (yellowish bar):** takes damage after the shield. It never comes back.

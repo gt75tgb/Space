@@ -117,6 +117,12 @@ msgstr "Suppression"
 msgid "Bypass"
 msgstr "Contournement"
 
+msgid "Beam sustainer"
+msgstr "Rayon économe"
+
+msgid "Heavy projectiles"
+msgstr "Projectiles massifs"
+
 msgid "Heavy rounds"
 msgstr "Obus lourds"
 
@@ -264,6 +270,12 @@ msgstr "Les armes des ennemis touchés font {0} % de dégâts en moins, {1} s"
 msgid "{0}% of its damage skips shield and armor"
 msgstr "{0} % des dégâts ignorent bouclier et blindage"
 
+msgid "{0}% less power, but {1}% less damage"
+msgstr "{0} % de puissance en moins, mais {1} % de dégâts en moins"
+
+msgid "Every shot does ×{0} damage, but loading takes twice as long"
+msgstr "Chaque tir fait ×{0} dégâts, mais recharge deux fois plus lente"
+
 msgid "50% more damage"
 msgstr "50 % de dégâts en plus"
 
@@ -383,6 +395,9 @@ msgstr "armes qui aident seulement"
 
 msgid "Missile, kinetic Bullet and Artillery"
 msgstr "Missile, balle et artillerie cinétiques"
+
+msgid "Does damage, no steady beams or Craft"
+msgstr "Dégâts, sauf rayons continus et appareils"
 
 msgid "damage, no steady beams"
 msgstr "dégâts, non continu"
@@ -1311,6 +1326,9 @@ msgstr "En attente des autres joueurs..."
 msgid "{0} credits"
 msgstr "{0} crédits"
 
+msgid "The invaders choose what they fly: {0}"
+msgstr "Les envahisseurs choisissent leur vaisseau : {0}"
+
 msgid "Wave {0}  ·  "
 msgstr "Vague {0}  ·  "
 
@@ -1349,6 +1367,25 @@ msgstr "{0}  tenir : regarder vers le viseur\n{1}  zoomer\n{2}  dézoomer\n{3}  
 
 msgid ", twice: keep going"
 msgstr ", deux fois : continuer"
+
+#: scripts/FightViewInvasion.cs
+msgid "This fight is only for the party. You fly again in the next one\n{0}"
+msgstr "Ce combat est réservé au groupe. Vous volerez au prochain\n{0}"
+
+msgid "Stop the party. This is what they are here for:\n{0}"
+msgstr "Arrêtez le groupe. Voici pourquoi il est là :\n{0}"
+
+msgid "Right stick  fly, in every direction\nLeft stick  aim\n"
+msgstr "Stick droit  voler, dans toutes les directions\nStick gauche  viser\n"
+
+msgid "Left stick  fly, in every direction\nRight stick  aim\n"
+msgstr "Stick gauche  voler, dans toutes les directions\nStick droit  viser\n"
+
+msgid "{0}/{1}/{2}/{3}  fly up, down, left and right\n"
+msgstr "{0}/{1}/{2}/{3}  voler en haut, en bas, à gauche et à droite\n"
+
+msgid "{0}  hold: attack\nIt turns and aims like it always does, so stand still for a good shot\n{1}  orders for the wings of a carrier\n{2}  hold: leave it and take another one\n{3}  mark for the other invaders\n{4}/{5}  zoom\n{6}  hide this"
+msgstr "{0}  tenir : attaquer\nIl tourne et vise comme toujours, arrêtez-vous donc pour bien tirer\n{1}  ordres aux escadrilles d'un porte-nefs\n{2}  tenir : le quitter et en prendre un autre\n{3}  repère pour les autres envahisseurs\n{4}/{5}  zoom\n{6}  cacher ceci"
 
 #: scripts/FirstFightGuide.cs
 msgid "The shield takes power to charge. {0} turns that off and on"
@@ -1466,6 +1503,15 @@ msgid "The patrol ship thanks you with {0} each"
 msgstr "Le patrouilleur vous remercie, pour chacun : {0}"
 
 #: scripts/GameMenu.cs
+msgid "You are an invader"
+msgstr "Vous êtes un envahisseur"
+
+msgid "Your ship"
+msgstr "Votre vaisseau"
+
+msgid "You buy an enemy before every fight, and fly it against the party"
+msgstr "Vous achetez un ennemi avant chaque combat et le pilotez contre le groupe"
+
 msgid "{0}\n{1} hull\n{2}"
 msgstr "{0}\n{1} de coque\n{2}"
 
@@ -1496,8 +1542,17 @@ msgstr "Touchez pour nommer ce joueur chef"
 msgid "Click to make this player the leader"
 msgstr "Cliquez pour nommer ce joueur chef"
 
+msgid "Join the party"
+msgstr "Rejoindre le groupe"
+
+msgid "Be an invader"
+msgstr "Être envahisseur"
+
 msgid "Pick a faction on the left first"
 msgstr "Choisissez d'abord une faction à gauche"
+
+msgid "An invasion needs somebody in the party and an invader"
+msgstr "Il faut quelqu'un dans le groupe et un envahisseur"
 
 msgid "Waiting until everyone is ready"
 msgstr "En attente que tout le monde soit prêt"
@@ -1551,6 +1606,197 @@ msgstr ", d'autres arrivent"
 
 msgid "{0} ({1} left{2})"
 msgstr "{0} ({1} restants{2})"
+
+#: scripts/InvaderBar.cs
+msgid "{0} hull"
+msgstr "{0} de coque"
+
+msgid "Guns are loading"
+msgstr "Les armes se rechargent"
+
+msgid "Guns"
+msgstr "Armes"
+
+msgid "Main attack in {0}"
+msgstr "Attaque principale : {0}"
+
+msgid "Main attack is ready"
+msgstr "Attaque principale prête"
+
+msgid "Leaving it: {0}%"
+msgstr "Vous le quittez : {0} %"
+
+msgid "{0} sends your wings to a ship, or home"
+msgstr "{0} envoie vos escadrilles sur un vaisseau, ou les rappelle"
+
+msgid "Nothing is left that you could fly"
+msgstr "Il ne reste rien à piloter"
+
+msgid "Fly it in {0}"
+msgstr "À vous dans {0}"
+
+msgid "Fly this one"
+msgstr "Piloter celui-ci"
+
+msgid "{0} takes it, {1} and {2} show others"
+msgstr "{0} le prend, {1} et {2} en montrent d'autres"
+
+#: scripts/InvaderPage.cs
+msgid "Your turn comes with the next fight. Look at what they bring"
+msgstr "Votre tour vient au prochain combat. Regardez ce qu'ils ont"
+
+msgid "The party is at a market"
+msgstr "Le groupe est au marché"
+
+msgid "Something happens to the party"
+msgstr "Il arrive quelque chose au groupe"
+
+msgid "The party picks what it takes"
+msgstr "Le groupe choisit ce qu'il prend"
+
+msgid "The party picks its next stop"
+msgstr "Le groupe choisit sa prochaine étape"
+
+msgid "\nYour best one was a {0}, with {1} damage"
+msgstr "\nVotre meilleur : {0}, {1} dégâts"
+
+msgid "Enemies that you flew: {0}\nDamage to the party: {1}\nShips destroyed: {2}"
+msgstr "Ennemis pilotés : {0}\nDégâts au groupe : {1}\nVaisseaux détruits : {2}"
+
+#: scripts/InvaderRoom.cs
+msgid "Before every fight you buy an enemy to fly, and more that help you. You pay with a part of the threat that the fight has anyway."
+msgstr "Avant chaque combat, vous achetez un ennemi à piloter, et d'autres pour vous aider. Vous payez avec une part de la menace que le combat a de toute façon."
+
+msgid "It is as fast, as tough and as strong as always. You only decide where it goes and when it attacks. Hold the trigger, and it warns, fires and rests like the others."
+msgstr "Il est aussi rapide, solide et fort que d'habitude. Vous décidez seulement où il va et quand il attaque. Tenez la gâchette : il avertit, tire et se repose comme les autres."
+
+msgid "When yours is destroyed, take over any other enemy after five seconds. You can also leave one that you don't like."
+msgstr "Quand le vôtre est détruit, prenez n'importe quel autre ennemi après cinq secondes. Vous pouvez aussi quitter celui qui ne vous plaît pas."
+
+msgid "Between fights you watch what the party buys. You win when none of their ships is left."
+msgstr "Entre les combats, vous voyez ce que le groupe achète. Vous gagnez quand il n'a plus aucun vaisseau."
+
+msgid "The party buys its equipment. {0} of {1} are ready"
+msgstr "Le groupe achète son équipement. Prêts : {0} sur {1}"
+
+#: scripts/InvasionOffer.cs
+msgid "Quick guns. Circle around them"
+msgstr "Tirs rapides. Tournez autour"
+
+msgid "Slow, with homing missiles"
+msgstr "Lent, missiles autoguidés"
+
+msgid "A long shot after a warning"
+msgstr "Un long tir après un signal"
+
+msgid "Its plate stops shots from ahead"
+msgstr "Sa plaque arrête les tirs de face"
+
+msgid "Torpedoes that ignore shields"
+msgstr "Torpilles, ignorent les boucliers"
+
+msgid "Breaks into more ships"
+msgstr "Se divise en vaisseaux"
+
+msgid "Fast, with a small laser"
+msgstr "Rapide, avec un petit laser"
+
+msgid "Shoots down their missiles"
+msgstr "Abat leurs missiles"
+
+msgid "Leaves mines behind"
+msgstr "Laisse des mines"
+
+msgid "Fighters that you give orders"
+msgstr "Des chasseurs à vos ordres"
+
+msgid "Clouds that hide your side"
+msgstr "Des nuages qui cachent les vôtres"
+
+msgid "Fighters and bombers to order"
+msgstr "Chasseurs et bombardiers"
+
+msgid "Kinetic guns, close to them"
+msgstr "Canons cinétiques, de près"
+
+msgid "Slow and very tough"
+msgstr "Lent et très solide"
+
+msgid "Slugs along a line you show"
+msgstr "Tire le long d'une ligne visible"
+
+msgid "Heavy missiles from far away"
+msgstr "Gros missiles de très loin"
+
+msgid "Flies with a weapon of theirs"
+msgstr "Vole avec une de leurs armes"
+
+msgid "Cloaked until it attacks"
+msgstr "Camouflé jusqu'à l'attaque"
+
+msgid "A big gunship, more of all"
+msgstr "Une grande canonnière"
+
+msgid "A beam that swings twice"
+msgstr "Un rayon qui balaie deux fois"
+
+msgid "Shells from very far away"
+msgstr "Des obus de très loin"
+
+msgid "Swarms of small missiles"
+msgstr "Des essaims de petits missiles"
+
+msgid "Fast, with burning lasers"
+msgstr "Rapide, lasers brûlants"
+
+msgid "Lasers from both sides"
+msgstr "Des lasers des deux côtés"
+
+msgid "A long laser that turns slowly"
+msgstr "Un long laser qui tourne peu"
+
+msgid "A huge hull full of lasers"
+msgstr "Une énorme coque à lasers"
+
+msgid "Shadows that burst, twice"
+msgstr "Des ombres qui éclatent deux fois"
+
+#: scripts/InvasionScreen.cs
+msgid "Choose what you fly"
+msgstr "Choisissez votre vaisseau"
+
+msgid "The first one is yours, and the game flies the others. The fight has the same threat as always, so it has less of its own."
+msgstr "Le premier est à vous, le jeu pilote les autres. Le combat a la même menace que d'habitude, il a donc moins d'ennemis à lui."
+
+msgid "Start over"
+msgstr "Recommencer"
+
+msgid "The party"
+msgstr "Le groupe"
+
+msgid "{0} threat"
+msgstr "{0} de menace"
+
+msgid "{0} hull  ·  speed {1}"
+msgstr "{0} de coque  ·  vitesse {1}"
+
+msgid "{0} of {1} threat left"
+msgstr "{0} de menace sur {1}"
+
+msgid "Without a choice you fly a Gunship"
+msgstr "Sans choix, vous pilotez une canonnière"
+
+msgid "You fly: {0}"
+msgstr "Vous pilotez : {0}"
+
+msgid "With you: {0}"
+msgstr "Avec vous : {0}"
+
+msgid "Waiting"
+msgstr "En attente"
+
+msgid "{0} flies: {1}"
+msgstr "{0} pilote : {1}"
 
 #: scripts/ItemBar.cs
 msgid "{0} left"
@@ -1717,9 +1963,6 @@ msgstr "Blindage"
 
 msgid "Shield"
 msgstr "Bouclier"
-
-msgid "Your ship"
-msgstr "Votre vaisseau"
 
 msgid "Enemies and other players"
 msgstr "Ennemis et autres joueurs"
@@ -1915,9 +2158,6 @@ msgstr "Version {0}"
 
 msgid "Clues found: {0} of {1}"
 msgstr "Indices trouvés : {0} sur {1}"
-
-msgid "{0} hull"
-msgstr "{0} de coque"
 
 msgid "{0} credits in a market"
 msgstr "{0} crédits au marché"
@@ -2460,6 +2700,13 @@ msgstr "Croix droite"
 msgid "Touchpad"
 msgstr "Pavé tactile"
 
+#: scripts/PartyGear.cs
+msgid "{0}  ·  {1} of {2} hull  ·  {3} armor"
+msgstr "{0}  ·  {1} de coque sur {2}  ·  {3} de blindage"
+
+msgid "Their ship was destroyed"
+msgstr "Son vaisseau a été détruit"
+
 #: scripts/PartyHulls.cs
 msgid "{0}, destroyed"
 msgstr "{0}, détruit"
@@ -2498,6 +2745,9 @@ msgstr "Cliquez encore pour partir"
 #: scripts/PlayerEntry.cs
 msgid " (you)"
 msgstr " (vous)"
+
+msgid "Invader"
+msgstr "Envahisseur"
 
 msgid "Ready"
 msgstr "Prêt"
@@ -2983,8 +3233,14 @@ msgstr "Arène : que des vagues difficiles"
 msgid "Daily: a new run every day"
 msgstr "Du jour : une nouvelle partie chaque jour"
 
+msgid "Invasion: some of you fly the enemies"
+msgstr "Invasion : pilotez les ennemis"
+
 msgid "Continue: {0}"
 msgstr "Continuer : {0}"
+
+msgid "A run where players buy and fly enemies"
+msgstr "Des joueurs achètent et pilotent les ennemis"
 
 msgid "Fights, markets and events, with 3 bosses"
 msgstr "Combats, marchés et événements, avec 3 boss"
@@ -3026,6 +3282,12 @@ msgstr "{0} : détruit, après {1} étapes"
 msgid "The party was destroyed at {0}, {1}"
 msgstr "Le groupe a été détruit : {0}, {1}"
 
+msgid "The party got through"
+msgstr "Le groupe est passé"
+
+msgid "You stopped the party!"
+msgstr "Vous avez arrêté le groupe !"
+
 msgid "Daily run of {0}, "
 msgstr "Partie du jour, {0}, "
 
@@ -3062,6 +3324,18 @@ msgstr "Détruit"
 msgid "Damage"
 msgstr "Dégâts"
 
+msgid "Ships destroyed"
+msgstr "Vaisseaux détruits"
+
+msgid "Enemies flown"
+msgstr "Ennemis pilotés"
+
+msgid "Best enemy"
+msgstr "Meilleur ennemi"
+
+msgid "{0}, {1} damage"
+msgstr "{0}, {1} dégâts"
+
 msgid "Heaviest hitter"
 msgstr "Plus gros frappeur"
 
@@ -3095,6 +3369,9 @@ msgstr "L'hôte vous voit encore connecté. Nouvel essai..."
 
 msgid "{0} Only somebody who was in it can come back: {1}"
 msgstr "{0} Seuls ceux qui en étaient peuvent revenir : {1}"
+
+msgid "The others are in a fight. You join when it is over."
+msgstr "Les autres sont en combat. Vous les rejoindrez à la fin."
 
 msgid "The others are in a fight. You join with your ship when it is over."
 msgstr "Les autres sont en combat. Vous les rejoindrez avec votre vaisseau à la fin."
@@ -6603,6 +6880,12 @@ msgstr "Votre groupe"
 
 msgid "Change name (Enter)"
 msgstr "Changer de nom (Entrée)"
+
+msgid "The next players in the list fly the ships, so that everybody gets their turn"
+msgstr "Les joueurs suivants de la liste prennent les vaisseaux, pour que chacun ait son tour"
+
+msgid "Change sides"
+msgstr "Changer de camp"
 
 msgid "Start game"
 msgstr "Lancer la partie"

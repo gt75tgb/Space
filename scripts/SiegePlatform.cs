@@ -5,6 +5,9 @@ using Godot;
 // reach anybody who is close.
 public partial class SiegePlatform : Enemy
 {
+	// It picks a ship by itself
+	public override bool CanBeFlown => false;
+
 	// Closer than this nobody gets hit
 	[Export]
 	public float SafeDistance = 450f;

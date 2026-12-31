@@ -16,6 +16,10 @@ public partial class LobbyManager : Node
 		// Who gets the XP of this player
 		public Faction Faction;
 
+		// Flies enemies instead of a ship of the party. Only means something in an invasion, see
+		// IsInvader.
+		public bool IsInvader;
+
 		// Only known on the host
 		public Dictionary<int, int> Weapons = new();
 	}
@@ -39,6 +43,64 @@ public partial class LobbyManager : Node
 
 	// A run, an arena or a daily run
 	public RunMode Mode { get; private set; }
+
+	// Whether this player is on the side of the enemies
+	public bool IsInvader(long id) => Mode == RunMode.Invasion && Players.TryGetValue(id, out PlayerInfo player) && player.IsInvader;
+
+	// Those who fly the ships. Everybody but in an invasion.
+	public IEnumerable<PlayerInfo> Party => Players.Values.Where(player => !IsInvader(player.Id));
+
+	// Whose ready marks count: during a run nobody waits for the invaders
+	public IEnumerable<PlayerInfo> Asked => _run.CurrentPhase == RunManager.Phase.Lobby ? Players.Values : Party;
+
+	public IEnumerable<PlayerInfo> Invaders => Players.Values.Where(player => IsInvader(player.Id));
+
+	// An invasion needs somebody on both sides
+	public bool HasBothSides => Mode != RunMode.Invasion || (Party.Any() && Invaders.Any());
+
+	// Everybody can start on another side, and change it until the run begins
+	public void PickSide(bool invades)
+	{
+		RpcId(1, MethodName.RequestSide, invades);
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
+	private void RequestSide(bool invades)
+	{
+		if (!TryGetSender(out PlayerInfo player) || _run.CurrentPhase != RunManager.Phase.Lobby)
+			return;
+
+		player.IsInvader = invades;
+		BroadcastLobbyState();
+	}
+
+	// For the next run: the ones after them fly the ships now, so that everybody gets their turn
+	public void ChangeSides()
+	{
+		RpcId(1, MethodName.RequestChange);
+	}
+
+	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
+	private void RequestChange()
+	{
+		if (!TryGetSender(out PlayerInfo sender) ||
+			(sender.Id != LeaderId && sender.Id != 1) ||
+			_run.CurrentPhase != RunManager.Phase.Lobby ||
+			Mode != RunMode.Invasion ||
+			!HasBothSides)
+		{
+			return;
+		}
+
+		PlayerInfo[] all = Players.Values.OrderBy(player => player.Id).ToArray();
+		int size = Party.Count();
+		int last = System.Array.FindLastIndex(all, player => !player.IsInvader);
+
+		for (int i = 0; i < all.Length; i++)
+			all[(last + 1 + i) % all.Length].IsInvader = i >= size;
+
+		BroadcastLobbyState();
+	}
 
 	// NG+ on top of that, 0 without it
 	public int Level { get; private set; }
@@ -130,15 +192,12 @@ public partial class LobbyManager : Node
 		BroadcastLobbyState();
 	}
 
+	// At the stops of a run nobody waits for the invaders, because they have nothing to do there
 	public bool AreAllPlayersReady()
 	{
-		foreach (PlayerInfo player in Players.Values)
-		{
-			if (!player.Ready)
-				return false;
-		}
+		PlayerInfo[] asked = Asked.ToArray();
 
-		return Players.Count > 0;
+		return asked.Length > 0 && asked.All(player => player.Ready);
 	}
 
 	public bool IsReady(long id) => Players.TryGetValue(id, out PlayerInfo player) && player.Ready;
@@ -197,7 +256,11 @@ public partial class LobbyManager : Node
 
 	private void AddPlayer(long id, string playerName)
 	{
-		Players[id] = new PlayerInfo { Id = id, Name = playerName };
+		// The host is the one who can lose something, and they see everything without a delay.
+		// Whoever comes back is on the side where they were.
+		bool invades = _run.State == null ? id != 1 : _run.WasInvader(playerName);
+
+		Players[id] = new PlayerInfo { Id = id, Name = playerName, IsInvader = invades };
 		BroadcastLobbyState();
 	}
 
@@ -251,6 +314,10 @@ public partial class LobbyManager : Node
 		// The next host may not have unlocked all of it
 		Seats.End();
 		Seats.First.Items.Clear();
+
+		// That needs others
+		if (Mode == RunMode.Invasion)
+			Mode = RunMode.Run;
 
 		if (!_isGuest)
 			return;
@@ -445,6 +512,7 @@ public partial class LobbyManager : Node
 		var readyIds = new List<long>();
 		var shipIds = new List<int>();
 		var factions = new List<int>();
+		var invaderIds = new List<long>();
 
 		Unlocks = Progress.FactionLevels;
 
@@ -457,6 +525,9 @@ public partial class LobbyManager : Node
 
 			if (player.Ready)
 				readyIds.Add(player.Id);
+
+			if (player.IsInvader)
+				invaderIds.Add(player.Id);
 		}
 
 		Rpc(
@@ -472,7 +543,8 @@ public partial class LobbyManager : Node
 			(int)Mode,
 			Unlocks.Meridian,
 			Unlocks.Skarn,
-			Unlocks.Clues
+			Unlocks.Clues,
+			invaderIds.ToArray()
 		);
 
 		EmitSignal(SignalName.LobbyUpdated);
@@ -491,7 +563,8 @@ public partial class LobbyManager : Node
 		int mode,
 		int meridian,
 		int skarn,
-		int clues)
+		int clues,
+		long[] invaderIds)
 	{
 		Players.Clear();
 
@@ -503,6 +576,7 @@ public partial class LobbyManager : Node
 				Name = names[i],
 				ShipId = shipIds[i],
 				Faction = (Faction)factions[i],
+				IsInvader = System.Array.IndexOf(invaderIds, ids[i]) >= 0,
 				Ready = System.Array.IndexOf(readyIds, ids[i]) >= 0
 			};
 		}

@@ -12,4 +12,8 @@ public readonly record struct Arrival(
 	float Rotation,
 	bool Jumps,
 	int Chain = 0,
-	float Toughness = 1f);
+	float Toughness = 1f)
+{
+	// The invader who flies it, 0 for nobody
+	public long FlownBy { get; init; }
+}

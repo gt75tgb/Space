@@ -16,7 +16,7 @@ public partial class Minelayer : Enemy
 
 	// Right in front of the ship is where mines work. Closer ones would only
 	// hit something that is already past them.
-	protected override bool WantsToLaunch => TargetDistance > 250f;
+	protected override bool WantsToLaunch => Pilot != null || TargetDistance > 250f;
 
 	protected override void Move(double delta)
 	{

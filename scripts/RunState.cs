@@ -217,7 +217,7 @@ public partial class RunState
 		: Level;
 
 	public bool IsArena => Map.IsArena;
-	public RunMode Mode => IsArena ? RunMode.Arena : IsDaily ? RunMode.Daily : RunMode.Run;
+	public RunMode Mode => IsArena ? RunMode.Arena : IsDaily ? RunMode.Daily : IsInvasion ? RunMode.Invasion : RunMode.Run;
 
 	// The day whose run this is, 0 for all others, see DailyRun
 	public int DailyDate { get; private set; }
@@ -505,6 +505,7 @@ public partial class RunState
 			Difficulty = difficulty,
 			Level = level,
 			Unlocks = unlocks,
+			IsInvasion = mode == RunMode.Invasion,
 			RunId = random.Next(1, int.MaxValue)
 		};
 
@@ -773,7 +774,12 @@ public partial class RunState
 	// The first fight of somebody new is always the simplest one, but not in an arena.
 	public void PickEncounter(Random random, bool isSimple = false)
 	{
-		if (isSimple && Stop == 0 && !IsArena && !IsDaily)
+		bool isFirst = isSimple && Stop == 0 && !IsArena && !IsDaily;
+
+		// Whoever has never flown before learns that alone, and a duel is between two
+		AreInvadersOut = isFirst || DuelistId != 0;
+
+		if (isFirst)
 		{
 			EncounterId = SimpleFight;
 			_seenEncounters.Add(EncounterId);
@@ -2584,7 +2590,10 @@ public partial class RunState
 			["place_turns"] = Places.Values.Select(place => place.Rotation).ToArray(),
 			["won"] = IsWon,
 			["seen_encounters"] = _seenEncounters.ToArray(),
-			["seen_events"] = _seenEvents.ToArray()
+			["seen_events"] = _seenEvents.ToArray(),
+			["invasion"] = IsInvasion,
+			["no_invaders"] = AreInvadersOut,
+			["invaders"] = WriteInvaders()
 		};
 	}
 
@@ -2743,6 +2752,8 @@ public partial class RunState
 			state.Players[pair.Key.AsInt64()] = ReadPlayer(pair.Value.AsGodotDictionary());
 
 		// Older saves don't have it
+		state.ReadInvaders(data);
+
 		if (data.TryGetValue("away", out var away))
 		{
 			foreach (Godot.Variant player in away.AsGodotArray())

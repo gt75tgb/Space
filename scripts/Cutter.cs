@@ -104,7 +104,7 @@ public partial class Cutter : ClingingEnemy
 			return true;
 
 		_biteIn += BiteTime;
-		Host.TakeDamage(DamagePerSecond * (float)BiteTime, ignoresShields: true);
+		Host.TakeDamage(DamagePerSecond * (float)BiteTime, attacker: AsAttacker, ignoresShields: true);
 		return true;
 	}
 }

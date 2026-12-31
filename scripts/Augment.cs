@@ -22,6 +22,8 @@ public enum Augment
 	Rampage = 75,
 	Suppression = 76,
 	Bypass = 77,
+	BeamSustainer = 78,
+	HeavyProjectiles = 79,
 
 	// And these change the gun and its shots. 100 and more is the bit of the Upgrade that
 	// they are, see Augments.GetUpgrade.

@@ -44,6 +44,7 @@ public partial class Dart : Enemy
 
 	protected override bool HuntsCraft => true;
 	protected override float AttackReach => DiveRange;
+	public override double? StrikeIn => _aimLeft > 0.0 || _burnLeft > 0.0 ? MinPause : _diveIn;
 
 	// It lights up instead of showing a lane
 	public override bool DrawsOwnWarning => true;
@@ -173,6 +174,6 @@ public partial class Dart : Enemy
 	public override void OnDestroyed()
 	{
 		if (_burnLeft > 0.0)
-			Run.ExplodeAt(Position, BlastRadius, BlastDamage, Layers.BothSides | Layers.Decoys);
+			Run.ExplodeAt(Position, BlastRadius, BlastDamage, Layers.BothSides | Layers.Decoys, AsAttacker);
 	}
 }

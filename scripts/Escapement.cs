@@ -25,6 +25,7 @@ public partial class Escapement : Enemy
 
 	// It only fires all of them together
 	protected override bool WantsToFire => false;
+	public override double? StrikeIn => _isAiming ? Pause : _nextIn;
 
 	protected override void Move(double delta)
 	{

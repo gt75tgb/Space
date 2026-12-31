@@ -113,6 +113,15 @@ public partial class RunManager : Node
 		if (!Multiplayer.IsServer())
 			return;
 
+		// Only invaders are left, and they have nobody to fight
+		if (CurrentPhase == Phase.Loadout && !_lobby.Party.Any())
+		{
+			_network.AcceptingPlayers = true;
+			Rpc(MethodName.EnterLobby);
+			_lobby.ClearReady();
+			return;
+		}
+
 		// Also reached when somebody leaves, so the rest never wait for them
 		if (CurrentPhase == Phase.Loadout && _lobby.AreAllPlayersReady())
 			StartRun();
@@ -135,6 +144,15 @@ public partial class RunManager : Node
 
 		if (State == null)
 			return;
+
+		// The game flies their enemy on
+		if (State.SetInvaderAway(id))
+		{
+			_run?.ReleasePilot(id);
+			BroadcastState();
+			GoOnWithout();
+			return;
+		}
 
 		int? vote = CurrentPhase == Phase.Map && Suggestions.TryGetValue(id, out int index)
 			? index
@@ -188,7 +206,7 @@ public partial class RunManager : Node
 		// still buy one, see LeaveStop.
 		if (CurrentPhase == Phase.Encounter)
 			FinishFight(false);
-		else if (CurrentPhase is Phase.Map or Phase.Event)
+		else if (CurrentPhase is Phase.Map or Phase.Event || State.Players.Count == 0)
 			StopRun();
 	}
 
@@ -198,7 +216,7 @@ public partial class RunManager : Node
 
 	// The name of somebody who was in this run, null when there is nobody like that.
 	// Without a name it is clear as long as only one is missing.
-	public string FindReturning(string playerName) => State?.FindAway(playerName);
+	public string FindReturning(string playerName) => State?.FindAway(playerName) ?? State?.FindAwayInvader(playerName);
 
 	// Host only
 	private NetworkManager.ReturnAnswer AnswerReturn(string playerName)
@@ -215,14 +233,14 @@ public partial class RunManager : Node
 		bool isTaken = name == null
 			? _lobby.Players.Values.Any(player => player.Id != 1 && player.Name == playerName)
 			: _arriving.Count(id => _lobby.Players[id].Name == name) >=
-				State.AwayNames.Count(other => other == name);
+				AllAwayNames.Count(other => other == name);
 
 		if (isTaken)
 			return new(false, true, "The host still sees you as connected. Trying again...");
 
 		if (name == null)
 		{
-			string[] missing = State.AwayNames.ToArray();
+			string[] missing = AllAwayNames.ToArray();
 
 			return new(false, false, missing.Length == 0
 				? TooLate
@@ -243,7 +261,9 @@ public partial class RunManager : Node
 			Phase.Encounter => new(
 				false,
 				true,
-				"The others are in a fight. You join with your ship when it is over."
+				WasInvader(name)
+					? "The others are in a fight. You join when it is over."
+					: "The others are in a fight. You join with your ship when it is over."
 			),
 			Phase.Loading => new(false, true, "The run is just starting. You join in a moment."),
 			_ => new(true)
@@ -263,11 +283,19 @@ public partial class RunManager : Node
 	// Host only, when the run scene of somebody who comes back is open
 	private void LetIn(long id)
 	{
-		var (vote, isDone) = State.Return(
-			id,
-			_lobby.Players[id].Name,
-			CurrentPhase is Phase.Reward or Phase.Market
-		);
+		int? vote = null;
+		bool isDone = false;
+
+		if (_lobby.IsInvader(id))
+			State.ReturnInvader(id, _lobby.Players[id].Name);
+		else
+		{
+			(vote, isDone) = State.Return(
+				id,
+				_lobby.Players[id].Name,
+				CurrentPhase is Phase.Reward or Phase.Market
+			);
+		}
 
 		BroadcastState();
 
@@ -366,6 +394,7 @@ public partial class RunManager : Node
 		_resumed = null;
 		_arriving.Clear();
 		Suggestions.Clear();
+		ForgetChoice();
 	}
 
 	private bool SenderIsLeader()
@@ -388,6 +417,7 @@ public partial class RunManager : Node
 	{
 		if (!SenderIsLeader() ||
 			CurrentPhase != Phase.Lobby ||
+			!_lobby.HasBothSides ||
 			!_lobby.AreAllPlayersReady())
 		{
 			return;
@@ -409,13 +439,14 @@ public partial class RunManager : Node
 	{
 		if (!Multiplayer.IsServer() ||
 			CurrentPhase != Phase.Lobby ||
+			!_lobby.HasBothSides ||
 			!_lobby.AreAllPlayersReady())
 		{
 			return false;
 		}
 
 		_resumed = SavedRun.Load(_lobby.Mode);
-		_resumed?.Rejoin(_lobby.Players.Values);
+		_resumed?.Rejoin(_lobby.Party);
 
 		if (_resumed == null || _resumed.IsPartyDestroyed)
 		{
@@ -442,7 +473,9 @@ public partial class RunManager : Node
 				: new Random().Next();
 		}
 
-		SplitScreen.ChangeScene(GetTree(), Seats.IsSplit ? "res://SplitLoadout.tscn" : "res://ShipSetup.tscn");
+		SplitScreen.ChangeScene(GetTree(), Seats.IsSplit
+			? "res://SplitLoadout.tscn"
+			: _lobby.IsInvader(Seats.First.Id) ? "res://InvaderRoom.tscn" : "res://ShipSetup.tscn");
 	}
 
 	// =========================
@@ -505,7 +538,7 @@ public partial class RunManager : Node
 		}
 
 		State = _resumed ?? RunState.Create(
-			_lobby.Players.Values,
+			_lobby.Party,
 			_lobby.Difficulty,
 			_lobby.Level,
 			Progress.FactionLevels,
@@ -514,9 +547,12 @@ public partial class RunManager : Node
 		);
 
 		if (_resumed != null)
-			State.Rejoin(_lobby.Players.Values);
+			State.Rejoin(_lobby.Party);
 		else
 			TestAugments.Give(State);
+
+		if (State.IsInvasion)
+			State.SetInvaders(_lobby.Invaders);
 
 		Log = new RunLog(State, _resumed != null);
 		_resumed = null;
@@ -617,7 +653,7 @@ public partial class RunManager : Node
 	private void EnterPhase(int phase)
 	{
 		// Somebody who comes back is still loading, and gets this again afterwards
-		if (_run == null || !Seats.All.Any(seat => State?.Players.ContainsKey(seat.Id) == true))
+		if (_run == null || !Seats.All.Any(seat => State?.Players.ContainsKey(seat.Id) == true || IsInvader(seat.Id)))
 			return;
 
 		if (CurrentPhase == Phase.Map && (Phase)phase is not (Phase.Map or Phase.Complete))
@@ -625,12 +661,17 @@ public partial class RunManager : Node
 
 		CurrentPhase = (Phase)phase;
 		Suggestions.Clear();
+		ForgetChoice();
 
-		LogDestroyed();
+		// What the party has destroyed and won isn't theirs, but they get the same XP
+		bool isInvader = IsInvader(Seats.First.Id);
+
+		if (!isInvader)
+			LogDestroyed();
 
 		// Every machine writes down its own progress
 		if (CurrentPhase == Phase.Complete)
-			OpenedLevel = State.IsWon && !State.IsArena ? Progress.AddWin(State.Rules) : null;
+			OpenedLevel = State.IsWon && !State.IsArena && !isInvader ? Progress.AddWin(State.Rules) : null;
 
 		// Not only at the end, so that nobody loses XP with the connection
 		if (IsBetweenStops(CurrentPhase))
@@ -721,8 +762,8 @@ public partial class RunManager : Node
 		if (IsBack(playerId))
 			return State.Players.Count > 1 ? "The others wait on the map" : "";
 
-		int ready = _lobby.Players.Values.Count(player => player.Ready);
-		return Words.T($"{ready} of {_lobby.Players.Count} players {done}");
+		int ready = _lobby.Party.Count(player => player.Ready);
+		return Words.T($"{ready} of {_lobby.Party.Count()} players {done}");
 	}
 
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
@@ -867,13 +908,14 @@ public partial class RunManager : Node
 	{
 		_readyToFight.Clear();
 		_isFightWaiting = true;
-		Rpc(MethodName.ReceivePreview, preview.Enemies, preview.Counts, preview.Primes);
+		Rpc(MethodName.ReceivePreview, preview.Enemies, preview.Counts, preview.Primes, preview.Fliers);
 	}
 
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
-	private void ReceivePreview(string[] enemies, int[] counts, int[] primes)
+	private void ReceivePreview(string[] enemies, int[] counts, int[] primes, string[] fliers)
 	{
-		_run.ShowPreview(new FightPreview(enemies, counts, primes));
+		ForgetChoice();
+		_run.ShowPreview(new FightPreview(enemies, counts, primes, fliers));
 		Seats.ForAll(_ => RpcId(1, MethodName.ReportReadyToFight));
 	}
 
@@ -893,7 +935,7 @@ public partial class RunManager : Node
 		if (!_isFightWaiting)
 			return;
 
-		foreach (long id in State.Players.Keys)
+		foreach (long id in AllPlayers)
 		{
 			if (!_readyToFight.Contains(id))
 				return;
@@ -1638,6 +1680,7 @@ public partial class RunManager : Node
 		State = null;
 		Log = null;
 		_arriving.Clear();
+		ForgetChoice();
 		_lobby.OpenLobby();
 	}
 
@@ -1676,6 +1719,10 @@ public partial class RunManager : Node
 			return;
 
 		Log?.AddDestroyed(ownerId, _run.FightTime);
+
+		if (_run.FindShip(ownerId)?.LastInvader is >= 0 and { } number && State.FindInvader(number) is { } invader)
+			invader.ShipsDestroyed++;
+
 		_run.DestroyShip(ownerId);
 		BroadcastState();
 
@@ -1927,8 +1974,15 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.AnyPeer, CallLocal = true)]
 	private void RequestWings(int mountIndex, long targetId)
 	{
-		if (Multiplayer.IsServer() && CurrentPhase == Phase.Encounter)
-			_run?.Wings.Command(Seats.GetAsker(Multiplayer), mountIndex, targetId);
+		if (!Multiplayer.IsServer() || CurrentPhase != Phase.Encounter)
+			return;
+
+		long id = Seats.GetAsker(Multiplayer);
+
+		if (IsInvader(id))
+			_run?.CommandInvaderWings(id, targetId);
+		else
+			_run?.Wings.Command(id, mountIndex, targetId);
 	}
 
 	// Host only
@@ -1988,7 +2042,9 @@ public partial class RunManager : Node
 			position.IsFinite() &&
 			_run?.MayPing(sender) == true)
 		{
-			Rpc(MethodName.ReceivePing, sender, enemyId, position);
+			// Only their own side may see it
+			foreach (long id in AllPlayers.Where(id => IsInvader(id) == IsInvader(sender)))
+				RpcId(id, MethodName.ReceivePing, sender, enemyId, position);
 		}
 	}
 
@@ -2015,6 +2071,10 @@ public partial class RunManager : Node
 	[Rpc(MultiplayerApi.RpcMode.Authority, CallLocal = true)]
 	private void ReceiveClue(int sector, bool isAtLoom)
 	{
+		// It was meant for the party
+		if (IsInvader(Seats.First.Id))
+			return;
+
 		int clue = Clues.FindNext(sector, isAtLoom);
 
 		if (clue >= 0)

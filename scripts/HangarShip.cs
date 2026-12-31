@@ -54,7 +54,35 @@ public partial class HangarShip : OrbitingEnemy
 		};
 
 		_bays.Add(bay);
+		Listen(bay.Wing);
 		return bay;
+	}
+
+	// While an invader flies it, its wings do what they say
+	public override void SetPilot(EnemyPilot pilot, int code)
+	{
+		base.SetPilot(pilot, code);
+
+		foreach (HangarBay bay in _bays)
+			Listen(bay.Wing);
+	}
+
+	private void Listen(Wing wing)
+	{
+		wing.TakesOrders = Pilot != null;
+		wing.ItemId = Pilot != null ? PilotCode : Attacker.Other;
+	}
+
+	// Host only, from an invader: at that ship, or home for anything else
+	public void Command(Node2D target)
+	{
+		foreach (HangarBay bay in _bays)
+		{
+			if (target is Ship ship)
+				Run.Wings.Give(bay.Wing, WingOrder.Attack, ship.OwnerId);
+			else
+				Run.Wings.Give(bay.Wing, WingOrder.Defend, target is Enemy { IsObstacle: false, IsFriendly: false } friend ? friend.Id : Id);
+		}
 	}
 
 	protected override void Move(double delta)

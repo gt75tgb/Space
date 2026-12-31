@@ -53,6 +53,8 @@ public static class Augments
 		For(Augment.Rampage, Rarity.Rare, WeaponStyle.Any),
 		For(Augment.Suppression, Rarity.Uncommon, WeaponStyle.Any),
 		For(Augment.Bypass, Rarity.Rare, WeaponStyle.Any),
+		For(Augment.BeamSustainer, Rarity.Uncommon, WeaponStyle.Beam, FiringType.Beam),
+		For(Augment.HeavyProjectiles, Rarity.Uncommon, WeaponStyle.Beam | WeaponStyle.Missile | WeaponStyle.Bullet | WeaponStyle.Artillery, IsNotSteady),
 
 		For(Augment.HeavyRounds, Rarity.Common, WeaponStyle.Bullet, FiringType.Gun),
 		For(Augment.Piercing, Rarity.Uncommon, WeaponStyle.Bullet, FiringType.Gun),

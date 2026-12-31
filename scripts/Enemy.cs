@@ -379,6 +379,8 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 			ship.GlobalPosition.DistanceTo(GlobalPosition) - Size < CombatEncounter.CloudSight);
 	}
 
+	private const double SeenByFriends = 0.35;
+
 	// Every machine works this out from what it shows, so nothing is sent
 	private void HideInClouds(double delta)
 	{
@@ -399,8 +401,10 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 
 		_cloudFor = _isHiddenByCloud ? Math.Min(_cloudFor + delta, CloudFade) : 0.0;
 
-		// Only the alpha, so that the color of a slowed one stays
-		Modulate = Modulate with { A = (float)Math.Clamp(1.0 - _cloudFor / CloudFade, 0.0, 1.0) };
+		// Only the alpha, so that the color of a slowed one stays. Those on its side still see it.
+		double least = Run.IsInvaderHere ? SeenByFriends : 0.0;
+
+		Modulate = Modulate with { A = (float)Math.Clamp(1.0 - _cloudFor / CloudFade, least, 1.0) };
 	}
 
 	// Whether it shows what it is going to do by itself, instead of with a lane
@@ -439,6 +443,93 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	protected Node2D Target { get; set; }
 
 	public Node2D CurrentTarget => IsInstanceValid(Target) ? Target : null;
+
+	// =========================
+	// INVADERS
+	// =========================
+
+	// Host only. The invader who flies it, null while the game does.
+	public EnemyPilot Pilot { get; private set; }
+
+	// Whether an invader can take it over. Not what is no ship, what something else moves, and
+	// what can neither fly nor fire.
+	public virtual bool CanBeFlown =>
+		Counts && IsAlive && !IsImage && !IsObstacle && !IsFriendly && !IsFleeing && !IsQueuedForDeletion() &&
+		this is not (Missile or Mine or WingCraft) &&
+		(Speed > 0f ? Stage == 0 : !IsLeader && Mounts.Count > 0);
+
+	// Seconds that its guns fire, and that they rest after that, while somebody flies it. They
+	// are the same as when the game does. 0 for those that fire all the time.
+	protected virtual (double Fire, double Pause) FireRhythm => TakesTurns
+		? (EncounterDirector.TurnTime, Run.Encounter.Director.Pause)
+		: (0.0, 0.0);
+
+	// Seconds until its main attack is ready again, below 0 when it is, and null when it only
+	// has guns
+	public virtual double? StrikeIn => Lasers != null ? Lasers.RestLeft : Launches != null ? LaunchIn : null;
+
+	// Attacks that don't ask the director wait for the trigger of an invader
+	protected bool MayStrike => Pilot?.HoldsTrigger != false;
+
+	// How far the invader can aim
+	public virtual float PilotReach => Mathf.Min(
+		FireRange > 0f ? FireRange : float.MaxValue,
+		AttackReach > 0f ? AttackReach : float.MaxValue
+	) is var reach && reach < float.MaxValue ? reach : NoReach;
+
+	private const float NoReach = 900f;
+
+	// The name above it, empty when the game flies it or nobody may see it
+	public string Flier => Run?.IsInvasion == true && (!IsUnseen || Run.IsInvaderHere) ? Run.FindFlier(this) : "";
+
+	// The code of the invader who has launched it, see Attacker
+	public int LaunchedBy { get; set; }
+
+	// Host only. Null gives it back to the game.
+	public virtual void SetPilot(EnemyPilot pilot, int code)
+	{
+		Pilot = pilot;
+		Target = pilot?.AimPoint;
+		_gunTarget = null;
+		_retargetIn = 0.0;
+		_waypoint = null;
+
+		if (pilot != null)
+		{
+			WakeUp();
+			Refuge = null;
+		}
+
+		PilotCode = code;
+
+		// So that everybody knows whose shot has hit
+		foreach (GunMountScript mount in Mounts)
+		{
+			if (mount.Gun != null)
+				mount.Gun.ItemId = code;
+		}
+	}
+
+	protected int PilotCode { get; private set; }
+
+	// For what hurts a ship without a shot: bites, beams, blasts and rammings
+	public Attacker AsAttacker => new(0, PilotCode);
+	private bool _hasFlown;
+
+	// Where the invader steers, with the same speed as always. Whoever is outside of the arena
+	// comes back first.
+	private void FlyByPilot(double delta)
+	{
+		Vector2 back = Run.Encounter.KeepInside(GlobalPosition) - GlobalPosition;
+		Vector2 way = back.Length() > 1f ? back.Normalized() : Pilot.Way;
+
+		_hasFlown = true;
+		Velocity = Velocity.MoveToward(
+			(way * Speed * SpeedFactor + GetPushFromOthers()).LimitLength(Speed * SpeedFactor) * SlowFactor,
+			Acceleration * (float)delta
+		);
+		MoveAndSlide();
+	}
 
 	protected Vector2 TargetVelocity =>
 		Target switch
@@ -734,6 +825,10 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 		else
 			Move(delta);
 
+		// Those that found nothing to do for themselves
+		if (Pilot != null && !_hasFlown && Speed > 0f && IsAlive)
+			FlyByPilot(delta);
+
 		if (Lasers != null && Lasers.Tick(delta, CanStartLasers))
 			Warn(Lasers.WarnTime);
 
@@ -746,6 +841,14 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 
 	private void FindTarget(double delta)
 	{
+		if (Pilot != null)
+		{
+			_hasFlown = false;
+			Pilot.Tick(delta);
+			Target = Pilot.AimPoint;
+			return;
+		}
+
 		_retargetIn -= delta;
 
 		if (_retargetIn > 0.0 && IsInstanceValid(Target) && !Target.IsQueuedForDeletion())
@@ -1052,6 +1155,12 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	// Around rocks, walls and ships
 	protected void FlyToward(Vector2 goal, double delta)
 	{
+		if (Pilot != null)
+		{
+			FlyByPilot(delta);
+			return;
+		}
+
 		Vector2 next = AvoidsObstacles ? FindWay(goal, delta) : goal;
 		Vector2 direction = next - GlobalPosition;
 
@@ -1080,6 +1189,12 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	// picks another one, see FiringSpot.
 	protected void FlyToFight(Vector2 goal, double delta)
 	{
+		if (Pilot != null)
+		{
+			FlyByPilot(delta);
+			return;
+		}
+
 		// Craft are somewhere else before it gets there
 		if (AttackReach > 0f && Target is not (null or WingCraft))
 		{
@@ -1166,6 +1281,14 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 
 	protected void Fly(Vector2 velocity, double delta)
 	{
+		// Standing still belongs to an attack, so that also counts for an invader
+		if (Pilot != null && velocity != Vector2.Zero)
+		{
+			FlyByPilot(delta);
+			return;
+		}
+
+		_hasFlown = true;
 		velocity = (velocity + GetPushFromOthers()).LimitLength(Speed * SpeedFactor);
 
 		if (AvoidsObstacles)
@@ -1183,6 +1306,7 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	// At full speed right away, and without looking where it goes
 	protected void Dash(Vector2 velocity)
 	{
+		_hasFlown = true;
 		Velocity = velocity;
 		MoveAndSlide();
 	}
@@ -1274,6 +1398,10 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 
 	protected void TurnToward(Vector2 direction, double delta)
 	{
+		// Some look where they fly, and an invader can stand still
+		if (Pilot != null && direction.LengthSquared() < 1f)
+			return;
+
 		// Drawn pointing up
 		float angle = direction.Angle() + Mathf.Pi / 2f;
 		Rotation = Mathf.RotateToward(Rotation, angle, TurnSpeed * (float)delta);
@@ -1286,6 +1414,9 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 	// Enemies that don't fire all the time change these
 	protected virtual bool WantsToFire => true;
 	protected virtual bool WantsToLaunch => true;
+
+	// Whether an invader decides when it launches. Not when the attack has begun before that.
+	protected virtual bool WaitsForTrigger => true;
 
 	// The same for a single gun, when they don't all fire together
 	protected virtual bool MayFire(int mount) => true;
@@ -1323,7 +1454,8 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 		bool isAtCraft = IsInstanceValid(_gunTarget) && _gunTarget.IsAlive && !_gunTarget.IsQueuedForDeletion();
 		Vector2 aim = isAtCraft ? _gunTarget.GlobalPosition : Target.GlobalPosition;
 		float distance = GlobalPosition.DistanceTo(aim);
-		bool wantsToFire = distance < FireRange && WantsToFire && !IsQuiet;
+		bool wantsToFire = distance < FireRange && WantsToFire && !IsQuiet && Pilot?.MayShoot != false;
+		bool isBusy = false;
 
 		if (ShotSpeed > 0f)
 			aim += (isAtCraft ? _gunTarget.Velocity : TargetVelocity) * distance / ShotSpeed;
@@ -1343,6 +1475,8 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 				? Lasers.IsBurning(mount) && !IsQuiet
 				: wantsToFire && isAimed && MayFire(i) && Run.Encounter.Director.MayAttack(this);
 
+			isBusy |= mount.Gun is not GrowingBeamGun && (fires || mount.Gun.CooldownLeft > 0.0);
+
 			// Lasers count their own time
 			if (mount.Gun.TryFire(fires, mount.Gun is GrowingBeamGun ? delta : delta * FireSpeed))
 			{
@@ -1350,6 +1484,20 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 				Trick?.OnFired();
 			}
 		}
+
+		Pilot?.CountFire(isBusy, FireRhythm, delta);
+	}
+
+	// What an invader launches flies at whoever they aim at, and its hits are theirs
+	protected void HandOver(Enemy launched)
+	{
+		if (Pilot == null)
+			return;
+
+		launched.LaunchedBy = PilotCode;
+
+		if (launched is Missile missile)
+			missile.Chosen = Pilot.FindPrey();
 	}
 
 	private void LaunchMore(double delta)
@@ -1360,6 +1508,10 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 		LaunchIn -= delta * FireSpeed;
 
 		if (LaunchIn > 0.0 || !WantsToLaunch)
+			return;
+
+		// The rest of a salvo comes by itself
+		if (_launchedInRow == 0 && WaitsForTrigger && !MayStrike)
 			return;
 
 		_launchedInRow++;
@@ -1383,6 +1535,7 @@ public partial class Enemy : CharacterBody2D, IDamageable, ISlowable, IShockable
 			if (launched is Missile missile && Target is WingCraft craft)
 				missile.Prey = craft;
 
+			HandOver(launched);
 			_launched.Add(launched);
 		}
 	}

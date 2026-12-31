@@ -18,6 +18,9 @@ public class PlannedMember
 	// Left out when there are fewer players by then
 	public int MinPlayers = 1;
 
+	// The invader who flies it, 0 for nobody
+	public long FlownBy;
+
 	public int Cost => GameData.GetEnemy(Enemy).Cost * Count *
 		(Variant == EnemyVariant.Prime ? global::Enemy.PrimeCostFactor : 1);
 }
@@ -48,6 +51,9 @@ public class PlannedWave
 
 	// Most of it are strong enemies that have taken the place of its small ones
 	public bool IsHeavy;
+
+	// An invader has picked it, so it always comes at the start
+	public bool IsBought;
 
 	// Already in the arena when the party gets there
 	public bool IsThere => Time <= 0f && Kind != ArrivalKind.Hangar;

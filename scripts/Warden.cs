@@ -38,6 +38,7 @@ public partial class Warden : OrbitingEnemy
 
 	// All of its attention is on the charge
 	protected override bool WantsToFire => _warningLeft <= 0.0 && _chargeLeft <= 0.0;
+	public override double? StrikeIn => _chargeIn;
 	protected override bool WantsToLaunch => WantsToFire;
 
 	protected override void Move(double delta)
@@ -76,7 +77,7 @@ public partial class Warden : OrbitingEnemy
 
 		_chargeIn -= delta;
 
-		if (_chargeIn > 0.0 || TargetDistance > ChargeRange || !IsFacingTarget())
+		if (_chargeIn > 0.0 || !MayStrike || TargetDistance > ChargeRange || !IsFacingTarget())
 			return;
 
 		_chargeIn = ChargePause;

@@ -25,7 +25,7 @@ public partial class MissileFrigate : Enemy
 	private Vector2? _goal;
 
 	// Missiles don't find their way around rocks
-	protected override bool WantsToLaunch => !HasCover(GlobalPosition);
+	protected override bool WantsToLaunch => Pilot != null || !HasCover(GlobalPosition);
 
 	protected override void Move(double delta)
 	{

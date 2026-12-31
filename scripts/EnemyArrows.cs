@@ -136,6 +136,12 @@ public partial class EnemyArrows : Control
 
 	public override void _Draw()
 	{
+		if (_view.IsInvader)
+		{
+			DrawForInvader();
+			return;
+		}
+
 		foreach (Enemy enemy in _run.Enemies)
 		{
 			if (enemy.IsAlive && !IsHidden(enemy) && enemy.HasArrow && !IsTarget(enemy) && IsFound(enemy) && (enemy.IsFriendly || HasArrows || _isQuiet))
@@ -159,6 +165,27 @@ public partial class EnemyArrows : Control
 		ShowPings();
 		DrawSetTransform(Vector2.Zero);
 	}
+
+	// The ships of the party, unless they are cloaked, what the fight is about, and what the
+	// other invaders fly
+	private void DrawForInvader()
+	{
+		foreach (Ship ship in _run.Ships.Where(ship => !ship.IsHidden))
+			Point(ship, ship.PlayerColor);
+
+		foreach (Enemy enemy in _run.Enemies.Where(enemy => enemy.IsAlive && enemy != _view.OwnEnemy))
+		{
+			if (IsTarget(enemy))
+				ShowTarget(enemy);
+			else if (_run.FindFlier(enemy) != "")
+				Point(enemy, FlierColor);
+		}
+
+		ShowPings();
+		DrawSetTransform(Vector2.Zero);
+	}
+
+	private static readonly Color FlierColor = new(1f, 0.62f, 0.66f, 0.95f);
 
 	// What the small weapons of this player go for while the key is held
 	private void ShowFocus()

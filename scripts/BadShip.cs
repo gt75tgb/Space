@@ -96,6 +96,8 @@ public partial class BadShip : HangarShip
 
 	public override string DisplayName => _name ?? base.DisplayName;
 
+	public override double? StrikeIn => _large?.Length > 0 && Lasers == null ? _largeIn - AimTime : base.StrikeIn;
+
 	public override bool DrawsOwnWarning => true;
 
 	// Flak and shells explode where the ship is
@@ -322,7 +324,7 @@ public partial class BadShip : HangarShip
 		bool wasWaiting = _largeIn > AimTime;
 
 		// Nobody should get a warning when it can't reach them
-		if (wasWaiting && _largeIn - delta <= AimTime && TargetDistance > FireRange)
+		if (wasWaiting && _largeIn - delta <= AimTime && (TargetDistance > FireRange || !MayStrike))
 			return;
 
 		_largeIn -= delta;

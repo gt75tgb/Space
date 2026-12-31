@@ -11,7 +11,7 @@ public static class EnemyBeam
 	private const float ShipPart = 0.55f;
 
 	// Damage is for this tick, and waves is whether shields show the hit now
-	public static void Burn(Run run, Vector2 from, Vector2 to, float width, float damage, bool dealsDamage, bool waves)
+	public static void Burn(Run run, Vector2 from, Vector2 to, float width, float damage, bool dealsDamage, bool waves, Attacker attacker = default)
 	{
 		foreach (Ship ship in run.Ships)
 		{
@@ -24,7 +24,7 @@ public static class EnemyBeam
 				ShieldBubble.ShowHit(ship, closest, damage);
 
 			if (dealsDamage)
-				ship.TakeDamage(damage, DamageKind.Energy);
+				ship.TakeDamage(damage, DamageKind.Energy, attacker);
 		}
 	}
 

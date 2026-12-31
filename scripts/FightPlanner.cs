@@ -170,6 +170,34 @@ public class FightPlanner
 		return planner.PutInOrder();
 	}
 
+	// The threat that squads are bought with, for the whole party. Invaders spend a part of it,
+	// see InvasionOffer. What the fight brings by itself is already gone.
+	public static float GetSquadThreat(
+		EncounterData data,
+		int players,
+		int row,
+		float hardness,
+		RunRules rules,
+		float part)
+	{
+		var planner = new FightPlanner(
+			data, players, row, hardness, rules, Vector2.One, false, false, 0, new Random(0));
+
+		planner.AddWaves();
+
+		float own = planner._waves.Where(wave => !wave.IsFixed).Sum(wave => wave.Cost);
+		return Mathf.Max(planner.GetWholeBudget(rules.Threat * part) - own, 0f);
+	}
+
+	// The same with what the fight brings by itself
+	public static float GetWholeThreat(EncounterData data, int players, int row, float hardness, RunRules rules, float part)
+	{
+		return new FightPlanner(data, players, row, hardness, rules, Vector2.One, false, false, 0, new Random(0))
+			.GetWholeBudget(rules.Threat * part);
+	}
+
+	private float GetWholeBudget(float difficulty) => GetBudget(difficulty) * (1f + BudgetPerExtraPlayer * (_players - 1));
+
 	// One more squad in the middle of a fight that never runs out of enemies. Share is how
 	// much of the normal threat of the whole fight it gets. Null when nothing fits.
 	public static PlannedWave PlanMore(
@@ -186,7 +214,7 @@ public class FightPlanner
 		var planner = new FightPlanner(
 			data, players, row, hardness, rules, arenaSize, false, false, mostAtOnce, random);
 
-		return planner.PlanOne(planner.GetBudget(rules.Threat * share) * (1f + BudgetPerExtraPlayer * (players - 1)));
+		return planner.PlanOne(planner.GetWholeBudget(rules.Threat * share));
 	}
 
 	private PlannedWave PlanOne(float budget)

@@ -54,7 +54,9 @@ public partial class Drone : Enemy
 	public override bool SpreadsOut => false;
 
 	protected override bool WantsToFire =>
-		IsDiving || Mathf.PosMod(Age + Id * 0.7, FireRound) < FireTime;
+		Pilot != null || IsDiving || Mathf.PosMod(Age + Id * 0.7, FireRound) < FireTime;
+
+	protected override (double Fire, double Pause) FireRhythm => (FireTime, FireRound - FireTime);
 
 	protected override void Move(double delta)
 	{
@@ -96,7 +98,8 @@ public partial class Drone : Enemy
 
 		_diveIn -= delta;
 
-		if (_diveIn <= 0.0 && TargetDistance < CircleDistance * 1.8f && Run.Encounter.CanSee(this, Target))
+		// An invader dives by flying there
+		if (Pilot == null && _diveIn <= 0.0 && TargetDistance < CircleDistance * 1.8f && Run.Encounter.CanSee(this, Target))
 			TryDive(others.Count + 1);
 	}
 

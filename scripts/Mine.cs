@@ -31,6 +31,6 @@ public partial class Mine : Enemy
 
 		if (Nearby.Find(this, GlobalPosition, TriggerRadius, Layers.Players).Count > 0 ||
 			Run.Wings.FindOwnCraft(GlobalPosition, TriggerRadius) != null)
-			Run.DetonateEnemy(this, ExplosionRadius, Damage, Layers.HitByBlasts);
+			Run.DetonateEnemy(this, ExplosionRadius, Damage, Layers.HitByBlasts, attacker: new Attacker(0, LaunchedBy));
 	}
 }

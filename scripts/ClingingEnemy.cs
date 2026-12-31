@@ -55,7 +55,8 @@ public abstract partial class ClingingEnemy : Enemy
 
 		_restLeft -= delta;
 
-		if (Target is not Ship ship)
+		// The one that an invader aims at
+		if ((Pilot != null ? Pilot.FindPrey() : Target) is not Ship ship)
 			return;
 
 		Vector2 away = (GlobalPosition - ship.GlobalPosition).Normalized();

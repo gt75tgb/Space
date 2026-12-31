@@ -4,6 +4,9 @@ using Godot;
 // hit makes it hurry for a moment.
 public partial class Freighter : Enemy
 {
+	// It only knows one way
+	public override bool CanBeFlown => false;
+
 	// Only has one way to go, so ships can get in its way
 	protected override bool AvoidsShips => false;
 

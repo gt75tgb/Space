@@ -86,12 +86,15 @@ public partial class MapScreen : Control, ILooks
 	private MapLayout _layout;
 	private int _seed;
 
-	public static Popup OpenToLook(Node parent)
+	public static Popup OpenToLook(Node parent) => Popup.Open(parent, "Map", CreateToLook(LookScale));
+
+	// The map without anything to vote, for a popup or a page
+	public static Control CreateToLook(float scale)
 	{
 		var map = GD.Load<PackedScene>("res://MapScreen.tscn").Instantiate<MapScreen>();
 		var room = new Control
 		{
-			CustomMinimumSize = LookPart.Size * LookScale,
+			CustomMinimumSize = LookPart.Size * scale,
 			ClipContents = true,
 			MouseFilter = MouseFilterEnum.Ignore
 		};
@@ -99,11 +102,11 @@ public partial class MapScreen : Control, ILooks
 		map._isOnlyToLook = true;
 		map.SetAnchorsPreset(LayoutPreset.TopLeft);
 		map.MouseFilter = MouseFilterEnum.Ignore;
-		map.Position = -LookPart.Position * LookScale;
+		map.Position = -LookPart.Position * scale;
 		map.Size = new Vector2(1152f, 648f);
-		map.Scale = Vector2.One * LookScale;
+		map.Scale = Vector2.One * scale;
 		room.AddChild(map);
-		return Popup.Open(parent, "Map", room);
+		return room;
 	}
 
 	public override void _Ready()

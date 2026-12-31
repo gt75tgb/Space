@@ -49,7 +49,12 @@ public static class GameData
 		bool HasLasers,
 		bool EndsWithBang,
 		bool CanHaveImages,
-		bool IsPair);
+		bool IsPair,
+
+		// For the cards of the invaders
+		float Speed,
+		float MaxArmor,
+		float MaxShield);
 
 	// For things without a hitbox of their own
 	private const float NormalBodySize = 100f;
@@ -172,7 +177,10 @@ public static class GameData
 			enemy.HasNode("Lasers") || parts.OfType<GrowingBeamGun>().Any(),
 			enemy is Splitter or Cairn or FireShip or Dart,
 			enemy is Gunship or AssaultGunship or Flint,
-			enemy is TetherShip
+			enemy is TetherShip,
+			enemy.Speed,
+			enemy.MaxArmor,
+			enemy.MaxShield
 		);
 		enemy.Free();
 		_enemies[scene.ResourcePath] = info;

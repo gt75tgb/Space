@@ -73,7 +73,7 @@ public partial class SheetView : Control
 				new Page("Game", Box(798f, 10f, 670f, 296f)),
 				new Page("Invite", Box(1490f, 10f, 340f, 232f))
 			},
-			"ReadyToggle", "StartButton", "Button"
+			"SideButton", "SwapButton", "ReadyToggle", "StartButton", "Button"
 		)
 		{
 			// The two buttons on the side are enough, so a saved run is easier to find
@@ -82,6 +82,8 @@ public partial class SheetView : Control
 				["ReadyToggle"] = OutOfSight,
 				["StartButton"] = OutOfSight,
 				["Button"] = OutOfSight,
+				["SideButton"] = OutOfSight,
+				["SwapButton"] = OutOfSight,
 				["HintLabel"] = Box(326f, 416f),
 				["ResumeButton"] = Box(356f, 446f),
 				["FactionPanel"] = Box(24f, 84f),
@@ -153,6 +155,14 @@ public partial class SheetView : Control
 			new[] { new Page("Packages", Box(14f, 12f, 662f, 520f)), GearPage },
 			"GoButton", "EndButton"
 		),
+		["InvasionScreen"] = new(
+			new[] { new Page("Enemies", Box(14f, 10f, 662f, 618f)), new Page("Party", Box(678f, 10f, 460f, 618f), true) },
+			"UndoButton", "DoneButton"
+		),
+		["InvaderPage"] = new(
+			new[] { new Page("Map", Box(14f, 14f, 923f, 590f)), new Page("Party", Box(1290f, 94f, 312f, 510f), true) }
+		),
+		["InvaderRoom"] = new(new[] { new Page("", Box(176f, 50f, 800f, 526f)) }),
 		["EventScreen"] = new(new[] { new Page("", Box(84f, 20f, 984f, 604f), true) }),
 		["RunCompleteScreen"] = new(new[] { new Page("", Box(66f, 80f, 1020f, 540f), true) })
 	};

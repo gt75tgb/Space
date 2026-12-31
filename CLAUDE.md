@@ -16,6 +16,8 @@ Main menu → Singleplayer (`SoloMenu`), Split screen (`SplitMenu`) or Multiplay
 
 The other mode is the arena (`RunMode`): Lobby → pick a package → a wave → the fight stays frozen while everybody picks a package → the next wave → ..., without an end. It has no loadout, map, markets or credits on purpose, the user doesn't want them there.
 
+An invasion (`RunMode.Invasion`, only over IP) is a normal run where some players are invaders: they buy enemies with a part of the threat of each fight and fly them against the party, see Invasion below.
+
 A daily run (`RunMode.Daily`) is a normal run whose dice come from the day in UTC, so it is the same for everybody without a server, see Daily run below.
 
 ## Structure
@@ -35,6 +37,11 @@ A daily run (`RunMode.Daily`) is a normal run whose dice come from the day in UT
 | `SavedRun` | Saves `RunState` on the host every time the party is back on the map, and in an arena after every wave. An arena has a file of its own |
 | `RunStateArena` (part of `RunState`) | Arena: the next wave, the packages that are offered and what picking one does |
 | `Package`, `PackageScreen`, `PackageCard` | Arena: a package and its parts, and the choice that lies over the frozen fight |
+| `EnemyPilot` | Host, one for each enemy that an invader flies: input, aim, how long its guns can still fire, and giving it back after 15 quiet seconds |
+| `InvasionOffer` | What invaders can buy: the list with a line for each kind, the budget, and the wave that comes out of it |
+| `RunStateInvasion`, `RunManagerInvasion`, `RunInvasion`, `FightViewInvasion` | The parts of these four classes about invaders: who they are and what they have done, all messages, who flies what in a fight, and what an invader sees and presses |
+| `InvasionScreen`, `InvaderPage`, `InvaderRoom`, `PartyGear` | Their pages: choosing before a fight, waiting between two fights and during the loadout, and the ships of the party on them |
+| `InvaderBar`, `InvaderMarks` | Hull, guns and main attack of what they fly, in the place of the `ItemBar`, and the marks around it and what could be taken over |
 | `DailyRun`, `SeedUse` | The seed of a day, and the dice for everything that is random in a run |
 | `ShipCopy`, `BadShip` | The ship of a player as it was when the last market opened, and the elite "Bad (name)" that is built from it |
 | `RunLog`, `Attacker` | Host: writes one file for every run into `user://runs` (length of fights, damage of every weapon, lost hull, picked upgrades and augments), and who did some damage with which item. `python tools/read_runs.py` adds them all up |
@@ -134,7 +141,7 @@ A daily run (`RunMode.Daily`) is a normal run whose dice come from the day in UT
 | `ShotDebris` | The pieces of a shot that has hit something, cut out of its own picture (`Sprite2D`). Bolts that are only a glow burst into smaller ones. Also for enemy missiles |
 | `ShotLight` | The light of energy and plasma bolts, of both sides, on ships, rocks and walls. Stays for a moment where the shot hits. Off with fewer effects |
 | `ShieldWaves` | The waves that run over a `ShieldBubble` from where it was hit. The `ShieldProjector` draws its own along its arc |
-| `Upgrade`, `WeaponUpgrades`, `FiringType`, `Volley`, `BlastCloud` | How a weapon works inside, and what those augments change that are an `Upgrade` (32 of 49). They are bits in the item ID, so every machine knows them |
+| `Upgrade`, `WeaponUpgrades`, `FiringType`, `Volley`, `BlastCloud` | How a weapon works inside, and what those augments change that are an `Upgrade` (32 of 51). They are bits in the item ID, so every machine knows them |
 | `WeaponStyle` | What a weapon fires: Beam, Missile, Bullet, Artillery or Craft, one for each. Decides together with its type (size and kind of damage) which augments fit. Players read both, but never the `FiringType` |
 | `Augment`, `Augments`, `AugmentRules`, `RunStateAugments` | The augments: each one sits in a slot of one weapon, works alone and only changes that weapon, because the user wants no combinations. The list with styles and rarity, the numbers, and what a player has. Everything between fights goes through the section AUGMENTS in `RunManager`. See [AUGMENTS.md](concepts/augments/AUGMENTS.md) |
 | `AugmentPicker`, `AugmentCard`, `AugmentDots` | Which weapon gets one, or what goes into a slot; the cards of the free choice after an elite, a Danger stop or a boss, which comes first on the `RewardScreen`; and the marks on the square of a weapon. The slots themselves are on the `AugmentScreen`, and in the `ItemPopup` of a weapon on the ship (`OpenMounted`) |
@@ -204,6 +211,7 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 - **NG+ rule:** only in `RunRules`, with a line of the story in `Levels`.
 - **Faction level:** a weapon, a utility item or a ship only needs `UnlockedBy` and `UnlockLevel` in its data. Anything else is a property in `FactionLevels`, a line in `Factions.DescribeBonus`, and its number in `Factions.GetBonus` for the `UnlockPopup`. A level can have both, like 2 and 4.
 - **Unlock by clues:** a weapon, an item or a ship only needs `NeedsClues` in its data. The popup and the logbook find it by themselves. Like the levels of the factions, the clues of the **host** count for the whole party (`FactionLevels.Clues`).
+- **Enemy that invaders can buy:** a line in `InvasionOffer.Texts` (under 36 characters). Every new enemy can be taken over by itself (`CanBeFlown`). When it has an attack of its own instead of `FireGuns` or `Launches`, that has to ask `MayStrike`, `StrikeIn` says when it is ready, what it launches goes through `HandOver`, and what hurts without a shot passes `AsAttacker`.
 - **Trick of a prime enemy:** a value at the end of `PrimeTrick`, a line in `PrimeTricks.All` (about 40 characters), who can have it in `Fits`, a case in `Create`, and a subclass of `Trick`. Its line in ENEMIES.md.
 - **Augment:** a number in `Augment` that was never used, a line in `Augments.All` with its rarity and styles (and what else the weapon has to be), its name and text in `AugmentTexts` (two lines on a card, about 62 characters in every language), a sign in `AugmentPicture`, and its line in AUGMENTS.md. What it does is in `ShipAugments`: it writes down what it needs in `OnHit` or `OnKill`, or changes the damage in `GetFactor`, and does the rest in `Tick`. Those from 100 on are an `Upgrade` with one bit, four for each `FiringType` (`WeaponUpgrades.Apply`, `ApplyToShot`, `UpgradePicture`), and there is no room for more of them. A new weapon only needs its `FiringType` and its `Style`, and at least as many augments that fit as it has slots.
 - **Hangar:** like a weapon, with `Hangar` as script, `IsHangar` in its data, a `WingCraft` scene as `BulletScene` and `SlotType` 6 (Hangar). Its picture is a hatch of 34 × 46 without the round base, and has no offset, because it never turns (`hangar` in `tools/make_pictures.py`, also for the Workshop style).
@@ -360,6 +368,16 @@ Scripts are in `scripts/`, databases in `data/*.tres`, pictures in `sprites/`. O
 - A text that goes into a sentence of `Words.T` must not be a `const`: the compiler puts it into the sentence, and then the translation is never found.
 - Kills for the logbook are counted by the host in `RunState.Destroyed`, and every machine adds what is new to its own `Progress` when the party goes on (`RunManager.LogDestroyed`).
 - Not tested yet: how effects look in real fights, two real PCs, codes over the internet, the "Open router port" button, an exported build.
+
+## Invasion
+
+- Why it is like this is in [INVASION.md](concepts/invasion/INVASION.md). Invaders are never in `RunState.Players`, only in `RunState.Invaders`, or they would vote, get rewards and make enemies tougher. So `Run.PlayerCount` is the party. "Everybody here" is `RunManager.AllPlayers`, whose ready marks count is `LobbyManager.Asked`, and "me" can be missing in `Players`.
+- The threat of a fight stays the same, because the user wants that: each invader gets 40% of what squads are bought with, together 60% at most and never less than 3 each (`InvasionOffer.GetBudget`). What they spend is taken from the planner (`CombatEncounter.GetPartLeft`).
+- A flown enemy has the same speed, turning, warnings and reloads as always, because the user wants that. With a `Pilot`, `Target` is the point where the invader aims and no ship: whatever needs a ship asks `Pilot.FindPrey()`. `FlyToward` goes where they steer.
+- After a loss an invader can take over any enemy that nobody flies after 5 seconds. The game flies on what they leave or lose the connection to.
+- The choice takes 25 seconds at most, and the party waits for it. The first simple fight and duels are without invaders (`RunState.AreInvadersOut`).
+- In an invasion the item ID of an enemy's shot says who flew it, or which kind it was (`Attacker.Invader`, `EnemyKind`), so damage can be counted for both.
+- Not in split screen for now, and invaders get XP like the party.
 
 ## Daily run
 

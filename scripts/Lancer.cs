@@ -29,6 +29,7 @@ public partial class Lancer : Enemy
 
 	// It only fires the shot it has aimed
 	protected override bool WantsToFire => false;
+	public override double? StrikeIn => _aimLeft > 0.0 ? ReloadTime : _reloadLeft;
 
 	public override void _Ready()
 	{
@@ -97,6 +98,10 @@ public partial class Lancer : Enemy
 		{
 			return false;
 		}
+
+		// An invader may waste it on a rock
+		if (Pilot != null)
+			return true;
 
 		var ray = PhysicsRayQueryParameters2D.Create(
 			GlobalPosition,

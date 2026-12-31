@@ -21,6 +21,8 @@ public partial class MonitorShip : Enemy
 
 	public override float ShotDistance => _shotDistance;
 	protected override float AttackReach => FireReach;
+	public override float PilotReach => FireReach;
+	public override double? StrikeIn => _fireIn;
 
 	// It decides by itself when every shell comes
 	protected override bool WantsToFire => false;

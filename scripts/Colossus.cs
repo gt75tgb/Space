@@ -19,6 +19,8 @@ public partial class Colossus : ArmedCarrier
 
 	public override bool DrawsOwnWarning => true;
 
+	public override double? StrikeIn => _rail?.RestLeft;
+
 	protected override bool MayFire(int mount) => Mounts[mount].SlotType != SlotType.Large;
 
 	public override void _Ready()
@@ -51,6 +53,7 @@ public partial class Colossus : ArmedCarrier
 	private bool CanAim()
 	{
 		return !IsQuiet &&
+			MayStrike &&
 			TargetDistance < FireRange &&
 			Mathf.Abs(Vector2.Up.Rotated(Rotation).AngleTo(Target.GlobalPosition - GlobalPosition)) < _rail.StartAngle &&
 			Run.Encounter.CanSee(this, Target);

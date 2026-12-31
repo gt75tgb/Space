@@ -69,6 +69,23 @@ public class RunLog
 
 		// Older files don't have it
 		public List<PrimeEntry> Primes { get; set; } = new();
+
+		// Only in an invasion: every kind once for the game and once for the invaders
+		public List<EnemyEntry> Enemies { get; set; } = new();
+	}
+
+	private class EnemyEntry
+	{
+		public string Name { get; set; }
+		public bool IsFlown { get; set; }
+
+		// One that was taken over in the middle of a fight counts in both
+		public int Count { get; set; }
+
+		// All of them together
+		public double Seconds { get; set; }
+		public double Damage { get; set; }
+		public int Destroyed { get; set; }
 	}
 
 	private class PrimeEntry
@@ -160,6 +177,9 @@ public class RunLog
 	// Those that are still there, and when they came
 	private readonly Dictionary<long, (PrimeEntry Entry, double Since)> _primes = new();
 
+	// The same for those of an invasion
+	private readonly Dictionary<long, (EnemyEntry Entry, double Since)> _enemies = new();
+
 	public RunLog(RunState state, bool isContinued)
 	{
 		DateTime now = DateTime.Now;
@@ -189,6 +209,7 @@ public class RunLog
 		_players.Clear();
 		_weapons.Clear();
 		_primes.Clear();
+		_enemies.Clear();
 		_fight = new FightEntry
 		{
 			Stop = state.Stop + 1,
@@ -334,6 +355,48 @@ public class RunLog
 		prime.Entry.IsDestroyed = true;
 	}
 
+	private EnemyEntry FindEnemy(string name, bool isFlown)
+	{
+		EnemyEntry entry = _fight.Enemies.Find(other => other.Name == name && other.IsFlown == isFlown);
+
+		if (entry == null)
+			_fight.Enemies.Add(entry = new EnemyEntry { Name = name, IsFlown = isFlown });
+
+		return entry;
+	}
+
+	// When it comes, and when an invader takes it over or leaves it
+	public void WatchEnemy(Enemy enemy, bool isFlown, double seconds)
+	{
+		if (_fight == null)
+			return;
+
+		if (_enemies.TryGetValue(enemy.Id, out var last))
+			last.Entry.Seconds += seconds - last.Since;
+
+		EnemyEntry entry = FindEnemy(Enemy.GetName(enemy.SceneFilePath), isFlown);
+
+		entry.Count++;
+		_enemies[enemy.Id] = (entry, seconds);
+	}
+
+	public void LoseEnemy(Enemy enemy, double seconds)
+	{
+		if (!_enemies.Remove(enemy.Id, out var last))
+			return;
+
+		last.Entry.Seconds += seconds - last.Since;
+
+		if (!enemy.IsAlive)
+			last.Entry.Destroyed++;
+	}
+
+	public void AddEnemyDamage(string name, bool isFlown, float damage)
+	{
+		if (_fight != null)
+			FindEnemy(name, isFlown).Damage += damage;
+	}
+
 	// What still happens after this doesn't count
 	public void EndFight(bool isWon, double seconds)
 	{
@@ -349,7 +412,11 @@ public class RunLog
 		foreach (var (entry, since) in _primes.Values)
 			entry.Seconds = seconds - since;
 
+		foreach (var (entry, since) in _enemies.Values)
+			entry.Seconds += seconds - since;
+
 		_primes.Clear();
+		_enemies.Clear();
 		_run.Fights.Add(_fight);
 		_fight = null;
 		Save();

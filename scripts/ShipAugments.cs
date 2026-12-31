@@ -5,7 +5,7 @@ using Godot;
 
 // Host only, one for every ship in a fight that has an augment which isn't an Upgrade. Every
 // augment works alone and only for the weapon that it is on. Here is what happens to those
-// that this weapon hits; how fast its shots fly is in the gun, see Prepare.
+// that this weapon hits; what only changes the numbers of the gun is in Prepare.
 //
 // Hits only write things down, because they often come from inside of a collision. What
 // follows from them happens in Tick, and is done by Attacker.Augment: no augment works on it
@@ -72,11 +72,26 @@ public sealed class ShipAugments
 	{
 		foreach (GunMountScript mount in ship.Mounts)
 		{
-			if (mount.Gun == null || !player.HasAugment(mount.MountId, Augment.HighVelocity))
+			if (mount.Gun is not { } gun)
 				continue;
 
-			mount.Gun.Pace = AugmentRules.VelocityPace;
-			mount.Gun.DamageFactor *= AugmentRules.VelocityDamage;
+			if (player.HasAugment(mount.MountId, Augment.HighVelocity))
+			{
+				gun.Pace = AugmentRules.VelocityPace;
+				gun.DamageFactor *= AugmentRules.VelocityDamage;
+			}
+
+			if (player.HasAugment(mount.MountId, Augment.BeamSustainer))
+			{
+				gun.PowerCost *= AugmentRules.SustainerPower;
+				gun.DamageFactor *= AugmentRules.SustainerDamage;
+			}
+
+			if (player.HasAugment(mount.MountId, Augment.HeavyProjectiles))
+			{
+				gun.LoadSlower(AugmentRules.HeavyLoading);
+				gun.DamageFactor *= AugmentRules.HeavyDamage;
+			}
 		}
 	}
 

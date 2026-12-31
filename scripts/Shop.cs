@@ -128,13 +128,13 @@ public partial class Shop : Control
 
 		int ready = 0;
 
-		foreach (LobbyManager.PlayerInfo player in _lobby.Players.Values)
+		foreach (LobbyManager.PlayerInfo player in _lobby.Party)
 		{
 			if (player.Ready)
 				ready++;
 		}
 
-		_partyLabel.Text = Words.T($"{ready} of {_lobby.Players.Count} players ready");
+		_partyLabel.Text = Words.T($"{ready} of {_lobby.Party.Count()} players ready");
 	}
 	
 	// Opens the screen again, which also gives back what was bought
@@ -400,7 +400,7 @@ public partial class Shop : Control
 		GD.Print($"Found ship sprite: {sprite.Texture}");
 
 		// The ships are dark, and so is space
-		Color color = UiStyle.GetPlayerColor(_lobby.Players.Keys, Seats.IdOf(this));
+		Color color = UiStyle.GetPlayerColor(_lobby.Party.Select(player => player.Id), Seats.IdOf(this));
 		Sprite2D outline = UiStyle.CreateOutline(sprite.Texture, color);
 
 		_previewShip.AddChild(outline);
@@ -449,7 +449,7 @@ public partial class Shop : Control
 		foreach (ItemData item in StartingOffers.Pick(
 			new Random(_seat.LoadoutSeed),
 			_seat.Ship.ShipId,
-			_lobby.Players.Count > 1,
+			_lobby.Party.Count() > 1,
 			_lobby.Unlocks))
 		{
 			CreateItemButton(item);

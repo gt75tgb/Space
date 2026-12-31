@@ -66,7 +66,7 @@ public partial class TrebuchetBomb : Missile
 	protected override void Move(double delta)
 	{
 		if (_age >= MarkTime + HoleTime)
-			Run.DetonateEnemy(this, ExplosionRadius, Damage, Layers.HitByBlasts, false, DamageKind.Normal);
+			Run.DetonateEnemy(this, ExplosionRadius, Damage, Layers.HitByBlasts, false, DamageKind.Normal, new Attacker(0, LaunchedBy));
 	}
 
 	// Nothing breaks apart when it never came

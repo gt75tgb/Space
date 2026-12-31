@@ -72,6 +72,27 @@ offset_right = 636.0
 offset_bottom = 458.0
 text = "Ready"
 
+[node name="SideButton" type="Button" parent="UI"]
+visible = false
+layout_mode = 0
+offset_left = 376.0
+offset_top = 422.0
+offset_right = 506.0
+offset_bottom = 458.0
+theme_override_font_sizes/font_size = 14
+text = "Be an invader"
+
+[node name="SwapButton" type="Button" parent="UI"]
+visible = false
+layout_mode = 0
+offset_left = 646.0
+offset_top = 422.0
+offset_right = 776.0
+offset_bottom = 458.0
+tooltip_text = "The next players in the list fly the ships, so that everybody gets their turn"
+theme_override_font_sizes/font_size = 14
+text = "Change sides"
+
 [node name="StartButton" type="Button" parent="UI"]
 layout_mode = 0
 offset_left = 476.0

@@ -28,6 +28,8 @@ public partial class Phantom : OrbitingEnemy
 	private Vector2 _mark;
 
 	protected override bool WantsToFire => _strikeLeft > 0.0;
+	protected override (double Fire, double Pause) FireRhythm => (0.0, 0.0);
+	public override double? StrikeIn => _strikeLeft > 0.0 || _markLeft > 0.0 ? MinPause : _pauseLeft;
 
 	protected override void Move(double delta)
 	{
@@ -75,6 +77,15 @@ public partial class Phantom : OrbitingEnemy
 			return;
 
 		JumpTo(_mark);
+
+		// It has jumped to where the invader aims, so that says nothing any more
+		if (Pilot?.FindPrey() is { } prey)
+		{
+			Rotation = (prey.GlobalPosition - GlobalPosition).Angle() + Mathf.Pi / 2f;
+			_strikeLeft = StrikeTime;
+			return;
+		}
+
 		Rotation = (Target.GlobalPosition - GlobalPosition).Angle() + Mathf.Pi / 2f;
 		_strikeLeft = StrikeTime;
 	}
@@ -89,6 +100,10 @@ public partial class Phantom : OrbitingEnemy
 			return;
 
 		_pauseLeft = GD.RandRange(MinPause, MaxPause) * PauseFactor;
+
+		// An invader flies away by themselves
+		if (Pilot != null)
+			return;
 
 		// Away from the ship, to the side where it already is
 		Vector2 away = (GlobalPosition - Target.GlobalPosition).Normalized();
@@ -111,14 +126,30 @@ public partial class Phantom : OrbitingEnemy
 	// Behind the ship if there is room, otherwise beside it. Never behind a wall.
 	private Vector2? FindPlace()
 	{
+		if (Pilot != null)
+		{
+			Vector2 aim = Target.GlobalPosition;
+
+			if (Run.Encounter.IsInside(aim) && IsFree(aim))
+				return aim;
+
+			// Aiming right at a ship means it, and not the place where it is
+			return Pilot.FindPrey() is { } prey && prey.GlobalPosition.DistanceTo(aim) < StrikeDistance ? FindPlaceBehind(prey) : null;
+		}
+
+		return FindPlaceBehind(Target);
+	}
+
+	private Vector2? FindPlaceBehind(Node2D ship)
+	{
 		foreach (float angle in new[] { 0f, 0.7f, -0.7f, 1.5f, -1.5f })
 		{
-			Vector2 back = Vector2.Down.Rotated(Target.GlobalRotation + angle);
-			Vector2 place = Target.GlobalPosition + back * StrikeDistance;
+			Vector2 back = Vector2.Down.Rotated(ship.GlobalRotation + angle);
+			Vector2 place = ship.GlobalPosition + back * StrikeDistance;
 
 			if (Run.Encounter.IsInside(place) &&
 				IsFree(place) &&
-				Run.Encounter.HasClearView(place, Target.GlobalPosition))
+				Run.Encounter.HasClearView(place, ship.GlobalPosition))
 			{
 				return place;
 			}

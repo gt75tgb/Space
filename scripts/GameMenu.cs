@@ -11,6 +11,11 @@ public partial class GameMenu : RunChoices
 
 	private PackedScene _playerEntryScene;
 
+	// Only in an invasion
+	private Button _sideButton;
+	private Button _swapButton;
+
+	protected override bool HasInvasion => true;
 
 	public override void _Ready()
 	{
@@ -23,6 +28,10 @@ public partial class GameMenu : RunChoices
 		_codeLabel = GetNode<Label>("AddressPanel/CodeLabel");
 		_playerEntryScene =
 			GD.Load<PackedScene>("res://PlayerEntry.tscn");
+		_sideButton = GetNode<Button>("SideButton");
+		_swapButton = GetNode<Button>("SwapButton");
+		_sideButton.Pressed += () => Lobby.PickSide(!Lobby.IsInvader(Multiplayer.GetUniqueId()));
+		_swapButton.Pressed += Lobby.ChangeSides;
 
 		Network.PortStatusChanged += RefreshAddress;
 		Network.CodeChanged += RefreshAddress;
@@ -36,19 +45,27 @@ public partial class GameMenu : RunChoices
 	}
 
 
+	private bool IsInvader => Lobby.IsInvader(Multiplayer.GetUniqueId());
+
+	// What the panel was last filled for
+	private bool _showsInvader;
+
 	protected override void ShowShip()
 	{
 		ShipData ship = Seats.First.Ship;
+
+		_showsInvader = IsInvader;
 
 		var place = GetNode<Control>("ShipPanel/ShipPicture");
 
 		foreach (Node child in place.GetChildren())
 			child.QueueFree();
 
-		place.AddChild(UiStyle.CreatePicture(ship.Icon, place.Size.Y));
+		place.AddChild(UiStyle.CreatePicture(_showsInvader ? PlayerEntry.InvaderPicture : ship.Icon, place.Size.Y));
 		ShowShipText();
-		GetNode<Control>("ShipPanel/ShipButton").Visible = LobbyManager.CanChooseShip;
-		GetNode<Control>("ShipPanel/OtherShipsLabel").Visible = !LobbyManager.CanChooseShip;
+		GetNode<Label>("ShipPanel/ShipTitle").Text = _showsInvader ? "You are an invader" : "Your ship";
+		GetNode<Control>("ShipPanel/ShipButton").Visible = LobbyManager.CanChooseShip && !_showsInvader;
+		GetNode<Control>("ShipPanel/OtherShipsLabel").Visible = !LobbyManager.CanChooseShip && !_showsInvader;
 	}
 
 
@@ -57,8 +74,9 @@ public partial class GameMenu : RunChoices
 	{
 		ShipData ship = Seats.First.Ship;
 
-		GetNode<Label>("ShipPanel/ShipLabel").Text =
-			Words.T($"{ship.ShipName}\n{ship.MaxHull + Lobby.Unlocks.ExtraHull} hull\n{ship.Description}");
+		GetNode<Label>("ShipPanel/ShipLabel").Text = _showsInvader
+			? "You buy an enemy before every fight, and fly it against the party"
+			: Words.T($"{ship.ShipName}\n{ship.MaxHull + Lobby.Unlocks.ExtraHull} hull\n{ship.Description}");
 	}
 
 
@@ -158,7 +176,11 @@ public partial class GameMenu : RunChoices
 	protected override void Refresh()
 	{
 		base.Refresh();
-		ShowShipText();
+
+		if (_showsInvader != IsInvader)
+			ShowShip();
+		else
+			ShowShipText();
 
 		// Remove old entries
 		foreach (Node child in _partyList.GetChildren())
@@ -176,7 +198,8 @@ public partial class GameMenu : RunChoices
 				player,
 				player.Id == Lobby.LeaderId,
 				player.Id == ownId,
-				UiStyle.GetPlayerColor(Lobby.Players.Keys, player.Id)
+				UiStyle.GetPlayerColor(Lobby.Players.Keys, player.Id),
+				Lobby.IsInvader(player.Id)
 			);
 
 			if (Lobby.CanPickLeader)
@@ -194,11 +217,19 @@ public partial class GameMenu : RunChoices
 		GetNode<CheckButton>("ReadyToggle").Disabled = !hasFaction;
 
 		StartButton.Visible = Lobby.IsLeader;
-		StartButton.Disabled = !allReady;
-		ResumeButton.Disabled = !allReady;
+		StartButton.Disabled = !allReady || !Lobby.HasBothSides;
+		ResumeButton.Disabled = !allReady || !Lobby.HasBothSides;
+
+		bool isInvasion = Lobby.Mode == RunMode.Invasion;
+
+		_sideButton.Visible = isInvasion;
+		_sideButton.Text = IsInvader ? "Join the party" : "Be an invader";
+		_swapButton.Visible = isInvasion && (Lobby.IsLeader || Lobby.IsHost) && Lobby.Players.Count > 1 && Lobby.HasBothSides;
 
 		if (!hasFaction)
 			HintLabel.Text = "Pick a faction on the left first";
+		else if (!Lobby.HasBothSides)
+			HintLabel.Text = "An invasion needs somebody in the party and an invader";
 		else if (!allReady)
 			HintLabel.Text = "Waiting until everyone is ready";
 		else if (Lobby.IsLeader)

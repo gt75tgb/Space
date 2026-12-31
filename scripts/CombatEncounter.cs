@@ -344,6 +344,10 @@ public partial class CombatEncounter : Node2D
 	// cloud or cloak that hides it.
 	public bool CanSee(Enemy enemy, Node2D target)
 	{
+		// An invader may waste their shots on a rock
+		if (enemy.Pilot != null)
+			return true;
+
 		if (!LooksPast(enemy, target))
 			return false;
 
@@ -386,6 +390,9 @@ public partial class CombatEncounter : Node2D
 	// Nothing solid between them. Rocks that break and doors count, gas doesn't.
 	public bool HasClearView(Node2D from, Vector2 to)
 	{
+		if (from is Enemy { Pilot: { } })
+			return true;
+
 		var ray = PhysicsRayQueryParameters2D.Create(from.GlobalPosition, to, Layers.Obstacles);
 
 		if (from is CollisionObject2D body)
@@ -450,9 +457,26 @@ public partial class CombatEncounter : Node2D
 	// Those that are there from the start wait in a built arena until they see a ship
 	private bool _isPlacingFirst;
 
+	// How much of the normal threat there is for the enemies that the planner picks
+	private float ThreatPart =>
+		(1f - GetThreatShare(Run.Surprise) - GetThreatShare(Run.Condition)) * Run.EventThreat * StartThreat;
+
+	// Host only, see FightPlanner
+	public float SquadThreat => FightPlanner.GetSquadThreat(Data, Run.PlayerCount, Run.Depth, Run.Hardness, Run.Rules, ThreatPart);
+
+	// What is left for the planner after the invaders have spent some of it
+	private float GetPartLeft(IReadOnlyCollection<PlannedWave> bought)
+	{
+		int spent = bought.Sum(wave => wave.Cost);
+		float whole = FightPlanner.GetWholeThreat(Data, Run.PlayerCount, Run.Depth, Run.Hardness, Run.Rules, ThreatPart);
+
+		return whole <= 0f ? ThreatPart : ThreatPart * Mathf.Max(1f - spent / whole, 0f);
+	}
+
 	// Decides who comes, while the game is still paused. A few ticks after the
-	// obstacles are there, because it looks for free places.
-	public FightPreview Prepare()
+	// obstacles are there, because it looks for free places. Bought is what the invaders have
+	// picked, one wave for each of them.
+	public FightPreview Prepare(IReadOnlyCollection<PlannedWave> bought)
 	{
 		_arrivals = new ArrivalPlanner(Run, this);
 		_waves = FightPlanner.Plan(
@@ -461,7 +485,7 @@ public partial class CombatEncounter : Node2D
 			Run.Depth,
 			Run.Hardness,
 			Run.Rules,
-			(1f - GetThreatShare(Run.Surprise) - GetThreatShare(Run.Condition)) * Run.EventThreat * StartThreat,
+			GetPartLeft(bought),
 			ArenaSize,
 			_arrivals.HasRocks,
 			More is not { WaitsForQuiet: false } && !BringsEnemies(Run.Surprise) && !BringsEnemies(Run.Condition),
@@ -469,6 +493,9 @@ public partial class CombatEncounter : Node2D
 			Run.CreateRandom(SeedUse.Waves),
 			Run.IsDaily
 		);
+
+		// After what belongs to the arena, and before the others
+		_waves.InsertRange(_waves.TakeWhile(wave => wave.IsFixed && wave.IsThere).Count(), bought);
 		_plannedCost = _waves
 			.Where(wave => !wave.IsFixed)
 			.SelectMany(wave => wave.Members)
@@ -497,15 +524,17 @@ public partial class CombatEncounter : Node2D
 			.SelectMany(wave => wave.Members)
 			.Where(member => !GameData.GetEnemy(member.Enemy).IsFriendly)
 			.ToArray();
-		// Prime ones have a line of their own
+
+		// Prime ones have a line of their own, and those that somebody flies too
 		var kinds = enemies
-			.GroupBy(member => (member.Enemy.ResourcePath, IsPrime: member.Variant == EnemyVariant.Prime, member.Trick))
+			.GroupBy(member => (member.Enemy.ResourcePath, IsPrime: member.Variant == EnemyVariant.Prime, member.Trick, member.FlownBy))
 			.ToArray();
 
 		return new FightPreview(
 			kinds.Select(kind => kind.Key.ResourcePath).ToArray(),
 			kinds.Select(kind => kind.Sum(member => member.Count)).ToArray(),
-			kinds.Select(kind => kind.Key.IsPrime ? 1 + (int)kind.Key.Trick : 0).ToArray()
+			kinds.Select(kind => kind.Key.IsPrime ? 1 + (int)kind.Key.Trick : 0).ToArray(),
+			kinds.Select(kind => Run.GetInvaderName(kind.Key.FlownBy)).ToArray()
 		);
 	}
 
@@ -843,7 +872,7 @@ public partial class CombatEncounter : Node2D
 
 		foreach (Arrival arrival in arrivals)
 		{
-			if (arrival.IsFixed || (HasRoom && !Data.FromHangar))
+			if (arrival.IsFixed || wave.IsBought || (HasRoom && !Data.FromHangar))
 				Bring(arrival);
 			else
 				_waiting.Enqueue(arrival);
@@ -924,6 +953,9 @@ public partial class CombatEncounter : Node2D
 		if (_isPlacingFirst && Built != null && !enemy.IsFriendly && !enemy.IsObstacle)
 			enemy.FallAsleep();
 
+		if (arrival.FlownBy != 0)
+			Run.AssignPilot(arrival.FlownBy, enemy);
+
 		if (Run.KnowsBoss && !_hasBrokenPart && Data.Type == NodeType.Boss && enemy.Stage == 1)
 		{
 			_hasBrokenPart = true;
@@ -947,7 +979,7 @@ public partial class CombatEncounter : Node2D
 				!enemy.IsObstacle)
 			.ToArray();
 
-		if (left.Length > MaxStragglers || !left.All(enemy => enemy.IsSmall))
+		if (left.Length > MaxStragglers || !left.All(enemy => enemy.IsSmall && enemy.Pilot == null))
 			return;
 
 		foreach (Enemy enemy in left.Where(enemy => !enemy.IsFleeing))

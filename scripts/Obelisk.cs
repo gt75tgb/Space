@@ -11,6 +11,8 @@ public partial class Obelisk : Enemy
 
 	public override bool DrawsOwnWarning => true;
 
+	public override double? StrikeIn => _rail?.RestLeft;
+
 	protected override bool MayFire(int mount) => Mounts[mount].SlotType != SlotType.Large;
 
 	public override void _Ready()

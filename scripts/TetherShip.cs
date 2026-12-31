@@ -161,7 +161,7 @@ public partial class TetherShip : Enemy
 		if (_lookIn <= 0.0)
 		{
 			_lookIn = LookPause;
-			_isClear = Run.Encounter.HasClearView(this, partner.GlobalPosition);
+			_isClear = Run.Encounter.HasClearView(GlobalPosition, partner.GlobalPosition);
 		}
 
 		if (!_isClear || IsStunned || partner.IsStunned)
@@ -184,7 +184,7 @@ public partial class TetherShip : Enemy
 
 		EnemyBeam.Burn(
 			Run, GlobalPosition, partner.GlobalPosition, BeamWidth,
-			BeamDamage * (float)delta, Multiplayer.IsServer(), waves);
+			BeamDamage * (float)delta, Multiplayer.IsServer(), waves, (Pilot != null ? this : partner).AsAttacker);
 	}
 
 	public override void _Draw()

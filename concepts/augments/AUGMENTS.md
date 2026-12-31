@@ -54,6 +54,8 @@ C is common (200 credits), U uncommon (300), R rare (450).
 | Rampage | R | All | not those that help | Each destroyed enemy adds 10% for 8 s, up to 80%, only for this weapon, which has a thin outline meanwhile. Every kill starts the time again. Missiles and craft don't count |
 | Suppression | U | All | not those that help | Guns of enemies that it hits do 20% less damage for 3 s, those of bosses 10%. Two of them don't add up |
 | Bypass | R | All | not those that help | 25% of the damage skips shield and armor. The plate of a Bulwark and the bubble of an Aegis still stop everything |
+| Beam sustainer | U | Beam | steady | 50% less power, but 20% less damage. Multiplied with Efficient: 0.5 × 0.7, so 35% of the power is left |
+| Heavy projectiles | U | Beam, Missile, Bullet, Artillery | no steady beams, not those that help | 2.5 times the damage for every shot, but loading takes twice as long, so 25% more over time. Ammo and power for each shot stay the same |
 | Heavy rounds | C | Bullet | medium, large | 50% more damage |
 | Piercing | U | Bullet | medium, large | Flies on through the first enemy |
 | Ranging | C | Bullet | medium, large | Every hit in a row adds 10%, up to 60% |

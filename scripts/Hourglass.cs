@@ -38,6 +38,7 @@ public partial class Hourglass : Enemy
 	public override bool DrawsOwnWarning => true;
 	protected override float AttackReach => 0f;
 	protected override bool WantsToFire => false;
+	public override double? StrikeIn => _nextIn;
 
 	private static float GetLife(Enemy enemy) => enemy.Hull + enemy.Armor;
 

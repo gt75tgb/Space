@@ -12,7 +12,10 @@ public partial class Flint : OrbitingEnemy
 	public float CloseDistance = 270f;
 
 	// Not all of them come at the same moment
-	private bool IsOnRun => Mathf.PosMod(Age + Mathf.PosMod(Id, 3) * 2.5, RunTime + AwayTime) < RunTime;
+	// An invader begins one by firing
+	private bool IsOnRun => Pilot != null ? Pilot.MayShoot : Mathf.PosMod(Age + Mathf.PosMod(Id, 3) * 2.5, RunTime + AwayTime) < RunTime;
+
+	protected override (double Fire, double Pause) FireRhythm => (RunTime, AwayTime);
 
 	protected override bool MayFire(int mount)
 	{

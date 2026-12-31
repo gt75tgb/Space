@@ -57,7 +57,7 @@ public partial class BinaryShip : Enemy
 		if (_burnsFor < BeamDelay)
 			return;
 
-		EnemyBeam.Burn(Run, Position, partner.Position, BeamWidth, BeamDamage * (float)delta, true, false);
+		EnemyBeam.Burn(Run, Position, partner.Position, BeamWidth, BeamDamage * (float)delta, true, false, (Pilot != null ? this : partner).AsAttacker);
 	}
 
 	private void BringBack(double delta)

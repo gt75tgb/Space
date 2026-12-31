@@ -7,11 +7,14 @@ public partial class PlayerEntry : Button
 	private const float PictureSize = 46f;
 	private const float EmblemSize = 26f;
 
+	public static Texture2D InvaderPicture => GameData.GetEnemy(Effects.Load("res://enemies/gunship.tscn")).Picture;
+
 	public void Setup(
 		LobbyManager.PlayerInfo player,
 		bool isLeader,
 		bool isYou,
-		Color color)
+		Color color,
+		bool isInvader = false)
 	{
 		Text = "";
 		CustomMinimumSize = new Vector2(0f, EntryHeight);
@@ -36,10 +39,13 @@ public partial class PlayerEntry : Button
 		margin.AddChild(row);
 
 		ShipData ship = GameData.GetShip(player.ShipId);
-		row.AddChild(UiStyle.CreatePicture(ship.Icon, PictureSize));
+		row.AddChild(UiStyle.CreatePicture(isInvader ? InvaderPicture : ship.Icon, PictureSize));
 
 		AddText(row, (isLeader ? "♛ " : "") + player.Name + (isYou ? Words.T(" (you)") : ""), color)
 			.SizeFlagsHorizontal = SizeFlags.ExpandFill;
+
+		if (isInvader)
+			AddText(row, Words.T("Invader"), UiStyle.Bad);
 
 		// Who gets their XP
 		if (player.Faction != Faction.None)

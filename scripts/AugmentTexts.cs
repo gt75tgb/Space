@@ -25,6 +25,8 @@ public static class AugmentTexts
 		Augment.Rampage => "Rampage",
 		Augment.Suppression => "Suppression",
 		Augment.Bypass => "Bypass",
+		Augment.BeamSustainer => "Beam sustainer",
+		Augment.HeavyProjectiles => "Heavy projectiles",
 		Augment.HeavyRounds => "Heavy rounds",
 		Augment.Piercing => "Piercing",
 		Augment.Ranging => "Ranging",
@@ -115,6 +117,12 @@ public static class AugmentTexts
 
 			case Augment.Bypass:
 				return Words.T($"{AugmentRules.BypassPart * 100f:0}% of its damage skips shield and armor");
+
+			case Augment.BeamSustainer:
+				return Words.T($"{(1f - AugmentRules.SustainerPower) * 100f:0}% less power, but {(1f - AugmentRules.SustainerDamage) * 100f:0}% less damage");
+
+			case Augment.HeavyProjectiles:
+				return Words.T($"Every shot does ×{AugmentRules.HeavyDamage:0.#} damage, but loading takes twice as long");
 
 			case Augment.HeavyRounds:
 			case Augment.HotLoads:
@@ -224,13 +232,13 @@ public static class AugmentTexts
 	{
 		string need = augment switch
 		{
-			Augment.Electrified => "only weapons that do damage, no steady beams",
+			Augment.Electrified or Augment.HeavyProjectiles => "only weapons that do damage, no steady beams",
 			Augment.PlasmaFire or Augment.DeepFrost or Augment.Siphon or Augment.Grudge or Augment.PointBlank or
 				(>= Augment.Finisher and <= Augment.Bypass) =>
 				"only weapons that do damage",
 			Augment.HighVelocity => "only kinetic weapons and missiles",
 			>= Augment.HeavyRounds and <= Augment.FastStart => "only medium and large",
-			>= Augment.QuickStart and <= Augment.Efficient => "only steady beams",
+			Augment.BeamSustainer or (>= Augment.QuickStart and <= Augment.Efficient) => "only steady beams",
 			>= Augment.HighVoltage and <= Augment.Paralysis => "only lightning",
 			>= Augment.HotLoads and <= Augment.RapidFire => "only small",
 			>= Augment.StrongBeam and <= Augment.Afterglow => "only weapons that help others",
@@ -247,6 +255,10 @@ public static class AugmentTexts
 		if (augment == Augment.HighVelocity)
 			return "Missile, kinetic Bullet and Artillery";
 
+		// Four styles are too long for one line
+		if (augment == Augment.HeavyProjectiles)
+			return "Does damage, no steady beams or Craft";
+
 		WeaponStyle styles = Augments.Get(augment).Styles;
 		string names = styles == WeaponStyle.Any ? "All styles" : JoinNames(styles);
 		string need = augment switch
@@ -255,7 +267,7 @@ public static class AugmentTexts
 			Augment.PlasmaFire or Augment.DeepFrost or Augment.Siphon or Augment.Grudge or Augment.PointBlank or
 				(>= Augment.Finisher and <= Augment.Bypass) => "does damage",
 			>= Augment.HeavyRounds and <= Augment.FastStart => "only medium and large",
-			>= Augment.QuickStart and <= Augment.Efficient => "only steady beams",
+			Augment.BeamSustainer or (>= Augment.QuickStart and <= Augment.Efficient) => "only steady beams",
 			>= Augment.HighVoltage and <= Augment.Paralysis => "only lightning",
 			>= Augment.HotLoads and <= Augment.RapidFire => "only small",
 			>= Augment.StrongBeam and <= Augment.Afterglow => "only ones that help",

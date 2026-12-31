@@ -141,7 +141,7 @@ public partial class FightView : Node, ILooks
 	public bool ShowsBoss => _entrance != null;
 
 	// Nothing else is in front of the fight
-	public bool CanControl => Run.Encounter != null && !IsShared && !Run.IsFrozen && !Run.HasResult && !_menu.IsOpen;
+	public bool CanControl => Run.Encounter != null && !IsShared && !Run.IsFrozen && !Run.HasResult && !_menu.IsOpen && !IsChoosing;
 
 	private Vector2 ScreenSize => GetViewport().GetVisibleRect().Size;
 
@@ -201,6 +201,8 @@ public partial class FightView : Node, ILooks
 
 		if (!IsShared)
 			_hurtOverlay.Seat = Seat;
+
+		PrepareInvader();
 
 		_guide = new FirstFightGuide();
 		_hud.AddChild(_guide);
@@ -287,7 +289,8 @@ public partial class FightView : Node, ILooks
 	{
 		const string Result = "res://RunCompleteScreen.tscn";
 
-		if (Endings.Find(_runManager.State) is not { } ending)
+		// The story is about the party
+		if (IsInvader || Endings.Find(_runManager.State) is not { } ending)
 		{
 			OpenScreen(Result);
 			return;
@@ -338,6 +341,7 @@ public partial class FightView : Node, ILooks
 			child.QueueFree();
 		}
 
+		ForgetInvader();
 		_isTellingStory = false;
 		_chargesShield = true;
 		_special = false;
@@ -363,7 +367,8 @@ public partial class FightView : Node, ILooks
 	{
 		_backdrop.Visible = !visible;
 		_helpPanel.Visible = visible && _isHelpShown;
-		_bottomGroup.Visible = visible;
+		_bottomGroup.Visible = visible && !IsInvader;
+		_invaderBar.Visible = visible && IsInvader;
 		_bossBars.Visible = visible;
 		_arrows.Visible = visible;
 
@@ -376,7 +381,7 @@ public partial class FightView : Node, ILooks
 		if (_touch != null || _part != null)
 			_menuButton.Visible = !visible;
 
-		_creditsLabel.Visible = _runManager.State?.IsArena != true;
+		_creditsLabel.Visible = _runManager.State?.IsArena != true && !IsInvader;
 		_countdownLabel.Visible = false;
 
 		RefreshLook();
@@ -410,6 +415,7 @@ public partial class FightView : Node, ILooks
 			(_topGroup, new Vector2(0.5f, 0f)),
 			(_helpPanel, new Vector2(0f, 1f)),
 			(_bottomGroup, new Vector2(0.5f, 1f)),
+			(_invaderBar, new Vector2(0.5f, 1f)),
 			(_intro, new Vector2(0.5f, 0.5f)),
 			(_guide, new Vector2(0.5f, 0f))
 		})
@@ -513,7 +519,9 @@ public partial class FightView : Node, ILooks
 			? GameData.GetShip(own.ShipId)
 			: null;
 
-		if (!Settings.KnowsControls)
+		if (IsInvader)
+			_guide.Stop();
+		else if (!Settings.KnowsControls)
 			_guide.Begin();
 		else if (data?.CanHide == true && !Settings.KnowsCloak)
 			_guide.BeginCloak();
@@ -528,7 +536,8 @@ public partial class FightView : Node, ILooks
 	// Who is in this fight. Where they are has to be found out.
 	public void ShowPreview(FightPreview preview)
 	{
-		_intro.ShowEnemies(preview.Enemies, preview.Counts, preview.Primes, Run.Encounter.IsTargetKind, _runManager.State.BadShip);
+		CloseOffer();
+		_intro.ShowEnemies(preview, Run.Encounter.IsTargetKind, _runManager.State.BadShip);
 		_intro.ShowRules(Run.Condition, Run.Goal);
 		_intro.ShowWave(Run.IsArena ? _runManager.State.Wave : 0);
 		_intro.Visible = true;
@@ -553,7 +562,8 @@ public partial class FightView : Node, ILooks
 	{
 		_intro.Visible = visible;
 		_topGroup.Visible = visible;
-		_bottomGroup.Visible = visible;
+		_bottomGroup.Visible = visible && !IsInvader;
+		_invaderBar.Visible = visible && IsInvader;
 		_bossBars.Visible = visible;
 		_arrows.Visible = visible;
 		_partyHulls.Visible = visible && _part == null;
@@ -613,9 +623,17 @@ public partial class FightView : Node, ILooks
 		Ship ship = OwnShip ?? Run.Ships.FirstOrDefault();
 
 		_guide.Show(this, OwnShip, Run.IsPaused || Run.HasResult, delta);
-		MoveCamera(ship, delta);
+
+		if (IsInvader)
+			TickInvader(delta);
+		else
+			MoveCamera(ship, delta);
+
 		ScaleHud();
-		ShowFightStatus();
+
+		if (!IsChoosing)
+			ShowFightStatus();
+
 		ListenToFight(delta);
 	}
 
@@ -628,20 +646,21 @@ public partial class FightView : Node, ILooks
 
 		// Whoever watches has nothing to aim
 		Ship ship = CanControl ? OwnShip : null;
+		bool isFlying = ship != null || (CanControl && OwnEnemy != null);
 
 		if (_part == null)
-			Pointer.IsAiming = ship != null;
+			Pointer.IsAiming = isFlying;
 
 		// A controller only skips the entrance of a boss
 		Controls.IsFighting = CanControl && !ShowsBoss;
 
-		if (ship == null)
+		if (!isFlying)
 			return;
 
 		bool isLarge = false;
 		bool hasRing = false;
 
-		for (int i = 0; i < ship.Mounts.Count; i++)
+		for (int i = 0; i < (ship?.Mounts.Count ?? 0); i++)
 		{
 			GunMountScript mount = ship.Mounts[i];
 
@@ -661,6 +680,13 @@ public partial class FightView : Node, ILooks
 
 	private void ListenToFight(double delta)
 	{
+		// They only hear the fight itself
+		if (IsInvader)
+		{
+			Run.Audio.Watch(Seat, Run, null, 0, 1, 0, null, false, 0f, delta);
+			return;
+		}
+
 		Ship ownShip = OwnShip;
 		var (hull, armor) = Run.GetLife(PlayerId);
 		bool isPlaying = !_menu.IsOpen && !Run.HasResult;
@@ -716,7 +742,7 @@ public partial class FightView : Node, ILooks
 		return Controls.GetLook(_camera) * ScreenSize / 2f * LookShare / _camera.Zoom.X;
 	}
 
-	private void MoveCamera(Ship ship, double delta)
+	private void MoveCamera(Node2D ship, double delta)
 	{
 		// Not slow like everything else then
 		double realDelta = delta / Engine.TimeScale;
@@ -761,17 +787,22 @@ public partial class FightView : Node, ILooks
 
 		_bossBars.Show(Run.Enemies);
 
-		RunState.PlayerState own = state.Players[PlayerId];
+		RunState.PlayerState own = state.Players.GetValueOrDefault(PlayerId);
 		Ship ownShip = OwnShip;
-		var (ownHull, ownArmor) = Run.GetLife(PlayerId);
 
 		_itemBar.Show(ownShip);
 		_ownStatus.Visible = _ownStatus.PowerBar.Visible = ownShip != null;
 
 		if (ownShip != null)
 		{
+			var (ownHull, ownArmor) = Run.GetLife(PlayerId);
+
 			_ownStatus.Show(ownShip, ownHull, own.MaxHull, ownArmor, RunState.GetMaxArmor(own), _cruise.Way);
 			_hurtOverlay.Show(ownHull + ownArmor, ownHull, own.MaxHull);
+		}
+		else if (OwnEnemy is { } flown)
+		{
+			_hurtOverlay.Show(flown.Hull + flown.Armor, flown.Hull, flown.MaxHull);
 		}
 		else
 		{
@@ -788,6 +819,19 @@ public partial class FightView : Node, ILooks
 		// Once the result is shown, the objective doesn't replace it any more
 		if (Run.HasResult)
 			return;
+
+		if (IsInvader)
+		{
+			_statusLabel.Text = DescribeForInvader(encounter.GetStatus());
+			return;
+		}
+
+		// The party waits for them
+		if (_runManager.OfferedKinds != null)
+		{
+			_statusLabel.Text = Words.T($"The invaders choose what they fly: {Mathf.Max(Mathf.CeilToInt(_runManager.ChoiceLeft), 0)}");
+			return;
+		}
 
 		// Only given to the label when it is complete, or it would be laid out for every piece
 		string status = (Run.IsArena ? Words.T($"Wave {state.Wave}  ·  ") : "") + encounter.GetStatus();
@@ -850,6 +894,12 @@ public partial class FightView : Node, ILooks
 	{
 		if (Run.IsFrozen || IsShared)
 			return;
+
+		if (IsInvader)
+		{
+			HandleInvaderKey(@event);
+			return;
+		}
 
 		if (@event.IsActionPressed("thrust_forward") && !_menu.IsOpen)
 			_cruise.Press(1);
@@ -992,6 +1042,12 @@ public partial class FightView : Node, ILooks
 
 	public void OrderWings(Vector2 place)
 	{
+		if (IsInvader)
+		{
+			OrderInvaderWings(place);
+			return;
+		}
+
 		GiveOrder(PickedHangar, place);
 		PickedHangar = -1;
 	}
@@ -1058,6 +1114,12 @@ public partial class FightView : Node, ILooks
 	private void ShowHelp()
 	{
 		static string Key(string action) => KeyBindings.GetName(action, true);
+
+		if (IsInvader)
+		{
+			ShowInvaderHelp();
+			return;
+		}
 
 		// Nothing to explain before the run is known
 		if (_runManager.State?.Players.GetValueOrDefault(PlayerId) is not { } player)
@@ -1154,6 +1216,9 @@ public partial class FightView : Node, ILooks
 
 	public ShipInput ReadInput()
 	{
+		if (IsInvader)
+			return ReadInvaderInput();
+
 		// A controller couldn't turn it on again after a key has turned it off
 		if (FightInput.Device == InputDevice.Pad)
 			_chargesShield = true;

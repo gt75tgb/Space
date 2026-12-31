@@ -28,6 +28,7 @@ public partial class SilentOne : Enemy
 	public override float WarningWidth => 70f;
 
 	protected override bool WantsToFire => false;
+	public override double? StrikeIn => _pauseLeft;
 	protected override float AttackReach => WarningLength;
 
 	public override bool IsCloaked => _shownLeft <= 0.0 && WarningLeft <= 0.0;
@@ -45,7 +46,7 @@ public partial class SilentOne : Enemy
 			_shownLeft = ShownAfter;
 
 		_lastLife = life;
-		Visible = !IsCloaked;
+		Visible = !IsCloaked || Run.IsInvaderHere;
 	}
 
 	protected override void Move(double delta)
@@ -79,7 +80,7 @@ public partial class SilentOne : Enemy
 		TurnToward(_pauseLeft < 1.5 ? center - GlobalPosition : Velocity, delta);
 
 		// Torpedoes don't fly through rocks
-		if (_pauseLeft > 0.0 || !Run.Encounter.HasClearView(this, Target.GlobalPosition))
+		if (_pauseLeft > 0.0 || !MayStrike || !Run.Encounter.HasClearView(this, Target.GlobalPosition))
 			return;
 
 		_aimLeft = AimTime;
@@ -92,7 +93,7 @@ public partial class SilentOne : Enemy
 		Vector2 side = Vector2.Right.Rotated(Rotation) * 60f;
 
 		for (int i = 0; i < count; i++)
-			Run.SpawnEnemy(Launches, Position + side * (i - (count - 1) / 2f), Rotation);
+			HandOver(Run.SpawnEnemy(Launches, Position + side * (i - (count - 1) / 2f), Rotation));
 
 		_pauseLeft = Pause;
 		_side = GD.Randf() < 0.5f ? 1f : -1f;

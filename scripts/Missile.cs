@@ -62,8 +62,14 @@ public partial class Missile : Enemy
 	public WingCraft Prey { get; set; }
 
 	// Some ships can shake them off for a moment
+	// The ship that an invader has picked. It still looks for others when that is gone.
+	public Ship Chosen { get; set; }
+
 	protected override Node2D PickTarget()
 	{
+		if (IsInstanceValid(Chosen) && !Chosen.IsQueuedForDeletion() && !Chosen.IsSlippery)
+			return Chosen;
+
 		if (IsInstanceValid(Prey) && Prey.IsAlive && !Prey.IsQueuedForDeletion())
 			return Prey;
 
@@ -127,7 +133,8 @@ public partial class Missile : Enemy
 			ExplosionRadius,
 			Damage,
 			Layers.HitByBlasts,
-			IgnoresShields
+			IgnoresShields,
+			attacker: new Attacker(0, LaunchedBy)
 		);
 	}
 }

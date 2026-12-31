@@ -7,6 +7,7 @@ The host of every run writes one file, see scripts/RunLog.cs.
     python tools/read_runs.py --version 0.8.3   only runs with this version
     python tools/read_runs.py --players 2       only fights that two players started
     python tools/read_runs.py --mode arena      arenas, which are left out otherwise
+    python tools/read_runs.py --mode invasion   the same for invasions, with what invaders did
 """
 
 import argparse
@@ -206,6 +207,42 @@ def show_primes(fights):
               "Hull lost is in the whole fight, for one player, as a part of its hull.")
 
 
+def show_enemies(fights):
+    """How much more an enemy does when an invader flies it. The threat stays the same, so this
+    says how much harder an invasion really is."""
+    kinds = defaultdict(lambda: defaultdict(lambda: [0, 0.0, 0.0, 0]))
+
+    for fight in fights:
+        for enemy in fight.get("Enemies") or []:
+            entry = kinds[enemy["Name"]][enemy["IsFlown"]]
+            entry[0] += enemy["Count"]
+            entry[1] += enemy["Seconds"]
+            entry[2] += enemy["Damage"]
+            entry[3] += enemy["Destroyed"]
+
+    rows = []
+
+    def rate(entry):
+        return entry[2] / entry[1] if entry[1] else 0
+
+    for name, both in sorted(kinds.items(), key=lambda pair: -pair[1][True][0]):
+        flown, game = both[True], both[False]
+
+        if not flown[0]:
+            continue
+
+        rows.append([
+            name, few(flown[0]), few(game[0]),
+            f"{flown[1] / flown[0]:.0f}", f"{game[1] / game[0]:.0f}" if game[0] else "-",
+            f"{rate(flown):.2f}", f"{rate(game):.2f}" if game[0] else "-",
+            f"{rate(flown) / rate(game):.1f}x" if rate(game) else "-",
+        ])
+
+    table("Enemies that invaders flew, and the same ones without",
+          ["Enemy", "Flown", "Not", "Seconds", "Not", "Damage/s", "Not", "Better"], rows,
+          "Damage is before shields and armor. Seconds are for each one, until it was lost or left.")
+
+
 def show_upgrades(runs):
     found = defaultdict(lambda: [0, 0])
 
@@ -250,7 +287,8 @@ def main():
     parser.add_argument("folder", nargs="?", type=Path, default=default_folder())
     parser.add_argument("--version", help="only runs with this version of the game")
     parser.add_argument("--players", type=int, help="only fights that so many players started")
-    parser.add_argument("--mode", choices=["run", "arena"], default="run", help="normal runs or arenas")
+    parser.add_argument("--mode", choices=["run", "arena", "daily", "invasion"], default="run",
+                        help="normal runs, or those of another mode")
     options = parser.parse_args()
 
     # Names of players can have any letters
@@ -271,6 +309,9 @@ def main():
     show_fights(fights, options.mode)
     show_weapons(fights)
     show_primes(fights)
+
+    if options.mode == "invasion":
+        show_enemies(fights)
     show_upgrades(runs)
     show_augments(runs)
 

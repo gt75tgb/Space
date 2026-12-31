@@ -25,6 +25,7 @@ public partial class TorpedoBomber : Enemy
 	public override float WarningWidth => 30f;
 
 	protected override bool WantsToLaunch => _hasAimed;
+	protected override bool WaitsForTrigger => false;
 	protected override float AttackReach => AimRange;
 
 	protected override void Move(double delta)

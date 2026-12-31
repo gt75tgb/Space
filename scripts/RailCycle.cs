@@ -41,6 +41,9 @@ public partial class RailCycle : Node2D
 	private double _shotIn;
 	private int _shotsLeft;
 
+	// Seconds until it can aim again, below 0 when it can
+	public double RestLeft => IsBusy ? RestTime : _restLeft;
+
 	public bool IsAiming => _aimLeft > 0.0;
 
 	// Whether the ship has to keep pointing where it points

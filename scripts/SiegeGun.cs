@@ -29,6 +29,7 @@ public partial class SiegeGun : Enemy
 
 	// It only fires the shot it has aimed
 	protected override bool WantsToFire => false;
+	public override double? StrikeIn => _warningLeft > 0.0 ? Pause : _pauseLeft;
 
 	public override void _Ready()
 	{
@@ -59,7 +60,7 @@ public partial class SiegeGun : Enemy
 		Aim(delta);
 		_pauseLeft -= delta;
 
-		if (_pauseLeft > 0.0)
+		if (_pauseLeft > 0.0 || !MayStrike)
 			return;
 
 		_warningLeft = WarningTime;

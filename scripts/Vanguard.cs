@@ -51,6 +51,10 @@ public partial class Vanguard : HangarShip
 
 		bool wasWaiting = _salvoIn > WarningTime;
 
+		// Shows its salvo only when an invader wants it
+		if (wasWaiting && _salvoIn - delta <= WarningTime && !MayStrike)
+			return;
+
 		_salvoIn -= delta;
 
 		if (wasWaiting && _salvoIn <= WarningTime)
@@ -76,7 +80,7 @@ public partial class Vanguard : HangarShip
 		_left--;
 
 		Vector2 place = ToGlobal(Launchers[_left % Launchers.Length]);
-		Run.SpawnEnemy(HeavyMissile, place, place.AngleToPoint(Target.GlobalPosition) + Mathf.Pi / 2f);
+		HandOver(Run.SpawnEnemy(HeavyMissile, place, place.AngleToPoint(Target.GlobalPosition) + Mathf.Pi / 2f));
 	}
 
 	public override void _Process(double delta)

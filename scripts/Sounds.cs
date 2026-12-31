@@ -197,10 +197,10 @@ public partial class Sounds : Node
 	// Everyone hears when somebody is ready
 	private void OnLobbyUpdated()
 	{
-		int ready = _lobby.Players.Values.Count(player => player.Ready);
+		int ready = _lobby.Asked.Count(player => player.Ready);
 
 		if (ready > _readyCount)
-			Play(ready == _lobby.Players.Count ? Sound.AllReady : Sound.Ready);
+			Play(ready == _lobby.Asked.Count() ? Sound.AllReady : Sound.Ready);
 
 		_readyCount = ready;
 	}

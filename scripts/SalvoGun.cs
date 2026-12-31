@@ -27,6 +27,14 @@ public partial class SalvoGun : Gun
 	// Also before the first salvo
 	public override bool FansOut => true;
 
+	// It has times of its own instead of the rate of fire
+	public override void LoadSlower(float factor)
+	{
+		base.LoadSlower(factor);
+		LoadTime *= factor;
+		RestTime *= factor;
+	}
+
 	private double _loadIn;
 	private double _restLeft;
 	private int _fired = 1;

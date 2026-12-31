@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Godot;
 
 // Makes a point in the arena out of the direction of a stick, on a touch screen or a
@@ -63,30 +64,59 @@ public class StickAim
 			: ship.GlobalPosition + way * Mathf.Lerp(NearAim, reach, strength);
 	}
 
-	// The enemy that is closest to the line, if it is close enough to it
+	// The same for an invader, who aims at the ships of the party
+	public Vector2 FindForInvader(Enemy own, Vector2 way, float strength, float help)
+	{
+		if (way == Vector2.Zero)
+			way = Vector2.Up.Rotated(own.GlobalRotation);
+
+		float reach = own.PilotReach;
+
+		return FindInLine(own, way, reach, help, Prey) is { } target
+			? AimAhead(own.GlobalPosition, target.Body, own.ShotSpeed)
+			: own.GlobalPosition + way * Mathf.Lerp(NearAim, Mathf.Max(reach, NearAim), strength);
+	}
+
+	// Everything that can be aimed at, with its size: for the party, and for an invader
+	private IEnumerable<(Node2D Body, float Size)> Targets => _view.Run.Enemies
+		.Where(enemy => enemy.IsAlive && !enemy.IsUnseen && !enemy.IsObstacle && !enemy.IsFriendly)
+		.Select(enemy => ((Node2D)enemy, enemy.Size));
+
+	public IEnumerable<(Node2D Body, float Size)> Prey => _view.Run.Ships
+		.Where(ship => !ship.IsHidden && !ship.IsQueuedForDeletion())
+		.Select(ship => ((Node2D)ship, ship.Radius));
+
 	private Enemy FindTarget(Ship ship, Vector2 way, float range, float degrees)
+	{
+		return FindInLine(ship, way, range, degrees, Targets)?.Body as Enemy;
+	}
+
+	// The one that is closest to the line, if it is close enough to it
+	private static (Node2D Body, float Size)? FindInLine(
+		Node2D from,
+		Vector2 way,
+		float range,
+		float degrees,
+		IEnumerable<(Node2D Body, float Size)> targets)
 	{
 		float help = Mathf.DegToRad(degrees);
 
 		if (help <= 0f)
 			return null;
 
-		Enemy best = null;
+		(Node2D, float)? best = null;
 		float bestAngle = float.MaxValue;
 
-		foreach (Enemy enemy in _view.Run.Enemies)
+		foreach (var (body, size) in targets)
 		{
-			if (!enemy.IsAlive || enemy.IsUnseen || enemy.IsObstacle || enemy.IsFriendly)
-				continue;
-
-			Vector2 to = enemy.GlobalPosition - ship.GlobalPosition;
+			Vector2 to = body.GlobalPosition - from.GlobalPosition;
 			float distance = to.Length();
 
-			if (distance - enemy.Size > range * 1.1f || distance < 1f)
+			if (distance - size > range * 1.1f || distance < 1f)
 				continue;
 
 			// Nothing when the line already goes through it
-			float angle = Mathf.Max(Mathf.Abs(way.AngleTo(to)) - Mathf.Atan2(enemy.Size, distance), 0f);
+			float angle = Mathf.Max(Mathf.Abs(way.AngleTo(to)) - Mathf.Atan2(size, distance), 0f);
 
 			// Of two that are both hit, the closer one
 			float order = angle + distance * 0.00002f;
@@ -94,18 +124,21 @@ public class StickAim
 			if (angle > help || order >= bestAngle)
 				continue;
 
-			best = enemy;
+			best = (body, size);
 			bestAngle = order;
 		}
 
 		return best;
 	}
 
-	public Vector2 AimAhead(Vector2 from, Enemy target, float shotSpeed)
+	// Ships of players have positive IDs and enemies negative ones
+	private static long GetId(Node2D body) => body is Ship ship ? ship.OwnerId : ((Enemy)body).Id;
+
+	public Vector2 AimAhead(Vector2 from, Node2D target, float shotSpeed)
 	{
 		Vector2 place = target.GlobalPosition;
 
-		if (shotSpeed <= 0f || !_seen.TryGetValue(target.Id, out var known))
+		if (shotSpeed <= 0f || !_seen.TryGetValue(GetId(target), out var known))
 			return place;
 
 		// Where it is when the shot gets there. Twice is close enough.
@@ -122,15 +155,15 @@ public class StickAim
 
 		var now = new Dictionary<long, (Vector2, Vector2)>();
 
-		foreach (Enemy enemy in _view.Run.Enemies)
+		foreach (Node2D body in _view.IsInvader ? _view.Run.Ships : _view.Run.Enemies.AsEnumerable<Node2D>())
 		{
-			Vector2 place = enemy.GlobalPosition;
-			Vector2 speed = _seen.TryGetValue(enemy.Id, out var last)
+			Vector2 place = body.GlobalPosition;
+			Vector2 speed = _seen.TryGetValue(GetId(body), out var last)
 				? last.Speed.Lerp((place - last.Place) / delta, 1f - Mathf.Exp(-8f * delta))
 				: Vector2.Zero;
 
 			// It has jumped
-			now[enemy.Id] = (place, speed.Length() > 1500f ? Vector2.Zero : speed);
+			now[GetId(body)] = (place, speed.Length() > 1500f ? Vector2.Zero : speed);
 		}
 
 		_seen.Clear();

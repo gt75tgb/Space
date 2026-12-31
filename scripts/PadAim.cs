@@ -63,7 +63,10 @@ public partial class PadAim : Control
 		if (strength > TurnFrom)
 			_way = stick / strength;
 
-		Aim = _view.OwnShip is { } ship
+		if (_view.OwnEnemy is { } own)
+			Aim = _aim.FindForInvader(own, _way, strength > TurnFrom ? strength : 1f, Settings.PadAimHelp);
+		else
+			Aim = _view.OwnShip is { } ship
 			? _aim.Find(ship, _way, strength > TurnFrom ? strength : RestStrength, Settings.PadAimHelp, GetFarthest())
 			: _view.ViewCenter;
 		QueueRedraw();
@@ -77,7 +80,7 @@ public partial class PadAim : Control
 
 	public override void _Draw()
 	{
-		if (!_view.Controls.IsFighting || _view.OwnShip == null)
+		if (!_view.Controls.IsFighting || _view.OwnBody == null)
 			return;
 
 		var (dot, area) = Pointer.GetDot(Dot.IsLarge, Dot.HasRing);

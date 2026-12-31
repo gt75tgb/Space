@@ -27,7 +27,9 @@ public partial class Gunship : OrbitingEnemy
 	private bool _canRetreat = true;
 
 	protected override bool WantsToFire =>
-		Mathf.PosMod(Age + Id * 1.1, BurstRound) < BurstTime;
+		Pilot != null || Mathf.PosMod(Age + Id * 1.1, BurstRound) < BurstTime;
+
+	protected override (double Fire, double Pause) FireRhythm => (BurstTime, BurstRound - BurstTime);
 
 	protected override void Move(double delta)
 	{

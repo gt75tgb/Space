@@ -26,7 +26,7 @@ public partial class BattleCarrier : HangarShip
 	// How many of its turrets still work when it arrives
 	private int _turrets = TurretPlaces.Length;
 
-	protected override bool WantsToFire => TargetDistance < _reach;
+	protected override bool WantsToFire => Pilot != null || TargetDistance < _reach;
 
 	// Before the mount enters the tree, because it looks for its gun then
 	public override void _EnterTree()

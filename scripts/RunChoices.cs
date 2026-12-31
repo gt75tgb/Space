@@ -50,6 +50,10 @@ public abstract partial class RunChoices : Control
 		_modeButton.AddItem("Arena: only hard waves");
 		_modeButton.AddItem("Daily: a new run every day");
 
+		// Somebody has to fly the enemies
+		if (HasInvasion)
+			_modeButton.AddItem("Invasion: some of you fly the enemies");
+
 		ShowSavedRun();
 		ShowShip();
 
@@ -71,6 +75,8 @@ public abstract partial class RunChoices : Control
 	}
 
 	protected abstract void ShowShip();
+
+	protected virtual bool HasInvasion => false;
 
 	protected void OnShipButtonPressed()
 	{
@@ -111,6 +117,7 @@ public abstract partial class RunChoices : Control
 		{
 			RunMode.Arena => DescribeArena(),
 			RunMode.Daily => DescribeDaily(),
+			RunMode.Invasion => "A run where players buy and fly enemies",
 			_ => "Fights, markets and events, with 3 bosses"
 		};
 

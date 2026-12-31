@@ -45,6 +45,9 @@ public partial class LaserCycle : Node2D
 	// How many warnings there were, which says whose turn it is. Every machine counts them.
 	private int _warnings;
 
+	// Seconds until they can burn again, below 0 when they can
+	public double RestLeft => IsBusy ? RestTime : _restLeft;
+
 	public bool IsWarning => _warnLeft > 0.0;
 	public bool IsBurningNow => _burnLeft > 0.0;
 	public bool IsBusy => IsWarning || IsBurningNow;

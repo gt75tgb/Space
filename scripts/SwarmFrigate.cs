@@ -91,6 +91,7 @@ public partial class SwarmFrigate : Enemy
 			var missile = (FlareMissile)Run.SpawnEnemy(
 				Launches, ToGlobal(tube * new Vector2(side, 1f)), Rotation + thrown * side);
 
+			HandOver(missile);
 			missile.Heading = Rotation + path * side;
 		}
 

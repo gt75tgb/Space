@@ -34,6 +34,8 @@ public partial class Reaver : ReaverShip
 	private bool _isDesperate;
 
 	// The line starts at its large weapon, not at the ship
+	public override double? StrikeIn => _largeIn - AimTime;
+
 	public override bool DrawsOwnWarning => true;
 
 	protected override bool MayFire(int mount)
@@ -77,7 +79,7 @@ public partial class Reaver : ReaverShip
 		bool wasWaiting = _largeIn > AimTime;
 
 		// Nobody should get a warning when it can't reach them
-		if (wasWaiting && _largeIn - delta <= AimTime && TargetDistance > FireRange)
+		if (wasWaiting && _largeIn - delta <= AimTime && (TargetDistance > FireRange || !MayStrike))
 			return;
 
 		_largeIn -= delta;

@@ -298,13 +298,13 @@ public partial class TouchControls : Control
 			return;
 		}
 
-		if (_view.ItemBar.FindWeapon(place) is { } mount)
+		if (_view.OwnShip != null && _view.ItemBar.FindWeapon(place) is { } mount)
 		{
 			PressWeapon(finger, mount);
 			return;
 		}
 
-		if (_view.ItemBar.FindUtility(place) is { } slot)
+		if (_view.OwnShip != null && _view.ItemBar.FindUtility(place) is { } slot)
 		{
 			_onItem[finger] = slot;
 			return;
@@ -461,7 +461,7 @@ public partial class TouchControls : Control
 	// away from it moves the aim away
 	private void TurnAim(Vector2 from, Vector2 to)
 	{
-		if (_view.OwnShip is not { } ship || _aimPlace == null)
+		if (_view.OwnBody is not { } ship || _aimPlace == null)
 			return;
 
 		Vector2 middle = _view.GetViewport().CanvasTransform * ship.GlobalPosition;
@@ -483,7 +483,7 @@ public partial class TouchControls : Control
 	// zooms there. The aim goes with it, or it would turn without a finger.
 	private void FollowShip()
 	{
-		if (_view.OwnShip is not { } ship || _aimPlace is not { } aim)
+		if (_view.OwnBody is not { } ship || _aimPlace is not { } aim)
 		{
 			_shipPlace = null;
 			return;
@@ -615,6 +615,17 @@ public partial class TouchControls : Control
 
 	private void WaitForShot(double delta)
 	{
+		// The enemy of an invader attacks when it is ready, so a tap only holds the trigger a bit
+		if (_view.OwnEnemy != null)
+		{
+			_shotTime = _shotLeft > 0.0 && !IsHolding ? _shotTime + delta : 0.0;
+
+			if (_shotTime <= 0.0 || _shotTime > LongestShot)
+				_shotLeft = _shotTime = 0.0;
+
+			return;
+		}
+
 		if (_shotLeft <= 0.0 || _view.OwnShip is not { } ship || _aim.GetActiveMount(ship) is not { Gun: not (null or Hangar) })
 		{
 			_shotLeft = _shotTime = 0.0;
@@ -722,7 +733,7 @@ public partial class TouchControls : Control
 	// 1 above the stick, -1 below it, 0 anywhere else
 	private int FindLock()
 	{
-		if (!Settings.HasCruise || !_left.IsHeld || Mathf.Abs(_left.Way.Y) < LockFrom ||
+		if (!Settings.HasCruise || _view.IsInvader || !_left.IsHeld || Mathf.Abs(_left.Way.Y) < LockFrom ||
 			Mathf.Abs(_left.Way.X) > Mathf.Abs(_left.Way.Y) * 0.5f)
 		{
 			return 0;
@@ -775,8 +786,9 @@ public partial class TouchControls : Control
 
 	private bool IsShown(Key key) => key switch
 	{
-		Key.Special => _view.OwnShip?.Data is { CanHide: true } or { TurnsBack: true },
-		Key.Wings => _view.OwnShip?.Mounts.Exists(mount => mount.Gun is Hangar) == true,
+		Key.Special => _view.OwnEnemy != null || _view.OwnShip?.Data is { CanHide: true } or { TurnsBack: true },
+		Key.Wings => _view.OwnEnemy is HangarShip || _view.OwnShip?.Mounts.Exists(mount => mount.Gun is Hangar) == true,
+		Key.Mark => _view.OwnBody != null,
 		Key.Menu => true,
 		_ => _view.OwnShip != null
 	};
@@ -784,6 +796,7 @@ public partial class TouchControls : Control
 	private bool IsOn(Key key) => key switch
 	{
 		Key.Focus => _isFocusing,
+		Key.Special when _view.IsInvader => _view.LeaveProgress > 0f,
 		Key.Special => _view.OwnShip?.Trail is { } trail ? trail.IsReady : _view.UsesSpecial,
 		Key.Wings => _armed == key && _view.PickedHangar < 0,
 		_ => _armed == key || _onButton.ContainsValue(key)
@@ -795,7 +808,7 @@ public partial class TouchControls : Control
 
 	private void FindAim()
 	{
-		if (_view.OwnShip is not { } ship)
+		if (_view.OwnBody is not { } body)
 		{
 			Aim = _view.ViewCenter;
 			return;
@@ -803,38 +816,59 @@ public partial class TouchControls : Control
 
 		if (Settings.AimsByTouch)
 		{
-			FindTouchAim(ship);
+			FindTouchAim(body);
 			return;
 		}
 
 		float strength = _right.IsHeld ? Mathf.Clamp(_right.Way.Length(), 0f, 1f) : 0.7f;
 
-		Aim = _aim.Find(ship, _aimWay, strength, Settings.AimHelp);
+		Aim = body is Enemy own
+			? _aim.FindForInvader(own, _aimWay, _right.IsHeld ? strength : 1f, Settings.AimHelp)
+			: _aim.Find((Ship)body, _aimWay, strength, Settings.AimHelp);
 	}
 
 	// Where the fingers have moved it, like a mouse that nobody moves. Close to an enemy it means
 	// the enemy.
-	private void FindTouchAim(Ship ship)
+	private void FindTouchAim(Node2D body)
 	{
 		Transform2D canvas = _view.GetViewport().CanvasTransform;
 
 		if (_aimPlace == null)
 		{
-			_aimGoal = canvas * (ship.GlobalPosition + Vector2.Up.Rotated(ship.GlobalRotation) * StickAim.FarAim * 0.4f);
+			_aimGoal = canvas * (body.GlobalPosition + Vector2.Up.Rotated(body.GlobalRotation) * StickAim.FarAim * 0.4f);
 			_aimGoal = _aimGoal.Clamp(_room.Position, _room.End);
 			_aimPlace = _aimGoal;
 		}
 
 		Vector2 world = canvas.AffineInverse() * _aimPlace.Value;
+		float help = Settings.AimHelp * HelpPerDegree / canvas.Scale.X;
+
+		if (body is not Ship ship)
+		{
+			Aim = FindPrey(world, help) is { } prey ? _aim.AimAhead(body.GlobalPosition, prey, ((Enemy)body).ShotSpeed) : world;
+			return;
+		}
+
 		GunMountScript mount = _aim.GetActiveMount(ship);
 
-		Aim = FindClosest(world, Settings.AimHelp * HelpPerDegree / canvas.Scale.X) is { } target
+		Aim = FindClosest(world, help) is { } target
 			? _aim.AimAhead(
 				mount?.GlobalPosition ?? ship.GlobalPosition,
 				target,
 				mount?.Weapon is { } weapon ? GameData.GetWeaponStats(weapon, mount.Gun.Upgrades).Speed : 0f
 			)
 			: world;
+	}
+
+	// The same for an invader
+	private Node2D FindPrey(Vector2 place, float help)
+	{
+		return _aim.Prey
+			.Select(prey => (prey.Body, prey.Size, Distance: prey.Body.GlobalPosition.DistanceTo(place)))
+			.Where(prey => help > 0f && prey.Distance < help + Mathf.Min(prey.Size, help))
+			.OrderBy(prey => prey.Distance)
+			.Select(prey => prey.Body)
+			.FirstOrDefault();
 	}
 
 	private Enemy FindClosest(Vector2 place, float help)
@@ -950,7 +984,7 @@ public partial class TouchControls : Control
 
 	public override void _Draw()
 	{
-		if (_view?.OwnShip != null)
+		if (_view?.OwnBody != null)
 		{
 			DrawStick(_left, GetHome(!Settings.HasSticksSwapped), false);
 
@@ -1015,7 +1049,7 @@ public partial class TouchControls : Control
 			return;
 		}
 
-		if (!Settings.HasCruise)
+		if (!Settings.HasCruise || _view.IsInvader)
 			return;
 
 		// Where the thumb goes to keep flying
@@ -1041,7 +1075,7 @@ public partial class TouchControls : Control
 
 		DrawCircle(place, ButtonRadius, isOn ? new Color(0.1f, 0.3f, 0.42f, 0.62f) : new Color(FillColor, 0.55f));
 		DrawArc(place, ButtonRadius, 0f, Mathf.Tau, 40, isOn ? OnColor : LineColor, isOn ? 3f : 2f, true);
-		Write(key == Key.Special ? _view.OwnShip?.Trail != null ? "REWIND" : "CLOAK" : key.ToString().ToUpperInvariant(), place, 15, Colors.White);
+		Write(key == Key.Special ? _view.IsInvader ? "LEAVE" : _view.OwnShip?.Trail != null ? "REWIND" : "CLOAK" : key.ToString().ToUpperInvariant(), place, 15, Colors.White);
 	}
 
 	private void Write(string text, Vector2 middle, int size, Color color)

@@ -17,12 +17,14 @@ public partial class Corsair : ReaverShip
 	private double _raidIn = GD.RandRange(RaidPause * 0.4, RaidPause);
 	private double _raidLeft;
 
+	public override double? StrikeIn => _raidIn;
+
 	private bool IsRaiding => _raidLeft > 0.0;
 
 	protected override bool MayFire(int mount)
 	{
 		bool isAllowed = IsRaiding ||
-			(IsMount(mount, SlotType.Small) && Mathf.PosMod(Age + Id * 0.9, FireRound) < FireTime);
+			(IsMount(mount, SlotType.Small) && (Pilot != null || Mathf.PosMod(Age + Id * 0.9, FireRound) < FireTime));
 
 		return isAllowed && base.MayFire(mount);
 	}
@@ -35,7 +37,7 @@ public partial class Corsair : ReaverShip
 		_raidIn -= delta;
 		_raidLeft -= delta;
 
-		if (_raidIn <= 0.0)
+		if (_raidIn <= 0.0 && MayStrike)
 		{
 			_raidLeft = RaidTime;
 			_raidIn = RaidTime + RaidPause * PauseFactor;

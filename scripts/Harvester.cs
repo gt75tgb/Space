@@ -44,6 +44,7 @@ public partial class Harvester : Enemy
 
 	public override bool TakesTurns => false;
 	public override bool DrawsOwnWarning => true;
+	public override double? StrikeIn => _beamIn;
 	public override float WarningLength => BeamReach;
 
 	private Vector2 Ahead => Vector2.Up.Rotated(Rotation);
@@ -78,7 +79,7 @@ public partial class Harvester : Enemy
 		if (Target == null)
 			return;
 
-		Vector2 wanted = PickFood()?.GlobalPosition ?? Target.GlobalPosition;
+		Vector2 wanted = (Pilot == null ? PickFood() : null)?.GlobalPosition ?? Target.GlobalPosition;
 
 		TurnToward(wanted - GlobalPosition, delta);
 
@@ -94,7 +95,7 @@ public partial class Harvester : Enemy
 		FlyToFight(Run.Encounter.KeepInside(Target.GlobalPosition + away * KeepDistance), delta);
 		_beamIn -= delta;
 
-		if (_beamIn > 0.0 || GlobalPosition.DistanceTo(wanted) > BeamReach || !IsInBeam(wanted))
+		if (_beamIn > 0.0 || !MayStrike || GlobalPosition.DistanceTo(wanted) > BeamReach || !IsInBeam(wanted))
 			return;
 
 		_beamIn = BeamPause;
@@ -130,7 +131,7 @@ public partial class Harvester : Enemy
 				continue;
 
 			_biteIn = BitePause;
-			ship.TakeDamage(ShipBite, DamageKind.Kinetic);
+			ship.TakeDamage(ShipBite, DamageKind.Kinetic, AsAttacker);
 			ship.LoseGrip(1.0);
 			ship.LinearVelocity = Ahead * 60f;
 			Run.Flash(Mouth, 110f, ChokeColor, BlastKind.Bump);

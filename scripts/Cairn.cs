@@ -26,7 +26,7 @@ public partial class Cairn : Enemy
 
 	protected override void Move(double delta)
 	{
-		if (Run.Ships.Any(IsClose) || (Target != null && IsClose(Target)))
+		if (Run.Ships.Any(IsClose) || (Target != null && Pilot == null && IsClose(Target)))
 		{
 			Run.DestroyEnemy(this);
 			return;

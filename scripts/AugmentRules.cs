@@ -129,4 +129,13 @@ public static class AugmentRules
 
 	// Bypass: how much of the damage goes right to the hull
 	public const float BypassPart = 0.25f;
+
+	// Beam sustainer: what is left of both. Multiplied with everything else that changes them,
+	// so with Efficient a beam takes 0.5 × 0.7 of its power.
+	public const float SustainerPower = 0.5f;
+	public const float SustainerDamage = 0.8f;
+
+	// Heavy projectiles: how much longer loading takes. AugmentTexts says "twice as long".
+	public const float HeavyLoading = 2f;
+	public const float HeavyDamage = 2.5f;
 }

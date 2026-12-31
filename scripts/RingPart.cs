@@ -4,6 +4,9 @@ using System.Linq;
 // Chain. The turrets of a section have a shield for as long as its generator is there.
 public partial class RingPart : Enemy
 {
+	// The turrets don't count for themselves, but an invader can fire them
+	public override bool CanBeFlown => IsAlive && !IsQueuedForDeletion() && Mounts.Count > 0;
+
 	private bool IsGenerator => Mounts.Count == 0;
 
 	// What the party should shoot at first

@@ -24,6 +24,7 @@ public partial class Bandit : OrbitingEnemy
 	public override bool TakesTurns => _warnLeft <= 0.0 && _burnLeft <= 0.0 && base.TakesTurns;
 
 	protected override bool WantsToFire => _burnLeft > 0.0;
+	public override double? StrikeIn => _warnLeft > 0.0 || _burnLeft > 0.0 ? RestTime : _restLeft;
 
 	public override void _Ready()
 	{

@@ -86,7 +86,7 @@ public class Wing
 	public Upgrade Upgrades { get; init; }
 
 	// Host only. The hangar, see Attacker
-	public int ItemId { get; init; }
+	public int ItemId { get; set; }
 
 	// Host only: where its craft fly into the hangar, and what happens then
 	public Func<Vector2> LandsAt { get; set; }

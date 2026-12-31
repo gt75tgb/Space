@@ -204,6 +204,9 @@ public partial class Gun : Node2D
 		return isOne;
 	}
 
+	// Everything between two shots takes this many times as long
+	public virtual void LoadSlower(float factor) => FireRate /= factor;
+
 	// Whether it can fire together with others. Not when something happens as it is let go.
 	public virtual bool CanBeLinked => true;
 

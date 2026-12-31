@@ -9,6 +9,9 @@ public partial class RunCompleteScreen : Control
 	private LobbyManager _lobby;
 	private RunManager _run;
 
+	// The one that gets the next cells
+	private GridContainer _table;
+
 	public override void _Ready()
 	{
 		_lobby = GetNode<LobbyManager>("/root/LobbyManager");
@@ -22,6 +25,8 @@ public partial class RunCompleteScreen : Control
 
 		if (_run.State.IsArena)
 			ShowArena();
+		else if (_run.IsInvader(Seats.IdOf(this)))
+			GetNode<Label>("TitleLabel").Text = _run.State.IsWon ? "The party got through" : "You stopped the party!";
 		else
 			GetNode<Label>("StoryLabel").Text = Endings.GetLastLine(_run.State);
 
@@ -36,7 +41,12 @@ public partial class RunCompleteScreen : Control
 			GetNode<Label>("DetailLabel").Text += Words.T($". NG+{level} is open now: {name}. {text}");
 		}
 
+		_table = GetNode<GridContainer>("Center/Tables/Panel/Table");
 		ShowTable();
+
+		if (_run.State.IsInvasion)
+			ShowInvaders();
+
 		_lobby.LobbyUpdated += Refresh;
 		Refresh();
 	}
@@ -93,6 +103,36 @@ public partial class RunCompleteScreen : Control
 		}
 	}
 
+	// All who have invaded this run, also those who have left
+	private void ShowInvaders()
+	{
+		RunState.InvaderState[] invaders = _run.State.AllInvaders.OrderByDescending(invader => invader.Damage).ToArray();
+
+		if (invaders.Length == 0)
+			return;
+
+		string[] columns = { "", "Damage", "Ships destroyed", "Enemies flown", "Best enemy" };
+		var panel = new PanelContainer();
+
+		_table = new GridContainer { Columns = columns.Length };
+		_table.AddThemeConstantOverride("h_separation", 26);
+		_table.AddThemeConstantOverride("v_separation", 6);
+		panel.AddChild(_table);
+		GetNode("Center/Tables").AddChild(panel);
+
+		foreach (string column in columns)
+			AddCell(column, UiStyle.Quiet);
+
+		foreach (RunState.InvaderState invader in invaders)
+		{
+			AddName(invader.Name, UiStyle.Bad, null);
+			AddCell($"{invader.Damage:0}", Colors.White);
+			AddCell($"{invader.ShipsDestroyed}", Colors.White);
+			AddCell($"{invader.EnemiesFlown}", Colors.White);
+			AddCell(invader.BestEnemy == "" ? "None" : Words.T($"{invader.BestEnemy}, {invader.BestDamage:0} damage"), Colors.White);
+		}
+	}
+
 	// What is counted, and what the best one in the party is called
 	private readonly record struct Award(string Column, string Title, Func<RunState.PlayerState, float> Get);
 
@@ -144,12 +184,12 @@ public partial class RunCompleteScreen : Control
 			box.AddChild(label);
 		}
 
-		GetNode<GridContainer>("Center/Panel/Table").AddChild(box);
+		_table.AddChild(box);
 	}
 
 	private void AddCell(string text, Color color)
 	{
-		GetNode<GridContainer>("Center/Panel/Table").AddChild(CreateText(text, color));
+		_table.AddChild(CreateText(text, color));
 	}
 
 	private static Label CreateText(string text, Color color)

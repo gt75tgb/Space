@@ -17,6 +17,10 @@ public partial class BurstGun : Gun
 	[Export]
 	public float BurstSpread = 4f;
 
+	// Whether a whole burst takes one ammo, instead of one for each of its shots
+	[Export]
+	public bool SpendsPerBurst;
+
 	// Where each shot of a burst goes, from -1 to 1 of half the spread. Always the same
 	// order, so that every machine draws them the same way without anything being sent.
 	private static readonly float[] Offsets = { 0.1f, -0.7f, 0.5f, -0.3f, 1f, -1f, 0.75f, -0.45f };
@@ -57,6 +61,14 @@ public partial class BurstGun : Gun
 		}
 
 		return true;
+	}
+
+	// Comes after TryFire, so the first shot of a burst is number 1. It pays for all of
+	// them, and the others still come when that was the last ammo.
+	public override void SpendAmmo()
+	{
+		if (!SpendsPerBurst || _fired == 1)
+			base.SpendAmmo();
 	}
 
 	public override void SpawnBullet(

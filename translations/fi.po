@@ -117,6 +117,12 @@ msgstr "Lamautustuli"
 msgid "Bypass"
 msgstr "Ohitus"
 
+msgid "Beam sustainer"
+msgstr "Säteen ylläpitäjä"
+
+msgid "Heavy projectiles"
+msgstr "Järeät ammukset"
+
 msgid "Heavy rounds"
 msgstr "Raskaat ammukset"
 
@@ -264,6 +270,12 @@ msgstr "Osuman saaneiden aseet tekevät {0} % vähemmän vahinkoa {1} s"
 msgid "{0}% of its damage skips shield and armor"
 msgstr "{0} % vahingosta ohittaa kilven ja panssarin"
 
+msgid "{0}% less power, but {1}% less damage"
+msgstr "{0} % vähemmän virtaa, mutta {1} % vähemmän vahinkoa"
+
+msgid "Every shot does ×{0} damage, but loading takes twice as long"
+msgstr "Joka laukaus tekee ×{0} vahinkoa, mutta lataus kestää tuplasti"
+
 msgid "50% more damage"
 msgstr "50 % enemmän vahinkoa"
 
@@ -383,6 +395,9 @@ msgstr "vain muita auttaville aseille"
 
 msgid "Missile, kinetic Bullet and Artillery"
 msgstr "Ohjus, kineettinen luoti ja tykistö"
+
+msgid "Does damage, no steady beams or Craft"
+msgstr "Tekee vahinkoa, ei jatkuvat eikä koneet"
 
 msgid "damage, no steady beams"
 msgstr "vahinko, ei jatkuvat"
@@ -1311,6 +1326,9 @@ msgstr "Odotetaan muita pelaajia..."
 msgid "{0} credits"
 msgstr "{0} krediittiä"
 
+msgid "The invaders choose what they fly: {0}"
+msgstr "Tunkeutujat valitsevat aluksiaan: {0}"
+
 msgid "Wave {0}  ·  "
 msgstr "Aalto {0}  ·  "
 
@@ -1349,6 +1367,25 @@ msgstr "{0}  pidä: katso tähtäimen suuntaan\n{1}  lähennä\n{2}  loitonna\n{
 
 msgid ", twice: keep going"
 msgstr ", kahdesti: jatkuu"
+
+#: scripts/FightViewInvasion.cs
+msgid "This fight is only for the party. You fly again in the next one\n{0}"
+msgstr "Tämä taistelu on vain ryhmälle. Lennät taas seuraavassa\n{0}"
+
+msgid "Stop the party. This is what they are here for:\n{0}"
+msgstr "Pysäytä ryhmä. Tätä varten he ovat täällä:\n{0}"
+
+msgid "Right stick  fly, in every direction\nLeft stick  aim\n"
+msgstr "Oikea sauva  lento, joka suuntaan\nVasen sauva  tähtää\n"
+
+msgid "Left stick  fly, in every direction\nRight stick  aim\n"
+msgstr "Vasen sauva  lento, joka suuntaan\nOikea sauva  tähtää\n"
+
+msgid "{0}/{1}/{2}/{3}  fly up, down, left and right\n"
+msgstr "{0}/{1}/{2}/{3}  lento ylös, alas, vasemmalle ja oikealle\n"
+
+msgid "{0}  hold: attack\nIt turns and aims like it always does, so stand still for a good shot\n{1}  orders for the wings of a carrier\n{2}  hold: leave it and take another one\n{3}  mark for the other invaders\n{4}/{5}  zoom\n{6}  hide this"
+msgstr "{0}  pidä: hyökkää\nSe kääntyy ja tähtää kuten aina, joten pysähdy hyvää laukausta varten\n{1}  käskyt tukialuksen laivueille\n{2}  pidä: jätä se ja ota toinen\n{3}  merkki muille tunkeutujille\n{4}/{5}  zoomaus\n{6}  piilota tämä"
 
 #: scripts/FirstFightGuide.cs
 msgid "The shield takes power to charge. {0} turns that off and on"
@@ -1466,6 +1503,15 @@ msgid "The patrol ship thanks you with {0} each"
 msgstr "Partioalus kiittää, jokaiselle: {0}"
 
 #: scripts/GameMenu.cs
+msgid "You are an invader"
+msgstr "Olet tunkeutuja"
+
+msgid "Your ship"
+msgstr "Oma aluksesi"
+
+msgid "You buy an enemy before every fight, and fly it against the party"
+msgstr "Ostat vihollisen ennen joka taistelua ja lennät sillä ryhmää vastaan"
+
 msgid "{0}\n{1} hull\n{2}"
 msgstr "{0}\n{1} runkoa\n{2}"
 
@@ -1496,8 +1542,17 @@ msgstr "Napauta, niin tämä pelaaja johtaa"
 msgid "Click to make this player the leader"
 msgstr "Klikkaa, niin tämä pelaaja johtaa"
 
+msgid "Join the party"
+msgstr "Liity ryhmään"
+
+msgid "Be an invader"
+msgstr "Ole tunkeutuja"
+
 msgid "Pick a faction on the left first"
 msgstr "Valitse ensin ryhmittymä vasemmalta"
+
+msgid "An invasion needs somebody in the party and an invader"
+msgstr "Invaasioon tarvitaan joku ryhmään ja yksi tunkeutuja"
 
 msgid "Waiting until everyone is ready"
 msgstr "Odotetaan, että kaikki ovat valmiina"
@@ -1551,6 +1606,197 @@ msgstr ", lisää tulossa"
 
 msgid "{0} ({1} left{2})"
 msgstr "{0} ({1} jäljellä{2})"
+
+#: scripts/InvaderBar.cs
+msgid "{0} hull"
+msgstr "{0} runkoa"
+
+msgid "Guns are loading"
+msgstr "Aseet latautuvat"
+
+msgid "Guns"
+msgstr "Aseet"
+
+msgid "Main attack in {0}"
+msgstr "Päähyökkäys: {0}"
+
+msgid "Main attack is ready"
+msgstr "Päähyökkäys on valmis"
+
+msgid "Leaving it: {0}%"
+msgstr "Jätät sen: {0} %"
+
+msgid "{0} sends your wings to a ship, or home"
+msgstr "{0} lähettää laivueesi alusta vastaan tai kotiin"
+
+msgid "Nothing is left that you could fly"
+msgstr "Lennettävää ei ole enää jäljellä"
+
+msgid "Fly it in {0}"
+msgstr "Lennettävissä: {0}"
+
+msgid "Fly this one"
+msgstr "Lennä tällä"
+
+msgid "{0} takes it, {1} and {2} show others"
+msgstr "{0} ottaa sen, {1} ja {2} näyttävät muita"
+
+#: scripts/InvaderPage.cs
+msgid "Your turn comes with the next fight. Look at what they bring"
+msgstr "Vuorosi tulee seuraavassa taistelussa. Katso, mitä heillä on"
+
+msgid "The party is at a market"
+msgstr "Ryhmä on kaupassa"
+
+msgid "Something happens to the party"
+msgstr "Ryhmälle tapahtuu jotain"
+
+msgid "The party picks what it takes"
+msgstr "Ryhmä valitsee, mitä se ottaa"
+
+msgid "The party picks its next stop"
+msgstr "Ryhmä valitsee seuraavan pysähdyksen"
+
+msgid "\nYour best one was a {0}, with {1} damage"
+msgstr "\nParhaasi: {0}, {1} vahinkoa"
+
+msgid "Enemies that you flew: {0}\nDamage to the party: {1}\nShips destroyed: {2}"
+msgstr "Lennetyt viholliset: {0}\nVahinko ryhmälle: {1}\nTuhotut alukset: {2}"
+
+#: scripts/InvaderRoom.cs
+msgid "Before every fight you buy an enemy to fly, and more that help you. You pay with a part of the threat that the fight has anyway."
+msgstr "Ennen joka taistelua ostat vihollisen, jolla lennät, ja lisää avuksesi. Maksat osalla uhkasta, joka taistelussa on muutenkin."
+
+msgid "It is as fast, as tough and as strong as always. You only decide where it goes and when it attacks. Hold the trigger, and it warns, fires and rests like the others."
+msgstr "Se on yhtä nopea, kestävä ja vahva kuin aina. Sinä päätät vain, minne se menee ja milloin se hyökkää. Pidä liipaisinta, niin se varoittaa, ampuu ja lepää kuten muutkin."
+
+msgid "When yours is destroyed, take over any other enemy after five seconds. You can also leave one that you don't like."
+msgstr "Kun omasi tuhoutuu, ota viiden sekunnin päästä mikä tahansa toinen vihollinen. Voit myös jättää sellaisen, josta et pidä."
+
+msgid "Between fights you watch what the party buys. You win when none of their ships is left."
+msgstr "Taistelujen välissä näet, mitä ryhmä ostaa. Voitat, kun heillä ei ole yhtään alusta jäljellä."
+
+msgid "The party buys its equipment. {0} of {1} are ready"
+msgstr "Ryhmä ostaa varusteita. Valmiina {0}/{1}"
+
+#: scripts/InvasionOffer.cs
+msgid "Quick guns. Circle around them"
+msgstr "Nopeat tykit. Kierrä heitä"
+
+msgid "Slow, with homing missiles"
+msgstr "Hidas, hakeutuvia ohjuksia"
+
+msgid "A long shot after a warning"
+msgstr "Pitkä laukaus varoituksen jälkeen"
+
+msgid "Its plate stops shots from ahead"
+msgstr "Levy pysäyttää laukaukset edestä"
+
+msgid "Torpedoes that ignore shields"
+msgstr "Torpedot ohittavat kilvet"
+
+msgid "Breaks into more ships"
+msgstr "Hajoaa useammaksi alukseksi"
+
+msgid "Fast, with a small laser"
+msgstr "Nopea, pieni laser"
+
+msgid "Shoots down their missiles"
+msgstr "Ampuu alas heidän ohjuksensa"
+
+msgid "Leaves mines behind"
+msgstr "Jättää miinoja jälkeensä"
+
+msgid "Fighters that you give orders"
+msgstr "Hävittäjiä, joita käsket"
+
+msgid "Clouds that hide your side"
+msgstr "Pilviä, jotka piilottavat omasi"
+
+msgid "Fighters and bombers to order"
+msgstr "Hävittäjiä ja pommittajia"
+
+msgid "Kinetic guns, close to them"
+msgstr "Kineettiset tykit, läheltä"
+
+msgid "Slow and very tough"
+msgstr "Hidas ja hyvin kestävä"
+
+msgid "Slugs along a line you show"
+msgstr "Ampuu näyttämääsi linjaa pitkin"
+
+msgid "Heavy missiles from far away"
+msgstr "Raskaita ohjuksia kaukaa"
+
+msgid "Flies with a weapon of theirs"
+msgstr "Lentää heidän aseellaan"
+
+msgid "Cloaked until it attacks"
+msgstr "Piilossa, kunnes hyökkää"
+
+msgid "A big gunship, more of all"
+msgstr "Iso tykkialus, enemmän kaikkea"
+
+msgid "A beam that swings twice"
+msgstr "Säde, joka pyyhkäisee kahdesti"
+
+msgid "Shells from very far away"
+msgstr "Kranaatteja hyvin kaukaa"
+
+msgid "Swarms of small missiles"
+msgstr "Pienten ohjusten parvia"
+
+msgid "Fast, with burning lasers"
+msgstr "Nopea, polttavat laserit"
+
+msgid "Lasers from both sides"
+msgstr "Laserit molemmilta puolilta"
+
+msgid "A long laser that turns slowly"
+msgstr "Pitkä laser, kääntyy hitaasti"
+
+msgid "A huge hull full of lasers"
+msgstr "Valtava runko täynnä lasereita"
+
+msgid "Shadows that burst, twice"
+msgstr "Varjoja, jotka räjähtävät kahdesti"
+
+#: scripts/InvasionScreen.cs
+msgid "Choose what you fly"
+msgstr "Valitse, millä lennät"
+
+msgid "The first one is yours, and the game flies the others. The fight has the same threat as always, so it has less of its own."
+msgstr "Ensimmäinen on sinun, muita lentää peli. Taistelussa on sama uhka kuin aina, joten sen omia vihollisia on vähemmän."
+
+msgid "Start over"
+msgstr "Aloita alusta"
+
+msgid "The party"
+msgstr "Ryhmä"
+
+msgid "{0} threat"
+msgstr "{0} uhkaa"
+
+msgid "{0} hull  ·  speed {1}"
+msgstr "{0} runkoa  ·  nopeus {1}"
+
+msgid "{0} of {1} threat left"
+msgstr "Uhkaa jäljellä {0}/{1}"
+
+msgid "Without a choice you fly a Gunship"
+msgstr "Ilman valintaa lennät tykkialuksella"
+
+msgid "You fly: {0}"
+msgstr "Lennät: {0}"
+
+msgid "With you: {0}"
+msgstr "Mukanasi: {0}"
+
+msgid "Waiting"
+msgstr "Odotetaan"
+
+msgid "{0} flies: {1}"
+msgstr "{0} lentää: {1}"
 
 #: scripts/ItemBar.cs
 msgid "{0} left"
@@ -1717,9 +1963,6 @@ msgstr "Panssari"
 
 msgid "Shield"
 msgstr "Kilpi"
-
-msgid "Your ship"
-msgstr "Oma aluksesi"
 
 msgid "Enemies and other players"
 msgstr "Viholliset ja muut pelaajat"
@@ -1915,9 +2158,6 @@ msgstr "Versio {0}"
 
 msgid "Clues found: {0} of {1}"
 msgstr "Johtolankoja löydetty: {0}/{1}"
-
-msgid "{0} hull"
-msgstr "{0} runkoa"
 
 msgid "{0} credits in a market"
 msgstr "{0} krediittiä kaupassa"
@@ -2460,6 +2700,13 @@ msgstr "Ristiohjain oikea"
 msgid "Touchpad"
 msgstr "Kosketuslevy"
 
+#: scripts/PartyGear.cs
+msgid "{0}  ·  {1} of {2} hull  ·  {3} armor"
+msgstr "{0}  ·  {1}/{2} runkoa  ·  {3} panssaria"
+
+msgid "Their ship was destroyed"
+msgstr "Alus tuhoutui"
+
 #: scripts/PartyHulls.cs
 msgid "{0}, destroyed"
 msgstr "{0}, tuhoutunut"
@@ -2498,6 +2745,9 @@ msgstr "Klikkaa uudelleen, niin poistut"
 #: scripts/PlayerEntry.cs
 msgid " (you)"
 msgstr " (sinä)"
+
+msgid "Invader"
+msgstr "Tunkeutuja"
 
 msgid "Ready"
 msgstr "Valmis"
@@ -2983,8 +3233,14 @@ msgstr "Areena: vain vaikeita aaltoja"
 msgid "Daily: a new run every day"
 msgstr "Päivän matka: joka päivä uusi"
 
+msgid "Invasion: some of you fly the enemies"
+msgstr "Invaasio: osa lentää vihollisilla"
+
 msgid "Continue: {0}"
 msgstr "Jatka: {0}"
+
+msgid "A run where players buy and fly enemies"
+msgstr "Matka, jolla pelaajat lentävät vihollisilla"
 
 msgid "Fights, markets and events, with 3 bosses"
 msgstr "Taisteluita, kauppoja ja tapahtumia, 3 pomoa"
@@ -3026,6 +3282,12 @@ msgstr "{0} on tuhottu, {1} pysähdyksen jälkeen"
 msgid "The party was destroyed at {0}, {1}"
 msgstr "Ryhmä tuhoutui: {0}, {1}"
 
+msgid "The party got through"
+msgstr "Ryhmä pääsi läpi"
+
+msgid "You stopped the party!"
+msgstr "Pysäytit ryhmän!"
+
 msgid "Daily run of {0}, "
 msgstr "Päivän matka, {0}, "
 
@@ -3062,6 +3324,18 @@ msgstr "Tuhoutunut"
 msgid "Damage"
 msgstr "Vahinko"
 
+msgid "Ships destroyed"
+msgstr "Aluksia tuhottu"
+
+msgid "Enemies flown"
+msgstr "Vihollisia lennetty"
+
+msgid "Best enemy"
+msgstr "Paras vihollinen"
+
+msgid "{0}, {1} damage"
+msgstr "{0}, {1} vahinkoa"
+
 msgid "Heaviest hitter"
 msgstr "Kovin lyöjä"
 
@@ -3095,6 +3369,9 @@ msgstr "Isäntä näkee sinut yhä yhdistettynä. Yritetään uudelleen..."
 
 msgid "{0} Only somebody who was in it can come back: {1}"
 msgstr "{0} Vain siinä mukana olleet voivat palata: {1}"
+
+msgid "The others are in a fight. You join when it is over."
+msgstr "Muut ovat taistelussa. Liityt, kun se on ohi."
 
 msgid "The others are in a fight. You join with your ship when it is over."
 msgstr "Muut ovat taistelussa. Liityt aluksellasi, kun se on ohi."
@@ -6603,6 +6880,12 @@ msgstr "Ryhmäsi"
 
 msgid "Change name (Enter)"
 msgstr "Vaihda nimi (Enter)"
+
+msgid "The next players in the list fly the ships, so that everybody gets their turn"
+msgstr "Listan seuraavat pelaajat lentävät aluksilla, jotta kaikki saavat vuoronsa"
+
+msgid "Change sides"
+msgstr "Vaihda puolia"
 
 msgid "Start game"
 msgstr "Aloita peli"

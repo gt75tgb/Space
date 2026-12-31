@@ -27,18 +27,32 @@ public partial class FireShip : Enemy
 
 	protected override void Move(double delta)
 	{
+		if (Pilot != null)
+		{
+			FlyToward(Target.GlobalPosition, delta);
+			TurnToward(Velocity, delta);
+
+			if (Run.Ships.Any(IsTouching))
+				Run.DestroyEnemy(this);
+
+			return;
+		}
+
 		if (Target is not Ship ship)
 			return;
 
 		FlyToward(ship.GlobalPosition, delta);
 		TurnToward(Velocity, delta);
 
-		if (TargetDistance < ship.Radius + Size + TouchRoom)
+		if (IsTouching(ship))
 			Run.DestroyEnemy(this);
 	}
 
+	private bool IsTouching(Ship ship) =>
+		GlobalPosition.DistanceTo(ship.GlobalPosition) < ship.Radius + Size + TouchRoom;
+
 	public override void OnDestroyed()
 	{
-		Run.ExplodeAt(Position, BlastRadius, BlastDamage, Layers.BothSides);
+		Run.ExplodeAt(Position, BlastRadius, BlastDamage, Layers.BothSides, AsAttacker);
 	}
 }

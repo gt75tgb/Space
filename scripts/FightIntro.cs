@@ -91,8 +91,10 @@ public partial class FightIntro : PanelContainer
 	}
 
 	// Targets come first. Bad ship is only there when somebody flies the ship of a player.
-	public void ShowEnemies(string[] enemies, int[] counts, int[] primes, Func<string, bool> isTarget, ShipCopy badShip)
+	public void ShowEnemies(FightPreview preview, Func<string, bool> isTarget, ShipCopy badShip)
 	{
+		var (enemies, counts, primes, fliers) = preview;
+
 		foreach (Node child in _list.GetChildren())
 		{
 			_list.RemoveChild(child);
@@ -102,7 +104,7 @@ public partial class FightIntro : PanelContainer
 		_list.Columns = enemies.Length <= OneColumn ? 1 : enemies.Length <= TwoColumns ? 2 : 3;
 
 		foreach (int i in Enumerable.Range(0, enemies.Length).OrderBy(i => isTarget(enemies[i]) ? 0 : 1))
-			_list.AddChild(CreateRow(enemies[i], counts[i], primes[i], isTarget(enemies[i]), badShip));
+			_list.AddChild(CreateRow(enemies[i], counts[i], primes[i], isTarget(enemies[i]), badShip, fliers[i]));
 	}
 
 	// As big as it has to be, also after a fight with more kinds
@@ -115,7 +117,7 @@ public partial class FightIntro : PanelContainer
 		Position = (GetViewportRect().Size - Size) / 2f + Vector2.Up * Raised;
 	}
 
-	private static HBoxContainer CreateRow(string enemy, int count, int prime, bool isTarget, ShipCopy badShip)
+	private static HBoxContainer CreateRow(string enemy, int count, int prime, bool isTarget, ShipCopy badShip, string flier)
 	{
 		GameData.EnemyInfo info = GameData.GetEnemy(GD.Load<PackedScene>(enemy));
 		bool isPrime = prime != 0;
@@ -152,8 +154,15 @@ public partial class FightIntro : PanelContainer
 		name.Text = count > 1 ? Words.T($"{called} ×{count}") : called;
 		tip.Text = trick == PrimeTrick.None ? info.Tip : PrimeTricks.Describe(trick);
 
+		// An invader
+		if (flier != "")
+		{
+			name.Text = Words.T($"{called} ({flier:raw})");
+			UiStyle.SetTextColor(name, UiStyle.Bad);
+		}
+
 		if (isTarget)
-			name.Text += Words.T("  -  TARGET");
+			name.Text = Words.T(name.Text) + Words.T("  -  TARGET");
 
 		row.AddThemeConstantOverride("separation", 10);
 		texts.AddThemeConstantOverride("separation", 0);

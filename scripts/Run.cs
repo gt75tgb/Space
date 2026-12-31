@@ -196,9 +196,11 @@ public partial class Run : Node2D
 
 	public WingSet Wings { get; private set; }
 
+	private static readonly Color InvaderColor = new(1f, 0.55f, 0.6f);
+
 	public Color GetPlayerColor(long playerId)
 	{
-		return UiStyle.GetPlayerColor(_runManager.State.Players.Keys, playerId);
+		return _runManager.IsInvader(playerId) ? InvaderColor : UiStyle.GetPlayerColor(_runManager.State.Players.Keys, playerId);
 	}
 
 	// Something to look at that does nothing
@@ -291,7 +293,7 @@ public partial class Run : Node2D
 		_pings[playerId] = new PingMark(
 			enemyId,
 			position,
-			UiStyle.GetPlayerColor(_runManager.State.Players.Keys, playerId),
+			GetPlayerColor(playerId),
 			PingTime
 		);
 		Sounds.Play(Sound.Ping);
@@ -680,6 +682,13 @@ public partial class Run : Node2D
 
 		IReadOnlyList<FightView> views = ShowOn(GetKind(phase));
 
+		// They only watch what the party does between two fights
+		if (views[0].IsInvader && phase is not (RunManager.Phase.Encounter or RunManager.Phase.Complete))
+		{
+			views[0].OpenScreen(new InvaderPage());
+			return;
+		}
+
 		switch (phase)
 		{
 			case RunManager.Phase.Map:
@@ -811,6 +820,7 @@ public partial class Run : Node2D
 		_toSpawn.Clear();
 		Wings.Clear();
 		_pings.Clear();
+		ClearInvaders();
 		_leaks.Clear();
 		_interferenceLeft = 0.0;
 		_bossPlace = null;
@@ -918,9 +928,11 @@ public partial class Run : Node2D
 
 			if (_ticksOpen == 1)
 				Encounter.SpawnObstacles();
-			else if (_ticksOpen == TicksBeforePlan)
-				_runManager.StartWhenReady(Encounter.Prepare());
+			else if (_ticksOpen == TicksBeforePlan && !_runManager.StartChoice(Encounter))
+				PlanFight(System.Array.Empty<PlannedWave>());
 		}
+
+		_runManager.TickChoice(delta);
 
 		foreach (FightView view in _views)
 			view.TickPause(_pauseLeft);
@@ -964,11 +976,16 @@ public partial class Run : Node2D
 	{
 		MusicPlayer.PlayEnding(false, won);
 
-		if (won && Encounter.Data.Type is (NodeType.Elite or NodeType.Boss))
-			Progress.AddBeaten(Encounter.Data.EncounterId);
+		// An invader hasn't beaten it, and still doesn't know how a ship of the party flies
+		if (!_views[0].IsInvader)
+		{
+			if (won && Encounter.Data.Type is (NodeType.Elite or NodeType.Boss))
+				Progress.AddBeaten(Encounter.Data.EncounterId);
+
+			Settings.KnowsControls = true;
+		}
 
 		_hasResult = true;
-		Settings.KnowsControls = true;
 
 		foreach (FightView view in _views)
 			view.ShowResult(text);
@@ -1094,10 +1111,10 @@ public partial class Run : Node2D
 		if (enemy is { GivesWay: true })
 		{
 			ship.FlyOn();
-			ship.TakeImpact(damage * GivesWayDamagePart);
+			ship.TakeImpact(damage * GivesWayDamagePart, enemy.AsAttacker);
 		}
 		else
-			ship.TakeImpact(damage);
+			ship.TakeImpact(damage, enemy?.AsAttacker ?? default);
 
 		enemy?.TakeImpact(
 			enemy.IsCrushed ? Mathf.Max(damage, enemy.Hull) : damage,
@@ -1770,6 +1787,9 @@ public partial class Run : Node2D
 		if (enemy.IsPrime && !isImage)
 			_runManager.Log?.AddPrime(enemy, FightTime);
 
+		if (IsInvasion && enemy.CanBeFlown)
+			WatchEnemy(enemy);
+
 		return enemy;
 	}
 
@@ -2040,9 +2060,9 @@ public partial class Run : Node2D
 	private static readonly Color InkColor = new(0.3f, 0.62f, 0.5f);
 
 	// Host only. An explosion that comes from nothing that has to go away.
-	public void ExplodeAt(Vector2 position, float radius, float damage, uint layers)
+	public void ExplodeAt(Vector2 position, float radius, float damage, uint layers, Attacker attacker = default)
 	{
-		Explode(position, radius, damage, layers);
+		Explode(position, radius, damage, layers, attacker: attacker);
 	}
 
 	// Host only. It leaves through hyperspace, which doesn't count as destroyed.
@@ -2082,6 +2102,7 @@ public partial class Run : Node2D
 	public bool RemoveEnemy(Enemy enemy)
 	{
 		enemy.QueueFree();
+		_runManager.Log?.LoseEnemy(enemy, FightTime);
 		return _enemies.Remove(enemy.Id);
 	}
 
@@ -2198,7 +2219,12 @@ public partial class Run : Node2D
 			_time += delta;
 
 			foreach (FightView view in _views)
-				view.OwnShip?.SetInput(view.ReadInput());
+			{
+				if (view.IsInvader)
+					SetShipInput(view.PlayerId, view.ReadInput());
+				else
+					view.OwnShip?.SetInput(view.ReadInput());
+			}
 
 			foreach (Ship ship in _ships.Values)
 			{
@@ -2218,6 +2244,7 @@ public partial class Run : Node2D
 				foreach (Ship ship in _ships.Values)
 					ship.Augments?.Tick(delta);
 
+				TickPilots(delta);
 				TickEncounter(delta);
 			}
 
@@ -2227,7 +2254,7 @@ public partial class Run : Node2D
 				SendCraft();
 			}
 		}
-		else if (_ships.Count > 0 && _tick % InputInterval == 0)
+		else if ((_ships.Count > 0 || _flown.Count > 0) && _tick % InputInterval == 0)
 		{
 			_runManager.SendInput(_views[0].ReadInput());
 		}
@@ -2253,6 +2280,7 @@ public partial class Run : Node2D
 
 		TickPings(delta);
 		ShowLife();
+		TakeOverIn = Mathf.Max(TakeOverIn - delta, 0.0);
 
 		foreach (FightView view in _views)
 		{
@@ -2321,6 +2349,8 @@ public partial class Run : Node2D
 	{
 		if (_ships.TryGetValue(ownerId, out Ship ship))
 			ship.SetInput(input);
+		else if (_pilots.TryGetValue(ownerId, out EnemyPilot pilot))
+			pilot.SetInput(input);
 	}
 
 	private void SendSnapshot()

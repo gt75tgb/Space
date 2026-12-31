@@ -58,6 +58,8 @@ public partial class Trebuchet : Enemy
 	// The clocks of two machines are never exactly the same
 	private const double CountingRoom = 1.0;
 
+	public override double? StrikeIn => _isAiming ? LoadTime : _loadLeft;
+
 	private bool HasBomb => _loadLeft <= 0.0 || _isAiming;
 
 	public override void _Ready()
@@ -121,7 +123,7 @@ public partial class Trebuchet : Enemy
 
 		TurnToward(way, delta);
 
-		if (_isAiming || way.Length() < FireRange * RangePart)
+		if (_isAiming || (Pilot == null && way.Length() < FireRange * RangePart))
 			Fly(Vector2.Zero, delta);
 		else
 			FlyToward(Target.GlobalPosition, delta);
@@ -132,7 +134,8 @@ public partial class Trebuchet : Enemy
 
 	private bool CanThrow(Vector2 way)
 	{
-		return way.Length() < FireRange &&
+		return MayStrike &&
+			way.Length() < FireRange &&
 			way.Length() > MinRange &&
 			Mathf.Abs(Vector2.Up.Rotated(Rotation).AngleTo(way)) < AimedAngle;
 	}
@@ -145,6 +148,8 @@ public partial class Trebuchet : Enemy
 			Vector2.FromAngle(GD.Randf() * Mathf.Tau) * scatter * Mathf.Sqrt(GD.Randf());
 
 		_bomb = (TrebuchetBomb)Run.SpawnEnemy(Bomb, Run.Encounter.KeepInside(place), 0f);
+
+		HandOver(_bomb);
 
 		if (IsPrime)
 			_bomb.Damage *= PrimeBombDamage;

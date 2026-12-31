@@ -5,6 +5,9 @@ using Godot;
 // when it is destroyed.
 public partial class Thief : Enemy
 {
+	// It only knows how to steal
+	public override bool CanBeFlown => false;
+
 	private const float GrabDistance = 45f;
 	private const float DragDistance = 55f;
 

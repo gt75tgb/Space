@@ -350,7 +350,10 @@ public class ArrivalPlanner
 				_encounter.PickHangarPlace(),
 				Mathf.Pi,
 				false
-			));
+			)
+			{
+				FlownBy = unit.FlownBy
+			});
 		}
 	}
 
@@ -379,7 +382,10 @@ public class ArrivalPlanner
 				false,
 				wave.Chain,
 				wave.Toughness
-			));
+			)
+			{
+				FlownBy = units[i].FlownBy
+			});
 		}
 	}
 
@@ -493,7 +499,10 @@ public class ArrivalPlanner
 				place,
 				GetRotation(place, ship),
 				isInSight && !_isStart
-			));
+			)
+			{
+				FlownBy = units[i].FlownBy
+			});
 		}
 	}
 
@@ -633,7 +642,10 @@ public class ArrivalPlanner
 					place,
 					anchor.Rotation,
 					false
-				));
+				)
+				{
+					FlownBy = unit.FlownBy
+				});
 			}
 		}
 	}
@@ -653,7 +665,10 @@ public class ArrivalPlanner
 			FindPlace(wanted, GetSize(unit.Enemy), _isStart ? StartDistance : ShipRoom, arrivals),
 			GetRotation(wanted, lookAt),
 			!_isStart
-		));
+		)
+		{
+			FlownBy = unit.FlownBy
+		});
 	}
 
 	// The closest free one, or the wanted one when everything is taken

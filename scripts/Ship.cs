@@ -448,6 +448,9 @@ public partial class Ship : RigidBody2D, IDamageable
 			: gunner.Aim ?? _input.Aim;
 	}
 
+	// Host only. The number of the invader who has hit it last, below 0 when it was the game.
+	public int LastInvader { get; private set; } = -1;
+
 	public void TakeDamage(
 		float damage,
 		DamageKind kind = DamageKind.Normal,
@@ -463,6 +466,11 @@ public partial class Ship : RigidBody2D, IDamageable
 
 		if (attacker.PlayerId == 0)
 			damage *= Run.EnemyDamage;
+
+		LastInvader = attacker.Invader;
+
+		if (Run.IsInvasion && attacker.PlayerId == 0)
+			Run.CreditEnemy(attacker, damage);
 
 		if (!ignoresShields)
 		{
@@ -482,10 +490,17 @@ public partial class Ship : RigidBody2D, IDamageable
 	}
 
 	// From a collision. Shield and armor don't help against that.
-	public void TakeImpact(float damage)
+	public void TakeImpact(float damage, Attacker attacker = default)
 	{
-		if (_safeLeft <= 0.0)
-			Crashed?.Invoke(damage);
+		if (_safeLeft > 0.0)
+			return;
+
+		LastInvader = attacker.Invader;
+
+		if (Run.IsInvasion)
+			Run.CreditEnemy(attacker, damage);
+
+		Crashed?.Invoke(damage);
 	}
 
 	// Returns the damage that gets through.
@@ -661,7 +676,7 @@ public partial class Ship : RigidBody2D, IDamageable
 		float zoom = Run?.Zoom is > 0f and { } now ? now : NameZoom;
 		float scale = NameZoom / zoom;
 
-		Modulate = new Color(1f, 1f, 1f, IsHidden ? HiddenAlpha : 1f);
+		Modulate = new Color(1f, 1f, 1f, !IsHidden ? 1f : Run?.IsInvaderHere == true ? 0f : HiddenAlpha);
 		_nameLabel.Rotation = -Rotation;
 		_nameLabel.Scale = Vector2.One * scale;
 		_nameLabel.Position =

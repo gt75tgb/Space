@@ -11,11 +11,12 @@ public static class SavedRun
 	{
 		RunMode.Arena => "user://arena.save",
 		RunMode.Daily => "user://daily.save",
+		RunMode.Invasion => "user://invasion.save",
 		_ => "user://run.save"
 	};
 
 	// Raise this when old saves can't be read any more
-	private const int Format = 16;
+	private const int Format = 17;
 
 	// Arenas from before this had a map with markets
 	private const int OldestArenaFormat = 10;
@@ -24,8 +25,8 @@ public static class SavedRun
 	// before there were arenas, 10 from before daily runs and lost ships, 11 from before
 	// players could go back to a stop, 12 from
 	// before augments, 13 from when weapons of a kind still got better together, 14 from
-	// when there were lost ships instead of clues, and 15 from before the items of a lost
-	// ship could be bought back. What they
+	// when there were lost ships instead of clues, 15 from before the items of a lost
+	// ship could be bought back, and 16 from before there were invaders. What they
 	// don't have is filled in when they are read.
 	private const int OldestFormat = 6;
 

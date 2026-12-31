@@ -32,6 +32,8 @@ public partial class Pendulum : OrbitingEnemy
 	}
 
 	protected override bool WantsToFire => !IsBusy;
+	protected override (double Fire, double Pause) FireRhythm => (0.0, 0.0);
+	public override double? StrikeIn => Weapon.CooldownLeft;
 
 	protected override void Move(double delta)
 	{
